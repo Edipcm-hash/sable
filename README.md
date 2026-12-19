@@ -6,7 +6,7 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.2.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
+> **Status: v0.3.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.md) and
 > [Threat model](docs/THREAT_MODEL.md).
 
@@ -97,9 +97,15 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.2.0-alpha.1 tree has 24 production tests (unit, round-trip, signed-container, CLI
-and documentation tests) and 14 tests in the separate `lab/sl128` research crate.
-Passing tests are not a security proof.
+The v0.3.0-alpha.1 tree has **31 production tests**: unit, round-trip, signed-container,
+CLI, documentation, deterministic robustness and official NIST ACVP vector tests
+(115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
+tests. Fuzz targets live in [`fuzz/`](fuzz/README.md) and CI is configured in
+[`.github/workflows/`](.github/workflows/ci.yml).
+
+The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
+provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).
+Passing tests and ACVP vectors are not a security proof or a FIPS certification.
 
 ## Documentation
 
@@ -108,7 +114,7 @@ Passing tests are not a security proof.
 - [Threat model](docs/THREAT_MODEL.md) (Turkish)
 - [Roadmap](docs/ROADMAP.md) (Turkish)
 - [Security policy](SECURITY.md) (Turkish)
-- [Changelog](CHANGELOG.md) (Turkish) and [v0.2.0-alpha.1 release notes](RELEASE_NOTES_v0.2.0-alpha.1.md) (Turkish)
+- [Changelog](CHANGELOG.md) and release notes: [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md) (Turkish)
 - [Sable Lab](lab/README.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It

@@ -1,0 +1,38 @@
+name: Fuzz smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_total_time:
+        description: Seconds per fuzz target
+        required: false
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "fuzz -> target"
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Fuzz inspect, decrypt and public_keys
+        run: |
+          for target in inspect decrypt public_keys; do
+            cargo +nightly fuzz run "$target" -- \
+              -max_total_time="${{ inputs.max_total_time }}" \
+              -max_len=1048576 \
+              -rss_limit_mb=4096
+          done

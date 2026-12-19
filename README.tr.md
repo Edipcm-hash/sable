@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.2.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.3.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -98,9 +98,15 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.2.0-alpha.1 ağacında 24 üretim testi (birim, uçtan uca, imzalı konteyner, CLI ve
-doküman testleri) ve ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Testlerin
-geçmesi güvenlik kanıtı değildir.
+v0.3.0-alpha.1 ağacında **31 üretim testi** vardır: birim, uçtan uca, imzalı konteyner,
+CLI, doküman, deterministik sağlamlık ve resmi NIST ACVP vektör testleri
+(ML-KEM-768/ML-DSA-65 için 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test
+vardır. Fuzz hedefleri [`fuzz/`](fuzz/README.md) altında, CI yapılandırması
+[`.github/workflows/`](.github/workflows/ci.yml) altındadır.
+
+ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;
+kaynak ve özetler [`tests/vectors/README.md`](tests/vectors/README.md) dosyasındadır.
+Testlerin veya ACVP vektörlerinin geçmesi güvenlik kanıtı ya da FIPS sertifikası değildir.
 
 ## Belgeler
 
@@ -109,7 +115,7 @@ geçmesi güvenlik kanıtı değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve [v0.2.0-alpha.1 sürüm notları](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel

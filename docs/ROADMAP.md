@@ -8,9 +8,10 @@
 | Aşama | Durum |
 |---|---|
 | v0.1.0 MVP | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
-| **v0.2.0-alpha.1** | 🚧 **Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, 24 test, SL-128 v0.2** |
+| v0.2.0-alpha.1 | ✅ Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, SL-128 v0.2 |
+| **v0.3.0-alpha.1** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
-| Resmi KAT/ACVP, fuzzing, yan kanal | ⬜ v0.2 |
+| Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
 | Üretim kullanımı | ⛔ Henüz değil |
 
@@ -45,10 +46,29 @@
       `RELEASE_NOTES_v0.2.0-alpha.1.md` güncellendi.
 - [x] **Sable Lab SL-128 v0.2:** RC(4)=RC(39) tekrarı düzeltildi; 68/68 sabit benzersiz;
       yeni KAT + v0.2 ölçüm notu. Laboratuvar hattı üretimden bağımsız ve üretim dışıdır.
-- [ ] Resmi FIPS 203/204 KAT/ACVP, fuzzing, yan kanal ölçümü, bellek/FS sertleştirmesi,
-      tedarik zinciri/CI: v0.2 finali öncesi planlanan işler.
 
-## Devam eden v0.2 — güvenlik mühendisliği ve gönderen kimliği
+## Tamamlananlar (v0.3.0-alpha.1)
+
+- [x] **NIST ACVP vektör testleri:** `tests/acvp.rs`; resmi ACVP-Server commit
+      `c719d09b` internal projection verilerinden filtrelenmiş ML-KEM-768 keyGen,
+      encapsulation, decapsulation (60 vaka) ve ML-DSA-65 keyGen, deterministic sigGen,
+      sigVer (55 vaka). Toplam **115 vaka**; kaynak/özet: `tests/vectors/README.md`.
+- [x] **Deterministik sağlamlık testleri:** `tests/robustness.rs`; rastgele ve mutasyona
+      uğramış başlık/konteyner baytları ile malformed açık anahtar metinlerinde panik
+      olmaması (1500 mutasyon + 600 rastgele girdi + 2000 metin).
+- [x] **Fuzz hedefleri:** `fuzz/` altında `inspect`, `decrypt`, `public_keys`
+      (libFuzzer/cargo-fuzz); `fuzz.yml` ile manuel smoke workflow.
+      Bu Windows-GNU ortamında libfuzzer-sys/MinGW bağlama sınırı nedeniyle yerel
+      campaign çalıştırılamadı; kapsamlı fuzzing hâlâ açık iş.
+- [x] **CI ve kaynak denetimi:** `.github/workflows/ci.yml` (fmt, clippy, üretim + lab
+      testleri, release build, RustSec audit-check) ve `.github/workflows/fuzz.yml`.
+      SBOM, imzalı sürüm ve tekrarlanabilir derleme henüz yok.
+- [x] **Bağımlılık test araçları:** `ml-kem` `deterministic` özelliği (yalnız KAT
+      API'si; çalışma zamanı RNG yolunu değiştirmez), `serde_json` dev bağımlılığı.
+- [x] **Test sayısı:** 7 birim + 5 ACVP + 4 CLI + 2 robustluk + 9 uçtan uca +
+      3 imzalı konteyner + 1 doküman = **31 test**; clippy `-D warnings`, fmt temiz.
+
+## Devam eden v0.3 — güvenlik mühendisliği, doğrulama ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -56,25 +76,26 @@
    Ed25519 hibrit imza; v2 başlık ve footer, `--sign`/`--from`. Kütüphane: RustCrypto
    `ml-dsa 0.1.3` (bağımsız denetlenmedi) + `ed25519-dalek 2.2.0`. Kalan: bağımsız
    inceleme ve kapsam/yan kanal testleri.
-2. **Resmi test vektörleri (P0).** FIPS 203 ML-KEM bilinen-cevap testleri (KAT) ve
-   mümkünse NIST ACVP vektörleriyle uyumluluk testi; kendi biçimimiz için sabit RNG
-   enjeksiyonuyla deterministic vektör üretimi. `tests/` altına vektörler.
-3. **Fuzzing (P0).** Başlık ayrıştırıcı ve `decrypt` için `cargo-fuzz` hedefleri; tüm
-   girdilerde panik olmaması, bellek sınırları ve hata türlerinin doğruluğu.
+2. [x] **Resmi test vektörleri (P0) — kısmi.** ML-KEM-768 ve ML-DSA-65 için NIST ACVP
+   vektörleri (115 vaka) eklendi. Tam ACVP sertifikasyonu, kendi biçimimiz için
+   deterministic vektörler ve tüm FIPS 203/204 profilleri kapsam dışıdır.
+3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`;
+   deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
+   yerel Windows-GNU çalıştırması hâlâ açık iş.
 4. **Yan kanal ölçümü (P1).** `dudect` ile sarma/açma zamanlaması; sabit zamanlılık
    iddialarını ölçüme dayandırma. Gerekirse maskeleme/sabit zamanlı kod incelemesi.
 5. **Bellek ve dosya sistemi sertleştirmesi (P1).** Anahtar ve düz metin tamponlarını
    kilitleme (`VirtualLock`/`mlock`); Windows'ta ACL sıkılaştırması, DPAPI/TPM/HSM ile
    anahtar koruma; Unix'te 0600 zaten uygulanıyor. Parola politikası ve parola dosyası
    için güvenli izinler.
-6. **Tedarik zinciri ve CI (P1).** `cargo audit`/`cargo deny`, SBOM, imzalı sürüm,
-   tekrarlanabilir derleme, testlerin CI'da koşulması; `cargo clippy`/`fmt` disiplini.
+6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
+   `fuzz.yml`, RustSec audit-check eklendi. `cargo deny` yapılandırması, SBOM, imzalı
+   sürüm ve tekrarlanabilir derleme henüz yok.
 7. **Kullanılabilirlik (P2).** Anlaşılır hata mesajları, büyük dosya performansı,
    `inspect` için makine okunur seçenek (isterseniz), belge güncellemeleri.
 
-Kabul kriterleri: v0.2 testleri yeşil; imza kapsamı belgeli; fuzz hedefleri çalışır; yeni
-biçim sürümü sürümlenmiş ve eski dosyalar okunabilir; güvenlik iddiaları tehdit modeliyle
-tutarlı.
+Kabul kriterleri: v0.3 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı
 

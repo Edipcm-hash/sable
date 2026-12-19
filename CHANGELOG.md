@@ -3,6 +3,48 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.3.0-alpha.1] — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.3.0-alpha.1.md](RELEASE_NOTES_v0.3.0-alpha.1.md). Bu sürüm yeni bir
+kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısını güçlendirir.
+
+### Doğrulama
+
+- **NIST ACVP vektör testleri:** `tests/acvp.rs`, resmi `usnistgov/ACVP-Server` commit
+  `c719d09ba78c58c8a2083f0967c23fafb2e088bc` internal projection verilerinden
+  filtrelenmiş **115 vaka**: ML-KEM-768 keyGen/encapsulation/decapsulation (60) ve
+  ML-DSA-65 keyGen/deterministic sigGen/sigVer (55).
+- Vektör dosyaları: `tests/vectors/ml_kem_768_acvp.json` ve
+  `tests/vectors/ml_dsa_65_acvp.json`; kaynak, filtre ve SHA-256 özetleri
+  `tests/vectors/README.md` içinde.
+- `ml-kem` için `deterministic` özelliği (KAT API'si; çalışma zamanı RNG davranışı
+  değişmez) ve test amaçlı `serde_json` dev bağımlılığı eklendi.
+
+### Sağlamlık ve fuzzing
+
+- `tests/robustness.rs`: 1500 mutasyona uğramış imzalı konteyner, 600 rastgele
+  bayt girdisi ve 2000 bozuk açık anahtar metniyle panik olmama testleri.
+- `fuzz/`: libFuzzer/cargo-fuzz hedefleri `inspect`, `decrypt`, `public_keys`;
+  `.github/workflows/fuzz.yml` manuel smoke workflow'u.
+- Not: Bu Windows GNU geliştirme ortamında `cargo-fuzz`/libfuzzer-sys bağlama
+  sınırı nedeniyle uzun bir yerel fuzz kampanyası çalıştırılmadı; deterministik
+  sağlamlık testleri ve hedef derleme/CI yolu eklendi.
+
+### CI / tedarik zinciri
+
+- `.github/workflows/ci.yml`: fmt, clippy, üretim + lab testleri, doküman testleri,
+  release build ve RustSec `audit-check`.
+- `.github/workflows/fuzz.yml`: nightly + cargo-fuzz smoke workflow'u.
+- Test sayısı **31**: 7 birim + 5 ACVP + 4 CLI + 2 sağlamlık + 9 uçtan uca +
+  3 imzalı konteyner + 1 doküman.
+
+### Belgeler
+
+- README (İngilizce/Türkçe), ARCHITECTURE, ROADMAP, SECURITY, THREAT_MODEL ve
+  yeni `RELEASE_NOTES_v0.3.0-alpha.1.md` güncellendi.
+- `fuzz/README.md`, `tests/vectors/README.md` eklendi.
+
 ## [0.2.0-alpha.1] — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:

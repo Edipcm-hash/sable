@@ -178,7 +178,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v0.2.0-alpha.1)
+## 6. Bilinçli olarak kapsam dışı (v0.3.0-alpha.1)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -190,7 +190,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
   korunması), post-compromise security.
 - Yan kanal sertleştirmesi (maskeleme, sabit zamanlama kanıtı), güvenli bellek kilitleme
   (`mlock`/`VirtualLock`), çekirdek dump'larına karşı koruma.
-- Resmi FIPS/ACVP uyum testi, bağımsız denetim, biçim kararlılığı.
+- Resmi FIPS 203/204 sertifikasyonu/tam ACVP uyumu, bağımsız denetim, biçim kararlılığı.
 - Kullanıcı kimlik doğrulaması dışındaki yetkilendirme, çok kişili politika.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
@@ -198,8 +198,12 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 ## 7. Mevcut durum
 
 - Derleme: `cargo build --offline` — başarılı (bu ortamda `scripts/build.ps1` ile).
-- Testler: **24 test** başarılı (7 birim, 9 entegrasyon, 3 imzalı konteyner, 4 CLI,
-  1 doküman testi). `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
+- Testler: **31 test** başarılı (7 birim, 5 ACVP vektör, 4 CLI, 2 sağlamlık, 9 uçtan uca,
+  3 imzalı konteyner, 1 doküman testi). `cargo clippy --all-targets -- -D warnings` ve
+  `cargo fmt --check` temiz.
+- Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
+  için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
+  testleri; `fuzz/` altında libFuzzer hedefleri; CI `.github/workflows/ci.yml`.
 - Elle CLI duman testi: kimlik üretimi (v2 + `.sigpub`), iki alıcılı şifreleme,
   imzalı v2 şifreleme, `--from` ile imza doğrulama/yanlış gönderen reddi,
   yanlış parola/anahtar reddi, başlık/gövde/imza bozulması reddi, çıktı üzerine yazma koruması.

@@ -2,8 +2,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.2.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.2.x alpha geliştirme sürümü için güvenlik
+Sable **v0.3.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.3.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
@@ -33,8 +33,9 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   v1 imzasız kabul edilir. `--from` veya bant dışı doğrulanmış `.sigpub` olmadan imza
   anahtarının sahibi kanıtlanmaz; PKI, iptal/rotasyon ve imza tazeliği yoktur.
 - Meta veri gizliliği, ileriye dönük gizlilik ve uç nokta güvenliği kapsam dışıdır.
-- Bağımsız kriptografik/kod incelemesi, resmi ACVP/KAT, fuzzing ve yan kanal ölçümü
-  henüz yapılmamıştır.
+- Bağımsız kriptografik/kod incelemesi yoktur. NIST ACVP kısmi vektör testleri
+  (`tests/acvp.rs`), deterministik sağlamlık testleri ve fuzz hedefleri vardır; resmi
+  tam ACVP doğrulaması, kapsamlı fuzzing kampanyası ve yan kanal ölçümü yoktur.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
 - Biçim v1/v2, kimlik v1/v2 ve SL-128 deneysel alpha amaçlıdır; 1.0 öncesi kararlılık
