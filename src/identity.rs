@@ -251,7 +251,10 @@ impl Identity {
 
     /// Verilen kriptografik RNG ile yeni bir v2 kimlik üretir.
     pub fn generate_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
-        let x25519 = StaticSecret::random_from_rng(&mut *rng);
+        let mut x_bytes = [0u8; X25519_SECRET_LEN];
+        rng.fill_bytes(&mut x_bytes);
+        let x25519 = StaticSecret::from(x_bytes);
+        x_bytes.zeroize();
         let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
         let signing = Some(SigningIdentity::generate_with_rng(rng)?);
         Ok(Self {
@@ -271,7 +274,10 @@ impl Identity {
 
     /// Verilen RNG ile yalnızca şifreleme anahtarları içeren (v1) kimlik üretir.
     pub fn generate_encryption_only_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
-        let x25519 = StaticSecret::random_from_rng(&mut *rng);
+        let mut x_bytes = [0u8; X25519_SECRET_LEN];
+        rng.fill_bytes(&mut x_bytes);
+        let x25519 = StaticSecret::from(x_bytes);
+        x_bytes.zeroize();
         let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
         Ok(Self {
             x25519,

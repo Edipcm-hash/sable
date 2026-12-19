@@ -84,7 +84,8 @@ Avoid passing passphrases as command-line arguments.
 - The embedded signer key proves possession of a key, not ownership of an identity.
   Sable provides no PKI, key revocation, rotation or signature freshness/anti-replay.
 - `ml-kem 0.2.3` and `ml-dsa 0.1.3` are RustCrypto implementations whose READMEs state
-  they have not been independently audited. `ed25519-dalek 2.2.0` is also used.
+  they have not been independently audited. `ed25519-dalek 3.0.0` and
+  `x25519-dalek 3.0.0` are also used (both on the patched `curve25519-dalek 5.1.0`).
 - Metadata (file size, recipient count and recipient IDs) is not hidden. There is no
   forward secrecy, secure memory locking, HSM/TPM support or Windows ACL hardening.
 - Wire formats and APIs are experimental and may change before 1.0.

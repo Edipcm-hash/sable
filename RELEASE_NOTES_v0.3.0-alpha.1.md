@@ -78,6 +78,20 @@ ortamı `x86_64-pc-windows-gnu`; cargo-fuzz/libfuzzer-sys bu hedefte bağlanamam
 - Bu, sürekli CI ve audit görünürlüğü sağlar; SBOM, `cargo deny` politika dosyası,
   imzalı sürüm, tekrarlanabilir derleme ve bağımsız denetim hâlâ yoktur.
 
+### Bağımlılık güvenlik düzeltmesi
+
+İlk CI koşusundaki RustSec taraması `curve25519-dalek 4.1.3` için
+`RUSTSEC-2026-0620` (AVX-512 backend skaler çarpma hatası) uyarısı verdi. Bağımlılıklar
+yamalı sürümlere yükseltildi:
+
+- `ed25519-dalek 2.2.0 → 3.0.0`
+- `x25519-dalek 2.0.1 → 3.0.0`
+- `curve25519-dalek 4.1.3 → 5.1.0` (RustSec `patched >=5.1.0`)
+
+X25519 x-only çarpımı bu hatadan etkilenmese de tüm bağımlılık ağacı yamalı sürüme
+alındı. RNG kullanımı yeni dalek API'sine uyarlandı; tel biçimi ve üretilen kriptografik
+çıktılar değişmedi, testler ve ACVP vektörleri aynı sonuçları verdi.
+
 ## 5. Test ve doğrulama durumu
 
 | Kontrol | Sonuç |

@@ -31,6 +31,13 @@ kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısı
   sınırı nedeniyle uzun bir yerel fuzz kampanyası çalıştırılmadı; deterministik
   sağlamlık testleri ve hedef derleme/CI yolu eklendi.
 
+### Güvenlik / bağımlılık
+
+- RustSec `RUSTSEC-2026-0620` (curve25519-dalek AVX-512 backend skaler çarpma hatası)
+  nedeniyle `ed25519-dalek 2.2.0 → 3.0.0`, `x25519-dalek 2.0.1 → 3.0.0` ve
+  `curve25519-dalek 4.1.3 → 5.1.0` yükseltildi. X25519 x-only çarpımı etkilenmese
+  de bağımlılık ağacı tamamen yamalı sürüme alındı.
+
 ### CI / tedarik zinciri
 
 - `.github/workflows/ci.yml`: fmt, clippy, üretim + lab testleri, doküman testleri,

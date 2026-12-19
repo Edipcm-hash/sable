@@ -84,7 +84,8 @@ argümanı olarak vermekten kaçının.
   olduğunu kanıtlamaz. Sable PKI, anahtar iptali, rotasyonu veya imza tazeliği/tekrar
   koruması sağlamaz.
 - `ml-kem 0.2.3` ve `ml-dsa 0.1.3`, README'lerine göre bağımsız denetimden geçmemiş
-  RustCrypto uygulamalarıdır. `ed25519-dalek 2.2.0` da kullanılır.
+  RustCrypto uygulamalarıdır. Ayrıca `ed25519-dalek 3.0.0` ve `x25519-dalek 3.0.0`
+  kullanılır (ikisi de yamalı `curve25519-dalek 5.1.0` üzerinde).
 - Meta veriler (dosya boyutu, alıcı sayısı ve alıcı kimlikleri) gizlenmez. İleriye
   dönük gizlilik, güvenli bellek kilitleme, HSM/TPM desteği veya Windows ACL
   sertleştirmesi yoktur.

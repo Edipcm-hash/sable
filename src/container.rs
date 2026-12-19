@@ -394,7 +394,10 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
 ) -> Result<RecipientEntry> {
     let recipient_id = recipient.recipient_id();
 
-    let ephemeral_secret = StaticSecret::random_from_rng(&mut *rng);
+    let mut eph_bytes = [0u8; 32];
+    rng.fill_bytes(&mut eph_bytes);
+    let ephemeral_secret = StaticSecret::from(eph_bytes);
+    eph_bytes.zeroize();
     let eph_pub = PublicKey::from(&ephemeral_secret).to_bytes();
 
     let x_shared = ephemeral_secret.diffie_hellman(&recipient.x25519_public());

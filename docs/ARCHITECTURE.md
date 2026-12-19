@@ -43,7 +43,8 @@ Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkis
 
 Kütüphane `#![forbid(unsafe_code)]` içerir. Kriptografik işlemler için kullanılan başlıca
 kütüphaneler: `ml-kem 0.2.3` (RustCrypto, `zeroize` özelliği açık), `ml-dsa 0.1.3`
-(RustCrypto, `zeroize`), `ed25519-dalek 2.2.0`, `x25519-dalek 2.0.1`,
+(RustCrypto, `zeroize`), `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0` (ikisi de
+`curve25519-dalek 5.1.0`),
 `aes-gcm 0.10.3`, `hkdf 0.12.4`, `sha2 0.10.9`, `argon2 0.5.3`. Sürümler `Cargo.lock`
 içinde pinlidir. `ml-dsa` README'si bağımsız denetim yapılmadığını belirtir.
 

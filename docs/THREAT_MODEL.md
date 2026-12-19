@@ -30,9 +30,10 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 4. **Parola yeterince güçlüdür** ve gizli tutulur. Argon2id çevrimdışı tahmini yavaşlatır;
    zayıf parolayı güvenli kılmaz.
 5. **Kullanılan kütüphaneler doğru uygulanmıştır.** ML-KEM-768 FIPS 203 uyumlu RustCrypto
-   `ml-kem 0.2.3` ile, X25519 `x25519-dalek 2.0.1` ile, AES-256-GCM `aes-gcm 0.10.3` ile,
-   Argon2id `argon2 0.5.3` ile gelir. Bu kütüphaneler bağımsız olarak denetlenmemiş
-   olabilir; `ml-kem` README'si açıkça bağımsız denetim olmadığını söyler.
+   `ml-kem 0.2.3` ile; X25519 `x25519-dalek 3.0.0`, Ed25519 `ed25519-dalek 3.0.0`
+   (ikisi `curve25519-dalek 5.1.0`), AES-256-GCM `aes-gcm 0.10.3` ve Argon2id
+   `argon2 0.5.3` ile gelir. Bu kütüphaneler bağımsız olarak denetlenmemiş olabilir;
+   `ml-kem` README'si açıkça bağımsız denetim olmadığını söyler.
 6. **ML-KEM-768 güvenlidir** (FIPS 203, NIST kategorisi 3) ve **X25519 en azından klasik
    varsayımlar altında** güvenlidir. Hibrit birleştiricimiz bağımsız kriptografik
    inceleme görmemiştir.
