@@ -1,0 +1,82 @@
+# SL-128 Analiz Araçları (Araştırma)
+
+Bu dizin, `lab/sl128` Rust referansına ek olarak yapılan Python deneylerini içerir.
+Hepsi **araştırma amaçlıdır**; hiçbiri güvenlik kanıtı değildir. SL-128 üretim dışıdır.
+
+## Standart kütüphaneyle çalışanlar
+
+Kök dizinden, Python 3.12+ ile (bu makinede sistem Python 3.14):
+
+```powershell
+python lab\analysis\f_probe.py --samples 6000     # F diferansiyel + çakışma + dönme
+python lab\analysis\verify_trail.py                # 2-tur ağırlık-7 izinin ampirik doğrulaması
+python lab\analysis\rx_empirical.py                # ampirik RX taraması (α=0, 1–3 tur)
+```
+
+`verify_trail.py` çıktısında örnek anahtar için 100.000 örnekte 777 eşleşme (p≈0.00777)
+beklenir. `rx_empirical.py` bu örneklemde sinyal bulmaz; negatif sonuçtur.
+
+## CASCADA ile otomatik SMT aramaları
+
+CASCADA (MIT) harici bir araçtır; depo içine kopyalanmaz. `lab/tools/` git tarafından
+izlenmez. Bu makinede kurulum:
+
+```powershell
+# 1) CASCADA klonu (ArxPy'nin yerine geçen araç)
+git clone --depth 1 https://github.com/ranea/CASCADA.git lab\tools\CASCADA
+
+# 2) Python 3.12 venv (CASCADA sınıf-property kullanımı Python 3.14 ile uyumsuz)
+python -m pip install uv
+python -m uv python install 3.12
+python -m uv venv --python 3.12 lab\tools\.venv
+python -m uv pip install --python lab\tools\.venv\Scripts\python.exe `
+    cython sympy bidict cffi wurlitzer pysmt z3-solver numpy
+
+# 3) Her çağrıdan önce
+$env:PYTHONPATH = "C:\Users\Administrator\Desktop\DigEngine\lab\tools\CASCADA"
+$env:PYTHONWARNINGS = "ignore"
+$env:PYTHONIOENCODING = "utf-8"
+```
+
+Notlar:
+
+- CASCADA `btor` (Boolector) örneklerinde docs'ta geçer; bu makinede `pyboolector` pip
+  ile derlenemedi (CMake yok). Biz `z3` çözücüsünü kullandık.
+- CASCADA'yı Python 3.12'de çalıştırmak gerekir; 3.14'te `classmethod @property`
+  kullanımı artık desteklenmediğinden `isinstance() arg 2 must be a type` hatası alınır.
+
+### Model ve aramalar
+
+```powershell
+# Modelin Python referansıyla aynı olduğunu doğrula + 1 tur optimal arama (hızlı)
+lab\tools\.venv\Scripts\python.exe lab\analysis\cascada_sl128.py --initial-rounds 1 --final-rounds 1
+
+# Sabit girdi farkı için 2 tur ağırlık araması (~1–5 s)
+lab\tools\.venv\Scripts\python.exe lab\analysis\cascada_targeted.py `
+    --rounds 2 --input-diff "80000000,00000000,00000000,00000000" --max-weight 40
+
+# x1'de MSB farkı (bu makinede ~246 s sürdü)
+lab\tools\.venv\Scripts\python.exe lab\analysis\cascada_targeted.py `
+    --rounds 2 --input-diff "00000000,80000000,00000000,00000000" --max-weight 40
+
+# RX denemesi (1 tur ağırlık araması 300 s'de tamamlanmadı)
+lab\tools\.venv\Scripts\python.exe lab\analysis\cascada_rx_probe.py --initial-rounds 1 --final-rounds 1
+```
+
+`cascada_sl128.py` sabit anahtar modeli (tek-anahtar diferansiyeli) kullanır: sabit
+`KEY_HEX` anahtarının tur anahtarları, sabit olarak CASCADA fonksiyonuna gömülür.
+`cascada_targeted.py` dört girdi kelimesinin **tamamını** `var_prop2ct_prop` ile
+sabitler. (İlk denemede yalnız sıfır olmayan kelimeler sabitleniyordu; çözücü "sıfır
+sandığımız" kelimelere fark ekleyebiliyordu, bu hata düzeltildi.)
+
+### Bilinen sınırlar / sonuçlar
+
+- 1–2 tur tüm girdi farkları üzerinden optimal ağırlık araması 300 s'de tamamlanmadı.
+  `validity` modu yalnızca geçerli (optimize olmayan) karakteristikler döndürür.
+- `(80000000,0,0,0)` → 2 tur **ağırlık 7**: `(0,0,80000000,80c488c0)`. Ampirik
+  doğrulama `verify_trail.py` ile p≈0.00777 (teorik 2^-7).
+- `(0,80000000,0,0)` → 2 tur en iyi ağırlık ~27.23 (246.5 s).
+- 3 tur `(80000000,0,0,0)` araması denendi; bu oturumda tamamlanmadı ve durduruldu
+  (kayıt: ANALYSIS.md §7.3). Daha uzun süreyle veya farklı çözücü/ayarlarla denenebilir.
+- CASCADA/ArxPy/venv `lab/tools/` altındadır ve `.gitignore` ile dışlanır; depo
+  çalışması için bu araçlar gerekmez. Yalnızca `sl128` Rust crate'i bağımsız çalışır.

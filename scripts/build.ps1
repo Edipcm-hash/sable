@@ -48,6 +48,13 @@ if (-not $CargoArgs -or $CargoArgs.Count -eq 0) {
     $CargoArgs = @('build', '--offline')
 }
 
+# Bu makinede sistem temp klasoru (D:\Temp) bazi surecler icin erisilemez hale
+# gelebildi; testlerin tempfile kullanimi icin calisma alani altinda bir temp sec.
+$tmpDir = Join-Path $root 'target\tmp'
+New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+$env:TEMP = $tmpDir
+$env:TMP = $tmpDir
+
 Push-Location $root
 try {
     & cargo @CargoArgs

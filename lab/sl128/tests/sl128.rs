@@ -4,8 +4,8 @@
 //! kontrol eder; kriptografik güvenlik kanıtı değildir.
 
 use sl128::analysis::{
-    avalanche_key_full, avalanche_plaintext_by_round, avalanche_plaintext_full, hamming_distance,
-    mix_f_avalanche,
+    avalanche_key_full, avalanche_plaintext_by_round, avalanche_plaintext_full, dependency_summary,
+    hamming_distance, mix_f_avalanche,
 };
 use sl128::{
     block_from_bytes, block_to_bytes, decrypt_block, decrypt_block_reduced, encrypt_block,
@@ -295,6 +295,26 @@ fn key_schedule_has_no_unchanged_round_key_for_any_single_key_bit() {
         mean > 1500.0,
         "anahtar programı çığ ortalaması çok düşük: {mean}"
     );
+}
+
+#[test]
+fn dependency_matrix_is_close_to_balanced_for_fixed_key() {
+    let block = block_from_bytes(&[
+        0x10, 0x32, 0x54, 0x76, 0x98, 0xba, 0xdc, 0xfe, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd,
+        0xef,
+    ]);
+    let key = key_from_bytes(&[
+        0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee,
+        0xff, 0x0f, 0x1e, 0x2d, 0x3c, 0x4b, 0x5a, 0x69, 0x78, 0x87, 0x96, 0xa5, 0xb4, 0xc3, 0xd2,
+        0xe1, 0xf0,
+    ]);
+    let dep = dependency_summary(&block, &key, 64, 0x1234_5678_9abc_def0);
+    assert_eq!((dep.cells, dep.num_blocks), (128 * 128, 64));
+    assert!((dep.mean - 0.5).abs() < 0.01, "ortalama {}", dep.mean);
+    assert!((0.2..=0.8).contains(&dep.min), "min {}", dep.min);
+    assert!((0.2..=0.8).contains(&dep.max), "max {}", dep.max);
+    assert!(dep.std_dev < 0.08, "std {}", dep.std_dev);
+    assert!(dep.below_40pct < 2000 && dep.above_60pct < 2000);
 }
 
 #[test]

@@ -38,8 +38,9 @@ Bu yüzden bu hattın çıktısı üretim Sable'a **terfi etmez**.
 | Anahtar programı | 8 kelimelik anahtar durumunun 34 bloklu ARX türetimi |
 | Bağımlılık | Rust referansı: **sıfır harici crate**; Python referansı: yalnızca standart kütüphane |
 
-Durum: **tasarım taslağı + referans uygulama + ilk ölçümler**. Kriptanaliz henüz
-yapılmadı; hiçbir güvenlik güvencesi yok.
+Durum: **tasarım taslağı + referans uygulama + ilk ölçümler + literatür sentezi +
+otomatik 2-tur diferansiyel izi**. Kriptanaliz başlangıç aşamasında; hiçbir güvenlik
+güvencesi yok.
 
 ## Dosyalar
 
@@ -48,30 +49,43 @@ lab/
 ├── README.md                       bu dosya
 ├── docs/
 │   ├── DESIGN.md                   SL-128 v0.1 tam spesifikasyonu ve gerekçeler
-│   ├── ANALYSIS.md                 ilk çığ/difüzyon ölçümleri ve yorum sınırları
-│   └── RESEARCH_PLAN.md            sonraki kriptanaliz adımları ve kurallar
+│   ├── ANALYSIS.md                 ölçümler, ikinci tur sonuçlar, yorum sınırları
+│   ├── LITERATURE.md               kaynaklı literatür sentezi + saldırı/savunma tablosu
+│   ├── RESEARCH_PLAN.md            sonraki kriptanaliz adımları ve kurallar
+│   └── research/                   dört odaklı literatür notu (GFN, ARX, anahtar, ileri)
 ├── sl128/
 │   ├── Cargo.toml                  bağımlılıksız Rust crate'i
 │   ├── src/lib.rs                  şifre çekirdeği
-│   ├── src/analysis.rs             Hamming uzaklığı / çığ istatistikleri
-│   ├── src/main.rs                 `kat`, `avalanche`, `rounds`, `selftest` CLI'si
-│   └── tests/sl128.rs              KAT, tersinirlik, çığ, anahtar programı testleri
+│   ├── src/analysis.rs             çığ, tur, bit etki matrisi, anahtar programı ölçümleri
+│   ├── src/main.rs                 `kat`, `avalanche`, `survey`, `rounds`, `selftest`
+│   └── tests/sl128.rs              KAT, tersinirlik, çığ, etki matrisi testleri
+├── analysis/                       Python deneyleri (f_probe, verify_trail, rx_empirical,
+│                                   cascada_sl128, cascada_targeted, verify_trail)
 ├── reference/sl128_ref.py          tasarımdan bağımsız Python referansı
 └── vectors/sl128_v0.1.txt          bilinen-cevap test vektörleri (9 adet)
 ```
+
+`lab/tools/` (CASCADA, ArxPy klonları, Python 3.12 venv) git tarafından izlenmez;
+kurulum `lab/analysis/README.md` dosyasındadır.
 
 ## Çalıştırma
 
 ```powershell
 cd lab\sl128
 
-cargo test --offline                    # 12 Rust testi
+cargo test --offline                    # 13 Rust testi
 cargo run --release --offline -- kat    # KAT vektörlerini yazdır
 cargo run --release --offline -- avalanche
+cargo run --release --offline -- survey  # çok örnekli çığ + bit etki matrisi
 cargo run --release --offline -- rounds
 cargo run --release --offline -- selftest
 
 python ..\reference\sl128_ref.py        # 9 vektörü bağımsız Python referansıyla doğrula
+
+# Python deneyleri (kök dizinden; tam liste lab/analysis/README.md)
+python lab\analysis\f_probe.py --samples 6000
+python lab\analysis\verify_trail.py
+python lab\analysis\rx_empirical.py
 ```
 
 Bu geliştirme ortamında Rust `x86_64-pc-windows-gnu` hedefli ve linker olarak
@@ -79,20 +93,32 @@ kök dizindeki `.cargo/config.toml` üzerinden `rust-lld` kullanılıyor. SL-128
 harici crate kullanmadığından `dlltool`/ağ gerekmez. (Üretim Sable'ın bu makinedeki
 derleme notları kök [README](../README.md) dosyasındadır.)
 
-## İlk sonuçlar (özet)
+## Sonuçlar (özet)
 
-Ayrıntı: [docs/ANALYSIS.md](docs/ANALYSIS.md). Tek sabit örnek üzerinde:
+Ayrıntı: [docs/ANALYSIS.md](docs/ANALYSIS.md) ve [docs/LITERATURE.md](docs/LITERATURE.md).
 
-- Düz metin 1-bit çevirme: ortalama **64.430 / 128** bit değişim (rastgele beklenen 64),
-  min 55, max 80, std 5.060.
-- Anahtar 1-bit çevirme: ortalama **64.512 / 128**, min 49, max 80, std 5.397.
-- Anahtar programı 1-bit çevirme: ortalama **2174.660 / 4352** (beklenen 2176).
-- `F` tek bit giriş değişimi: ortalama **15.219 / 32** (beklenen 16).
-- Tur bazlı ortalama: 1 tur 8.234 → 4 tur 55.906 → 5 tur 64.805; sonra ~64 civarı.
+İlk tek-örnek ölçümü (v0.1, 19 Aralık): düz metin 1-bit çığ **64.430/128**, anahtar
+1-bit çığ **64.512/128**, anahtar programı **2174.660/4352**, F çığ **15.219/32**;
+tur ortalaması 1→8.234, 4→55.906, 5→64.805.
+
+20 Aralık'ta literatür taraması sonrası eklenenler:
+
+- 32 rastgele anahtar/blokla çok örnekli çığ: düz metin **63.893/128**, anahtar
+  **64.065/128**; tur ortalamaları 1→8.412, 4→55.372, 5→63.577, 32→63.893.
+- 128×128 bit etki matrisi (64 blok): ortalama **0.5000**, std 0.0626; rastgele
+  Binom(64, 0.5) beklentisiyle uyumlu.
+- `F`'nin `Δx=0x80000000` farkı için en olası çıktı farkı `0x80c488c0`, p≈0.006–0.009
+  (dokuz anahtarda aynı); F **non-injektif** (çakışma örneği bulundu).
+- CASCADA/SMT ile **2 turda ağırlık 7** diferansiyel iz:
+  `(80000000,0,0,0) → (0,0,80000000,80c488c0)`; ampirik p≈0.00777 (100k örnek),
+  dört rastgele anahtarda da ~0.0073–0.0081. Bu 32 turu tehdit etmez.
+- Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur): bu örneklemde sinyal yok.
+- 3 tur en iyi iz araması ve tüm-girdi optimal 2 tur araması zaman aşımına uğradı;
+  sonuçları sınırlarıyla ANALYSIS.md'de.
 
 **Bu sayılar güvenlik kanıtı değildir.** Rastgele görünen çıktı, iyi çığ etkisi veya
-tersinirlik yeni bir şifreyi güvenli yapmaz. Gerçek kriptanaliz yol haritası
-[docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) dosyasındadır.
+tersinirlik yeni bir şifreyi güvenli yapmaz. Literatür sentezi ve öncelikler:
+[docs/LITERATURE.md](docs/LITERATURE.md), [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md).
 
 ## Kurallar
 

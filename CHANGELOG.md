@@ -3,6 +3,35 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [Araştırma hattı — Unreleased] — 2026-12-20
+
+Üretim Sable sürümü **değişmedi**; yalnızca `lab/` araştırma hattı geliştirildi.
+
+### Eklendi
+
+- [lab/docs/LITERATURE.md](lab/docs/LITERATURE.md): kaynaklı literatür sentezi,
+  saldırı/savunma tablosu ve SL-128 değerlendirmesi.
+- [lab/docs/research/](lab/docs/research/): dört odaklı kaynaklı not (GFN, ARX
+  kriptanalizi, anahtar programı/tasarım, ileri saldırılar).
+- `sl128 survey`: çok örnekli çığ, tur ortalaması ve 128×128 bit etki matrisi.
+- `lab/analysis/`: `f_probe.py`, `verify_trail.py`, `rx_empirical.py`,
+  `cascada_sl128.py`, `cascada_targeted.py`, `cascada_rx_probe.py` ve kurulum notları.
+- Yeni entegrasyon testi: bit etki matrisinin dengeli olduğunu kontrol eder (toplam 13 test).
+
+### Bulgular (araştırma; güvenlik iddiası değil)
+
+- 32 rastgele anahtar/blokta düz metin çığ ortalaması 63.893/128; bit etki matrisi
+  ortalaması 0.5000 (rastgele Binom(64, 0.5) ile uyumlu).
+- F için `Δx=0x80000000 → 0x80c488c0` diferansiyeli p≈0.006–0.009 (9 anahtarda aynı);
+  F non-injektiftir (çakışma örnekleri bulundu).
+- CASCADA ile 2 turda ağırlık 7 karakteristik: `(80000000,0,0,0) → (0,0,80000000,80c488c0)`;
+  ampirik p≈0.00777 ile doğrulandı. 32 tur için saldırı değildir.
+- Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur) bu örneklemde sinyal vermedi.
+- Tüm-girdi optimal 2 tur ve sabit girdili 3 tur aramaları zaman aşımına uğradı;
+  sınırlar [lab/docs/ANALYSIS.md](lab/docs/ANALYSIS.md) §7'de kayıtlıdır.
+- `scripts/build.ps1` testler için TEMP/TMP'yi `target\tmp` altına alır (bu makinede
+  D:\Temp erişim hatasına karşı ortam düzeltmesi).
+
 ## [0.1.0] — 2026-12-19
 
 İlk MVP. **Bağımsız denetim yok; üretimde kullanmayın.**

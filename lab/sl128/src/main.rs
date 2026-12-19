@@ -8,7 +8,7 @@ use std::process::ExitCode;
 
 use sl128::analysis::{
     avalanche_key_full, avalanche_key_schedule, avalanche_plaintext_by_round,
-    avalanche_plaintext_full, mix_f_avalanche,
+    avalanche_plaintext_full, dependency_summary, mix_f_avalanche,
 };
 use sl128::{
     block_from_bytes, block_to_bytes, decrypt_block, encrypt_block, key_from_bytes, BLOCK_BYTES,
@@ -21,6 +21,7 @@ SL-128 v0.1 — Sable Lab araştırma şifresi (ÜRETİM DIŞI, güvenlik iddias
 Kullanım:
   sl128 kat         Sabit anahtar/düz metin/şifreli metin vektörlerini yazdırır
   sl128 avalanche   Tam turlu düz metin ve anahtar çığ istatistiklerini ölçer
+  sl128 survey      Çok örnekli çığ, tur ortalaması ve bit etki matrisi özeti
   sl128 rounds      Tur sayısına göre ortalama çığ (Hamming uzaklığı) tablosu
   sl128 selftest    Deterministik tersinirlik turu çalıştırır
   sl128 help        Bu metni yazdırır
@@ -39,6 +40,10 @@ fn main() -> ExitCode {
         }
         Some("rounds") => {
             print_rounds();
+            ExitCode::SUCCESS
+        }
+        Some("survey") => {
+            print_survey();
             ExitCode::SUCCESS
         }
         Some("selftest") => {
@@ -178,6 +183,91 @@ fn print_kat() {
             to_hex(&block_to_bytes(&ct))
         );
     }
+}
+
+fn sample_pair(index: u64) -> (sl128::Block, sl128::Key) {
+    let mut key_bytes = [0u8; KEY_BYTES];
+    let mut pt_bytes = [0u8; BLOCK_BYTES];
+    fixture_fill(0x51ab_1e00_0000_0000u64.wrapping_add(index), &mut key_bytes);
+    fixture_fill(0x51ab_1e00_8000_0000u64.wrapping_add(index), &mut pt_bytes);
+    (block_from_bytes(&pt_bytes), key_from_bytes(&key_bytes))
+}
+
+fn print_survey() {
+    const PLAIN_SAMPLES: u64 = 32;
+    const KEY_SAMPLES: u64 = 8;
+    const DEP_BLOCKS: u32 = 64;
+
+    let mut plain_means = Vec::with_capacity(PLAIN_SAMPLES as usize);
+    let mut plain_pooled_min = u32::MAX;
+    let mut plain_pooled_max = 0u32;
+    let mut round_sums = vec![0.0f64; ROUNDS];
+    for i in 0..PLAIN_SAMPLES {
+        let (block, key) = sample_pair(i);
+        let stats = avalanche_plaintext_full(&block, &key);
+        plain_means.push(stats.mean);
+        plain_pooled_min = plain_pooled_min.min(stats.min);
+        plain_pooled_max = plain_pooled_max.max(stats.max);
+        let table = avalanche_plaintext_by_round(&block, &key);
+        for (sum, value) in round_sums.iter_mut().zip(table.iter()) {
+            *sum += value;
+        }
+    }
+    let plain_avg = plain_means.iter().sum::<f64>() / plain_means.len() as f64;
+    let plain_min = plain_means.iter().copied().fold(f64::INFINITY, f64::min);
+    let plain_max = plain_means
+        .iter()
+        .copied()
+        .fold(f64::NEG_INFINITY, f64::max);
+    let plain_sd = (plain_means
+        .iter()
+        .map(|m| (m - plain_avg).powi(2))
+        .sum::<f64>()
+        / plain_means.len() as f64)
+        .sqrt();
+
+    let mut key_means = Vec::with_capacity(KEY_SAMPLES as usize);
+    let mut key_min = u32::MAX;
+    let mut key_max = 0u32;
+    for i in 0..KEY_SAMPLES {
+        let (block, key) = sample_pair(10_000 + i);
+        let stats = avalanche_key_full(&block, &key);
+        key_means.push(stats.mean);
+        key_min = key_min.min(stats.min);
+        key_max = key_max.max(stats.max);
+    }
+    let key_avg = key_means.iter().sum::<f64>() / key_means.len() as f64;
+    let key_mean_min = key_means.iter().copied().fold(f64::INFINITY, f64::min);
+    let key_mean_max = key_means.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+
+    println!("SL-128 v0.1 — çok örnekli istatistiksel survey (deterministik, araştırma amaçlı)");
+    println!(
+        "düz metin çığ, {PLAIN_SAMPLES} rastgele anahtar/blok: örnek ortalamaları ort={:.3} min={:.3} max={:.3} std={:.3}; tüm bitlerin min/max={}/{}",
+        plain_avg, plain_min, plain_max, plain_sd, plain_pooled_min, plain_pooled_max
+    );
+    println!(
+        "anahtar çığ, {KEY_SAMPLES} rastgele anahtar/blok: örnek ortalamaları ort={:.3} min={:.3} max={:.3}; tüm bitlerin min/max={}/{}",
+        key_avg, key_mean_min, key_mean_max, key_min, key_max
+    );
+    println!("tur ortalaması ({PLAIN_SAMPLES} örnek):");
+    print!("  ");
+    for (i, sum) in round_sums.iter().enumerate() {
+        print!("{}={:.3} ", i + 1, sum / PLAIN_SAMPLES as f64);
+        if (i + 1) % 8 == 0 {
+            println!();
+            if i + 1 < ROUNDS {
+                print!("  ");
+            }
+        }
+    }
+
+    let (block, key) = sample_pair(20_000);
+    let dep = dependency_summary(&block, &key, DEP_BLOCKS, 0x5abe_1e00_1234_5678);
+    println!(
+        "bit etki matrisi (1 sabit anahtar, {DEP_BLOCKS} rastgele blok, {} hücre): ort={:.4} min={:.4} max={:.4} std={:.4}; <0.40: {} hücre, >0.60: {} hücre",
+        dep.cells, dep.mean, dep.min, dep.max, dep.std_dev, dep.below_40pct, dep.above_60pct
+    );
+    println!("Not: Rastgele görünüm / iyi çığ güvenlik kanıtı değildir.");
 }
 
 fn sample_block_and_key() -> (sl128::Block, sl128::Key) {

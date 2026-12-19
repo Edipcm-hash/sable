@@ -130,6 +130,139 @@ pub fn avalanche_key_schedule(key: &Key) -> AvalancheStats {
     stats(&values)
 }
 
+/// Bit düzeyi girdi-çıktı etki matrisi özeti (tek sabit anahtar, çok sayıda rastgele blok).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DependencySummary {
+    /// Matrisin ölçüldüğü rastgele blok sayısı (her hücre için örnek sayısı).
+    pub num_blocks: u32,
+    /// Toplam hücre (128 giriş biti × 128 çıkış biti).
+    pub cells: usize,
+    /// Gözlenen en düşük etki olasılığı.
+    pub min: f64,
+    /// Gözlenen en yüksek etki olasılığı.
+    pub max: f64,
+    /// Tüm hücrelerin ortalaması (rastgele permütasyon için beklenen 0.5).
+    pub mean: f64,
+    /// Hücreler arası standart sapma.
+    pub std_dev: f64,
+    /// Etki olasılığı 0.40'ın altında kalan hücre sayısı.
+    pub below_40pct: u32,
+    /// Etki olasılığı 0.60'ın üstünde kalan hücre sayısı.
+    pub above_60pct: u32,
+}
+
+struct SplitMix64 {
+    state: u64,
+}
+
+impl SplitMix64 {
+    fn new(seed: u64) -> Self {
+        Self { state: seed }
+    }
+
+    fn next_u64(&mut self) -> u64 {
+        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    fn fill(&mut self, out: &mut [u8]) {
+        for chunk in out.chunks_mut(8) {
+            let value = self.next_u64().to_le_bytes();
+            chunk.copy_from_slice(&value[..chunk.len()]);
+        }
+    }
+}
+
+/// 128×128 bit etki matrisini `num_blocks` rastgele blok üzerinden ölçer.
+///
+/// Her hücre (i,j), i. düz metin biti çevrildiğinde j. çıktı bitinin kaç blokta
+/// değiştiğinin oranıdır. Rastgele bir permütasyon için beklenen değer 0.5'tir.
+/// Bu ölçüm yapısal saldırı kanıtı değildir; düşük/yüksek etkileşimli hücreleri
+/// görünür kılmak için bir tarama aracıdır.
+pub fn dependency_summary(
+    block: &Block,
+    key: &Key,
+    num_blocks: u32,
+    seed: u64,
+) -> DependencySummary {
+    assert!(num_blocks > 0, "en az bir blok gerekli");
+    let schedule = expand_key(key);
+    let mut counts = vec![0u32; 128 * 128];
+    let mut rng = SplitMix64::new(seed);
+    let mut raw = [0u8; 16];
+    let mut first_input = Some(*block);
+
+    for _ in 0..num_blocks {
+        let input = if let Some(first) = first_input.take() {
+            first
+        } else {
+            rng.fill(&mut raw);
+            crate::block_from_bytes(&raw)
+        };
+        let base = encrypt_block_with_schedule(input, &schedule);
+        for in_bit in 0..128 {
+            let mut flipped = input;
+            flipped[in_bit / 32] ^= 1u32 << (in_bit % 32);
+            let out = encrypt_block_with_schedule(flipped, &schedule);
+            let diff = [
+                out[0] ^ base[0],
+                out[1] ^ base[1],
+                out[2] ^ base[2],
+                out[3] ^ base[3],
+            ];
+            for out_bit in 0..128 {
+                if (diff[out_bit / 32] >> (out_bit % 32)) & 1 == 1 {
+                    counts[in_bit * 128 + out_bit] += 1;
+                }
+            }
+        }
+    }
+
+    let total = (num_blocks as f64) * 128.0 * 128.0;
+    let sum: f64 = counts.iter().map(|&c| c as f64).sum();
+    let mean = sum / total;
+    let variance = counts
+        .iter()
+        .map(|&c| {
+            let d = c as f64 / num_blocks as f64 - mean;
+            d * d
+        })
+        .sum::<f64>()
+        / counts.len() as f64;
+    let mut min = f64::INFINITY;
+    let mut max = f64::NEG_INFINITY;
+    let mut below = 0u32;
+    let mut above = 0u32;
+    for &c in &counts {
+        let p = c as f64 / num_blocks as f64;
+        if p < min {
+            min = p;
+        }
+        if p > max {
+            max = p;
+        }
+        if p < 0.40 {
+            below += 1;
+        }
+        if p > 0.60 {
+            above += 1;
+        }
+    }
+    DependencySummary {
+        num_blocks,
+        cells: counts.len(),
+        min,
+        max,
+        mean,
+        std_dev: variance.sqrt(),
+        below_40pct: below,
+        above_60pct: above,
+    }
+}
+
 /// `F` fonksiyonunun tek bir giriş biti çevrildiğinde 32 bitlik çıktısındaki
 /// ortalama değişim (örnek: sabit anahtar kelimeleriyle, 32 giriş biti).
 pub fn mix_f_avalanche(x: u32, k0: u32, k1: u32) -> AvalancheStats {

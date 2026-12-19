@@ -4,11 +4,13 @@
 > Bu belge yeni bir deneysel blok şifreyi tanımlar. Bağımsız kriptanaliz yoktur,
 > güvenlik iddiası yoktur. Ayrıntılar için [../README.md](../README.md).
 
-- **Sürüm:** v0.1 (taslak, 2026-12-19)
-- **Durum:** İlk referans uygulama, KAT ve çığ ölçümleri tamamlandı; yapısal
-  kriptanaliz başlamadı.
-- **İlgili:** [ANALYSIS.md](ANALYSIS.md), [RESEARCH_PLAN.md](RESEARCH_PLAN.md),
-  [vectors/sl128_v0.1.txt](../vectors/sl128_v0.1.txt)
+- **Sürüm:** v0.1 (tasarım değişmedi; aşağıdaki notlar 20 Aralık 2026'daki analiz
+  turunu yansıtır)
+- **Durum:** Referans uygulama, KAT, çok örnekli çığ, F diferansiyel taraması, ampirik
+  RX taraması ve CASCADA ile 2-tur diferansiyel izi tamamlandı. Kriptanaliz başlangıç
+  aşamasında; güvenlik iddiası yok.
+- **İlgili:** [ANALYSIS.md](ANALYSIS.md), [LITERATURE.md](LITERATURE.md),
+  [RESEARCH_PLAN.md](RESEARCH_PLAN.md), [vectors/sl128_v0.1.txt](../vectors/sl128_v0.1.txt)
 
 ## 1. Tasarım hedefleri
 
@@ -191,23 +193,32 @@ etkisi" ve "tam difüzyon" ayırt edici saldırıları dışlamaz.
 
 Aşağıdakiler **henüz incelenmemiştir**; tasarım taslağının risk listesidir:
 
-1. **Yapısal saldırılar yok:** diferansiyel, doğrusal, boomerang, integral, sıfır-korelasyon,
-   cebirsel derece, rotational-XOR, dönmeli (rotational) kriptanaliz yapılmadı.
+1. **Yapısal saldırıların çoğu yapılmadı:** diferansiyel tarafında yalnızca 2 turlu
+   bir iz bulundu (ağırlık 7) ve doğrulandı; 3+ tur, doğrusal, boomerang, integral,
+   sıfır-korelasyon, cebirsel derece ve zero-correlation analizleri yok. Ampirik RX
+   taraması yalnızca sabit anahtar + α=0 içindi; anahtar programıyla RX iz araması
+   yapılmadı. Ayrıntı: [ANALYSIS.md](ANALYSIS.md), [LITERATURE.md](LITERATURE.md).
 2. **Anahtar programı:** kendi ARX karıştırıcımıza dayanıyor; ilgili-anahtar (related-key)
    davranışı, zayıf anahtar sınıfları, kaydırmalı saldırı, anahtar eşdeğerliği
    incelenmedi. Anahtar programının çığ istatistiği iyi görünse de bu yeterli değildir.
-3. **Tur sayısı:** 32 keyfi bir başlangıçtır. İndirgenmiş tur saldırılarının hangi turda
-   başarılı olduğu bilinmiyor.
-4. **ARX diferansiyelleri:** mod 2³² toplama ve sabit yuvarlamaların diferansiyel/doğrusal
-   olasılık dağılımları analiz edilmedi. XOR diferansiyelleri ve doğrusal yaklaşımlar
-   için otomatik iz arama başlamadı.
+3. **Tur sayısı:** 32 keyfi bir başlangıçtır. Literatürde dört dallı Tip-2 GFN için
+   jenerik saldırılar 11 tur ayırt etme / 16 tur anahtar kurtarma düzeyindedir
+   (idealize F varsayımıyla); 32 tur bunların dışındadır ama bu bir güvenlik kanıtı
+   değildir. En iyi ulaşılan tur `r*` ölçülmelidir.
+4. **ARX diferansiyelleri:** F'nin tek-bit fark taraması yapıldı; `Δx=0x80000000`
+   için p≈0.006–0.009 ile `0x80c488c0` çıktı farkı bulundu. Doğrusal olasılık
+   dağılımları ve 3+ tur diferansiyel izler henüz çıkarılmadı. CASCADA modeli vardır;
+   tüm-girdi optimal arama ve 3 tur aramaları zaman aşımına uğradı.
 5. **Cebirsel yapı:** F'nin cebirsel normalliği/derecesi; turlarla derece büyümesi.
-6. **Dönme simetrileri:** sabitler ve toplama taşımaları dönme simetrisini kısmen
-   kırabilir; sistematik incelenmedi.
+6. **Dönme simetrileri:** aynı anahtarla döndürülmüş girdi için global simetri
+   gözlenmedi. Girdi ve iki alt anahtar birlikte döndürülürse r=±1 için ~2^-9
+   eşleşme var (F düzeyi); anahtar programı dönme-simetrik olmadığından tam şifre
+   RX ayırt edicisi değildir, araştırılmalıdır.
 7. **Uygulama yan kanalları:** sabit zamanlılık ölçülmedi; Rust ve Python girdiye bağlı
    dallanma kullanmıyor gibi görünse de derleyici/CPU davranışı doğrulanmadı.
 8. **İleri sürülen 256-bit anahtar güvenliği:** 2²⁵⁶ kaba kuvvetin yeterli olduğu
-   varsayımı dışında hiçbir gerekçe yok; yapısal zayıflık olabilir.
+   varsayımı dışında hiçbir gerekçe yok; yapısal zayıflık olabilir. F non-injektiftir
+   (çakışma örnekleri bulundu); bijectif S-box tabanlı argümanlar doğrudan taşınamaz.
 
 ## 7. Parametreler ve performans (ilk sürüm)
 

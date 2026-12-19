@@ -99,3 +99,32 @@ Her görev için çıktı: kod/araç + kısa analiz notu; sonuç olumlu da olsa 
 - Üretim Sable standart primitifler (X25519, ML-KEM-768, HKDF-SHA-256, AES-256-GCM,
   Argon2id) ile devam eder; buradaki hiçbir primitif üretim formatına girmez.
 - Gerçek sırlar, para, kimlik verisi bu şifreyle korunmaz.
+
+## 5. Durum güncellemesi — 20 Aralık 2026 (literatür turu)
+
+Literatür sentezi ve kaynaklı saldırı/savunma tablosu: [LITERATURE.md](LITERATURE.md);
+ayrıntılı notlar [research/](research/). Tamamlananlar:
+
+- [x] **A1 (kısmen):** Çok örnekli çığ: 32 anahtar/blok düz metin, 8 anahtar/blok
+  anahtar; 32 örnekte tur ortalaması tablosu. `sl128 survey`.
+- [x] **A2 (kısmen):** 128×128 bit etki matrisi (1 sabit anahtar, 64 blok): ortalama
+  0.5000, std 0.0626, rastgele Binom(64, 0.5) ile uyumlu; aşırı hücre yok.
+- [x] **A3 (kısmen):** F non-injektiftir (çakışma örnekleri); aynı anahtarla dönmüş
+  girdi için F'de global dönme simetrisi yok. Zayıf anahtar taraması yapılmadı.
+- [x] **A4 (kısmen):** F'nin tek-bit XOR diferansiyel taraması: `Δx=0x80000000` için
+  `0x80c488c0` p≈0.006–0.009 (anahtardan büyük ölçüde bağımsız). Tam 32-bit DDT/LAT
+  çıkarılmadı.
+- [x] **B1 (kısmen):** CASCADA sabit anahtar modeli; sabit girdi farkı
+  `(80000000,0,0,0)` için 2 turda ağırlık 7 izi bulundu ve ampirik p≈0.00777 ile
+  doğrulandı. x1 MSB farkı için en iyi 2 tur ağırlığı ~27.23. 3+ tur ve tüm-girdi
+  optimal araması tamamlanmadı.
+- [x] **C2 (kısmen):** Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur, 9 dönme, 20k
+  örnek) sinyal vermedi. Girdi+anahtarlar birlikte döndürülünce F düzeyinde r=±1'de
+  ~2^-9 eşleşme var; tam şifre RX izi değil.
+- [x] Literatür taraması (4 odaklı not) ve kaynaklı sentez.
+
+Sonraki öncelikler (LITERATURE.md §5): 3–8 tur diferansiyel izler; doğrusal/zero-
+correlation; anahtar programıyla RX ve ilgili-anahtar izleri; integral/division property;
+Özdemir–Rijmen tarzı jenerik çok boyutlu doğrusal çerçevenin gerçek F ile sınanması;
+F'nin LAT/cebirsel derece analizi. Tasarım v0.1 değişmedi; elde edilen kırılma yok,
+yalnızca düşük turlu izler ve istatistikler var.
