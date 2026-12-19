@@ -1,0 +1,101 @@
+# Sable Lab — Araştırma Planı
+
+> Bu hat **üretim dışıdır**. Amaç yeni bir şifre tasarlamak, onu kırmayı denemek ve
+> kriptanaliz öğrenmek. Herhangi bir sonuç yalnızca eğitim/araştırma amaçlıdır.
+> Üretim Sable standart primitifleri kullanmaya devam eder.
+
+## 0. Yöntem ilkeleri
+
+- Önce tasarım + referans uygulama + test vektörleri; sonra kriptanaliz.
+- Her iddia en az iki bağımsız uygulamayla doğrulanır (Rust + Python referansı).
+- "Çığ etkisi iyi", "rastgele görünüyor", "SP 800-22 geçti" gibi ifadeler güvenlik
+  argümanı sayılmaz; yalnızca tasarım hatası arama aracıdır.
+- Başarılı saldırılar (indirgenmiş tur ayırt edicileri, zayıf anahtar sınıfları) da
+  başarısızlıklar kadar açık yayımlanır. Tasarım değişikliği yeni sürüm numarası alır.
+- Üretim Sable ile kod veya kripto malzeme paylaşılmaz.
+- Bağımsız kriptograflar incelemeden hiçbir güvenlik iddiası yapılmaz.
+
+## 1. Durum — v0.1 (tamamlananlar)
+
+- [x] SL-128 v0.1 tasarım belgesi: 128-bit blok, 256-bit anahtar, 32 tur, 4-dallı
+  Tip-2 GFN, iki şeritli ARX F, 8 kelimeli anahtar programı, ön/son beyazlatma.
+- [x] Bağımlılıksız Rust referansı; şifreleme/çözme; birim testleri.
+- [x] Bağımsız Python referansı; 9 KAT vektöründe birebir karşılaştırma.
+- [x] Tersinirlik: 500 rastgele örnek + indirgenmiş turlar 0..=32.
+- [x] Sabit örnek için çığ: düz metin 64.430/128, anahtar 64.512/128, anahtar
+  programı 2174.660/4352, F 15.219/32; tur bazlı tablo.
+- [x] Bu sonuçların sınırını ve kanıtlamadıklarını belgeleyen analiz notu.
+
+## 2. Sıradaki araştırma soruları
+
+### A. İstatistik ve yapısal tarama (kolay → orta)
+
+- [ ] **A1. Çok örnekli çığ:** 100+ rastgele anahtar/blokla tam tur ve tur bazlı
+  ortalamalar; ortalama ve güven aralığı raporlama. Tek örnek yanılgısını elemek.
+- [ ] **A2. Girdi-çıktı bağımlılık matrisi:** her giriş bitinin her çıkış bitini etkileme
+  sıklığı; tur bazında 128×128 matrisler ve düşük etkileşimli hücrelerin taranması.
+- [ ] **A3. Zayıf anahtar / sabit nokta taraması:** kabul edilebilir örneklemle
+  şifreleme sabit noktaları, kısa döngüler, simetrik anahtarlar (ör. tümü sıfır/bir),
+  dönmeli anahtar ilişkileri.
+- [ ] **A4. `F` fonksiyonu analizi:** mod 2³² toplamanın XOR diferansiyel olasılıkları
+  (taşıma tablosu), tek tur F'nin doğrusal yaklaşım korelasyonları; 32-bit için tam
+  arama pahalıysa 8/16-bit indirgenmiş sürümle başla.
+- [ ] **A5. Cebirsel derece:** F'nin ve turların ANF derecesi (ör. 16-bit küçültmeler
+  veya SAT tabanlı değerlendirme); 32-bit için tahmin ve sınırlar.
+
+### B. Diferansiyel ve doğrusal kriptanaliz (orta → zor)
+
+- [ ] **B1. İndirgenmiş tur ayırt edicileri:** 1–8 tur için yüksek olasılıklı giriş/çıkış
+  XOR farkları; rastgele arama + yapısal iz (trail) çıkarımı.
+- [ ] **B2. İyi iz arama:** ARX için MILP/SAT veya özelleştirilmiş arama ile en iyi
+  diferansiyel/doğrusal izlerin olasılık üst sınırları.
+- [ ] **B3. Doğrusal kriptanaliz:** maskeler, korelasyonlar; en iyi doğrusal yaklaşım ve
+  veri karmaşıklığı tahmini.
+- [ ] **B4. Yapısal karşılaştırma:** bulunan izleri 32 tura genişletmek için gereken
+  tur sayısı; tasarımın tur marjını buna göre yeniden değerlendirmek.
+
+### C. İleri / özel saldırılar (zor)
+
+- [ ] **C1. Boomerang / yamuk (rectangle) ve integral (kare) saldırıları.**
+- [ ] **C2. Rotational-XOR / dönmeli kriptanaliz:** sabitlerin ve toplama taşımalarının
+  simetriyi kırıp kırmadığı; sabit seçiminin bu saldırılara etkisi.
+- [ ] **C3. İlgili-anahtar saldırıları:** anahtar programındaki fark yayılımı; tek tur
+  anahtar farkıyla ayırt edici arama; zayıf anahtar sınıfları.
+- [ ] **C4. Kaydırmalı (slide) ve sabit-noktalı (fixed-point) saldırılar.**
+- [ ] **C5. Zamanlama/yan kanal ilk ölçümü:** ARX işlemlerinin girdiye bağlı dallanma
+  içermediğini ölçmek; derleyici üretimi ve `dudect` benzeri test (iddia değil, ölçüm).
+
+### D. Tasarım iyileştirmeleri (bulgulara bağlı)
+
+- [ ] Tur sayısını kanıta yaklaştırmak (indirgenmiş tur saldırılarına göre marj).
+- [ ] Anahtar programını basitleştirmek veya güçlendirmek; ilgili-anahtar analizi.
+- [ ] Sabit seçimi (yuvarlama miktarları, tur sabitleri) ve dönmeli saldırılara etkisi.
+- [ ] Her değişiklik: yeni v0.x sürümü, yeni KAT dosyası, ANALYSIS güncellemesi.
+
+### E. Yayın ve bağımsız inceleme (çok sonra)
+
+- [ ] Tasarım + analiz raporu; açık kaynak ve tekrarlanabilir araçlar.
+- [ ] Bağımsız kriptograflardan görüş / eğitim amaçlı yayın (IACR ePrint ön baskıdır;
+  asıl hakemlik dergi/konferans sürecidir).
+- [ ] Olumsuz sonuç varsa geri çekme veya yeni tasarım.
+
+## 3. Öncelikli ilk görev listesi
+
+1. A1 — çığ örneklem sayısını artır (100 anahtar × 128 bit çevirme; istatistik raporu).
+2. A2 — tur bazlı 128×128 bağımlılık matrisi (giriş biti etkisi) ve düşük hücre taraması.
+3. A4 — 8/16-bit indirgenmiş F üzerinde diferansiyel/doğrusal tablo analizi.
+4. B1 — 2–6 tur için rastgele diferansiyel ayırt edici araması.
+5. C3 — anahtar programında tek bit farkının turlarla yayılımı; basit ilgili-anahtar
+   ayırt edicisi denemesi.
+
+Her görev için çıktı: kod/araç + kısa analiz notu; sonuç olumlu da olsa olumsuz da olsa
+`ANALYSIS.md` ve gerekirse yeni sürüm belgesi güncellenir.
+
+## 4. Kırmızı çizgiler
+
+- SL-128 hiçbir zaman "güvenli" diye etiketlenmez; en iyi ifade "şu ana kadar yapılan
+  saldırılar başarısız oldu, bilinen saldırı yok" olur ve denetim görmeden bu bile
+  iddia edilmez.
+- Üretim Sable standart primitifler (X25519, ML-KEM-768, HKDF-SHA-256, AES-256-GCM,
+  Argon2id) ile devam eder; buradaki hiçbir primitif üretim formatına girmez.
+- Gerçek sırlar, para, kimlik verisi bu şifreyle korunmaz.

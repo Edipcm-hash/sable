@@ -178,6 +178,14 @@ tests/cli.rs                 gerçek ikiliyle CLI testleri
 docs/                        tasarım, biçim, tehdit modeli, ADR'ler, yol haritası
 ```
 
+## Araştırma hattı (üretim dışı)
+
+[`lab/`](lab/README.md) altında **Sable Lab** adlı ayrı bir araştırma/öğrenme hattı
+bulunur. Burada yeni tasarlanmış deneysel primitifler (ilk çalışma: SL-128 v0.1, 128-bit
+blok / 256-bit anahtar, ARX + Tip-2 GFN) incelenir. Bu hat **üretim dışıdır**, hiçbir
+güvenlik iddiası taşımaz ve üretimdeki Sable bu koddan bağımsızdır; gerçek verilerin
+korunmasında kullanılmaz. Ayrıntılar: [lab/README.md](lab/README.md).
+
 ## Lisans
 
 Bu sürüm için lisans henüz belirlenmedi (`Cargo.toml` içinde `publish = false`).
