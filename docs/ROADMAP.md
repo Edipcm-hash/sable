@@ -1,15 +1,12 @@
 # Sable Yol Haritası
 
-> Bu, "kendi şifreleme yazılımımız" hedefinin düzeltilmiş ürün yol haritasıdır.
-> İlk önerilen "yeni blok şifre/S-box tasarla, 2 kat round kullan" planı üretim yolu
-> değildir; öğrenme hattı olarak en sonda durur. Dayanak: FIPS 203 (ML-KEM), FIPS 204
-> (ML-DSA), FIPS 205 (SLH-DSA), NIST IR 8547 (kuantum sonrası geçiş takvimi).
+> Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
+> Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 
 ## Durum özeti
 
 | Aşama | Durum |
 |---|---|
-| Ad ve kapsam kararı | ✅ **Sable** adı, [ADR-0001](adr/0001-urun-adi.md), [ADR-0002](adr/0002-mvp-kapsam.md) |
 | v0.1.0 MVP | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
 | **v0.2.0-alpha.1** | 🚧 **Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, 24 test, SL-128 v0.2** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
@@ -19,7 +16,6 @@
 
 ## Tamamlananlar (v0.1.0)
 
-- [x] Ürün adı: **Sable** (İngilizce, kısa, 5 harf)
 - [x] Kapsam: alıcı açık anahtarına dosya şifreleme; MVP sınırları belgeli
 - [x] Hibrit KEM: X25519 + ML-KEM-768 (FIPS 203), HKDF-SHA-256 ile birleştirme
 - [x] AEAD: AES-256-GCM, 64 KiB parçalı akış, başlık + sayaç + son bayrağı AAD'de
@@ -29,7 +25,7 @@
 - [x] Geçici dosya ile çıktı (normal yolda yeniden adlandırma; `--force` yolunda önce silme); hatalı çözümde çıktı yayımlamama; üzerine yazma koruması
 - [x] Gizli malzeme için `zeroize`, `#![forbid(unsafe_code)]`
 - [x] 18 test: birim, entegrasyon (tur, sınır, bozulma, yanlış anahtar), CLI süreç testleri
-- [x] Tehdit modeli, mimari, tel biçimi, ADR'ler, güvenlik politikası
+- [x] Tehdit modeli, mimari, tel biçimi, güvenlik politikası
 
 ## Tamamlananlar (v0.2.0-alpha.1)
 
@@ -92,7 +88,7 @@ tutarlı.
       yükseltme yolu, eski sürümlerin kullanımdan kaldırılma politikası.
 - [ ] Anahtar yaşam döngüsü: rotasyon, iptal, yedekleme, kurtarma, çok cihaz, erişim
       kontrolü, kurumsal entegrasyon (gerekliyse HSM/KMS).
-- [ ] Gönderen imzası, (gerekliyse) kimlik doğrulamalı anahtar dağıtımı ve trust anchor.
+- [ ] Gönderen imzası için güven modeli, anahtar dağıtımı ve trust anchor.
 - [ ] Üretim çalıştırma kitabı: sürüm takvimi, geri alma, olay müdahalesi, sorumlu açıklama.
 - [ ] 2030/2035 NIST IR 8547 geçişiyle hizalama: klasik algoritmalardan çıkış planı.
 
@@ -104,23 +100,18 @@ tutarlı.
 - KVKK/GDPR, ihracat kontrolü ve anahtar yedeklerinin hukuki durumu için uzman hukuki
   danışmanlık alınmalıdır (bu belge hukuki tavsiye değildir).
 
-## Öğrenme / araştırma hattı (ürünle karışmaz)
+## Araştırma hattı (ürünle karışmaz)
 
-İlk paylaşılan plandaki AES/SHA/ChaCha'yı sıfırdan yazma, diferansiyel/doğrusal/cebirsel
-kriptanaliz, S-box ve difüzyon tasarımı, SP 800-22 testleri gibi adımlar ayrı bir
-"kriptografi öğrenme" deposunda sürdürülebilir. Bu hattın kuralları:
+Sable Lab (`lab/`) ayrı bir araştırma hattıdır; üretim ürününün parçası değildir.
+Bu hattın kuralları:
 
 - "Eğitim/araştırma amaçlıdır; güvenli olduğu iddia edilmez" etiketi;
 - gerçek sırlar bu tasarımlarla şifrelenmez;
 - üretim Sable kodu bu hattan primitif almaz;
-- yayın öncesi bağımsız inceleme olmadan güvenlik iddiası yoktur; IACR ePrint hakemli
-  değil ön baskı arşividir, asıl hakemlik dergi/konferans süreçlerindedir.
+- bağımsız inceleme olmadan güvenlik iddiası yoktur.
 
-## Bilinçli olarak yapılmayacaklar
+## Ürün sınırları
 
-- Yeni blok şifre/hash/S-box'ı üretim ürününe almak; "2 kat round" veya istatistiksel
-  testleri güvenlik argümanı saymak.
+- Yeni blok şifre, hash veya S-box'ı üretim ürününe almak.
 - Testleri geçmeyi bağımsız denetim veya resmi doğrulama yerine koymak.
-- PQC'yi "sadece anahtar boyutunu 256'ya çıkarmak" sanmak; asıl kırılganlık asimetrik
-  kriptodur, simetrik tarafta AES-256/SHA-384 zaten uygun seçimlerdir.
 - Bağımsız incelemeden önce "üretimde güvenli" demek.

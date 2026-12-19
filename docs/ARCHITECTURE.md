@@ -11,11 +11,9 @@ o alıcının gizli anahtarıyla çözülebilir kılmaktır. "Kuantum sonrası" 
 kriptonun kırılacağı varsayımı altında da gizliliği korumaktır (harvest-now-decrypt-later
 dahil).
 
-Temel karar: **kendi primitifimizi tasarlamıyoruz.** Blok şifre, hash, KEM veya imza icat
-etmek yerine standart primitiflerin olgun uygulamalarını birleştiriyor, kendi biçimimizi,
-protokolümüzü ve anahtar yönetimimizi yazıyoruz. Kullanıcının ilk önerdiği "S-box/round
-tasarımı, 2 kat round, SP 800-22 testleri" gibi adımlar üretim yolu değildir; öğrenme
-amaçlı ayrı bir araştırma hattına aittir (bkz. [ROADMAP.md](ROADMAP.md)).
+Sable standart kriptografik primitiflerin olgun uygulamalarını birleştirir; kendi tel
+biçimini, protokolünü ve anahtar yönetimini tanımlar. Deneysel araştırma hattı üretim
+ürününden ayrıdır (bkz. [ROADMAP.md](ROADMAP.md)).
 
 Neden hibrit?
 
@@ -27,9 +25,8 @@ Neden hibrit?
   sürece gizlilik korunmayı hedefler; yeni kuantum sonrası şemalara geçişte klasik
   güvenlikten de ödün verilmez. (Hibrit birleştirme kurgusu bağımsız incelenmemiştir.)
 
-Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. Grover, kaba kuvvet saldırısını
-karekök hızlandırır; AES-256 bu bağlamda ~128 bit güvenlik hedefiyle seçilmiştir. Yeni
-bir blok şifre tasarlamak kuantum sonrası dayanıklılık sağlamaz.
+Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkisi altında
+~128 bit güvenlik hedefiyle seçilmiştir.
 
 ## 2. Modüller
 

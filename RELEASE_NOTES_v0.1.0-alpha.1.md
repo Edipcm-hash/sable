@@ -215,7 +215,7 @@ gibi kapıların tamamlanması gerekir.
 Bu depo: `sable` ve `lab/sl128` Rust crate'leri; Python referansı ve analiz
 betikleri; belgeler ve testler. Literatür atıfları için
 [lab/docs/LITERATURE.md](lab/docs/LITERATURE.md) ve `lab/docs/research/` altındaki
-notlara bakın. Üretim Sable için tasarım kararları `docs/adr/` altındadır.
+notlara bakın. Ayrıntılı üretim belgeleri README ve `docs/` altındadır.
 
 Bağımsız güvenlik denetimi, akademik hakemlik veya herhangi bir sertifikasyon
 yoktur. Bu yazılım "olduğu gibi" sunulur; hiçbir açık ya da zımni garanti

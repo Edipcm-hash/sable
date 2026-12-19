@@ -48,6 +48,9 @@ düzeltmesini getirir.
   `README.md`, `SECURITY.md`, `lab/docs/DESIGN.md` ve `lab/README.md` güncellendi.
 - Yeni: `lab/docs/ANALYSIS_v0.2.md`, `RELEASE_NOTES_v0.2.0-alpha.1.md`,
   `src/signing.rs`, `tests/signing.rs`, `lab/vectors/sl128_v0.2.txt`.
+- README sadeleştirildi ve iki dilli yapıldı: `README.md` (İngilizce) ve
+  `README.tr.md` (Türkçe). Adlandırma, eski plan ve süreç ayrıntılarını taşıyan
+  meta belgeler kaldırıldı.
 
 ## [0.1.0-alpha.1] — 2026-12-20
 
@@ -110,7 +113,7 @@ araştırma hattını (SL-128 v0.1) birlikte içerir.
 
 ### Eklendi
 
-- Ürün adı **Sable** (ADR-0001) ve v0.1.0 MVP kapsamı (ADR-0002).
+- Ürün adı **Sable** ve v0.1.0 MVP kapsamı belirlendi.
 - Hibrit anahtar kapsülleme: X25519 + ML-KEM-768 (FIPS 203), HKDF-SHA-256 birleştirici.
 - AES-256-GCM ile 64 KiB parçalı akış şifreleme; başlık, parça sayacı ve son-parça
   bayrağı AAD'de; sıralama/tekrar/kesme/ekleme reddi.

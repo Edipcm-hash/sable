@@ -1,0 +1,132 @@
+# Sable
+
+[English](README.md) | **[Türkçe](README.tr.md)**
+
+Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında bir dosya
+şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
+konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
+
+> **Durum: v0.2.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
+> [Tehdit modeli](docs/THREAT_MODEL.md).
+
+## Özellikler
+
+- **Hibrit anahtar kapsülleme:** X25519 + ML-KEM-768 (FIPS 203); HKDF-SHA-256 ile birleştirme.
+- **Kimlik doğrulamalı şifreleme:** 64 KiB parçalı AES-256-GCM; başlık, parça sayacı ve
+  son bayrağı AAD'de.
+- **İsteğe bağlı gönderen imzası (v2):** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204);
+  iki imza da doğrulanır. İmza; başlık, alıcı girdileri ve tüm şifreli parçaları kapsar.
+- **Birden fazla alıcı:** her alıcı için taze hibrit kapsülleme.
+- **Parola korumalı kimlik:** Argon2id + AES-256-GCM; şifreleme açık anahtarı
+  (`.sdrpub`) ve imza açık anahtarı (`.sigpub`) ayrı dosyalardır.
+- **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
+  mevcut çıktı `--force` verilmeden değiştirilmez.
+- **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]`.
+
+## Derleme
+
+Rust 1.87 veya üzeri gerekir. Bağımlılıklar `Cargo.lock` ile sabitlenmiştir.
+
+```powershell
+cargo build --release
+target\release\sable.exe --version
+```
+
+Windows GNU araç zincirinde `scripts/build.ps1` yerel `dlltool` ve derleme yollarını
+ayarlar: `.\scripts\build.ps1 build --release --offline`.
+
+## Hızlı başlangıç
+
+```powershell
+# 1. Kimlik oluştur: alice.sdrk, alice.sdrpub ve alice.sigpub yazılır.
+target\release\sable.exe keygen --out alice.sdrk
+
+# 2. Açık anahtar parmak izlerini göster; güvenilir kanaldan karşılaştırın.
+target\release\sable.exe identity alice.sdrpub
+target\release\sable.exe identity alice.sigpub
+
+# 3. Alıcı için imzasız v1 konteyner üret.
+target\release\sable.exe encrypt belge.txt --to bob.sdrpub
+
+# 4. İmzalı v2 konteyner üret. Sable alice.sdrk parolasını ister.
+target\release\sable.exe encrypt belge.txt --to bob.sdrpub --sign alice.sdrk -o belge.imzali.sdr
+
+# 5. Çöz ve belirli bir gönderen açık anahtarını zorunlu kıl.
+target\release\sable.exe decrypt belge.imzali.sdr --key bob.sdrk --from alice.sigpub
+
+# 6. Başlığı incele. İmzayı doğrulamaz ve içeriği çözmez.
+target\release\sable.exe inspect belge.imzali.sdr
+```
+
+Otomasyon için `--passphrase-file <DOSYA>` parolayı dosyadan okur (sondaki satır sonları
+atılır). Şifreleme tarafında yalnızca `--sign` ile kullanılabilir. Parolayı komut satırı
+argümanı olarak vermekten kaçının.
+
+## Uyumluluk ve biçimler
+
+- v2, hem v1 (imzasız) hem v2 (imzalı) konteynerleri okur. v1 kabul edilmeye devam eder.
+- Yeni kimlikler v2'dir ve imza anahtarlarını içerir. v1 kimlik dosyaları açılabilir,
+  ancak `--sign` ile kullanılamaz.
+- `--from`, imzalayanı beklenen `.sigpub` ile eşleşen bir imzalı konteyner ister.
+  `--from` verilmezse imza doğrulanır ve imzalayanın parmak izi yazılır; ancak bu
+  anahtarın kime ait olduğu kanıtlanmaz.
+- Ayrıntılı tel biçimi: [docs/FORMAT.md](docs/FORMAT.md).
+
+## Güvenlik notları
+
+- Bu **alpha yazılımıdır**. Bağımsız kriptografik veya güvenlik denetimi, fuzzing
+  kampanyası, yan kanal ölçümü ve resmi FIPS/ACVP doğrulaması yoktur.
+- **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
+  bilen herkes geçerli bir imzasız konteyner üretebilir. Gönderen güvencesi
+  gerektiğinde `--from` kullanın veya `.sigpub` parmak izini güvenilir kanaldan doğrulayın.
+- Gömülü imza anahtarı yalnızca o anahtarın sahipliğini gösterir; bir kimliğin kime ait
+  olduğunu kanıtlamaz. Sable PKI, anahtar iptali, rotasyonu veya imza tazeliği/tekrar
+  koruması sağlamaz.
+- `ml-kem 0.2.3` ve `ml-dsa 0.1.3`, README'lerine göre bağımsız denetimden geçmemiş
+  RustCrypto uygulamalarıdır. `ed25519-dalek 2.2.0` da kullanılır.
+- Meta veriler (dosya boyutu, alıcı sayısı ve alıcı kimlikleri) gizlenmez. İleriye
+  dönük gizlilik, güvenli bellek kilitleme, HSM/TPM desteği veya Windows ACL
+  sertleştirmesi yoktur.
+- Tel biçimleri ve API'ler deneyseldir; 1.0 öncesinde değişebilir.
+
+## Testler
+
+```powershell
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+```
+
+v0.2.0-alpha.1 ağacında 24 üretim testi (birim, uçtan uca, imzalı konteyner, CLI ve
+doküman testleri) ve ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Testlerin
+geçmesi güvenlik kanıtı değildir.
+
+## Belgeler
+
+- [Mimari](docs/ARCHITECTURE.md)
+- [Tel biçimi](docs/FORMAT.md)
+- [Tehdit modeli](docs/THREAT_MODEL.md)
+- [Yol haritası](docs/ROADMAP.md)
+- [Güvenlik politikası](SECURITY.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve [v0.2.0-alpha.1 sürüm notları](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
+
+`lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
+SL-128 blok şifresini ve araştırma belgelerini içerir.
+
+## Depo yapısı
+
+```text
+src/                  Sable kütüphanesi: konteyner, kimlik, imza, hatalar, dışa aktarımlar
+src/main.rs           komut satırı arayüzü
+tests/                uçtan uca, imzalı konteyner ve CLI testleri
+docs/                 mimari, tel biçimi, tehdit modeli, yol haritası
+lab/                  Sable Lab: SL-128 araştırması ve analizleri (üretim kodu değildir)
+scripts/              Windows GNU derleme yardımcısı
+```
+
+## Lisans
+
+Henüz lisans seçilmedi (`Cargo.toml` içinde `publish = false`). Lisans eklenene kadar
+tüm haklar saklıdır.
