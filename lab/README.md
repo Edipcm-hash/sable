@@ -58,9 +58,10 @@ lab/
 │   ├── src/lib.rs                  şifre çekirdeği
 │   ├── src/analysis.rs             çığ, tur, bit etki matrisi, anahtar programı ölçümleri
 │   ├── src/main.rs                 `kat`, `avalanche`, `survey`, `rounds`, `selftest`
+│   ├── examples/integral_probe.rs  ampirik integral/denge taraması
 │   └── tests/sl128.rs              KAT, tersinirlik, çığ, etki matrisi testleri
 ├── analysis/                       Python deneyleri (f_probe, verify_trail, rx_empirical,
-│                                   cascada_sl128, cascada_targeted, verify_trail)
+│                                   linear_probe, key_schedule_probe, cascada_*)
 ├── reference/sl128_ref.py          tasarımdan bağımsız Python referansı
 └── vectors/sl128_v0.1.txt          bilinen-cevap test vektörleri (9 adet)
 ```
@@ -77,6 +78,8 @@ cargo test --offline                    # 13 Rust testi
 cargo run --release --offline -- kat    # KAT vektörlerini yazdır
 cargo run --release --offline -- avalanche
 cargo run --release --offline -- survey  # çok örnekli çığ + bit etki matrisi
+cargo run --release --offline --example integral_probe  # integral/denge taraması
+cargo run --release --offline --example trail_verify    # 3-tur adayını ampirik sına
 cargo run --release --offline -- rounds
 cargo run --release --offline -- selftest
 
@@ -86,6 +89,8 @@ python ..\reference\sl128_ref.py        # 9 vektörü bağımsız Python referan
 python lab\analysis\f_probe.py --samples 6000
 python lab\analysis\verify_trail.py
 python lab\analysis\rx_empirical.py
+python lab\analysis\key_schedule_probe.py
+python lab\analysis\linear_probe.py        # numpy gerekir
 ```
 
 Bu geliştirme ortamında Rust `x86_64-pc-windows-gnu` hedefli ve linker olarak
@@ -109,12 +114,24 @@ tur ortalaması 1→8.234, 4→55.906, 5→64.805.
   Binom(64, 0.5) beklentisiyle uyumlu.
 - `F`'nin `Δx=0x80000000` farkı için en olası çıktı farkı `0x80c488c0`, p≈0.006–0.009
   (dokuz anahtarda aynı); F **non-injektif** (çakışma örneği bulundu).
-- CASCADA/SMT ile **2 turda ağırlık 7** diferansiyel iz:
+- CASCADA/SMT ile **2 turda ağırlık tahmini 7** olan aday karakteristik:
   `(80000000,0,0,0) → (0,0,80000000,80c488c0)`; ampirik p≈0.00777 (100k örnek),
   dört rastgele anahtarda da ~0.0073–0.0081. Bu 32 turu tehdit etmez.
+- **3 turda** CASCADA adayı (ağırlık tahmini **26.313**): `(80000000,0,0,0) → (0,80000000,004007c0,02040204)`
+  (839 s). `trail_verify` ile 2^32 rastgele çiftte **0 eşleşme** (model beklentisi ≈51.5):
+  aday doğrulanamadı/geçersiz. CASCADA ağırlık modeli bu devre için yaklaşık
+  (`ch_model.error()≈7.94>0`) olduğundan bu ağırlıkların **optimal olduğu gösterilmedi**.
 - Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur): bu örneklemde sinyal yok.
-- 3 tur en iyi iz araması ve tüm-girdi optimal 2 tur araması zaman aşımına uğradı;
-  sonuçları sınırlarıyla ANALYSIS.md'de.
+- Ampirik doğrusal korelasyon: 2–8 turda tek-bit korelasyonlar 100k örnekte gürültü
+  düzeyinde (|corr|>0.02 yok); 1 turda 64 yapısal korelasyon var.
+- Ampirik integral: 16-bit/20-bit alt uzaylarla sabit olmayan dengeli kelimeler
+  yalnız 4 tura kadar; 5–10 turda yok. Tam 32-bit kelime ve division-property ispatı yok.
+- Anahtar programı: her `key_mix_pass` tersinir (2000/2000 test); **RC(4)=RC(39)**
+  tur sabiti tekrarı bulundu (v0.2 için düzeltilecek kusur); ilk ilgili-anahtar dönme
+  taraması (1–2 tur) sinyal vermedi.
+- Tüm-girdi optimal 2 tur araması ve 1 tur RX SMT araması tamamlanmadı; sınırlar
+  [docs/ANALYSIS.md](docs/ANALYSIS.md) §7–§8'de. Bağımsız doğrulama:
+  [docs/research/independent-verification.md](docs/research/independent-verification.md).
 
 **Bu sayılar güvenlik kanıtı değildir.** Rastgele görünen çıktı, iyi çığ etkisi veya
 tersinirlik yeni bir şifreyi güvenli yapmaz. Literatür sentezi ve öncelikler:

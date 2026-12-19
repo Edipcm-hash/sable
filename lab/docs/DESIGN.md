@@ -193,11 +193,16 @@ etkisi" ve "tam difüzyon" ayırt edici saldırıları dışlamaz.
 
 Aşağıdakiler **henüz incelenmemiştir**; tasarım taslağının risk listesidir:
 
-1. **Yapısal saldırıların çoğu yapılmadı:** diferansiyel tarafında yalnızca 2 turlu
-   bir iz bulundu (ağırlık 7) ve doğrulandı; 3+ tur, doğrusal, boomerang, integral,
-   sıfır-korelasyon, cebirsel derece ve zero-correlation analizleri yok. Ampirik RX
-   taraması yalnızca sabit anahtar + α=0 içindi; anahtar programıyla RX iz araması
-   yapılmadı. Ayrıntı: [ANALYSIS.md](ANALYSIS.md), [LITERATURE.md](LITERATURE.md).
+1. **Yapısal saldırıların çoğu yapılmadı:** diferansiyel tarafında 2 tur (CASCADA
+   ağırlık tahmini 7; ampirik p≈2^-7) doğrulanmış bir aday iz bulundu; 3 tur için
+   ağırlık tahmini 26.313 olan aday ise ampirik sınamada 0/2^32 eşleşme verdi
+   (doğrulanamadı; muhtemelen geçersiz). CASCADA ağırlık modeli bu devre için
+   yaklaşık (`ch_model.error()≈7.94>0`); bu yüzden bunların optimal olduğu gösterilmedi.
+   Tek-bit doğrusal korelasyon taraması (2–8 turda gürültü düzeyinde) ve 16/20-bit
+   integral/denge taraması (sabit olmayan denge yalnız 4 tura kadar) yapıldı.
+   Çok-bit maskeler, linear hull, zero-correlation, boomerang, cebirsel derece,
+   division-property ispatı ve anahtar programıyla RX/ilgili-anahtar SMT araması yok.
+   Ayrıntı: [ANALYSIS.md](ANALYSIS.md), [LITERATURE.md](LITERATURE.md).
 2. **Anahtar programı:** kendi ARX karıştırıcımıza dayanıyor; ilgili-anahtar (related-key)
    davranışı, zayıf anahtar sınıfları, kaydırmalı saldırı, anahtar eşdeğerliği
    incelenmedi. Anahtar programının çığ istatistiği iyi görünse de bu yeterli değildir.
@@ -206,9 +211,11 @@ Aşağıdakiler **henüz incelenmemiştir**; tasarım taslağının risk listesi
    (idealize F varsayımıyla); 32 tur bunların dışındadır ama bu bir güvenlik kanıtı
    değildir. En iyi ulaşılan tur `r*` ölçülmelidir.
 4. **ARX diferansiyelleri:** F'nin tek-bit fark taraması yapıldı; `Δx=0x80000000`
-   için p≈0.006–0.009 ile `0x80c488c0` çıktı farkı bulundu. Doğrusal olasılık
-   dağılımları ve 3+ tur diferansiyel izler henüz çıkarılmadı. CASCADA modeli vardır;
-   tüm-girdi optimal arama ve 3 tur aramaları zaman aşımına uğradı.
+   için p≈0.006–0.009 ile `0x80c488c0` çıktı farkı bulundu. Sabit girdi farkıyla
+   2 tur adayı doğrulandı; 3 tur adayı 0/2^32 ile doğrulanamadı. Tüm-girdi optimal
+   2 tur araması ve 1 tur RX SMT araması tamamlanmadı. Doğrusal için CASCADA'nın
+   kısmi sabit-ekleme (`LinearModelBvAddCt`) modeli eksik olduğundan yalnız ampirik
+   tarama yapılabildi.
 5. **Cebirsel yapı:** F'nin cebirsel normalliği/derecesi; turlarla derece büyümesi.
 6. **Dönme simetrileri:** aynı anahtarla döndürülmüş girdi için global simetri
    gözlenmedi. Girdi ve iki alt anahtar birlikte döndürülürse r=±1 için ~2^-9
@@ -219,6 +226,14 @@ Aşağıdakiler **henüz incelenmemiştir**; tasarım taslağının risk listesi
 8. **İleri sürülen 256-bit anahtar güvenliği:** 2²⁵⁶ kaba kuvvetin yeterli olduğu
    varsayımı dışında hiçbir gerekçe yok; yapısal zayıflık olabilir. F non-injektiftir
    (çakışma örnekleri bulundu); bijectif S-box tabanlı argümanlar doğrudan taşınamaz.
+9. **Tur sabiti tekrarı (bulundu):** `RC(4) = RC(39) = 0x0747f649` (blok 2/pass 0 ve
+   blok 19/pass 1). 68 sabitten 67'si benzersiz; sıfır yok. Kısa vadede saldırıya
+   dönüştürülemedi; v0.2 için düzeltilmesi gereken bir tasarım kusuru olarak kayıtlı.
+10. **İlk doğrusal/integral ölçümleri:** 2–8 turda tek-bit doğrusal korelasyonlar
+    örneklem gürültüsü düzeyinde (100k örnek, hiçbir |corr|>0.02 yok). 16/20-bit
+    yapılarla sabit olmayan dengeli çıktı kelimesi yalnızca 4 tura kadar görüldü;
+    5–10 turda yok. Tam 32-bit kelime (2^32 veri) ve division-property ispatı
+    yapılmadı. Ayrıntı: [ANALYSIS.md](ANALYSIS.md) §8.
 
 ## 7. Parametreler ve performans (ilk sürüm)
 

@@ -25,7 +25,7 @@
 - [x] Çok alıcılı sarma; alıcı başına taze geçici X25519 ve ML-KEM kapsüllemesi
 - [x] Parola korumalı kimlik: Argon2id + AES-256-GCM (`.sdrk`), açık anahtar metni (`.sdrpub`)
 - [x] CLI: `keygen`, `identity`, `encrypt`, `decrypt`, `inspect`
-- [x] Geçici dosya ile atomik çıktı; hatalı çözümde çıktı yayımlamama; üzerine yazma koruması
+- [x] Geçici dosya ile çıktı (normal yolda yeniden adlandırma; `--force` yolunda önce silme); hatalı çözümde çıktı yayımlamama; üzerine yazma koruması
 - [x] Gizli malzeme için `zeroize`, `#![forbid(unsafe_code)]`
 - [x] 18 test: birim, entegrasyon (tur, sınır, bozulma, yanlış anahtar), CLI süreç testleri
 - [x] Tehdit modeli, mimari, tel biçimi, ADR'ler, güvenlik politikası

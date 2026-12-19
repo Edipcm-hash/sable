@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1: sabit girdi farkı için CASCADA ile en iyi XOR-diferansiyel iz araması.
+"""SL-128 v0.1: sabit girdi farkı için CASCADA ile bir XOR-diferansiyel iz bulma.
 
 Kullanım (lab/tools/.venv Python'u ile):
     python lab/analysis/cascada_targeted.py --rounds 2 --input-diff "80000000,00000000,00000000,00000000"
 
-Girdi farkı dört 32-bit kelime (x0,x1,x2,x3), büyük-endian hex gösterimiyle verilir.
+Girdi farkı dört 32-bit kelime (x0,x1,x2,x3), her biri tam 8 hex hanedir.
 Sabit anahtar modeli kullanılır (aynı anahtar, anahtar farkı yok).
 Sonuçlar araştırma amaçlıdır; güvenlik iddiası değildir.
+
+ÖNEMLİ: CASCADA'nın ağırlık modeli bu bileşik ARX devresi için yaklaşıktır
+(`ch_model.error() > 0`). Bu betik `find_next_ch_increasing_weight` üretecinin
+ilk sonucunu alır; model hatası sıfır olmadığında bunun optimal olduğu
+GÖSTERİLMEZ. Çıktı "bulunan bir karakteristik ve CASCADA ağırlık tahmini"dir.
 """
 from __future__ import annotations
 
@@ -32,7 +37,14 @@ def parse_input_diff(text: str) -> list[int]:
     parts = [p.strip() for p in text.replace(" ", ",").split(",") if p.strip()]
     if len(parts) != 4:
         raise ValueError("girdi farkı dört 32-bit kelime olmalı: x0,x1,x2,x3")
-    return [int(p, 16) & 0xFFFFFFFF for p in parts]
+    words: list[int] = []
+    for part in parts:
+        if len(part) != 8 or any(ch not in "0123456789abcdefABCDEF" for ch in part):
+            raise ValueError(
+                f"her kelime tam 8 hex hane olmalı: {part!r} geçersiz"
+            )
+        words.append(int(part, 16))
+    return words
 
 
 def main() -> int:
@@ -52,6 +64,10 @@ def main() -> int:
 
     SL128ReducedFixedKey.set_num_rounds(args.rounds)
     ch_model = ChModel(SL128ReducedFixedKey, XorDiff, ["dp0", "dp1", "dp2", "dp3"])
+    print(
+        f"model error (CASCADA ağırlık modeli yaklaşıklığı) = {ch_model.error()}",
+        flush=True,
+    )
     v2c = {}
     for i, value in enumerate(words):
         # Dört kelimenin tamamı sabitlenir; sıfır olanlar da kısıtlanmalıdır,
@@ -75,7 +91,8 @@ def main() -> int:
     for weight_yield in generator:
         ch = weight_yield[-1] if isinstance(weight_yield, tuple) else weight_yield
         print(
-            f"rounds={args.rounds} input={args.input_diff} found weight={ch.ch_weight} "
+            f"rounds={args.rounds} input={args.input_diff} found characteristic "
+            f"cascada_weight={ch.ch_weight} (optimal olduğu gösterilmedi) "
             f"time={time.time()-started:.1f}s\n  {ch.srepr()}"
         )
         found = True

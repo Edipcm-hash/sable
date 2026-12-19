@@ -3,9 +3,12 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [Araştırma hattı — Unreleased] — 2026-12-20
+## [0.1.0-alpha.1] — 2026-12-20
 
-Üretim Sable sürümü **değişmedi**; yalnızca `lab/` araştırma hattı geliştirildi.
+**İlk ALPHA yayını — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm
+notları: [RELEASE_NOTES_v0.1.0-alpha.1.md](RELEASE_NOTES_v0.1.0-alpha.1.md).
+Bu yayın Sable çekirdeğini (hibrit PQC dosya şifreleme MVP'si) ve Sable Lab
+araştırma hattını (SL-128 v0.1) birlikte içerir.
 
 ### Eklendi
 
@@ -24,13 +27,36 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   ortalaması 0.5000 (rastgele Binom(64, 0.5) ile uyumlu).
 - F için `Δx=0x80000000 → 0x80c488c0` diferansiyeli p≈0.006–0.009 (9 anahtarda aynı);
   F non-injektiftir (çakışma örnekleri bulundu).
-- CASCADA ile 2 turda ağırlık 7 karakteristik: `(80000000,0,0,0) → (0,0,80000000,80c488c0)`;
+- CASCADA ile 2 turda ağırlık **tahmini** 7 olan aday: `(80000000,0,0,0) → (0,0,80000000,80c488c0)`;
   ampirik p≈0.00777 ile doğrulandı. 32 tur için saldırı değildir.
 - Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur) bu örneklemde sinyal vermedi.
-- Tüm-girdi optimal 2 tur ve sabit girdili 3 tur aramaları zaman aşımına uğradı;
-  sınırlar [lab/docs/ANALYSIS.md](lab/docs/ANALYSIS.md) §7'de kayıtlıdır.
+- 3-tur adayı (ağırlık tahmini 26.313) daha sonra 2^32 örnekte 0 eşleşme verdi →
+  doğrulanamadı. Ayrıntılar aşağıdaki "Alpha hazırlığı / ikinci aşama" bölümünde ve
+  [lab/docs/ANALYSIS.md](lab/docs/ANALYSIS.md) §7–§8'dedir.
 - `scripts/build.ps1` testler için TEMP/TMP'yi `target\tmp` altına alır (bu makinede
   D:\Temp erişim hatasına karşı ortam düzeltmesi).
+
+### Alpha hazırlığı / ikinci aşama
+
+- Paket sürümü `0.1.0-alpha.1`; CLI uyarısı sürümü `CARGO_PKG_VERSION`'dan alır.
+- Lab ikinci dalga: `linear_probe.py`, `key_schedule_probe.py`,
+  `sl128/examples/integral_probe.rs`, `sl128/examples/trail_verify.rs`.
+- Yeni araştırma notları: `linear-cryptanalysis.md`, `integral-algebraic.md`,
+  `related-key-followup.md`, `independent-verification.md`.
+- Ampirik doğrusal tarama: 2–8 turda tek-bit korelasyonlar 100k örnekte gürültü
+  düzeyinde; 1 turda 64 yapısal korelasyon.
+- Ampirik integral: 16-bit/20-bit alt uzaylarla sabit olmayan dengeli kelimeler
+  yalnız 4 tura kadar; 5–10 turda yok.
+- Anahtar programı: `key_mix_pass` tersinir (2000/2000); **RC(4)=RC(39)=0x0747f649**
+  sabit tekrarı bulundu (v0.2 adayı düzeltme; bu sürümde bilinen kusur).
+- 3-tur CASCADA adayı (ağırlık tahmini 26.313) `trail_verify` ile 2^32 örnekte
+  0 eşleşme verdi → doğrulanamadı. 2-tur adayı p≈0.00777 ile doğrulanmıştı.
+- CASCADA "optimal" yorumu düzeltildi (model hatası ≈7.94>0): ağırlıklar "bulunan
+  aday" olarak raporlanıyor; girdi farkı ayrıştırmasına tam 8 hex hane doğrulaması.
+- Üretim: şifreleme/çözme hata yollarında düz metin tamponları için `Zeroizing`;
+  `--force` çıktı değiştirme ve başlık hata türü belgeleri düzeltildi;
+  `scripts/build.ps1` `-DenyWarnings` switch kazandı.
+- Bağımsız doğrulama raporu: `lab/docs/research/independent-verification.md`.
 
 ## [0.1.0] — 2026-12-19
 
@@ -47,8 +73,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - Parola korumalı kimlik dosyası `.sdrk`: Argon2id (varsayılan 19 MiB, t=2, p=1) +
   AES-256-GCM; taşınabilir açık anahtar metni `.sdrpub` (`sable-pub-v1:<hex>`).
 - Rust kütüphanesi `sable` ve CLI: `keygen`, `identity`, `encrypt`, `decrypt`, `inspect`.
-- Geçici dosya ile atomik çıktı; hatalı çözümde çıktı yayımlanmaz; varsayılan olarak
-  mevcut çıktının üzerine yazılmaz (`--force` gerekir).
+- Geçici dosyayla çıktı; hatalı çözümde çıktı yayımlanmaz; varsayılan olarak mevcut
+  çıktının üzerine yazılmaz (`--force` gerekir). `--force` yolunda eski çıktı önce
+  kaldırılır; bu yol tam atomik değildir.
 - Gizli malzeme için `zeroize`; kütüphanede `#![forbid(unsafe_code)]`.
 - Belgeler: README, ARCHITECTURE, FORMAT, THREAT_MODEL, ROADMAP, SECURITY, ADR'ler.
 - Testler: 18 test (5 birim, 9 entegrasyon, 3 CLI, 1 doküman testi).

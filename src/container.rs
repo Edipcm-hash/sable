@@ -491,7 +491,8 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let chunk_len = CHUNK_SIZE as usize;
-    let mut buffer = vec![0u8; chunk_len];
+    // Zeroizing: hata ile erken dönüşte de düz metin tamponu sıfırlanır.
+    let mut buffer = Zeroizing::new(vec![0u8; chunk_len]);
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
 
@@ -551,7 +552,6 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
             .checked_add(1)
             .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
     }
-    buffer.zeroize();
     Ok(())
 }
 
@@ -696,18 +696,20 @@ pub fn decrypt<R: Read, W: Write>(
 
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
         let aad = chunk_aad(&header.raw, counter, is_final);
-        let mut plaintext = cipher
-            .decrypt(
-                Nonce::from_slice(&nonce),
-                Payload {
-                    msg: &ciphertext,
-                    aad: &aad,
-                },
-            )
-            .map_err(|_| Error::Authentication)?;
+        // Zeroizing: yazma hatası dahil her çıkış yolunda düz metin sıfırlanır.
+        let plaintext = Zeroizing::new(
+            cipher
+                .decrypt(
+                    Nonce::from_slice(&nonce),
+                    Payload {
+                        msg: &ciphertext,
+                        aad: &aad,
+                    },
+                )
+                .map_err(|_| Error::Authentication)?,
+        );
 
         output.write_all(&plaintext)?;
-        plaintext.zeroize();
 
         if is_final {
             let mut extra = [0u8; 1];

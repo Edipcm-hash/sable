@@ -1,11 +1,12 @@
 # Sable
 
-**Sable** — kuantum sonrası çağ için hibrit dosya şifreleme aracı (v0.1.0 MVP).
+**Sable** — kuantum sonrası çağ için hibrit dosya şifreleme aracı — **v0.1.0-alpha.1 ALPHA**.
 
-> **DURUM: MVP — bağımsız denetimden geçmedi — üretimde gerçek sırlar için kullanmayın.**
-> Bu sürüm bir mühendislik iskeleti ve öğrenme/araştırma prototipidir. Ayrıntılı
+> **DURUM: ALPHA — bağımsız denetimden geçmedi — üretimde gerçek sırlar için kullanmayın.**
+> Bu sürüm bir mühendislik iskeleti, araştırma prototipi ve öğrenme projesidir. Ayrıntılı
 > kapsam ve sınırlar için [tehdit modeli](docs/THREAT_MODEL.md) ile
-> [yol haritası](docs/ROADMAP.md) belgelerine bakın.
+> [yol haritası](docs/ROADMAP.md) belgelerine bakın. Alpha sürümünün ayrıntılı notları:
+> [RELEASE_NOTES_v0.1.0-alpha.1.md](RELEASE_NOTES_v0.1.0-alpha.1.md).
 
 Kısa, İngilizce adı "samur"dan gelen Sable; kendi kriptografik primitifini icat etmez.
 Standart primitiflerin olgun Rust kriptografi kütüphanelerindeki uygulamalarını birleştirir;
@@ -33,7 +34,9 @@ tekrarlanamaz veya dosya kesilemez.
 - Çok alıcılı şifreleme (her alıcı ayrı hibrit KEM sarması; `--to` tekrarlanabilir)
 - Büyük dosyalarda 64 KiB tamponla akış (dosyayı belleğe tamamen almaz)
 - Parola korumalı kimlik dosyası (`.sdrk`) ve taşınabilir açık anahtar metni (`.sdrpub`)
-- Şifre çözmede geçici dosya + atomik yayınlama: bozuk/yanlış anahtarda çıktı dosyası oluşmaz
+- Şifre çözmede geçici dosya + yeniden adlandırma: bozuk/yanlış anahtarda çıktı dosyası
+  oluşmaz. `--force` ile mevcut çıktı önce kaldırıldığından bu yolda kısa bir arada
+  dosya bulunmayabilir (tam atomik değildir)
 - Mevcut dosyanın üzerine yazmama varsayılanı; açık `--force` gerekir
 - Gizli malzeme için `zeroize`; bellek güvenli Rust (`#![forbid(unsafe_code)]`)
 

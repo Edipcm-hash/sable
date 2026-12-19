@@ -115,9 +115,12 @@ ayrıntılı notlar [research/](research/). Tamamlananlar:
   `0x80c488c0` p≈0.006–0.009 (anahtardan büyük ölçüde bağımsız). Tam 32-bit DDT/LAT
   çıkarılmadı.
 - [x] **B1 (kısmen):** CASCADA sabit anahtar modeli; sabit girdi farkı
-  `(80000000,0,0,0)` için 2 turda ağırlık 7 izi bulundu ve ampirik p≈0.00777 ile
-  doğrulandı. x1 MSB farkı için en iyi 2 tur ağırlığı ~27.23. 3+ tur ve tüm-girdi
-  optimal araması tamamlanmadı.
+  `(80000000,0,0,0)` için 2 turda ağırlık tahmini 7 olan aday bulundu ve ampirik
+  p≈0.00777 ile doğrulandı. 3 turda ağırlık tahmini 26.313 aday bulundu; ampirik
+  sınamada 0/2^32 eşleşme (model beklentisi ≈51.5) → doğrulanamadı/geçersiz.
+  x1 MSB farkı için ağırlık tahmini ~27.23 aday. CASCADA ağırlık modeli hatası >0
+  olduğundan bunların optimal olduğu gösterilmedi; tüm-girdi optimal 2 tur araması
+  da tamamlanmadı.
 - [x] **C2 (kısmen):** Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur, 9 dönme, 20k
   örnek) sinyal vermedi. Girdi+anahtarlar birlikte döndürülünce F düzeyinde r=±1'de
   ~2^-9 eşleşme var; tam şifre RX izi değil.
@@ -128,3 +131,33 @@ correlation; anahtar programıyla RX ve ilgili-anahtar izleri; integral/division
 Özdemir–Rijmen tarzı jenerik çok boyutlu doğrusal çerçevenin gerçek F ile sınanması;
 F'nin LAT/cebirsel derece analizi. Tasarım v0.1 değişmedi; elde edilen kırılma yok,
 yalnızca düşük turlu izler ve istatistikler var.
+
+## 6. Durum güncellemesi — 20 Aralık 2026, ikinci aşama
+
+Yeni literatür notları: [linear-cryptanalysis.md](research/linear-cryptanalysis.md),
+[integral-algebraic.md](research/integral-algebraic.md),
+[related-key-followup.md](research/related-key-followup.md). Bağımsız doğrulama:
+[research/independent-verification.md](research/independent-verification.md).
+
+- [x] **Doğrusal (kısmi):** `linear_probe.py`; F'de N=200k, tek-bit 32×32 korelasyonlar
+  rastgele beklenti düzeyinde (maks |corr| 0.0074–0.0083, referans 0.00833). Tam
+  şifrede N=100k, 2–8 turda hiçbir |corr|>0.02 yok; 1 turda 64 deterministik yapısal
+  korelasyon. Çok-bit maskeler, linear hull, zero-correlation yok. CASCADA
+  `LinearMask` sabit eklemeli `BvAdd_{·,c}` kısmi modeli olmadığı için çalıştırılamadı
+  → özel `LinearModelBvAddCt` yazılması gerekiyor.
+- [x] **İntegral (kısmi):** `integral_probe` (Rust example): 16-bit alt/üst ve 20-bit
+  alt uzaylarla 1–10 tur; sabit olmayan dengeli çıktı kelimeleri yalnız 4 tura kadar,
+  5–10 turda yok. Tam 32-bit kelime (2^32 blok) ve division-property/MP ispatı yok.
+- [x] **Anahtar programı (kısmi):** `key_schedule_probe.py`: `key_mix_pass` tersinir
+  2000/2000; RC(4)=RC(39)=0x0747f649 tekrarı (v0.2'de düzeltilecek); 6 özel anahtarın
+  34 bloğu benzersiz; ilgili-anahtar dönme taraması (1–2 tur, r∈{1,8,16,31}, 20k
+  örnek) sinyal vermedi. Tam SMT ilgili-anahtar araması yok.
+- [x] **Diferansiyel:** 3 tur adayı (ağırlık tahmini 26.313) bulundu; `trail_verify`
+  ile 2^32 örnekte 0 eşleşme → doğrulanamadı (amaçlanan olasılıkta gerçekleşmedi).
+  Tüm-girdi optimal 2 tur, 1 tur RX SMT ve anahtar programıyla RX araması tamamlanmadı.
+- [ ] **Cebirsel/division property:** Yalnız literatür ve maliyet analizi yapıldı;
+  bit-tabanlı MP/division-property aracı kurulmadı. Sonraki iş.
+- [ ] **Boomerang/DL/zero-correlation/ilgili-anahtar SMT:** Yapılmadı.
+- [x] Bağımsız doğrulama ajanı: sayısal iddialar birebir doğrulandı; "optimal"
+  iddiası düzeltildi (CASCADA model hatası >0), girdi ayrıştırma doğrulaması eklendi,
+  üretim `Zeroizing` hata yolları güçlendirildi.

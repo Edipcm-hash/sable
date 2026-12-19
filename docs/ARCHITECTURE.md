@@ -38,7 +38,7 @@ bir blok şifre tasarlamak kuantum sonrası dayanıklılık sağlamaz.
 | `src/identity.rs` | X25519 + ML-KEM-768 gizli/açık anahtar çifti; açık anahtar metni; 16 baytlık alıcı kimliği ve SHA-256 parmak izi; Argon2id + AES-256-GCM ile `.sdrk` sarması |
 | `src/container.rs` | Hibrit KEM sarması, HKDF, 64 KiB parçalı AES-256-GCM akışı, başlık kodlama/doğrulama, `inspect` |
 | `src/error.rs` | Genel hata türleri; kimlik doğrulama hataları tek tip mesajla döner |
-| `src/main.rs` | `keygen`, `encrypt`, `decrypt`, `inspect`, `identity` komutları; geçici dosya ile atomik çıktı; parola okuma |
+| `src/main.rs` | `keygen`, `encrypt`, `decrypt`, `inspect`, `identity` komutları; geçici dosya + yeniden adlandırma ile çıktı (`--force` yolunda önce silme); parola okuma |
 | `tests/roundtrip.rs` | Uçtan uca, parça sınırları, bozulma, yanlış anahtar, biçim reddi testleri |
 | `tests/cli.rs` | Gerçek ikiliyle süreç seviyesinde CLI testleri |
 
@@ -84,7 +84,7 @@ veri kaybıdır.
 ### 4.1 Anahtar üretimi (`keygen`)
 
 1. `OsRng` ile X25519 ve ML-KEM-768 anahtar çiftleri üretilir.
-2. Açık anahtar dosyası yazılır (önce); gizli anahtar sarmalanıp atomik olarak yazılır.
+2. Açık anahtar dosyası yazılır (önce); gizli anahtar sarmalanıp geçici dosya üzerinden yazılır.
    Gizli dosyanın yazımı başarısız olursa açık dosya kaldırılır.
 3. Kullanıcıya alıcı kimliği ve tam SHA-256 parmak izi gösterilir. Parmak izi bant dışı
    doğrulanmalıdır; aksi hâlde anahtar değiştirme (key substitution) mümkündür.

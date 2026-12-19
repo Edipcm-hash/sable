@@ -456,8 +456,9 @@ pub fn seal_identity(
     Ok(out)
 }
 
-/// Parola korumalı `.sdrk` içeriğini açar. Yanlış parola, bozulmuş başlık veya
-/// bozulmuş şifreli metin [`Error::Authentication`] ile sonuçlanır.
+/// Parola korumalı `.sdrk` içeriğini açar. Yanlış parola veya AEAD kapsamındaki
+/// bozulmuş başlık/şifreli metin [`Error::Authentication`] ile sonuçlanır; sihir,
+/// sürüm, parametre aralığı gibi yapısal ihlaller `Format`/`Unsupported` döner.
 pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
     if bytes.len() != IDENTITY_HEADER_LEN + SECRET_BLOB_LEN + AEAD_TAG_LEN {
         return Err(Error::Format(

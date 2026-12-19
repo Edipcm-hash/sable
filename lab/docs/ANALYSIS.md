@@ -196,10 +196,19 @@ anahtar sabit (tek-anahtar diferansiyel modeli).
 | Arama | Sonuç |
 |---|---|
 | 1–2 tur, tüm girdi farkları üzerinden optimal ağırlık (`weight` modu) | 300 s içinde tamamlanmadı; 2 turda çok sayıda aday arasında ağırlık araması zor. `validity` modu 1 tur ve 2 tur için geçerli karakteristik verdi (ağırlıklar sırasıyla ~21.28, ~245.58); bunlar optimize değil, yalnızca varlık örneği. |
-| **2 tur, sabit girdi farkı `(80000000,0,0,0)`** | **Ağırlık 7**: `(80000000,00000000,00000000,00000000) → (00000000,00000000,80000000,80c488c0)`. 1.3 s. |
-| 2 tur, sabit girdi farkı `(0,80000000,0,0)` | En iyi ağırlık **27.228** (246.5 s), çıktı `(004007c0,02040204,00000000,80000000)`. |
-| 3 tur, sabit girdi farkı `(80000000,0,0,0)` | Bu oturumda tamamlanmadı; arama durduruldu (daha uzun süre/farklı çözücü gerekebilir). |
+| **2 tur, sabit girdi farkı `(80000000,0,0,0)`** | Bulunan karakteristik, CASCADA ağırlık tahmini **7**: `(80000000,00000000,00000000,00000000) → (00000000,00000000,80000000,80c488c0)`. 1.3 s. |
+| 2 tur, sabit girdi farkı `(0,80000000,0,0)` | Bulunan karakteristik, CASCADA ağırlık tahmini **27.228** (246.5 s), çıktı `(004007c0,02040204,00000000,80000000)`. |
+| 3 tur, sabit girdi farkı `(80000000,0,0,0)` | CASCADA adayı, ağırlık tahmini **26.313** (839 s): `(80000000,00000000,00000000,00000000) → (00000000,80000000,004007c0,02040204)`. **Ampirik doğrulama başarısız:** 2^32 rastgele çiftte 0 eşleşme (beklenen ≈51.5); bkz. §8.5. |
 | 1 tur RX (`RXDiff`), ağırlık araması | 300 s içinde tamamlanmadı; ampirik RX taraması için §7.2'ye bakın. |
+
+**Metodolojik çekince (bağımsız doğrulama ajanı bulgusu):** Bu birleşik ARX devresi
+için CASCADA'nın ağırlık modeli yaklaşıktır: `ch_model.error() ≈ 7.9408 > 0`.
+CASCADA belgelerine göre ilk üretilen karakteristik ancak hata sıfır olduğunda
+kanıtlanmış optimaldir; hata>0 iken optimal sonuç üretecin son öğesidir. Betiğimiz
+ilk öğede durduğu için yukarıdaki ağırlıklar **optimal olduğu gösterilmeyen aday
+değerlerdir**. "Ağırlık 7" izinin ampirik olasılığı ≈2^-7 yine de doğrulanmıştır.
+Yeni sürümde başlık/çıktı "bulunan karakteristik" olarak düzeltildi; optimal
+olduğu iddia edilmiyor.
 
 2-tur ağırlık-7 karakteristiğinin ampirik doğrulaması (`lab/analysis/verify_trail.py`):
 
@@ -216,9 +225,11 @@ girmeden x3'e taşınır (ağırlık 0); 2. turda x3'teki `0x80000000` farkı F'
 `0x80c488c0` olarak p≈2^-7 ile çıkar. Bu, 2 turda beklenen bir "gecikmeli aktif dal"
 davranışıdır; 32 tura dair bir saldırı değildir. 3. turda bu farkı doğrudan uzatmak
 için F'nin `Δ=0x80c488c0` farkına yüksek olasılıklı bir çıktı farkı bulunamadı (40k
-örnekte en yüksek tekrar ~3e-5); daha iyi bir 3-tur izi farklı bir yol gerektirir.
-**Optimal 2-tur ağırlığı tüm girdi farkları için kanıtlanmadı**; yalnızca verilen sabit
-girdi farkı için bulunan en iyi ağırlıktır.
+örnekte en yüksek tekrar ~3e-5). Farklı bir yolla ulaşan 3-tur adayı (CASCADA ağırlık
+tahmini 26.313) yukarıdaki tabloda verilmiştir; ancak ampirik sınamada (§8.5)
+bu olasılıkta gerçekleşmedi. **Ne 2-tur ne 3-tur ağırlıkları optimal olarak
+kanıtlanmadı**; bunlar `ch_model.error()>0` altında bulunan aday karakteristiklerdir
+ve 3-tur adayı bu anahtar için doğrulanamamıştır.
 
 ### 7.4 Güncel doğrulama özeti
 
@@ -237,3 +248,133 @@ diferansiyeller, integral/division property, boomerang/DL, ilgili-anahtar ve ana
 programı eşdeğerlik analizleri yapılmadı. Ayrıntılı kaynak sentezi ve öncelik sırası
 [LITERATURE.md](LITERATURE.md) §5'tedir. Hiçbir sonuç 32 tur veya üretim güvenliği
 hakkında iddia değildir.
+
+---
+
+## 8. Üçüncü deney turu (20 Aralık 2026, ikinci aşama)
+
+Bu bölümdeki deneyler §7'de kalan doğrusal, integral ve anahtar-programı sorularının
+bir kısmını kapatır. Yine hiçbiri tam-şifre güvenlik iddiası değildir.
+
+### 8.1 Ampirik doğrusal korelasyon taraması
+
+Betik: `python lab/analysis/linear_probe.py` (numpy). Tek-bit giriş maskeleri ×
+tek-bit çıkış maskeleri için
+`corr(a,b) = E[(-1)^{<a,x> ⊕ <b,f(x)>}]` örneklem korelasyonu ölçülür. Rastgele bir
+fonksiyon için beklenen en büyük |corr| (test edilen hücre sayısı düzenlendiğinde)
+`sqrt(2 ln(M)/N)` mertebesindedir; tüm hücrelerin ortalama |corr|'ı ~`0.8/sqrt(N)`'dir.
+
+| Ölçüm | N | En yüksek \|corr\| | Rastgelelik referansı | Sonuç |
+|---|---:|---:|---:|---|
+| F, örnek anahtar | 200000 | 0.007400 (giriş biti 12 → çıkış biti 6) | 0.00833 | 1024 hücrenin hiçbiri >0.02 değil; ortalama \|corr\| 0.001841 (beklenen ~0.00178) |
+| F, sıfır anahtar | 200000 | 0.008340 | 0.00833 | 1024 hücrenin hiçbiri >0.02 değil; ortalama 0.001734 |
+| F, rastgele anahtar | 200000 | 0.007250 | 0.00833 | ortalama 0.001820 |
+| SL-128, 1 tur | 100000 | 1.000000 (64 hücre) | — | Yapısal: dalların kopyalanmasından kaynaklanan deterministik doğrusal ilişkiler; saldırı değil |
+| SL-128, 2 tur | 100000 | 0.012100 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002510 |
+| SL-128, 3 tur | 100000 | 0.012500 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002533 |
+| SL-128, 4 tur | 100000 | 0.012500 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002537 |
+| SL-128, 5 tur | 100000 | 0.012960 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002498 |
+| SL-128, 6 tur | 100000 | 0.014220 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002504 |
+| SL-128, 7 tur | 100000 | 0.014220 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002512 |
+| SL-128, 8 tur | 100000 | 0.012660 | 0.01393 | \|corr\|>0.02: 0; ortalama 0.002513 |
+
+Yorum: 2–8 turda tek-bit korelasyonların tümü sonlu-örneklem gürültüsü düzeyinde;
+6–7 turdaki 0.01422, 16384 hücre için beklenen maksimumun (0.01393) hafif üstünde ve
+örneklem artırılarak doğrulanmadı. Bu **tek-bit maskeler, tek sabit anahtar ve
+≤100k örnek** içindir; çok-bit maskeler, linear hull ve zero-correlation kapsanmadı.
+N=100k'da tek-bit taramanın rastgelelik tabanı ~0.014 olduğundan yalnız bu eşiğin
+üstündeki güçlü sapmalar elenebilir; rastgele düzeyde (2^-64) bir korelasyonu
+görmek 2^128 örnek ister. CASCADA `LinearMask` SMT araması denenemedi: CASCADA'nın
+doğrusal modülü sabit eklemeli `BvAdd_{·,c}` için kısmi modeli desteklemiyor
+(`ValueError: Linear PartialOpModel of BvAdd_{·, ...} is not implemented`); F'deki
+sabit toplamalar bu yüzden sayısal sabit gömülü olarak modellenemiyor. Ayrıca CASCADA
+tek izi optimize eder, linear hull toplamını vermez. Ayrıntı ve özel model önerisi:
+[linear-cryptanalysis.md](research/linear-cryptanalysis.md).
+
+### 8.2 Ampirik integral/denge taraması
+
+Araç: `cargo run --release --offline --example integral_probe` (`lab/sl128/examples/`).
+Bir kelimenin alt/üst 16 bitinin tamamı (2^16 = 65536 girdi) veya alt 20 bitinin
+tamamı (2^20 = 1.048.576 girdi) değiştirilir; 1..=10 tur sonrası çıktı kelimelerinin
+XOR toplamı alınır. Sabit kalan bir kelimenin XOR'u önemsizce sıfırdır; bu yüzden
+"değişen (sabit olmayan) ve XOR toplamı sıfır" olan kelimeler ayrıca raporlanır.
+
+| Değişen kelime | Alt/üst 16 bit ve alt 20 bit için sabit olmayan dengeli çıktı kelimeleri |
+|---|---|
+| x0 | 1 tur: kelime 3; 2 tur: kelime 2; 3 tur: kelime 1; 4 tur: kelime 0; 5+ tur: yok |
+| x1 | 1 tur: kelime 0; 2 tur: kelime 3; 3 tur: kelime 2; 4+ tur: yok |
+| x2 | 1 tur: kelime 1; 2 tur: kelime 0; 3 tur: kelime 3; 4 tur: kelime 2; 5+ tur: yok |
+| x3 | 1 tur: kelime 2; 2 tur: kelime 1; 3 tur: kelime 0; 4+ tur: yok |
+
+16-bit alt/üst yarılar ve 20-bit alt kısım aynı deseni verdi; yani ek bitler bu
+yapılar için dengeyi 4 turun ötesine taşımadı. 4 tura kadarki dengeli kelimeler,
+değişen kelimenin F'ye girmeden önceki dallar arasında taşınmasıyla açıklanan yapısal
+"integral benzeri" özelliklerdir (kelime bağımlılık iziyle uyumlu). 5–10 turda
+denenen hiçbir yapıda sabit olmayan dengeli kelime görülmedi. Tam 32-bit bir kelimenin
+tüm 2^32 değeri (64 GiB ham veri) bu turda taranmadı; division-property/bit-tabanlı
+ispat yapılmadı. Bu yüzden sonuç "bu yapılarla 4 turdan öte denge yok"tan öteye
+gitmez. Yeni literatür: [integral-algebraic.md](research/integral-algebraic.md)
+(varsa).
+
+### 8.3 Anahtar programı: tersinirlik, sabitler ve ilk ilgili-anahtar taraması
+
+Betik: `python lab/analysis/key_schedule_probe.py`.
+
+- **Tersinirlik:** `key_mix_pass`'in açık tersi uygulandı; 2000 rastgele 256-bit
+  durum ve rastgele tur sabiti için **2000/2000** geri dönüş. Gerekçe: F, güncellenen
+  `s[j]` kelimesini okumaz; bu yüzden j=7..0 ters sırayla adımlar geri alınabilir.
+  Her geçiş ve 256-bit iç durum geçişi tersinirdir. **Bu, 34×128-bit çıkarımın
+  (sıkıştırmanın) çakışmasız olduğunu kanıtlamaz.**
+- **Tur sabitleri:** `RC(n), n=0..67` içinde **bir tekrar** bulundu:
+  **`RC(4) = RC(39) = 0x0747f649`**. Bunlar sırasıyla blok 2 / pass 0 ve blok 19 /
+  pass 1'e karşılık gelir. 68 sabitin 67'si benzersiz, sıfır yok. Bu bir tasarım
+  kusurudur (tekrarlanan sabit); kısa vadede bir saldırıya dönüştüğü gösterilmedi
+  ama v0.2 için düzeltilmesi önerilir.
+- **Özel anahtarlar:** sıfır, tümü-1, tekrarlı `0x01234567`, tekrarlı `0xdeadbeef`,
+  ardışık/`değişken-1` anahtarlarında 34 blokun hepsi benzersiz ve hiçbiri sıfır
+  değil (yalnızca bu sınıflar tarandı).
+- **İlgili-anahtar dönme taraması:** `K' = rol(K,r)`, `P' = rol(P,r)`; r∈{1,8,16,31},
+  1–2 tur, 20k örnek: her konfigürasyonda çıktı RX farkları tamamen farklı (en iyi
+  tekrar 1/20000) → bu örneklemde sinyal yok. İlgili-anahtar uzayının küçük bir
+  kısmıdır; SMT ile ilgili-anahtar iz araması yapılmadı.
+- **Tur sayısı:** yeni bir saldırı yok; 32 tur değişmedi.
+
+### 8.4 Güncel doğrulama (bu bölümün sonu)
+
+- Rust lab testleri: **13** (6 birim + 7 entegrasyon) + `integral_probe` ve
+  `trail_verify` örnekleri derlenir.
+- `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
+- Üretim Sable: **18** test geçiyor.
+- Python referansı 9/9 KAT.
+- Yeni: `linear_probe.py`, `key_schedule_probe.py`, `sl128/examples/integral_probe.rs`.
+- CASCADA 3-tur araması **tamamlandı**: sabit girdi farkı `(80000000,0,0,0)` için
+  ağırlık tahmini 26.313 olan bir aday bulundu (839.3 s); ampirik doğrulama
+  başarısız oldu (0/2^32, §8.5), optimal olduğu gösterilmedi. RX SMT ağırlık
+  araması 300 s'de tamamlanmadı; ampirik RX taraması için §7.2'ye bakın.
+- Bağımsız doğrulama ajanı raporu: [research/independent-verification.md](research/independent-verification.md).
+  Bu rapordaki bulgular doğrultusunda "optimal" iddiaları düzeltildi, girdi farkı
+  ayrıştırmasına uzunluk doğrulaması eklendi ve üretim tarafında hata yollarında
+  `Zeroizing` kullanımı güçlendirildi.
+- Tamamlananlar bile yalnızca "bu sınırlı deneylerde saldırı bulunamadı" demektir.
+
+### 8.5 3-turlu CASCADA adayının ampirik sınaması
+
+Araç: `cargo run --release --offline --example trail_verify -- <örnek_sayısı>`
+(`lab/sl128/examples/trail_verify.rs`; sabit `KEY_HEX` örnek anahtarı, 3 tur,
+ön-beyazlatma; son beyazlatma farkı değiştirmediği için aynı Δ). Test edilen aday:
+`Δin=(80000000,0,0,0) → Δout=(0,80000000,004007c0,02040204)`.
+
+| Örnek sayısı | Eşleşme | Model beklentisi (p=2^-26.3126) |
+|---:|---:|---:|
+| 2^28 = 268.435.456 | **0** | ≈3.2 |
+| 2^32 = 4.294.967.296 | **0** | ≈51.5 |
+
+Model doğru olsaydı 2^32 örnekte hiç eşleşmeme olasılığı e^{-51.5} mertebesinde
+(~10^-23) olurdu. Bu tek sabit anahtar için adayın gerçek olasılığı CASCADA tahmininin
+çok altındadır (muhtemelen sıfır): ağırlık modeli hata payı >0 iken bağımlılıkları
+kaçırmış olabilir. Bu, CASCADA belgelerindeki "teorik ağırlığı ampirik olarak
+doğrula" uyarısının somut bir örneğidir. 2^32 örnek tüm olası çiftleri kapsamaz;
+ancak p≈2^-26.3 için bu gözlem güçlü bir rettir. 2-turlu ağırlık-7 adayı ise
+`verify_trail` ile ayrıca doğrulanmıştır. Sonuç: 3-tur "adayı" bir ayırt edici olarak
+kullanılmamalıdır; daha fazla arama/doğrulama gerekir. 8.4'ün özeti bu sonuçla
+güncellenmiştir.

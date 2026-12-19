@@ -37,9 +37,13 @@ açıkça belirtilmiştir. Web kaynakları veri olarak kullanılmıştır.
 4. **ARX tarafında en olgun araçlar SMT/MILP tabanlı iz arama ve toplama olasılığı
    hesaplarıdır.** CASCADA (ArxPy'nin selefi) ile sabit anahtarlı SL-128 modelimiz
    kuruldu. İlk sonuç: 2 turda, x0'a 0x80000000 farkı veren bir karakteristik
-   **(ağırlık 7)** bulundu ve ampirik olasılığı ~0.0077 ölçüldü. Bu iz 32 turu tehdit
-   etmez; 3 turluk en iyi iz araması bu oturumda tamamlanmadı (daha uzun süre veya
-   farklı çözücü ayarı gerekebilir).
+   ağırlık tahmini **7** olan bir aday karakteristik bulundu ve ampirik olasılığı
+   ~0.0077 ölçüldü. 3 tur için de ağırlık tahmini **26.313** olan bir aday bulundu
+   (839 s); ancak bu aday ampirik sınamada **0/2^32** eşleşme verdi (model beklentisi
+   ≈51.5). Yani 3-tur adayı doğrulanamadı; CASCADA'nın ağırlık modeli bu devre için
+   yaklaşıktır (`ch_model.error()` ≈ 7.94 > 0) ve bağımlılıkları kaçırmış olabilir.
+   Bu yüzden "bulunan aday" denmeli, ayırt edici olarak kullanılmamalıdır. 2-tur
+   adayı ampirik olarak doğrulanmıştır; hiçbiri 32 turu tehdit etmez.
 5. **F non-injektiftir** (çakışma örneği bulundu: sabit anahtarda
    `F(0x0000d51c) = F(0x0000e876)`). Bu, bijectif S-box'a dayanan integral/aktif S-box
    argümanlarının SL-128'e taşınamayacağını gösterir; jenerik saldırı modelleri zaten
@@ -63,7 +67,7 @@ açıkça belirtilmiştir. Web kaynakları veri olarak kullanılmıştır.
 | Jenerik çok boyutlu doğrusal | Non-invertible F'lerle 2t+3 tur ayırt etme, 4t tur anahtar kurtarma; Özdemir–Rijmen ePrint 2025/2333 | t=4: 11 tur ayırt edici, 16 tur anahtar kurtarma; 32 tur dışında, F bağımsızlığı varsayar | İndirgenmiş turlarda 11–16 tur aralığını test et; gerçek F'nin sapmasını ölç |
 | GFN PRP/SPRP kanıtları | Hoang–Rogaway CRYPTO 2010; Shen–Guo–Wang ToSC 2020; AutoEGFN ePrint 2026/1057 | Rastgele/bağımsız F varsayımı; sınırlar pratikte zayıf, eşikler 128-bit garanti değil | Kanıtları "saldırı bulunamadı" ile karıştırma; yalnızca bağlam olarak kullan |
 | Yapısal difüzyon analizi | Suzaki–Minematsu FSE 2010; Tip-2 dört dal `DRmax=4`, optimal shuffle | SL-128'de kelime bağımlılığı 4 turda tam; bit düzeyi karışma değil | Daha fazla tur = daha fazla çevrim; "tam difüzyon"u güvenlik marjı sayma |
-| Diferansiyel kriptanaliz (XOR) | Toplama taşıma olasılıkları (Lipmaa–Moriai 2001; Wallén 2003; Azimi vd. 2020; Fu vd. 2016; Window Heuristic ePrint 2024/1743) | İlk deney: 2 turda ağırlık 7 iz; 32 turda bilinen iz yok. Optimal 3+ tur araması sürüyor | Tam anahtar/çok tur izlerini ara; ampirik ağırlıkla doğrula; tur marjını buna göre yaz |
+| Diferansiyel kriptanaliz (XOR) | Toplama taşıma olasılıkları (Lipmaa–Moriai 2001; Wallén 2003; Azimi vd. 2020; Fu vd. 2016; Window Heuristic ePrint 2024/1743) | 2 turda ağırlık tahmini 7 aday iz (ampirik p≈2^-7); 3 turda ağırlık tahmini 26.31 adayı ampirik sınamada 0/2^32 → doğrulanamadı. 32 turda bilinen iz yok | Aday izleri ampirik ağırlıkla doğrula; model hatası >0; 3-tur adayı geçersiz/çok düşük olasılıklı; daha uzun turlar için araç geliştir |
 | Doğrusal kriptanaliz / linear hull | Wallén 2003; Fu vd. 2016; Mouha–Preneel Salsa için Markov uyarısı | Henüz SL-128 üzerinde yapılmadı | CASCADA `LinearMask` modeli ile takip; korelasyonları örneklemeyle doğrula |
 | Rotational / rotational-XOR (RX) | Khovratovich–Nikolić FSE 2010; Khovratovich vd. ePrint 2015/095; Ashur–Liu ePrint 2016/826; Liu vd. ePrint 2017/1036; Biryukov vd. FSE 2025 RXDP | Aynı anahtar, α=0 ampirik tarama 1–3 turda sinyal yok. F'de anahtarlar da döndürülürse r=±1'de ~2^-9 eşleşme gözlendi; anahtar programı dönme-simetrik değil | Kesin RXDP ve anahtar programı maskeleriyle SMT araması; "her toplama 3/8" diye çarpma |
 | Boomerang / rectangle | Cid vd. BCT ePrint 2018/161; Hadipour vd. ePrint 2022/745 (CLEFIA 9 tur); Wang vd. ePrint 2023/202 | Yapılmadı; CLEFIA sayıları SL-128'e taşınamaz | Önce F'nin yüksek olasılıklı diferansiyelleri; GFS switch modeli; 4–7 tur dörtlü deneyleri |
@@ -106,16 +110,19 @@ Ayrıntılar [ANALYSIS.md](ANALYSIS.md) güncellemesinde. Kısa liste:
 - F tek-bit fark taraması (6k örnek/fark; 9 ayrı anahtarla MSB farkı): `Δx=0x80000000`
   için en olası çıktı farkı `0x80c488c0`, p≈0.006–0.009 (anahtardan büyük ölçüde
   bağımsız görünüyor). Bu, 2-tur izinin (ağırlık 7) temelidir.
-- CASCADA ile sabit anahtar modelinde **2 turda ağırlık 7** karakteristik:
+- CASCADA ile sabit anahtar modelinde **2 turda ağırlık tahmini 7** olan aday:
   `(80000000,0,0,0) → (0,0,80000000,80c488c0)`. 100.000 örnekte 777 eşleşme
   (p≈0.00777); dört rastgele anahtarda da ~0.0073–0.0081. 2-tur girişi x1 MSB olan
-  hedefli arama ağırlık ~27.23 buldu (girdi farkı tüm kelimeler için sabitlendi).
+  hedefli arama ağırlık tahmini ~27.23 olan aday buldu (girdi farkı tüm kelimeler
+  için sabitlendi). Model hatası >0 olduğundan bunların optimal olduğu gösterilmedi.
 - F çakışması: ilk tur anahtarıyla `F(0x0000d51c)=F(0x0000e876)=0x99e0c2f1`; yani F
   non-injektif. Global dönme simetrisi (aynı anahtar, döndürülmüş girdi) 1–3 tur RX
   α=0 taramasında görülmedi.
 - CASCADA optimal arama (tüm girdi farkları üzerinden) 2 tur için 5+ dakikada
-  tamamlanmadı; sabit girdi farkı ile 2 tur 1–5 saniyede bulundu. 3 tur en iyi arama
-  bu raporun son yazım anında çalışmaya devam ediyordu; sonucu gelirse ayrıca not edilir.
+  tamamlanmadı; sabit girdi farkı ile 2 tur 1–5 saniyede bulundu. 3 tur için bulunan
+  aday (ağırlık tahmini 26.313) `trail_verify` ile 2^32 örnekte **0 eşleşme** verdi
+  (model beklentisi ≈51.5) → doğrulanamadı; ayrıntı ANALYSIS.md §8.5. 1 tur RX SMT
+  araması tamamlanmadı.
 
 ## 5. Öncelikli sonraki adımlar (literatür sentezinden)
 
@@ -243,3 +250,50 @@ Tam listeler dört araştırma notundadır. Buradaki URL'ler erişim tarihi 19�
 39. Klinec vd. — *Large-scale Randomness Study of Security Margins for 100+
     Cryptographic Functions*, SECRYPT 2022.
     https://doi.org/10.5220/0011267600003283
+
+## 7. İkinci tarama ekleri — 20 Aralık 2026, ikinci aşama
+
+Aşağıdaki üç yeni not, birinci sentezdeki boşlukları kapatmak için yazıldı. Önceki
+notlarla birlikte okunmalıdır.
+
+- [linear-cryptanalysis.md](research/linear-cryptanalysis.md) — Wallén/Dehnavi/Kaplan
+  modüler toplama doğrusal olasılıkları; CASCADA `LinearMask`, linear hull, zero-
+  correlation, Özdemir–Rijmen. **Kritik uygulama bulgusu:** CASCADA'nın doğrusal
+  modülü sabit eklemeli `BvAdd_{·,c}` için kısmi model sağlamaz; F'deki `x+k0` ve ilk
+  `u+k1` sabit toplamaları bu yüzden sayısal sabit gömülü olarak modellenemez
+  (`ValueError: Linear PartialOpModel ... not implemented`). Özel bir
+  `LinearModelBvAddCt` yazılmadan CASCADA doğrusal SMT araması yapılamaz. Ayrıca
+  CASCADA tek izi optimize eder, linear hull toplamını vermez. Bizim ampirik tek-bit
+  taramamız bu boşluğun yalnız kaba bir ilk taramasıdır; N=100k'da random düzeyi
+  ~0.014'tür, dolayısıyla yalnız bunun üstündeki güçlü sinyalleri eler.
+  Yeni kaynaklar: Wallén 2003, Dehnavi vd. ePrint 2015/026, Kaplan vd. ePrint
+  2026/775, Ashur–Rijmen ePrint 2016/088, Bogdanov–Rijmen ePrint 2011/123, Lv vd.
+  DCC 2024, CLAASP ePrint 2023/622.
+- [integral-algebraic.md](research/integral-algebraic.md) — Todo division property,
+  Boura–Canteaut, Sun vd. ARX bit-tabanlı arama, Hu–Yap "perfect monomial
+  prediction" (ToSC 2024). Zhang–Wu'nun Tip-2 için `2m+1=9` değeri (m=4) bir
+  **yapısal ayırt edici uzunluğu alt sınırıdır; 32 turun güvenlik marjı değildir.**
+  Alzette 6 turda 16 dengeli bit (CRYPTO 2020), HIGHT 19 turluk integral
+  karakteristiği; sabit anahtar altında SL-128'de 32 turda 320 toplama vardır
+  (192'si değişken–değişken); 2^32 blok = 64 GiB ham veri. 2^16/2^24 kübler
+  yalnız sınırlı ampirik kanıttır. CASCADA integral/MP/ANF motoru değildir.
+  Güncel: CLAASP-MP ePrint 2026/735, Split-and-Cancel ePrint 2026/1402 (ön baskı),
+  Zhang vd. EUROCRYPT 2026, Beierle vd. integral anahtar kurtarma uyarısı
+  (EUROCRYPT 2026). Bizim `integral_probe` deneyimiz 16-bit/20-bit alt uzaylarla
+  4 tura kadar sabit olmayan dengeli kelimeler gösterdi, 5–10 turda göstermedi;
+  tam 32-bit kelime taranmadı, division-property ispatı yapılmadı.
+- [related-key-followup.md](research/related-key-followup.md) — HIGHT üzerine
+  Aralık 2026 ön baskısı (Chai–Fan ePrint 2026/3341) toplamsal anahtar programı
+  periyodikliğinden tam-tur related-key boomerang saldırısı iddia eder (2^103
+  zayıf anahtar sınıfı, 2^65 şifreleme; tam tur modellemeye dayanır, 25 turda
+  indirgenmiş doğrulama vardır). Azimi vd. 2022 TEA'nın eşdeğer anahtarlarını
+  otomatik bulur; LEA/XTEA/HIGHT'ta zayıf-anahtar izleri sınırlı sınıflardadır.
+  Roh 2023 ve Xu vd. 2022, ARX'te Markov bağımsızlık varsayımının ve yayımlanmış
+  bazı izlerin geçerliliğini sorgular. Bizim bulgumuz: `key_mix_pass` tersinirdir
+  (2000/2000 test), fakat `RC(4)=RC(39)=0x0747f649` tur sabiti tekrarı vardır;
+  293 yapılandırılmış anahtarda 34 blokta tekrar/sıfır blok görülmedi (dar
+  örneklem). CASCADA related-key cipher modeli (`round_based_cipher_ch_search`)
+  mevcut; tam 34 blokluk anahtar programıyla optimize ağırlık araması ağırdır
+  (544 F, ~3808 anahtar programı toplaması). Yeni kaynaklar: ePrint 2026/3341,
+  DCC 2022 bit-vector makalesi, IEEE Access 2023, ePrint 2022/135, ePrint
+  2026/1633, ePrint 2024/315.

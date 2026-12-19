@@ -9,12 +9,31 @@ Kök dizinden, Python 3.12+ ile (bu makinede sistem Python 3.14):
 
 ```powershell
 python lab\analysis\f_probe.py --samples 6000     # F diferansiyel + çakışma + dönme
-python lab\analysis\verify_trail.py                # 2-tur ağırlık-7 izinin ampirik doğrulaması
+python lab\analysis\verify_trail.py                # 2-tur, ağırlık tahmini 7 adayının doğrulaması
 python lab\analysis\rx_empirical.py                # ampirik RX taraması (α=0, 1–3 tur)
+python lab\analysis\key_schedule_probe.py          # RC tekrarı, tersinirlik, ilgili-anahtar
+python lab\analysis\linear_probe.py                # numpy gerekir; doğrusal korelasyon
 ```
 
 `verify_trail.py` çıktısında örnek anahtar için 100.000 örnekte 777 eşleşme (p≈0.00777)
 beklenir. `rx_empirical.py` bu örneklemde sinyal bulmaz; negatif sonuçtur.
+`key_schedule_probe.py` bir tur sabiti tekrarı bulur: `RC(4)=RC(39)=0x0747f649`
+(blok 2/pass 0 ve blok 19/pass 1); `key_mix_pass` 2000/2000 tersinir çıkar.
+`linear_probe.py` F için (N=200k) ve SL-128'in 2–8 turu için (N=100k) tek-bit
+korelasyonların gürültü düzeyinde olduğunu gösterir; 1 turda 64 deterministik
+yapısal korelasyon vardır (saldırı değil). `numpy` kurulu değilse:
+`python -m pip install numpy`.
+
+İntegral deneyi Rust örneğidir (release önerilir):
+
+```powershell
+cd lab\sl128
+cargo run --release --offline --example integral_probe
+```
+
+16-bit alt/üst yarılar ve 20-bit alt kısımlarla 1..=10 tur denenir; sabit olmayan
+dengeli çıktı kelimeleri yalnızca 4 tura kadar bulunur, 5+ turda yoktur
+(ayrıntı: lab/docs/ANALYSIS.md §8.2).
 
 ## CASCADA ile otomatik SMT aramaları
 
@@ -71,12 +90,24 @@ sandığımız" kelimelere fark ekleyebiliyordu, bu hata düzeltildi.)
 
 ### Bilinen sınırlar / sonuçlar
 
+- **CASCADA ağırlık modeli bu devre için yaklaşıktır** (`ch_model.error()≈7.94>0`).
+  Betik üretecin ilk öğesini alıp durur; bu nedenle çıktı "bulunan bir karakteristik
+  ve ağırlık tahmini"dir; **optimal olduğu gösterilmez**. Bunu doğrulama ajanı buldu;
+  başlık/çıktı buna göre düzeltildi. Daha uzun süre, üreteci tüketmek veya daha iyi
+  bir çözücü/ayar gerekir.
 - 1–2 tur tüm girdi farkları üzerinden optimal ağırlık araması 300 s'de tamamlanmadı.
   `validity` modu yalnızca geçerli (optimize olmayan) karakteristikler döndürür.
-- `(80000000,0,0,0)` → 2 tur **ağırlık 7**: `(0,0,80000000,80c488c0)`. Ampirik
-  doğrulama `verify_trail.py` ile p≈0.00777 (teorik 2^-7).
-- `(0,80000000,0,0)` → 2 tur en iyi ağırlık ~27.23 (246.5 s).
-- 3 tur `(80000000,0,0,0)` araması denendi; bu oturumda tamamlanmadı ve durduruldu
-  (kayıt: ANALYSIS.md §7.3). Daha uzun süreyle veya farklı çözücü/ayarlarla denenebilir.
+- `(80000000,0,0,0)` → 2 tur, ağırlık tahmini 7: `(0,0,80000000,80c488c0)`. Ampirik
+  doğrulama `verify_trail.py` ile p≈0.00777 (teorik 2^-7). Bu, ilk bulunan izdir.
+- `(0,80000000,0,0)` → 2 tur, ağırlık tahmini ~27.23 (246.5 s).
+- 3 tur `(80000000,0,0,0)` → ağırlık tahmini **26.313** olan aday bulundu (839 s):
+  çıktı `(00000000,80000000,004007c0,02040204)`. `trail_verify` örneği 2^32 rastgele
+  çiftte **0 eşleşme** buldu (model beklentisi ≈51.5): aday doğrulanamadı/geçersiz.
+  Çalıştırmak için: `cargo run --release --offline --example trail_verify -- 4294967296`.
+  Bu, ağırlık modeli hatası >0 iken CASCADA adaylarının ampirik doğrulanması
+  gerektiğini gösteren somut bir örnektir.
+- 1 tur RX SMT araması 300 s'de tamamlanmadı. Doğrusal SMT için `LinearMask`'in
+  sabit eklemeli `BvAdd_{·,c}` kısmi modeli CASCADA'da yok; ampirik `linear_probe.py`
+  kullanıldı (ayrıntı: `lab/docs/research/linear-cryptanalysis.md`).
 - CASCADA/ArxPy/venv `lab/tools/` altındadır ve `.gitignore` ile dışlanır; depo
   çalışması için bu araçlar gerekmez. Yalnızca `sl128` Rust crate'i bağımsız çalışır.

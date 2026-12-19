@@ -3,7 +3,10 @@
 #   .\scripts\build.ps1                         -> cargo build --offline
 #   .\scripts\build.ps1 test --offline          -> cargo test --offline
 #   .\scripts\build.ps1 build --release --offline
+#   .\scripts\build.ps1 clippy --offline --all-targets --quiet -DenyWarnings
+#     (PowerShell '--' isaretini yuttugu icin -D warnings' icin bu switch kullanilir)
 param(
+    [switch]$DenyWarnings,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CargoArgs
 )
@@ -46,6 +49,9 @@ $env:PATH = "$toolsBin;$env:PATH"
 
 if (-not $CargoArgs -or $CargoArgs.Count -eq 0) {
     $CargoArgs = @('build', '--offline')
+}
+if ($DenyWarnings -and $CargoArgs.Count -gt 0 -and $CargoArgs[0] -eq 'clippy') {
+    $CargoArgs = @($CargoArgs) + @('--', '-D', 'warnings')
 }
 
 # Bu makinede sistem temp klasoru (D:\Temp) bazi surecler icin erisilemez hale

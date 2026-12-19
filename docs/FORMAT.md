@@ -76,8 +76,10 @@ file_key    = Argon2id(version = 0x13, m_cost KiB, t_cost, p_cost,
 - Argon2id parametreleri güvenli aralıklarda olmalıdır: `m_cost` 8192..=262144 KiB,
   `t_cost` 1..=16, `p_cost` 1..=8 ve `m_cost >= 8 * p_cost`. Bu, kötü niyetli dosyanın
   bellek bombasına dönüşmesini engeller.
-- Başlık veya şifreli bloktaki herhangi bir değişiklik (AEAD doğrulaması başarısız)
-  `Authentication` hatası verir; parola doğru olsa bile.
+- Yapısal olarak geçerli bir başlıktaki veya şifreli bloktaki değişiklik (AEAD
+  doğrulaması başarısız) `Authentication` hatası verir; parola doğru olsa bile.
+  Sihir, sürüm, KDF/AEAD kimliği, uzunluk veya parametre aralığı gibi yapısal
+  ihlaller `Format`/`Unsupported` döner.
 - Parola boş olamaz. CLI anahtar üretiminde en az 8 karakter ister; kütüphane yalnızca
   boş olmama kuralını uygular.
 

@@ -16,8 +16,11 @@ use sable::identity::{
 };
 use zeroize::Zeroizing;
 
-const WARNING: &str =
-    "UYARI: Sable v0.1.0 bir MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın.";
+const WARNING: &str = concat!(
+    "UYARI: Sable v",
+    env!("CARGO_PKG_VERSION"),
+    " bir ALPHA/MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
+);
 
 #[derive(Parser)]
 #[command(

@@ -199,7 +199,18 @@ pub fn decrypt_block(cipher: Block, key: &Key) -> Block {
 /// şifreleme [`encrypt_block`] fonksiyonudur.
 pub fn encrypt_block_reduced(block: Block, key: &Key, rounds: usize) -> Block {
     assert!(rounds <= ROUNDS, "rounds en fazla ROUNDS olabilir");
-    let schedule = expand_key(key);
+    encrypt_block_reduced_with_schedule(block, &expand_key(key), rounds)
+}
+
+/// [`encrypt_block_reduced`] ile aynı işlem, fakat anahtar programı önceden
+/// hesaplanmış olarak verilir (entegral/analiz döngülerinde tekrar tekrar anahtar
+/// genişletmeyi önler). `rounds <= ROUNDS` olmalıdır.
+pub fn encrypt_block_reduced_with_schedule(
+    block: Block,
+    schedule: &KeySchedule,
+    rounds: usize,
+) -> Block {
+    assert!(rounds <= ROUNDS, "rounds en fazla ROUNDS olabilir");
     let mut x = xor_block(block, schedule.pre);
     for rk in schedule.round_keys.iter().take(rounds) {
         x = forward_round(x, rk);
