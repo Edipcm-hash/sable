@@ -1,0 +1,6 @@
+/target/
+/.tools/
+*.sdrk
+*.sdrpub
+*.sdr
+passphrase*.txt

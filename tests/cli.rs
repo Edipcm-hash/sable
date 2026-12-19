@@ -1,0 +1,424 @@
+//! Sable CLI duman (smoke) testleri: gerçek `sable` ikilisini süreç olarak çalıştırır.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn sable() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_sable"))
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+fn assert_ok(output: &Output) {
+    assert!(
+        output.status.success(),
+        "komut başarısız (exit {:?})\nstdout:\n{}\nstderr:\n{}",
+        output.status.code(),
+        text(&output.stdout),
+        text(&output.stderr)
+    );
+}
+
+fn assert_failed(output: &Output) {
+    assert!(
+        !output.status.success(),
+        "komut başarılı olmamalıydı\nstdout:\n{}\nstderr:\n{}",
+        text(&output.stdout),
+        text(&output.stderr)
+    );
+}
+
+fn write_pass(path: &Path, value: &str) {
+    fs::write(path, value).unwrap();
+}
+
+#[test]
+fn cli_keygen_encrypt_decrypt_inspect_workflow() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+
+    let alice_pass = base.join("alice.pass");
+    let bob_pass = base.join("bob.pass");
+    let wrong_pass = base.join("wrong.pass");
+    write_pass(&alice_pass, "alice-parola-1234");
+    write_pass(&bob_pass, "bob-parola-5678");
+    write_pass(&wrong_pass, "yanlis-parola-0000");
+
+    let alice_key = base.join("alice.sdrk");
+    let alice_pub = base.join("alice.sdrpub");
+    let bob_key = base.join("bob.sdrk");
+    let bob_pub = base.join("bob.sdrpub");
+
+    // --- keygen ---
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("Kimlik oluşturuldu."));
+    assert!(text(&out.stderr).contains("UYARI"));
+    assert!(alice_key.is_file());
+    assert!(
+        alice_pub.is_file(),
+        "varsayılan açık anahtar yolu alice.sdrpub olmalı"
+    );
+    let secret_bytes = fs::read(&alice_key).unwrap();
+    assert_eq!(&secret_bytes[..4], b"SBLK");
+    assert_eq!(secret_bytes.len(), 2498);
+    let public_text = fs::read_to_string(&alice_pub).unwrap();
+    assert!(public_text.starts_with("sable-pub-v1:"));
+    let own_public_len = public_text.trim_end().len();
+    assert_eq!(own_public_len, "sable-pub-v1:".len() + 1216 * 2);
+
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&bob_key)
+        .arg("--passphrase-file")
+        .arg(&bob_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(bob_pub.is_file());
+
+    // Var olan gizli anahtarın üzerine sessizce yazılmamalı.
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert_eq!(fs::read(&alice_key).unwrap(), secret_bytes);
+
+    // --- identity ---
+    let out = sable().arg("identity").arg(&alice_pub).output().unwrap();
+    assert_ok(&out);
+    let identity_stdout = text(&out.stdout);
+    assert!(identity_stdout.contains("Alıcı kimliği (recipient id): "));
+    assert!(identity_stdout.contains("Açık anahtar boyutu         : 1216 bayt"));
+
+    // --- encrypt (iki alıcı, varsayılan çıktı adı) ---
+    let input = base.join("veri.bin");
+    let plaintext: Vec<u8> = (0..(2 * 65536 + 123)).map(|i| (i % 251) as u8).collect();
+    fs::write(&input, &plaintext).unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&alice_pub)
+        .arg("--to")
+        .arg(&bob_pub)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("Alıcı sayısı: 2"));
+    let container = base.join("veri.bin.sdr");
+    assert!(container.is_file());
+    let container_bytes = fs::read(&container).unwrap();
+    assert_eq!(&container_bytes[..4], b"SBLE");
+    assert!(container_bytes.len() > 2 * 1196 + 39);
+
+    // --- inspect ---
+    let out = sable().arg("inspect").arg(&container).output().unwrap();
+    assert_ok(&out);
+    let inspect_stdout = text(&out.stdout);
+    assert!(inspect_stdout.contains("Sable konteyneri"));
+    assert!(inspect_stdout.contains("Biçim sürümü   : 1"));
+    assert!(inspect_stdout.contains("Alıcı sayısı   : 2"));
+    assert!(inspect_stdout.contains("AES-256-GCM"));
+    assert!(inspect_stdout.contains("ML-KEM-768"));
+
+    // --- her iki alıcı da çözebilmeli ---
+    let alice_out = base.join("alice-out.bin");
+    let bob_out = base.join("bob-out.bin");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .arg("--output")
+        .arg(&alice_out)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&alice_out).unwrap(), plaintext);
+
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&bob_key)
+        .arg("--passphrase-file")
+        .arg(&bob_pass)
+        .arg("--output")
+        .arg(&bob_out)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&bob_out).unwrap(), plaintext);
+
+    // --- yanlış parola: çıkış dosyası oluşmamalı ---
+    let wrong_out = base.join("wrong-out.bin");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&wrong_pass)
+        .arg("--output")
+        .arg(&wrong_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("kimlik doğrulama başarısız"));
+    assert!(!wrong_out.exists());
+
+    // --- var olan çıktının üzerine --force olmadan yazılmamalı ---
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .arg("--output")
+        .arg(&alice_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("zaten var"));
+    assert_eq!(fs::read(&alice_out).unwrap(), plaintext);
+
+    // --- --force ile üzerine yazılabilmeli ---
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .arg("--output")
+        .arg(&alice_out)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&alice_out).unwrap(), plaintext);
+}
+
+#[test]
+fn cli_wrong_key_tamper_and_truncation_never_publish_output() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_pass(&pass, "cli-test-parola-123");
+    let key_path = base.join("id.sdrk");
+    let pub_path = base.join("id.sdrpub");
+
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key_path)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    let input = base.join("kucuk.txt");
+    fs::write(&input, b"kucuk ama gercek bir duz metin").unwrap();
+    let container = base.join("kucuk.txt.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pub_path)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    // Yanlış kimlik: başka bir gizli anahtar.
+    let other_key = base.join("other.sdrk");
+    let other_pass = base.join("other.pass");
+    write_pass(&other_pass, "baska-parola-9876");
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&other_key)
+        .arg("--passphrase-file")
+        .arg(&other_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let wrong_key_out = base.join("wrongkey.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&other_key)
+        .arg("--passphrase-file")
+        .arg(&other_pass)
+        .arg("--output")
+        .arg(&wrong_key_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("kimlik doğrulama başarısız"));
+    assert!(!wrong_key_out.exists());
+
+    let good_bytes = fs::read(&container).unwrap();
+
+    // Şifreli gövdede tek bit değişikliği.
+    let mut tampered = good_bytes.clone();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    let tampered_path = base.join("bozuk.sdr");
+    fs::write(&tampered_path, &tampered).unwrap();
+    let tampered_out = base.join("bozuk.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&tampered_path)
+        .arg("--key")
+        .arg(&key_path)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&tampered_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("kimlik doğrulama başarısız"));
+    assert!(!tampered_out.exists(), "bozuk çıktı yayınlanmamalı");
+
+    // Kesilmiş konteyner.
+    let truncated_path = base.join("kesik.sdr");
+    fs::write(&truncated_path, &good_bytes[..good_bytes.len() - 3]).unwrap();
+    let truncated_out = base.join("kesik.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&truncated_path)
+        .arg("--key")
+        .arg(&key_path)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&truncated_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!truncated_out.exists());
+
+    // Girdi ile çıktı aynı dosya olamaz: girdi korunmalı.
+    let before = fs::read(&container).unwrap();
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key_path)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&container)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert_eq!(fs::read(&container).unwrap(), before);
+
+    // Çıktı gizli anahtarın üzerine yazılmamalı.
+    let key_before = fs::read(&key_path).unwrap();
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key_path)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&key_path)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert_eq!(fs::read(&key_path).unwrap(), key_before);
+}
+
+#[test]
+fn cli_encrypt_rejects_missing_input_and_bad_public_key() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let out_of_nowhere = PathBuf::from("olmayan-dosya.txt");
+    let out = sable()
+        .arg("encrypt")
+        .arg(base.join("yok.txt"))
+        .arg("--to")
+        .arg(out_of_nowhere)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!text(&out.stderr).is_empty());
+
+    let bad_pub = base.join("bozuk.sdrpub");
+    fs::write(&bad_pub, "sable-pub-v1:zzzz").unwrap();
+    let input = base.join("girdi.txt");
+    fs::write(&input, b"abc").unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&bad_pub)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!base.join("girdi.txt.sdr").exists());
+}

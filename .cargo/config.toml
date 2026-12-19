@@ -1,0 +1,4 @@
+# Bu geliştirme ortamında MSVC/MinGW GCC PATH'te olmadığı için Rust toolchain'in
+# kendi rust-lld bağlayıcısını kullanıyoruz. Diğer platformlarda bu bölüm yok sayılır.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
