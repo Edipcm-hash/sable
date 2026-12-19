@@ -2,8 +2,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.1.0 bir MVP'dir** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.1.x geliştirme sürümü için güvenlik
+Sable **v0.2.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.2.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
@@ -19,7 +19,8 @@ tekrar adımları veya kavramsal kanıt (PoC), beklenen etki ve varsa önerilen 
 Hassas verilerinizi veya gerçek gizli anahtarlarınızı PoC'ye koymayın.
 
 Kapsam: bu depodaki Rust kodu ve biçim/tehdit tasarımı. Üçüncü taraf kütüphanelerdeki
-(`ml-kem`, `x25519-dalek`, `aes-gcm`, `argon2`, `hkdf`, `sha2`, `getrandom` vb.)
+(`ml-kem`, `ml-dsa`, `ed25519-dalek`, `x25519-dalek`, `aes-gcm`, `argon2`, `hkdf`,
+`sha2`, `getrandom` vb.)
 açıklar kendi upstream güvenlik politikalarına tabidir; ilgili kütüphaneye de bildirim
 yapılması önerilir.
 
@@ -28,13 +29,16 @@ yapılması önerilir.
 Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
 [docs/ROADMAP.md](docs/ROADMAP.md) belgelerine bakın. Kısaca:
 
-- Gönderen kimlik doğrulaması (imza) yoktur.
+- Gönderen imzası isteğe bağlıdır: v2 `--sign` + Ed25519/ML-DSA-65 hibrit imza vardır;
+  v1 imzasız kabul edilir. `--from` veya bant dışı doğrulanmış `.sigpub` olmadan imza
+  anahtarının sahibi kanıtlanmaz; PKI, iptal/rotasyon ve imza tazeliği yoktur.
 - Meta veri gizliliği, ileriye dönük gizlilik ve uç nokta güvenliği kapsam dışıdır.
 - Bağımsız kriptografik/kod incelemesi, resmi ACVP/KAT, fuzzing ve yan kanal ölçümü
   henüz yapılmamıştır.
-- Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` crate'inin
-  README'si bağımsız denetim olmadığını belirtir.
-- Biçim v1 deney amaçlıdır; 1.0 öncesi kararlılık sözü verilmez.
+- Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
+  crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
+- Biçim v1/v2, kimlik v1/v2 ve SL-128 deneysel alpha amaçlıdır; 1.0 öncesi kararlılık
+  sözü verilmez.
 
 ## Sorumlu açıklama
 

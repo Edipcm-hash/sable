@@ -306,10 +306,15 @@ fn header_rejects_unsupported_fields_and_excessive_counts() {
     let alice = Identity::generate().unwrap();
     let ciphertext = encrypt_vec(b"abc", &[alice.recipient_public()]);
 
-    // Sürüm 2.
+    // Sürüm 2 artık kabul edilir (başlık incelemesi; imza footer'ı aranmaz).
     let mut v2 = ciphertext.clone();
     v2[4] = 2;
-    assert!(matches!(inspect(&mut &v2[..]), Err(Error::Unsupported(_))));
+    assert_eq!(inspect(&mut &v2[..]).unwrap().version, 2);
+
+    // Sürüm 3 desteklenmez.
+    let mut v3 = ciphertext.clone();
+    v3[4] = 3;
+    assert!(matches!(inspect(&mut &v3[..]), Err(Error::Unsupported(_))));
 
     // Suite 2.
     let mut suite2 = ciphertext.clone();
@@ -355,6 +360,8 @@ fn identity_files_roundtrip_and_wrong_passphrase_fails() {
 
     let reopened = read_identity_file(&secret_path, "dogru-parola-123").unwrap();
     assert_eq!(reopened.recipient_public(), alice.recipient_public());
+    assert_eq!(reopened.signer_public(), alice.signer_public());
+    assert!(reopened.signing_identity().is_some());
     assert!(matches!(
         read_identity_file(&secret_path, "yanlis-parola"),
         Err(Error::Authentication)
@@ -363,7 +370,7 @@ fn identity_files_roundtrip_and_wrong_passphrase_fails() {
     assert_eq!(read_public, alice.recipient_public());
 
     let summary = inspect_identity_file(&secret_path).unwrap();
-    assert_eq!(summary.version, 1);
+    assert_eq!(summary.version, 2);
     assert_eq!(summary.m_cost_kib, 8 * 1024);
     assert_eq!(summary.t_cost, 1);
     assert_eq!(summary.p_cost, 1);

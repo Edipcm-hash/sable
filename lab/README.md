@@ -24,7 +24,7 @@ düzenle birleştirmek anlamındadır. Hiçbir şifre "her şeyden bağımsız" 
 tasarımın güvenliği de özgünlüğünden değil, yapılan saldırıların başarısızlığından gelir.
 Bu yüzden bu hattın çıktısı üretim Sable'a **terfi etmez**.
 
-## Mevcut içerik: SL-128 v0.1
+## Mevcut içerik: SL-128 v0.2
 
 İlk deneysel şifre: **SL-128** (Sable Lab 128).
 
@@ -32,15 +32,16 @@ Bu yüzden bu hattın çıktısı üretim Sable'a **terfi etmez**.
 |---|---|
 | Blok boyutu | 128 bit (4 × 32-bit kelime) |
 | Anahtar | 256 bit (8 × 32-bit kelime) |
-| Tur sayısı | 32 (v0.1 başlangıç değeri; gerekçe için bkz. tasarım) |
+| Tur sayısı | 32 (v0.2'de de değişmedi; gerekçe için bkz. tasarım) |
 | Yapı | 4-dallı Tip-2 genelleştirilmiş Feistel + iki şeritli ARX `F` |
 | Beyazlatma | 128-bit ön ve son XOR beyazlatma |
 | Anahtar programı | 8 kelimelik anahtar durumunun 34 bloklu ARX türetimi |
 | Bağımlılık | Rust referansı: **sıfır harici crate**; Python referansı: yalnızca standart kütüphane |
 
-Durum: **tasarım taslağı + referans uygulama + ilk ölçümler + literatür sentezi +
-otomatik 2-tur diferansiyel izi**. Kriptanaliz başlangıç aşamasında; hiçbir güvenlik
-güvencesi yok.
+Durum: **tasarım taslağı + referans uygulama + KAT + istatistiksel ölçümler + literatür
+sentezi + 2-tur diferansiyel adayı**. v0.2, v0.1'de bulunan `RC(4)=RC(39)` tur sabiti
+tekrarını giderir (diğer tüm tasarım öğeleri aynıdır). Kriptanaliz başlangıç
+aşamasında; hiçbir güvenlik güvencesi yok. v0.1 ölçümleri tarihsel kayıttır.
 
 ## Dosyalar
 
@@ -48,8 +49,9 @@ güvencesi yok.
 lab/
 ├── README.md                       bu dosya
 ├── docs/
-│   ├── DESIGN.md                   SL-128 v0.1 tam spesifikasyonu ve gerekçeler
-│   ├── ANALYSIS.md                 ölçümler, ikinci tur sonuçlar, yorum sınırları
+│   ├── DESIGN.md                   SL-128 v0.2 tam spesifikasyonu ve gerekçeler
+│   ├── ANALYSIS_v0.2.md            v0.2 ölçümleri, doğrulama ve sınırlar
+│   ├── ANALYSIS.md                 v0.1 tarihsel analiz arşivi
 │   ├── LITERATURE.md               kaynaklı literatür sentezi + saldırı/savunma tablosu
 │   ├── RESEARCH_PLAN.md            sonraki kriptanaliz adımları ve kurallar
 │   └── research/                   dört odaklı literatür notu (GFN, ARX, anahtar, ileri)
@@ -63,7 +65,9 @@ lab/
 ├── analysis/                       Python deneyleri (f_probe, verify_trail, rx_empirical,
 │                                   linear_probe, key_schedule_probe, cascada_*)
 ├── reference/sl128_ref.py          tasarımdan bağımsız Python referansı
-└── vectors/sl128_v0.1.txt          bilinen-cevap test vektörleri (9 adet)
+└── vectors/
+    ├── sl128_v0.2.txt              güncel bilinen-cevap vektörleri (9 adet)
+    └── sl128_v0.1.txt              arşiv vektörleri (eski RC; v0.2 ile uyumlu değil)
 ```
 
 `lab/tools/` (CASCADA, ArxPy klonları, Python 3.12 venv) git tarafından izlenmez;
@@ -74,12 +78,12 @@ kurulum `lab/analysis/README.md` dosyasındadır.
 ```powershell
 cd lab\sl128
 
-cargo test --offline                    # 13 Rust testi
+cargo test --offline                    # 14 Rust testi (v0.2 RC tekrarsızlık testi dahil)
 cargo run --release --offline -- kat    # KAT vektörlerini yazdır
 cargo run --release --offline -- avalanche
 cargo run --release --offline -- survey  # çok örnekli çığ + bit etki matrisi
 cargo run --release --offline --example integral_probe  # integral/denge taraması
-cargo run --release --offline --example trail_verify    # 3-tur adayını ampirik sına
+cargo run --release --offline --example trail_verify    # v0.1 3-tur adayı (tarihsel)
 cargo run --release --offline -- rounds
 cargo run --release --offline -- selftest
 
@@ -100,7 +104,26 @@ derleme notları kök [README](../README.md) dosyasındadır.)
 
 ## Sonuçlar (özet)
 
-Ayrıntı: [docs/ANALYSIS.md](docs/ANALYSIS.md) ve [docs/LITERATURE.md](docs/LITERATURE.md).
+Ayrıntı: [docs/ANALYSIS_v0.2.md](docs/ANALYSIS_v0.2.md) ve
+[docs/LITERATURE.md](docs/LITERATURE.md). v0.1 sayıları tarihsel kayıttır ve
+v0.2'ye taşınmaz.
+
+### v0.2 ölçümleri (özet)
+
+- 32 anahtar/blokta düz metin çığ **64.232/128**, anahtar çığı **63.834/128**;
+  etki matrisi ort **0.4999** (std 0.0625, 16384 hücre); tur ortalaması
+  1→8.497, 4→55.396, 5→63.313, 32→64.232.
+- F'de `Δx=0x80000000 → 0x80c488c0`, p̂≈0.0062–0.0095; F non-injektif.
+- CASCADA 2-tur adayı: ağırlık tahmini **7**, aynı `Δin/Δout`; v0.2'de ampirik
+  705/100000≈0.00705 (rastgele anahtarlar 0.00700–0.00765). Optimal olduğu gösterilmedi.
+- Doğrusal: 2–8 turda tek-bit |corr| maks 0.01296 (hiçbir >0.02 yok), ortalama ~0.0025.
+  F maks |corr| 0.00834 (N=200000).
+- İntegral: sabit olmayan dengeli kelimeler yalnız 1–4 turda; 5–10 turda yok.
+- RX (1–3 tur) ve ilgili-anahtar dönme (1–2 tur) taramaları: sinyal yok.
+- `key_mix_pass` tersinirlik 2000/2000; **68/68 RC benzersiz, sıfır yok, RC(4)≠RC(39)**.
+- KAT: yeni `sl128_v0.2.txt` 9/9 (Rust ve bağımsız Python); Rust lab testleri 14/14.
+
+### v0.1 arşiv sonuçları (v0.2'ye taşınmaz)
 
 İlk tek-örnek ölçümü (v0.1, 19 Aralık): düz metin 1-bit çığ **64.430/128**, anahtar
 1-bit çığ **64.512/128**, anahtar programı **2174.660/4352**, F çığ **15.219/32**;
@@ -126,8 +149,8 @@ tur ortalaması 1→8.234, 4→55.906, 5→64.805.
   düzeyinde (|corr|>0.02 yok); 1 turda 64 yapısal korelasyon var.
 - Ampirik integral: 16-bit/20-bit alt uzaylarla sabit olmayan dengeli kelimeler
   yalnız 4 tura kadar; 5–10 turda yok. Tam 32-bit kelime ve division-property ispatı yok.
-- Anahtar programı: her `key_mix_pass` tersinir (2000/2000 test); **RC(4)=RC(39)**
-  tur sabiti tekrarı bulundu (v0.2 için düzeltilecek kusur); ilk ilgili-anahtar dönme
+- Anahtar programı: her `key_mix_pass` tersinir (2000/2000 test); v0.1'de **RC(4)=RC(39)**
+  tur sabiti tekrarı bulundu (v0.2'de düzeltildi); ilk ilgili-anahtar dönme
   taraması (1–2 tur) sinyal vermedi.
 - Tüm-girdi optimal 2 tur araması ve 1 tur RX SMT araması tamamlanmadı; sınırlar
   [docs/ANALYSIS.md](docs/ANALYSIS.md) §7–§8'de. Bağımsız doğrulama:

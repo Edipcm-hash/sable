@@ -1,16 +1,19 @@
-# SL-128 v0.1 — Tasarım Belgesi
+# SL-128 v0.2 — Tasarım Belgesi
 
 > **SABLE LAB — ARAŞTIRMA / EĞİTİM. ÜRETİM DIŞI.**
 > Bu belge yeni bir deneysel blok şifreyi tanımlar. Bağımsız kriptanaliz yoktur,
 > güvenlik iddiası yoktur. Ayrıntılar için [../README.md](../README.md).
 
-- **Sürüm:** v0.1 (tasarım değişmedi; aşağıdaki notlar 20 Aralık 2026'daki analiz
-  turunu yansıtır)
-- **Durum:** Referans uygulama, KAT, çok örnekli çığ, F diferansiyel taraması, ampirik
-  RX taraması ve CASCADA ile 2-tur diferansiyel izi tamamlandı. Kriptanaliz başlangıç
-  aşamasında; güvenlik iddiası yok.
-- **İlgili:** [ANALYSIS.md](ANALYSIS.md), [LITERATURE.md](LITERATURE.md),
-  [RESEARCH_PLAN.md](RESEARCH_PLAN.md), [vectors/sl128_v0.1.txt](../vectors/sl128_v0.1.txt)
+- **Sürüm:** v0.2 — tek tasarım değişikliği: v0.1'deki `RC(4)=RC(39)` tur sabiti
+  tekrarını gideren RC üreticisi. Blok, anahtar, 32 tur, GFN, F ve key_mix_pass
+  v0.1 ile aynıdır.
+- **Durum:** v0.2 referans uygulama, yeni KAT, istatistiksel survey, F probe,
+  2-tur CASCADA adayı, doğrusal/integral/RX ve anahtar programı kontrolleri
+  yeniden çalıştırıldı. Kriptanaliz başlangıç aşamasında; güvenlik iddiası yok.
+  v0.1 ölçümleri tarihsel kayıttır ve v0.2'ye taşınmaz.
+- **İlgili:** [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md), [ANALYSIS.md](ANALYSIS.md) (v0.1
+  arşivi), [LITERATURE.md](LITERATURE.md), [RESEARCH_PLAN.md](RESEARCH_PLAN.md),
+  [vectors/sl128_v0.2.txt](../vectors/sl128_v0.2.txt)
 
 ## 1. Tasarım hedefleri
 
@@ -104,7 +107,7 @@ Decrypt_K(C):
     return x ⊕ pre
 ```
 
-Tur sayısı v0.1'de **32**'dir. Bu bir başlangıç değeridir; kriptanalitik gerekçeyle
+Tur sayısı v0.2'de de **32**'dir. Bu bir başlangıç değeridir; kriptanalitik gerekçeyle
 belirlenmemiştir. 4 dallı yapıda kelime seviyesinde tam bağımlılık 4 turda oluşur
 (bkz. ANALYSIS.md); 32 tur = 8 böyle çevrim. Bu bir güvenlik marjı kanıtı değildir.
 
@@ -119,16 +122,25 @@ GOLDEN = 0x9E3779B9
 KS_XOR = 0xA5A55A5A
 KEY_ROT[8] = [3, 7, 11, 13, 17, 19, 23, 29]
 KS_PASSES = 2
+C1 = 0xBF58476D1CE4E5B9
+C2 = 0x94D049BB133111EB
 ```
 
-Tüm sabitler açıktır; gizli sabit yoktur. Tur sabiti:
+Tüm sabitler açıktır; gizli sabit yoktur. v0.2 tur sabiti (SplitMix64 son-karıştırıcı):
 
 ```text
-RC(n) = KS_XOR ⊕ rol32( (GOLDEN · (n+1)) mod 2^32,  ((7·n) mod 31) + 1 )
+z0 = ((KS_XOR << 32) | GOLDEN) XOR n          // 64-bit, n 0'dan başlar
+z1 = (z0 XOR (z0 >> 30)) · C1 mod 2^64
+z2 = (z1 XOR (z1 >> 27)) · C2 mod 2^64
+z3 = z2 XOR (z2 >> 31)
+RC(n) = low32(z3) XOR high32(z3)
 ```
 
-`n` 0'dan başlayan tamsayıdır. Kaydırma miktarı 1..31 aralığındadır; `n` 32-bit
-taşma ile sarılır (uygulamada `wrapping_mul`).
+**v0.1'den fark:** eski üretici
+`KS_XOR ⊕ rol32(GOLDEN·(n+1), ((7n) mod 31)+1)` idi ve `RC(4)=RC(39)` tekrarına yol
+açıyordu. v0.2'de n=0..=67 için 68 sabitin tamamı benzersiz ve sıfır değildir;
+Rust birim testi ve `key_schedule_probe.py` bunu doğrular. Bu değişiklik tüm tur
+anahtarlarını ve KAT değerlerini değiştirir.
 
 ### 4.2 Anahtar karıştırma geçişi
 
@@ -226,14 +238,16 @@ Aşağıdakiler **henüz incelenmemiştir**; tasarım taslağının risk listesi
 8. **İleri sürülen 256-bit anahtar güvenliği:** 2²⁵⁶ kaba kuvvetin yeterli olduğu
    varsayımı dışında hiçbir gerekçe yok; yapısal zayıflık olabilir. F non-injektiftir
    (çakışma örnekleri bulundu); bijectif S-box tabanlı argümanlar doğrudan taşınamaz.
-9. **Tur sabiti tekrarı (bulundu):** `RC(4) = RC(39) = 0x0747f649` (blok 2/pass 0 ve
-   blok 19/pass 1). 68 sabitten 67'si benzersiz; sıfır yok. Kısa vadede saldırıya
-   dönüştürülemedi; v0.2 için düzeltilmesi gereken bir tasarım kusuru olarak kayıtlı.
-10. **İlk doğrusal/integral ölçümleri:** 2–8 turda tek-bit doğrusal korelasyonlar
-    örneklem gürültüsü düzeyinde (100k örnek, hiçbir |corr|>0.02 yok). 16/20-bit
-    yapılarla sabit olmayan dengeli çıktı kelimesi yalnızca 4 tura kadar görüldü;
-    5–10 turda yok. Tam 32-bit kelime (2^32 veri) ve division-property ispatı
-    yapılmadı. Ayrıntı: [ANALYSIS.md](ANALYSIS.md) §8.
+9. **Tur sabiti tekrarı — v0.2'de düzeltildi:** v0.1'de `RC(4) = RC(39) = 0x0747f649`
+   (blok 2/pass 0 ve blok 19/pass 1) idi; 68 sabitten 67'si benzersizdi. v0.2'de yeni
+   SplitMix64 tabanlı üretici 68/68 benzersiz ve sıfırsız sonuç verir (Rust testi ve
+   `key_schedule_probe.py`). Eski tur anahtarları/KAT değerleri artık geçerli değildir.
+   Bu değişiklik kısa vadede bir saldırıya dönüştürülemedi; düzeltme temizlik amaçlıdır.
+10. **İlk doğrusal/integral ölçümleri (v0.2'de yeniden çalıştırıldı):** 2–8 turda
+    tek-bit doğrusal korelasyonlar örneklem gürültüsü düzeyinde (100k örnek, hiçbir
+    |corr|>0.02 yok). 16/20-bit yapılarla sabit olmayan dengeli çıktı kelimesi
+    yalnızca 4 tura kadar görüldü; 5–10 turda yok. Tam 32-bit kelime (2^32 veri) ve
+    division-property ispatı yapılmadı. Ayrıntı: [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md).
 
 ## 7. Parametreler ve performans (ilk sürüm)
 
@@ -260,15 +274,16 @@ Rust ve Python bağımsız yazılmıştır; 9 KAT vektöründe aynı sonucu veri
 
 ## 9. Test vektörleri ve değerler
 
-KAT dosyası: [../vectors/sl128_v0.1.txt](../vectors/sl128_v0.1.txt). İlk vektör:
+KAT dosyası: [../vectors/sl128_v0.2.txt](../vectors/sl128_v0.2.txt). İlk vektör:
 
 ```text
-case=zero-key_zero-pt key=0000000000000000000000000000000000000000000000000000000000000000 pt=00000000000000000000000000000000 ct=58d73382fbae73be9d276d7c61a492f8
+case=zero-key_zero-pt key=0000000000000000000000000000000000000000000000000000000000000000 pt=00000000000000000000000000000000 ct=249256696a0cf1ae2460236ca9d950c1
 ```
 
 Tam liste 9 vektör içerir (sıfır, sıralı, tümü-FF ve SplitMix üretimi örnekler).
 Bu vektörler **tasarımın doğruluğunu** (araçların aynı dilde aynı sonucu vermesini)
-kontrol eder; güvenliklerini kanıtlamaz.
+kontrol eder; güvenliklerini kanıtlamaz. Arşiv: v0.1 KAT dosyası
+`vectors/sl128_v0.1.txt` silinmedi; v0.2 referansıyla doğrulanmaz.
 
 ## 10. Değişiklik politikası
 

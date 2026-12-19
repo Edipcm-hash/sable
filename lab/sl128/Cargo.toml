@@ -1,9 +1,9 @@
 [package]
 name = "sl128"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
-description = "SL-128 v0.1 — Sable Lab deneysel ARX/GFN blok şifresi (ÜRETİM DIŞI, ARAŞTIRMA)"
+description = "SL-128 v0.2 — Sable Lab deneysel ARX/GFN blok şifresi (ÜRETİM DIŞI, ARAŞTIRMA)"
 
 [lib]
 name = "sl128"

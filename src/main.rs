@@ -4,15 +4,21 @@
 
 use std::fmt;
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter, Write};
+use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
-use sable::container::{encrypt, inspect, CHUNK_SIZE, SUITE_HYBRID_X25519_MLKEM768_AES256GCM};
+use sable::container::{
+    encrypt, encrypt_signed, inspect, CHUNK_SIZE, SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+};
 use sable::identity::{
     read_identity_file, read_public_key_file, write_identity_file, write_public_key_file, Identity,
     IdentityFileParams, RecipientPublic, RECIPIENT_PUBLIC_LEN,
+};
+use sable::signing::{
+    read_signer_public_file, write_signer_public_file, SignerPublic, SIGNER_PUBLIC_LEN,
+    SIGNER_PUBLIC_TEXT_PREFIX,
 };
 use zeroize::Zeroizing;
 
@@ -26,13 +32,14 @@ const WARNING: &str = concat!(
 #[command(
     name = "sable",
     version,
-    about = "Sable — hibrit kuantum sonrası dosya şifreleme (MVP)",
+    about = "Sable — hibrit kuantum sonrası dosya şifreleme (alpha)",
     long_about = "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, \
-                  AES-256-GCM parçalı akış şifreleme ve Argon2id korumalı kimlikler.\n\n\
+                  AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler \
+                  ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n\
                   UYARI: Bu bir MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
 )]
 #[command(
-    after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable decrypt belge.txt.sdr --key alice.sdrk\n  sable inspect belge.txt.sdr"
+    after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable inspect belge.txt.sdr"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -41,7 +48,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Yeni bir kimlik üretir (gizli .sdrk + açık .sdrpub)
+    /// Yeni bir kimlik üretir (gizli .sdrk, açık .sdrpub, imza açık .sigpub)
     Keygen(KeygenArgs),
     /// Bir dosyayı bir veya daha fazla alıcı için şifreler
     Encrypt(EncryptArgs),
@@ -67,6 +74,9 @@ struct KeygenArgs {
     /// Açık anahtar dosyası (varsayılan: --out ile aynı ad, .sdrpub uzantılı)
     #[arg(long, value_name = "DOSYA")]
     public_out: Option<PathBuf>,
+    /// İmza açık anahtarı dosyası (varsayılan: açık anahtar adından .sigpub uzantılı)
+    #[arg(long, value_name = "DOSYA")]
+    signer_public_out: Option<PathBuf>,
     /// Parolayı etkileşimsiz okumak için dosya yolu (otomasyon/test)
     #[arg(long, value_name = "DOSYA")]
     passphrase_file: Option<PathBuf>,
@@ -95,6 +105,12 @@ struct EncryptArgs {
     /// Var olan çıktının üzerine yaz
     #[arg(long)]
     force: bool,
+    /// Bu dosyayı bir v2 imzalı konteyner olarak imzala (gizli anahtar dosyası .sdrk)
+    #[arg(long, value_name = "ANAHTAR")]
+    sign: Option<PathBuf>,
+    /// İmza anahtarını açmak için parolayı dosyadan oku (otomasyon/test)
+    #[arg(long, value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -114,6 +130,9 @@ struct DecryptArgs {
     /// Parolayı etkileşimsiz okumak için dosya yolu (otomasyon/test)
     #[arg(long, value_name = "DOSYA")]
     passphrase_file: Option<PathBuf>,
+    /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse imza zorunludur
+    #[arg(long, value_name = "SIGNPUB")]
+    from: Option<PathBuf>,
 }
 
 #[derive(Debug)]
@@ -228,6 +247,10 @@ fn default_public_path(secret: &Path) -> PathBuf {
     secret.with_extension("sdrpub")
 }
 
+fn default_signer_public_path(public: &Path) -> PathBuf {
+    public.with_extension("sigpub")
+}
+
 fn default_encrypt_output(input: &Path) -> PathBuf {
     let mut os = input.as_os_str().to_os_string();
     os.push(".sdr");
@@ -248,10 +271,24 @@ fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
         .public_out
         .clone()
         .unwrap_or_else(|| default_public_path(&args.out));
+    let signer_public_out = args
+        .signer_public_out
+        .clone()
+        .unwrap_or_else(|| default_signer_public_path(&public_out));
     ensure_distinct(
         &args.out,
         &public_out,
         "gizli ve açık anahtar yolları aynı olamaz",
+    )?;
+    ensure_distinct(
+        &args.out,
+        &signer_public_out,
+        "gizli anahtar ve imza açık anahtarı yolları aynı olamaz",
+    )?;
+    ensure_distinct(
+        &public_out,
+        &signer_public_out,
+        "açık anahtar ve imza açık anahtarı yolları aynı olamaz",
     )?;
     if args.out.exists() {
         return Err(CliError::msg(format!(
@@ -263,6 +300,12 @@ fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
         return Err(CliError::msg(format!(
             "açık anahtar dosyası zaten var, üzerine yazılmayacak: {}",
             public_out.display()
+        )));
+    }
+    if signer_public_out.exists() {
+        return Err(CliError::msg(format!(
+            "imza açık anahtarı dosyası zaten var, üzerine yazılmayacak: {}",
+            signer_public_out.display()
         )));
     }
 
@@ -278,11 +321,19 @@ fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
     };
     let identity = Identity::generate()?;
     let public = identity.recipient_public();
+    let signer_public = identity
+        .signer_public()
+        .ok_or_else(|| CliError::msg("üretilen kimlikte imza anahtarı yok"))?;
 
-    // Önce açık anahtarı yaz; gizli anahtar yazımı başarısız olursa geri al.
+    // Önce açık anahtarları yaz; gizli anahtar yazımı başarısız olursa geri al.
     write_public_key_file(&public_out, &public)?;
+    if let Err(e) = write_signer_public_file(&signer_public_out, &signer_public) {
+        let _ = fs::remove_file(&public_out);
+        return Err(e.into());
+    }
     if let Err(e) = write_identity_file(&args.out, &identity, &passphrase, params) {
         let _ = fs::remove_file(&public_out);
+        let _ = fs::remove_file(&signer_public_out);
         return Err(e.into());
     }
 
@@ -290,9 +341,12 @@ fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
     println!("Kimlik oluşturuldu.");
     println!("  Gizli anahtar : {}", args.out.display());
     println!("  Açık anahtar  : {}", public_out.display());
+    println!("  İmza açık anahtarı: {}", signer_public_out.display());
     println!("  Alıcı kimliği : {}", public.recipient_id_hex());
     println!("  Parmak izi    : {}", public.fingerprint_hex());
+    println!("  İmza parmak izi: {}", signer_public.fingerprint_hex());
     println!("  Açık anahtar boyutu: {RECIPIENT_PUBLIC_LEN} bayt");
+    println!("  İmza açık anahtarı boyutu: {SIGNER_PUBLIC_LEN} bayt");
     println!("Parmak izini güvenilir bir kanaldan karşı tarafla doğrulayın.");
     Ok(())
 }
@@ -349,6 +403,18 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
             "çıktı dosyası bir açık anahtar dosyasının üzerine yazamaz",
         )?;
     }
+    if let Some(sign_path) = &args.sign {
+        ensure_distinct(
+            sign_path,
+            &output,
+            "çıktı dosyası imza anahtarının üzerine yazamaz",
+        )?;
+    }
+    if args.sign.is_none() && args.passphrase_file.is_some() {
+        return Err(CliError::msg(
+            "--passphrase-file yalnızca --sign ile kullanılabilir",
+        ));
+    }
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
             "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
@@ -357,6 +423,28 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
     }
 
     let recipients = load_recipients(&args.recipients)?;
+    let signer_identity = if let Some(sign_path) = &args.sign {
+        let sign_passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
+        let identity = read_identity_file(sign_path, &sign_passphrase).map_err(|e| {
+            CliError::msg(format!(
+                "imza kimliği açılamadı ({}): {e}",
+                sign_path.display()
+            ))
+        })?;
+        if identity.signing_identity().is_none() {
+            return Err(CliError::msg(format!(
+                "kimlik imza anahtarı içermiyor (v1 biçimi): {}",
+                sign_path.display()
+            )));
+        }
+        Some(identity)
+    } else {
+        None
+    };
+    let signer_fingerprint = signer_identity
+        .as_ref()
+        .and_then(|identity| identity.signer_public())
+        .map(|public| public.fingerprint_hex());
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -371,7 +459,14 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
         let input_file = File::open(&args.input)?;
         let mut reader = BufReader::new(input_file);
         let mut writer = BufWriter::new(tmp.as_file_mut());
-        encrypt(&mut reader, &mut writer, &recipients)?;
+        if let Some(identity) = signer_identity.as_ref() {
+            let signer = identity
+                .signing_identity()
+                .ok_or_else(|| CliError::msg("imza anahtarı bulunamadı"))?;
+            encrypt_signed(&mut reader, &mut writer, &recipients, signer)?;
+        } else {
+            encrypt(&mut reader, &mut writer, &recipients)?;
+        }
         writer.flush()?;
     }
     tmp.as_file().sync_all()?;
@@ -382,6 +477,12 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
     println!("Alıcı sayısı: {}", recipients.len());
     for (i, recipient) in recipients.iter().enumerate() {
         println!("  Alıcı {}: {}", i + 1, recipient.recipient_id_hex());
+    }
+    if let Some(fingerprint) = signer_fingerprint {
+        println!("İmza: Ed25519 + ML-DSA-65 (v2)");
+        println!("İmza parmak izi: {fingerprint}");
+    } else {
+        println!("İmza: yok (v1 imzasız konteyner)");
     }
     Ok(())
 }
@@ -415,6 +516,21 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
     let identity = read_identity_file(&args.key, &passphrase)
         .map_err(|e| CliError::msg(format!("kimlik açılamadı ({}): {e}", args.key.display())))?;
+    let expected_signer = if let Some(signer_path) = &args.from {
+        ensure_distinct(
+            signer_path,
+            &output,
+            "çıktı dosyası imza açık anahtarının üzerine yazamaz",
+        )?;
+        Some(read_signer_public_file(signer_path).map_err(|e| {
+            CliError::msg(format!(
+                "imza açık anahtarı okunamadı ({}): {e}",
+                signer_path.display()
+            ))
+        })?)
+    } else {
+        None
+    };
 
     let parent = output
         .parent()
@@ -425,18 +541,49 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         .tempfile_in(parent)
         .map_err(|e| CliError::msg(format!("çıktı klasörüne geçici dosya yazılamadı: {e}")))?;
 
-    {
+    let info = {
         let input_file = File::open(&args.input)?;
         let mut reader = BufReader::new(input_file);
         let mut writer = BufWriter::new(tmp.as_file_mut());
-        sable::decrypt(&mut reader, &mut writer, &identity)?;
+        let info = sable::decrypt_with_info(&mut reader, &mut writer, &identity)?;
         writer.flush()?;
+        info
+    };
+    if let Some(expected) = &expected_signer {
+        match &info.signer {
+            Some(actual) if actual == expected => {}
+            Some(actual) => {
+                return Err(CliError::msg(format!(
+                    "imzalayan beklenen anahtar değil (beklenen {}, dosyadaki {})",
+                    expected.fingerprint_hex(),
+                    actual.fingerprint_hex()
+                )));
+            }
+            None => {
+                return Err(CliError::msg(
+                    "konteyner imzasız; --from bir imza zorunlu kılar",
+                ));
+            }
+        }
     }
     tmp.as_file().sync_all()?;
     commit_temp(tmp, &output, args.force)?;
 
     eprintln!("{WARNING}");
     println!("Çözüldü: {}", output.display());
+    if let Some(signer) = &info.signer {
+        if expected_signer.is_some() {
+            println!("Gönderen imzası doğrulandı (Ed25519 + ML-DSA-65).");
+            println!("İmza parmak izi: {}", signer.fingerprint_hex());
+            println!("Beklenen imza anahtarıyla eşleşiyor.");
+        } else {
+            println!("İmza geçerli (Ed25519 + ML-DSA-65), ancak gönderen anahtarı sabitlenmedi.");
+            println!("İmza parmak izi: {}", signer.fingerprint_hex());
+            println!("Güvenilir kanaldan doğrulayın veya --from <sigpub> kullanın.");
+        }
+    } else {
+        println!("Konteyner imzasız (gönderen doğrulanmadı).");
+    }
     Ok(())
 }
 
@@ -461,11 +608,28 @@ fn cmd_inspect(input: &Path) -> CliResult<()> {
             recipient.recipient_id_hex
         );
     }
+    if info.version == sable::FORMAT_VERSION {
+        println!("  İmza           : yok (v1 imzasız konteyner)");
+    } else {
+        println!(
+            "  İmza           : v2 imza footer'ı (Ed25519 + ML-DSA-65); inspect imzayı doğrulamaz"
+        );
+    }
     println!("Not: başlık yalnızca AEAD anahtarıyla birlikte doğrulanır; inspect kimlik doğrulaması yapmaz.");
     Ok(())
 }
 
 fn cmd_identity(key: &Path) -> CliResult<()> {
+    let mut text = String::new();
+    File::open(key)?.take(16 * 1024).read_to_string(&mut text)?;
+    if text.trim_start().starts_with(SIGNER_PUBLIC_TEXT_PREFIX) {
+        let signer = SignerPublic::decode_text(&text)
+            .map_err(|e| CliError::msg(format!("imza açık anahtarı okunamadı: {e}")))?;
+        println!("İmza açık anahtarı (Ed25519 + ML-DSA-65)");
+        println!("İmza parmak izi (SHA-256)  : {}", signer.fingerprint_hex());
+        println!("İmza açık anahtar boyutu   : {SIGNER_PUBLIC_LEN} bayt");
+        return Ok(());
+    }
     let public = read_public_key_file(key)
         .map_err(|e| CliError::msg(format!("açık anahtar okunamadı ({}): {e}", key.display())))?;
     println!(

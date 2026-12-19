@@ -11,7 +11,8 @@
 |---|---|
 | Ad ve kapsam kararı | ✅ **Sable** adı, [ADR-0001](adr/0001-urun-adi.md), [ADR-0002](adr/0002-mvp-kapsam.md) |
 | v0.1.0 MVP | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
-| Gönderen imzası (ML-DSA) | ⬜ Sonraki sürüm (v0.2) |
+| **v0.2.0-alpha.1** | 🚧 **Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, 24 test, SL-128 v0.2** |
+| Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | ⬜ v0.2 |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
 | Üretim kullanımı | ⛔ Henüz değil |
@@ -30,16 +31,35 @@
 - [x] 18 test: birim, entegrasyon (tur, sınır, bozulma, yanlış anahtar), CLI süreç testleri
 - [x] Tehdit modeli, mimari, tel biçimi, ADR'ler, güvenlik politikası
 
-## Sıradaki: v0.2 — güvenlik mühendisliği ve gönderen kimliği
+## Tamamlananlar (v0.2.0-alpha.1)
+
+- [x] **Hibrit gönderen imzası:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204). İki imza
+      bağımsız doğrulanır; biri geçersizse dosya reddedilir (`Error::Signature`).
+- [x] **v2 imzalı konteyner:** v2 header + son parçadan sonra 5365 baytlık imza
+      footer'ı (`SBSL`). İmza transcript'i SHA-512 ile başlık + tüm parçalar +
+      imza açık anahtarlarını kapsar. v1 imzasız konteynerler okunmaya devam eder.
+- [x] **v2 kimlik + `.sigpub`:** Kimlik dosyası v2'de Ed25519 ve ML-DSA-65 tohumlarını
+      taşır (2496 B blob; 2562 B `.sdrk`); yeni `.sigpub` (1984 B) imza açık anahtarı.
+      `keygen` v2 üretir; v1 kimlikler okunabilir (imza anahtarı yok).
+- [x] **CLI:** `encrypt --sign <sdrk>` (imzalı v2), `decrypt --from <sigpub>` (beklenen
+      göndereni zorunlu kılar), `identity <sigpub>`, `inspect` v2 bilgisi.
+- [x] **Testler:** 7 birim + 9 entegrasyon + 3 imzalı konteyner + 4 CLI + 1 doküman =
+      **24 test**; clippy `-D warnings` ve fmt temiz. İmza/footer bozulma ve kesme testleri.
+- [x] **Belgeler:** FORMAT v1/v2, ARCHITECTURE, THREAT_MODEL, README, CHANGELOG ve
+      `RELEASE_NOTES_v0.2.0-alpha.1.md` güncellendi.
+- [x] **Sable Lab SL-128 v0.2:** RC(4)=RC(39) tekrarı düzeltildi; 68/68 sabit benzersiz;
+      yeni KAT + v0.2 ölçüm notu. Laboratuvar hattı üretimden bağımsız ve üretim dışıdır.
+- [ ] Resmi FIPS 203/204 KAT/ACVP, fuzzing, yan kanal ölçümü, bellek/FS sertleştirmesi,
+      tedarik zinciri/CI: v0.2 finali öncesi planlanan işler.
+
+## Devam eden v0.2 — güvenlik mühendisliği ve gönderen kimliği
 
 Öncelik sırası:
 
-1. **Gönderen imzası (P0).** FIPS 204 ML-DSA (ör. ML-DSA-65) imza; geçiş için hibrit
-   Ed25519 + ML-DSA. İmza kapsamı: sabit başlık + tüm alıcı girdileri + dosya kimliği
-   (veya imzalanan özet). Başlığa imza alanı eklenirken `version`/`suite` yükseltilmeli.
-   Kütüphane seçimi: bakımı aktif, tercihen denetlenmiş/denetlenmekte olan uygulama.
-   **Not:** Yerel çevrimdışı crate önbelleğinde `ml-dsa` yok; ağ erişimi veya yeni bir
-   crate sağlanması gerekiyor. O zamana dek "gönderen doğrulaması yoktur" uyarısı kalır.
+1. [x] **Gönderen imzası (P0) — v0.2.0-alpha.1'de tamamlandı.** FIPS 204 ML-DSA-65 +
+   Ed25519 hibrit imza; v2 başlık ve footer, `--sign`/`--from`. Kütüphane: RustCrypto
+   `ml-dsa 0.1.3` (bağımsız denetlenmedi) + `ed25519-dalek 2.2.0`. Kalan: bağımsız
+   inceleme ve kapsam/yan kanal testleri.
 2. **Resmi test vektörleri (P0).** FIPS 203 ML-KEM bilinen-cevap testleri (KAT) ve
    mümkünse NIST ACVP vektörleriyle uyumluluk testi; kendi biçimimiz için sabit RNG
    enjeksiyonuyla deterministic vektör üretimi. `tests/` altına vektörler.

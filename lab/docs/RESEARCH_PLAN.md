@@ -161,3 +161,22 @@ Yeni literatür notları: [linear-cryptanalysis.md](research/linear-cryptanalysi
 - [x] Bağımsız doğrulama ajanı: sayısal iddialar birebir doğrulandı; "optimal"
   iddiası düzeltildi (CASCADA model hatası >0), girdi ayrıştırma doğrulaması eklendi,
   üretim `Zeroizing` hata yolları güçlendirildi.
+
+## 7. Durum güncellemesi — 20 Aralık 2026, SL-128 v0.2
+
+v0.2 tek bir tasarım değişikliği içerir: v0.1'de bulunan `RC(4)=RC(39)` tur sabiti
+tekrarını gideren SplitMix64 tabanlı RC üreticisi. 32 tur, GFN, F, anahtar karıştırma
+geçişi ve boyutlar değişmedi. Ayrıntı [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md).
+
+- [x] **RC düzeltmesi:** 68/68 sabit benzersiz, sıfır yok; Rust birim testi +
+  `key_schedule_probe.py`. RC(4)≠RC(39).
+- [x] **Yeni KAT:** `vectors/sl128_v0.2.txt` (9 vektör); Rust ve bağımsız Python 9/9.
+  v0.1 KAT dosyası arşivde.
+- [x] **Yeniden ölçüm (kısmi):** survey (çığ/etki matrisi), F probe, 2-tur CASCADA
+  adayı + ampirik doğrulama, doğrusal tek-bit (2–8 tur), integral (1–10 tur),
+  RX (1–3 tur), anahtar programı/ilgili-anahtar dönme taramaları.
+- [ ] **Yapılmayanlar:** v0.2 için 3+ tur CASCADA aramaları, tüm-girdi optimal
+  aramalar, çok-bit doğrusal/linear hull/zero-correlation, boomerang/DL, division
+  property/MP ve CASCADA ilgili-anahtar SMT. v0.1'deki 3-tur adayı v0.1'e aitti ve
+  ampirik olarak doğrulanamamıştı; v0.2 sonucu değildir.
+- Bu ölçümler güvenlik kanıtı değildir; SL-128 v0.2 de üretim dışıdır.

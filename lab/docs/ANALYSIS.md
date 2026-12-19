@@ -1,5 +1,9 @@
 # SL-128 v0.1 — İlk Analiz Notu
 
+> **TARİHSEL v0.1 KAYDI.** v0.2'de tur sabiti üreticisi değiştirildi; bu belgedeki
+> tüm sayısal ölçümler v0.1'e aittir ve **v0.2'ye taşınmaz**. v0.2 ölçümleri:
+> [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md).
+
 > **Kriptanaliz değildir; güvenlik kanıtı değildir.** Bu not, tasarımın ilk
 > istatistiksel sağlık kontrollerini ve bunların ne kadar zayıf bir kanıt olduğunu
 > kayda geçirir. SL-128 yeni tasarlanmış, bağımsız incelenmemiş deneysel bir şifredir.

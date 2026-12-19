@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1 için ampirik rotational-XOR (RX) taraması.
+"""SL-128 v0.2 için ampirik rotational-XOR (RX) taraması.
 
 Sabit anahtar altında (tek-anahtar modeli) düz metin çiftleri
     x' = rotl_r(x)   (başlangıç RX farkı α=0)
@@ -52,7 +52,7 @@ def main() -> None:
     samples = 20000
     rotations = (1, 2, 3, 7, 8, 12, 16, 24, 31)
     print(
-        f"SL-128 v0.1 RX ampirik taraması: sabit anahtar, {samples} örnek/konfig, "
+        f"SL-128 v0.2 RX ampirik taraması: sabit anahtar, {samples} örnek/konfig, "
         "başlangıç RX farkı α=0 (x'=rot(x))"
     )
     for rounds in (1, 2, 3):

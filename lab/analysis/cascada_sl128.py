@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1 için CASCADA tabanlı otomatik XOR-diferansiyel karakteristik araması.
+"""SL-128 v0.2 için CASCADA tabanlı otomatik XOR-diferansiyel karakteristik araması.
 
 Bu betik, sabit bir anahtar için (tek-anahtar modeli) indirgenmiş turlu
 şifrelemenin en iyi XOR-diferansiyel karakteristiklerini SMT ile arar.
@@ -42,7 +42,7 @@ from cascada.smt.chsearch import (  # noqa: E402
     round_based_ch_search,
 )
 
-# v0.1 CLI `avalanche` örneğindeki sabit anahtar (little-endian kelimelere çevrilir)
+# CLI `avalanche` örneğindeki sabit anahtar (little-endian kelimelere çevrilir)
 KEY_HEX = "5e8dc401bc9d76880c87200a5ed1dbc61ad0e2c9bb9c96bdcd302f9e0f69e31c"
 KEY_WORDS = ref.bytes_to_words(bytes.fromhex(KEY_HEX))
 BLOCKS = ref.expand_key(KEY_WORDS)

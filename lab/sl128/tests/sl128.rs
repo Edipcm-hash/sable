@@ -1,4 +1,4 @@
-//! SL-128 v0.1 ilk özellik ve KAT testleri.
+//! SL-128 v0.2 ilk özellik ve KAT testleri.
 //!
 //! Bu testler araştırma notudur: tersinirlik ve istatistiksel çığ davranışını
 //! kontrol eder; kriptografik güvenlik kanıtı değildir.
@@ -74,7 +74,7 @@ struct Kat {
 }
 
 fn load_kats() -> Vec<Kat> {
-    let text = include_str!("../../vectors/sl128_v0.1.txt");
+    let text = include_str!("../../vectors/sl128_v0.2.txt");
     let mut cases = Vec::new();
     for line in text.lines() {
         let line = line.trim();

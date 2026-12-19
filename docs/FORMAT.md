@@ -1,11 +1,12 @@
-# Sable Tel Biçimi — Sürüm 1
+# Sable Tel Biçimi — Sürüm 1 ve 2
 
-> Durum: deneysel MVP biçimi. 1.0 öncesi geriye uyumluluk garanti edilmez.
+> Durum: deneysel alpha biçimi. 1.0 öncesi geriye uyumluluk garanti edilmez.
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
 
-Üç biçim vardır: konteyner (`.sdr`), gizli kimlik dosyası (`.sdrk`) ve açık anahtar
-metni (`.sdrpub`).
+Biçimler: konteyner (`.sdr`; v1 imzasız, v2 imzalı), gizli kimlik dosyası (`.sdrk`;
+v1 şifreleme, v2 şifreleme+imza), şifreleme açık anahtarı (`.sdrpub`) ve gönderen imza
+açık anahtarı (`.sigpub`).
 
 ## 1. Açık anahtar metni (`.sdrpub`)
 
@@ -23,6 +24,22 @@ sable-pub-v1:<hex>
 - Açık anahtar dosyası bir kez yazılır; `keygen` varsayılan olarak `--out` dosyasının
   uzantısını `.sdrpub` yapar (ör. `alice.sdrk` → `alice.sdrpub`).
 
+### 1.1 Gönderen imza açık anahtarı (`.sigpub`) — v0.2
+
+```text
+sable-sign-pub-v1:<hex>
+```
+
+- `<hex>`: 1984 baytlık birleşik imza doğrulama anahtarının küçük harfli onaltılık
+  gösterimi (3968 hex karakter).
+- Birleşik anahtar = `ed25519_pk (32 B) || ml_dsa_65_pk (1952 B)`.
+- Parmak izi = `SHA-256("sable/v1/signer-fingerprint" || ed25519_pk || ml_dsa_65_pk)`
+  (32 B). CLI `identity <dosya>` her iki açık anahtar türünü de tanır.
+- `keygen` varsayılan olarak `.sdrpub` yolundan `.sigpub` uzantılı yolu türetir
+  (ör. `alice.sdrpub` → `alice.sigpub`); `--signer-public-out` ile değiştirilebilir.
+- Anahtarın kime ait olduğu bu dosyayla kendiliğinden kanıtlanmaz; parmak izi güvenilir
+  kanaldan doğrulanmalıdır.
+
 Türetilen değerler:
 
 ```text
@@ -35,14 +52,15 @@ güvenlik kararı için tek başına yeterli değildir. Tam parmak izi bant dı�
 
 ## 2. Gizli kimlik dosyası (`.sdrk`)
 
-Toplam uzunluk: **2498 bayt** (50 başlık + 2432 şifreli blok + 16 GCM etiketi).
+Toplam uzunluk: v1'de **2498 bayt** (50 başlık + 2432 şifreli blok + 16 GCM etiketi),
+v2'de **2562 bayt** (50 başlık + 2496 şifreli blok + 16 GCM etiketi).
 
 ### 2.1 Başlık (50 bayt)
 
 | Offset | Boyut | Alan | Değer / not |
 |---:|---:|---|---|
 | 0 | 4 | sihir | ASCII `SBLK` |
-| 4 | 2 | sürüm | 1 |
+| 4 | 2 | sürüm | 1 (yalnızca şifreleme) veya 2 (şifreleme + imza) |
 | 6 | 2 | KDF kimliği | 1 = Argon2id |
 | 8 | 2 | AEAD kimliği | 1 = AES-256-GCM |
 | 10 | 4 | `m_cost` | Argon2id bellek maliyeti, KiB |
@@ -50,8 +68,8 @@ Toplam uzunluk: **2498 bayt** (50 başlık + 2432 şifreli blok + 16 GCM etiketi
 | 18 | 4 | `p_cost` | Argon2id paralellik derecesi |
 | 22 | 16 | `salt` | rastgele tuz |
 | 38 | 12 | `nonce` | AES-GCM nonce (rastgele) |
-| 50 | 2432 | `ciphertext` | gizli blok (2432 B) + GCM etiketi (16 B) |
-| 2498 | — | son | toplam 2498 bayt |
+| 50 | 2432 / 2496 | `ciphertext` | v1'de gizli blok 2432 B, v2'de 2496 B; + 16 B GCM etiketi |
+| 2498 / 2562 | — | son | v1'de 2498, v2'de 2562 bayt |
 
 ### 2.2 Anahtar türetme ve AEAD
 
@@ -64,15 +82,22 @@ file_key    = Argon2id(version = 0x13, m_cost KiB, t_cost, p_cost,
 - `file_key` AES-256-GCM anahtarıdır.
 - AAD = başlığın 50 baytı.
 - AEAD nonce = `nonce` (12 B).
-- Düz metin bloğu = `identity_secret (2432 B)`:
+- v1 düz metin bloğu = `identity_secret_v1 (2432 B)`:
   - `0..32`: X25519 gizli anahtarı (32 B),
   - `32..2432`: ML-KEM-768 çözümleme anahtarı (2400 B, FIPS 203 kodlaması).
-- Şifreli blok = düz metin (2432 B) || GCM etiketi (16 B) = 2448 B.
+- v2 düz metin bloğu = `identity_secret_v2 (2496 B)`:
+  - `0..2432`: v1 gövdesi (X25519 gizli + ML-KEM-768 DK),
+  - `2432..2464`: Ed25519 gizli tohumu (32 B),
+  - `2464..2496`: ML-DSA-65 gizli tohumu (32 B). Genişletilmiş ML-DSA gizli anahtarı
+    FIPS 204 `ML-DSA.KeyGen_internal(seed)` ile bu tohumdan türetilir.
+- Şifreli blok = düz metin (v1 2432 / v2 2496 B) || GCM etiketi (16 B).
+- `keygen` yeni kimlikleri v2 üretir. v1 kimlik dosyaları okunabilir; imza anahtarı
+  içermedikleri için `--sign` ile kullanılamazlar.
 
 ### 2.3 Okuyucu doğrulamaları
 
-- Toplam uzunluk tam 2498 olmalıdır.
-- Sihir `SBLK`, sürüm 1, KDF 1, AEAD 1 olmalıdır; diğerleri `Unsupported` hatasıdır.
+- Toplam uzunluk sürüme göre tam 2498 (v1) veya 2562 (v2) olmalıdır.
+- Sihir `SBLK`, sürüm 1 veya 2, KDF 1, AEAD 1 olmalıdır; diğerleri `Unsupported` hatasıdır.
 - Argon2id parametreleri güvenli aralıklarda olmalıdır: `m_cost` 8192..=262144 KiB,
   `t_cost` 1..=16, `p_cost` 1..=8 ve `m_cost >= 8 * p_cost`. Bu, kötü niyetli dosyanın
   bellek bombasına dönüşmesini engeller.
@@ -99,14 +124,20 @@ CLI bunları `--argon-mem-kib`, `--argon-t`, `--argon-p` ile değiştirebilir.
 | Parça 0: u32 ct_len | u8 son_bayrağı | ct (ct_len bayt)  |
 | Parça 1 ...                                              |
 +----------------------------------------------------------+
+| [Yalnızca v2] İmza footer'ı (5365 bayt)                 |
++----------------------------------------------------------+
 ```
+
+v1 = **imzasız** konteyner (yukarıdaki footer yoktur). v2 = **imzalı** konteyner;
+son parça çerçevesinden hemen sonra sabit uzunlukta imza footer'ı gelir. v2'de
+footer zorunludur; v1'de footer bulunamaz.
 
 ### 3.1 Sabit başlık (39 bayt)
 
 | Offset | Boyut | Alan | Değer / not |
 |---:|---:|---|---|
 | 0 | 4 | sihir | ASCII `SBLE` |
-| 4 | 2 | sürüm | 1 |
+| 4 | 2 | sürüm | 1 (imzasız) veya 2 (imzalı) |
 | 6 | 2 | suite | 1 = X25519+ML-KEM-768 / HKDF-SHA-256 / AES-256-GCM |
 | 8 | 4 | `chunk_size` | 65536 (v1 sabiti) |
 | 12 | 8 | `nonce_prefix` | rastgele |
@@ -141,9 +172,11 @@ ss_x            = X25519(eph_sk, alıcı_x25519_pk)     // 32 B, katkısız (hep
 IKM = ss_x || ss_ml || eph_pub(32) || mlkem_ct(1088)
       || alıcı_x25519_pk(32) || alıcı_mlkem_ek(1184)   // toplam 2400 B
 
+info = "sable/v1/hkdf-hybrid-kem-to-kek" (v1)
+       veya "sable/v2/hkdf-hybrid-kem-to-kek" (v2)
 KEK = HKDF-SHA-256(salt = file_id,
                    IKM = IKM,
-                   info = ASCII "sable/v1/hkdf-hybrid-kem-to-kek")[0..32]
+                   info = info)[0..32]
 
 wrap_nonce = rastgele 12 B
 wrap_aad   = sabit_başlık (39 B) || recipient_id (16 B) || eph_pub (32 B)
@@ -184,7 +217,7 @@ Her parça çerçevesi:
 ```text
 nonce = nonce_prefix (8 B) || i (4 B, büyük endian)
 aad   = tam_başlık (39 + 1196*N bayt)
-        || ASCII "sable/v1/chunk"
+        || ASCII "sable/v1/chunk" (v1) veya "sable/v2/chunk" (v2)
         || i (4 B, büyük endian)
         || final_baytı (1 B: 0x00 veya 0x01)
 
@@ -198,7 +231,8 @@ Kurallar:
 - `final = 0` olan parçaların düz metin uzunluğu **tam 65536** olmalıdır.
 - `final = 1` olan parçanın düz metin uzunluğu 0..=65536 olabilir. Boş dosya tek bir
   son parçadır (düz metin 0 bayt, `ct_len = 16`).
-- `final = 1` parçasından sonra akışta başka bayt olmamalıdır.
+- v1'de `final = 1` parçasından sonra akışta başka bayt olmamalıdır. v2'de hemen
+  imza footer'ı gelmeli, footer'dan sonra başka bayt gelmemelidir.
 - Sayaç taşması (2³² parça) hata verir; pratikte dosya boyutu sınırı çok büyüktür.
 - Başlık her parçanın AAD'sinde olduğundan alıcı listesi, `file_id`, parametreler veya
   sarmalar değiştirilirse parça doğrulaması başarısız olur.
@@ -206,7 +240,9 @@ Kurallar:
   tekrarlanamaz veya atlanamaz.
 
 Şifre çözücü, `final = 1` gelene kadar parça okumaya devam eder. Bu noktadan önce EOF
-gelirse biçim hatası; son parçadan sonra veri gelirse yine biçim hatası verir. Parça
+gelirse biçim hatası; v1'de son parçadan sonra veri gelirse yine biçim hatası verir.
+v2'de son parçadan sonra footer okunur, iki imza da doğrulanır; footer'dan sonra
+veri gelirse biçim hatası verir. Parça
 kimlik doğrulaması başarısız olursa `Authentication` hatası döndürülür ve o parça
 `output`'a yazılmaz. Önceki parçalar yazılmış olabileceğinden CLI geçici dosya kullanır.
 
@@ -215,26 +251,71 @@ kimlik doğrulaması başarısız olursa `Authentication` hatası döndürülür
 | Durum | Hata |
 |---|---|
 | İlk 39 bayt okunamıyor / sihir farklı | `Format` |
-| Sürüm ≠ 1, suite ≠ 1, chunk_size ≠ 65536 | `Unsupported` |
+| Sürüm 1/2 dışı, suite ≠ 1, chunk_size ≠ 65536 | `Unsupported` |
 | Ayrılmış bayt ≠ 0, alıcı sayısı 0 veya > 1024 | `Format` |
 | Alıcı girdileri eksik | `Format` |
 | Alıcı eşleşmiyor veya sarma AEAD'si başarısız | `Authentication` |
 | Parça çerçevesi kesik, uzunluk/bayrak/sıra kuralı ihlali, sonradan veri | `Format` |
 | Parça GCM etiketi başarısız | `Authentication` |
 | Alıcı kimliği çakışması (aynı kimlik iki kez) | şifreleyicide `Key` hatası |
+| v2 footer sihri/sürümü/suite'i geçersiz veya footer kesik | `Format` / `Unsupported` |
+| v2 footer'daki açık anahtar veya imza kodlaması geçersiz | `Signature` |
+| v2 Ed25519 veya ML-DSA-65 imzası doğrulanamadı (her ikisi de gerekli) | `Signature` |
 
 Hata mesajları hangi alıcının veya hangi alanın başarısız olduğunu ayırt etmez.
 `inspect` yalnızca başlığı okur; kriptografik doğrulama yapmadığını kullanıcıya bildirir.
 
+### 3.6 v2 gönderen imzası footer'ı (5365 bayt)
+
+Son parça çerçevesinin hemen ardından gelir. Tüm alanlar küçük endian'dır:
+
+| Footer içi offset | Boyut | Alan |
+|---:|---:|---|
+| 0 | 4 | sihir: ASCII `SBSL` |
+| 4 | 2 | footer sürümü = 1 |
+| 6 | 2 | imza suite = 1 (Ed25519 + ML-DSA-65) |
+| 8 | 32 | `ed25519_pk` |
+| 40 | 1952 | `ml_dsa_65_pk` (FIPS 204 kodlaması) |
+| 1992 | 64 | `ed25519_sig` |
+| 2056 | 3309 | `ml_dsa_65_sig` |
+| 5365 | — | son |
+
+İmzalanan özet:
+
+```text
+container_prefix = başlık (39 + 1196*N B) || tüm parça çerçeveleri (son parça dahil)
+footer_prefix    = footer'ın 0..1992 baytı (sihir..ml_dsa_65_pk)
+digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || footer_prefix )
+```
+
+- `digest` 64 bayttır. Ed25519 ve ML-DSA-65 (pure, boş bağlam) aynı 64 baytlık özeti
+  imzalar; her iki imza da zorunludur ve bağımsız olarak doğrulanır. Biri geçersizse
+  tüm konteyner reddedilir (`Error::Signature`).
+- İmza, şifreli konteynerin tamamını (başlık, alıcı girdileri, tüm parça çerçeveleri)
+  ve imza açık anahtarlarını bağlar. Footer'ın Ed25519/ML-DSA imza alanları
+  footer_prefix dışındadır; yine de değiştirilirlerse imza doğrulaması başarısız olur.
+- Footer AEAD AAD'sine dahil değildir; güvenilirliği imza doğrulamasından gelir.
+  Bu yüzden `decrypt` akışında düz metin parçaları yazılmaya başlandıktan sonra imza
+  doğrulaması yapılabilir; başarısızlıkta bile `output`'a kısmi düz metin yazılmış
+  olabilir. CLI çıktıyı geçici dosyada tutar ve ancak tüm işlem başarılıysa yayımlar.
+- Footer'daki açık anahtar self-contained'dır; bir dosyanın "bir anahtar tarafından
+  imzalandığını" doğrulamak için yeterlidir. Anahtarın kime ait olduğu için `.sigpub`
+  parmak izi bant dışı doğrulanmalı veya `--from <alice.sigpub>` ile beklenen anahtar
+  sabitlenmelidir.
+- İmza üretimi: `encrypt_signed` (kütüphane) / `sable encrypt --sign <kimlik>` (CLI).
+  v0.2'de her konteynerde tek bir imza açık anahtarı/çifti vardır.
+
 ## 4. Sürümleme ve genişletilebilirlik
 
-- `version` ve `suite` alanları ayrı ayrıdır. v1'de yalnızca sürüm 1 / suite 1 kabul
-  edilir; bilinmeyen değerler sessizce yorumlanmaz, reddedilir.
+- `version` ve `suite` alanları ayrı ayrıdır. v0.2'de sürüm 1 (imzasız) ve sürüm 2
+  (imzalı) kabul edilir; her ikisinde de suite 1'dir. Bilinmeyen değerler sessizce
+  yorumlanmaz, reddedilir.
 - Yeni primitif veya parametre seti yeni suite kimliği gerektirir. Eski dosyalar
   okunabilir kalmalıdır (kripto çevikliği hedefi; 1.0 öncesi garanti değildir).
 - Başlıktaki `file_id` ve `nonce_prefix` rastgeledir; dosyalar birbirinden bağımsız
   anahtarlarla şifrelenir.
-- AAD'lerdeki `"sable/v1/..."` alan adları bağlam ayrımı (domain separation) içindir.
+- AAD'lerdeki `"sable/v1/..."` ve `"sable/v2/..."` alan adları bağlam ayrımı (domain
+  separation) içindir; v1 ve v2 farklı HKDF info ve parça AAD alan adları kullanır.
 
 ## 5. Test vektörü durumu
 

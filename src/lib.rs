@@ -39,16 +39,23 @@
 pub mod container;
 pub mod error;
 pub mod identity;
+pub mod signing;
 
 pub use container::{
-    decrypt, encrypt, encrypt_with_rng, inspect, HeaderInfo, RecipientSummary, CHUNK_SIZE,
-    FORMAT_VERSION, MAX_RECIPIENTS, SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+    decrypt, decrypt_with_info, encrypt, encrypt_signed, encrypt_signed_with_rng, encrypt_with_rng,
+    inspect, DecryptionInfo, HeaderInfo, RecipientSummary, CHUNK_SIZE, FORMAT_VERSION,
+    MAX_RECIPIENTS, SIGNATURE_FOOTER_LEN, SIGNED_FORMAT_VERSION,
+    SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
 };
 pub use error::{Error, Result};
 pub use identity::{
     inspect_identity_file, open_identity, read_identity_file, read_public_key_file, seal_identity,
     write_identity_file, write_public_key_file, Identity, IdentityFileParams, IdentityFileSummary,
     RecipientPublic, RECIPIENT_ID_LEN, RECIPIENT_PUBLIC_LEN,
+};
+pub use signing::{
+    read_signer_public_file, write_signer_public_file, Signatures, SignerPublic, SigningIdentity,
+    SIGNER_PUBLIC_LEN, SIGNING_SEED_LEN,
 };
 
 /// Ürünün okunabilir adı.

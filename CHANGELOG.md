@@ -3,6 +3,52 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.2.0-alpha.1] — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.2.0-alpha.1.md](RELEASE_NOTES_v0.2.0-alpha.1.md). Bu sürüm
+üretim tarafına hibrit gönderen imzası, laboratuvar tarafına SL-128 v0.2 tur sabiti
+düzeltmesini getirir.
+
+### Güvenlik / kriptografi
+
+- **v2 imzalı konteyner:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204) hibrit gönderen
+  imzası. Son parçadan sonra 5365 baytlık imza footer'ı (`SBSL`); SHA-512 transcript'i
+  başlık, tüm parça çerçeveleri ve imza açık anahtarlarını kapsar. İki imza da
+  doğrulanmadan başarı dönmez (`Error::Signature`).
+- **v2 kimlik / `.sigpub`:** `keygen` artık Ed25519 + ML-DSA-65 anahtarları da üretir.
+  Gizli kimlik dosyası v2'de 2562 bayt (Ed25519 + ML-DSA tohumları); açık imza anahtarı
+  `.sigpub` 1984 bayt (`sable-sign-pub-v1:`). v1 kimlik dosyaları okunabilir ancak
+  imza anahtarı içermez; v1 konteynerler okunmaya devam eder.
+- **CLI:** `encrypt --sign <sdrk>` imzalı v2 üretir; `decrypt --from <sigpub>` imzayı
+  ve beklenen göndereni zorunlu kılar; `identity <sigpub>` imza parmak izini gösterir.
+- **Bağımlılıklar:** `ml-dsa 0.1.3` (RustCrypto; bağımsız denetlenmedi), `ed25519-dalek
+  2.2.0`. `ml-dsa` README'si denetim olmadığını belirtir.
+- **Testler:** 7 birim + 9 entegrasyon + 3 imzalı konteyner + 4 CLI + 1 doküman =
+  **24 test**. İmza, footer, kısmi/yanlış anahtar, kesme ve v1 uyumu kapsanır.
+
+### Sable Lab — SL-128 v0.2
+
+- v0.1'de bulunan **RC(4)=RC(39)=0x0747f649** tur sabiti tekrarı giderildi. Yeni
+  SplitMix64 tabanlı RC üreticisi 68/68 sabit için benzersiz ve sıfırsızdır; diğer
+  tasarım öğeleri (32 tur, GFN, F, key_mix_pass) değişmedi.
+- Yeni KAT dosyası `lab/vectors/sl128_v0.2.txt` (9 vektör; Rust + bağımsız Python
+  9/9). v0.1 KAT dosyası arşivde kalır; v0.2 referansı eski değerleri doğrulamaz.
+- v0.2'de yeniden ölçülenler: survey (düz metin çığ 64.232/128, etki matrisi ort
+  0.4999), F probe, CASCADA 2-tur adayı (ağırlık tahmini 7, ampirik 705/100000),
+  doğrusal (2–8 tur |corr| ≤0.01296), integral (yalnız 1–4 turda denge), RX ve
+  anahtar programı probe'ları. v0.2 notu: `lab/docs/ANALYSIS_v0.2.md`; v0.1
+  `ANALYSIS.md` tarihsel kayıt olarak işaretlendi. v0.2 için 3+ tur aramaları ve
+  diğer ileri analizler yapılmadı.
+- Rust lab testleri **14/14**; `cargo clippy -D warnings` ve fmt temiz.
+
+### Belgeler
+
+- `docs/FORMAT.md` v1/v2, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `ROADMAP.md`,
+  `README.md`, `SECURITY.md`, `lab/docs/DESIGN.md` ve `lab/README.md` güncellendi.
+- Yeni: `lab/docs/ANALYSIS_v0.2.md`, `RELEASE_NOTES_v0.2.0-alpha.1.md`,
+  `src/signing.rs`, `tests/signing.rs`, `lab/vectors/sl128_v0.2.txt`.
+
 ## [0.1.0-alpha.1] — 2026-12-20
 
 **İlk ALPHA yayını — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm

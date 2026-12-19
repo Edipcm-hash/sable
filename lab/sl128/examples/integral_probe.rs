@@ -1,4 +1,4 @@
-//! SL-128 v0.1 için ampirik "integral benzeri" denge taraması (araştırma).
+//! SL-128 v0.2 için ampirik "integral benzeri" denge taraması (araştırma).
 //!
 //! Belirli bir kelimenin alt/üst `k` bitini 2^k değerin tamamı üzerinde değiştirip,
 //! r tur sonrası çıktı kelimelerinin XOR toplamını hesaplar. Bir kelimenin XOR

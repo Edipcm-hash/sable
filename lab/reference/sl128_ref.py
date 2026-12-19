@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1 — bağımsız Python referansı (Sable Lab, ARAŞTIRMA, ÜRETİM DIŞI).
+"""SL-128 v0.2 — bağımsız Python referansı (Sable Lab, ARAŞTIRMA, ÜRETİM DIŞI).
 
 Bu dosya herhangi bir üçüncü taraf paketi kullanmaz. Amaç, Rust referans
 uygulamasının KAT vektörlerini tasarım belgesindeki tanımdan bağımsız olarak
@@ -41,8 +41,14 @@ def mix_f(x: int, k0: int, k1: int) -> int:
 
 
 def key_schedule_rc(n: int) -> int:
-    x = (GOLDEN * (n + 1)) & MASK
-    return KS_XOR ^ rol(x, (n * 7) % 31 + 1)
+    """v0.2: SplitMix64 son-karıştırıcı; v0.1'deki RC(4)=RC(39) tekrarı düzeltildi."""
+    mask64 = (1 << 64) - 1
+    seed = ((KS_XOR & MASK) << 32) | (GOLDEN & MASK)
+    z = (seed ^ (n & MASK)) & mask64
+    z = ((z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9) & mask64
+    z = ((z ^ (z >> 27)) * 0x94D0_49BB_1331_11EB) & mask64
+    z ^= z >> 31
+    return ((z & MASK) ^ (z >> 32)) & MASK
 
 
 def key_mix_pass(s: list[int], rc: int) -> list[int]:
@@ -137,7 +143,7 @@ def main() -> int:
     if len(sys.argv) > 1:
         path = Path(sys.argv[1])
     else:
-        path = Path(__file__).resolve().parents[1] / "vectors" / "sl128_v0.1.txt"
+        path = Path(__file__).resolve().parents[1] / "vectors" / "sl128_v0.2.txt"
     count = verify_vectors(path)
     print(f"sl128_ref.py: {count} vectors verified (independent Python reference)")
     return 0

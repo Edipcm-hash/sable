@@ -2,6 +2,9 @@
 
 Bu dizin, `lab/sl128` Rust referansına ek olarak yapılan Python deneylerini içerir.
 Hepsi **araştırma amaçlıdır**; hiçbiri güvenlik kanıtı değildir. SL-128 üretim dışıdır.
+Betikler güncel SL-128 **v0.2** referansını (`lab/reference/sl128_ref.py`) kullanır.
+v0.1 sayıları tarihseldir ve v0.2'ye taşınmaz; v0.2 ölçümleri
+`lab/docs/ANALYSIS_v0.2.md`'dedir.
 
 ## Standart kütüphaneyle çalışanlar
 
@@ -15,10 +18,11 @@ python lab\analysis\key_schedule_probe.py          # RC tekrarı, tersinirlik, i
 python lab\analysis\linear_probe.py                # numpy gerekir; doğrusal korelasyon
 ```
 
-`verify_trail.py` çıktısında örnek anahtar için 100.000 örnekte 777 eşleşme (p≈0.00777)
-beklenir. `rx_empirical.py` bu örneklemde sinyal bulmaz; negatif sonuçtur.
-`key_schedule_probe.py` bir tur sabiti tekrarı bulur: `RC(4)=RC(39)=0x0747f649`
-(blok 2/pass 0 ve blok 19/pass 1); `key_mix_pass` 2000/2000 tersinir çıkar.
+`verify_trail.py` çıktısında v0.2 örnek anahtarı için 100.000 örnekte 705 eşleşme
+(p≈0.00705) ölçüldü; dört rastgele anahtar 0.00700–0.00765 verdi. `rx_empirical.py`
+bu örneklemde sinyal bulmaz; negatif sonuçtur. `key_schedule_probe.py` v0.2'de
+68/68 sabitin benzersiz ve sıfırsız olduğunu doğrular; `RC(4)≠RC(39)` (v0.1'de
+`RC(4)=RC(39)=0x0747f649` idi). `key_mix_pass` 2000/2000 tersinir çıkar.
 `linear_probe.py` F için (N=200k) ve SL-128'in 2–8 turu için (N=100k) tek-bit
 korelasyonların gürültü düzeyinde olduğunu gösterir; 1 turda 64 deterministik
 yapısal korelasyon vardır (saldırı değil). `numpy` kurulu değilse:
@@ -90,23 +94,24 @@ sandığımız" kelimelere fark ekleyebiliyordu, bu hata düzeltildi.)
 
 ### Bilinen sınırlar / sonuçlar
 
-- **CASCADA ağırlık modeli bu devre için yaklaşıktır** (`ch_model.error()≈7.94>0`).
+- **CASCADA ağırlık modeli bu devre için yaklaşıktır** (v0.2'de `ch_model.error()≈8.3985`;
+  v0.1'de ≈7.94 idi).
   Betik üretecin ilk öğesini alıp durur; bu nedenle çıktı "bulunan bir karakteristik
   ve ağırlık tahmini"dir; **optimal olduğu gösterilmez**. Bunu doğrulama ajanı buldu;
   başlık/çıktı buna göre düzeltildi. Daha uzun süre, üreteci tüketmek veya daha iyi
   bir çözücü/ayar gerekir.
-- 1–2 tur tüm girdi farkları üzerinden optimal ağırlık araması 300 s'de tamamlanmadı.
+- v0.1'de 1–2 tur tüm girdi farkları üzerinden optimal ağırlık araması 300 s'de tamamlanmadı;
+  v0.2'de bu arama yeniden yapılmadı.
   `validity` modu yalnızca geçerli (optimize olmayan) karakteristikler döndürür.
-- `(80000000,0,0,0)` → 2 tur, ağırlık tahmini 7: `(0,0,80000000,80c488c0)`. Ampirik
-  doğrulama `verify_trail.py` ile p≈0.00777 (teorik 2^-7). Bu, ilk bulunan izdir.
-- `(0,80000000,0,0)` → 2 tur, ağırlık tahmini ~27.23 (246.5 s).
-- 3 tur `(80000000,0,0,0)` → ağırlık tahmini **26.313** olan aday bulundu (839 s):
-  çıktı `(00000000,80000000,004007c0,02040204)`. `trail_verify` örneği 2^32 rastgele
-  çiftte **0 eşleşme** buldu (model beklentisi ≈51.5): aday doğrulanamadı/geçersiz.
-  Çalıştırmak için: `cargo run --release --offline --example trail_verify -- 4294967296`.
-  Bu, ağırlık modeli hatası >0 iken CASCADA adaylarının ampirik doğrulanması
-  gerektiğini gösteren somut bir örnektir.
-- 1 tur RX SMT araması 300 s'de tamamlanmadı. Doğrusal SMT için `LinearMask`'in
+- `(80000000,0,0,0)` → 2 tur, ağırlık tahmini 7: `(0,0,80000000,80c488c0)`. v0.2'de
+  `verify_trail.py` ile p≈0.00705 (705/100000; teorik 2^-7≈0.00781). Bu, ilk bulunan izdir.
+- `(0,80000000,0,0)` → v0.1'de 2 tur ağırlık tahmini ~27.23 (246.5 s); v0.2'de
+  yeniden aranmadı.
+- v0.1'de 3 tur `(80000000,0,0,0)` için bulunan ağırlık tahmini **26.313** adayı
+  (çıktı `(00000000,80000000,004007c0,02040204)`) `trail_verify` ile 2^32 rastgele
+  çiftte **0 eşleşme** vermişti (model beklentisi ≈51.5): doğrulanamadı. Bu v0.1
+  adayıdır; v0.2'de 3-tur araması yeniden yapılmadı.
+- v0.1'de 1 tur RX SMT araması 300 s'de tamamlanmadı; v0.2'de yeniden yapılmadı. Doğrusal SMT için `LinearMask`'in
   sabit eklemeli `BvAdd_{·,c}` kısmi modeli CASCADA'da yok; ampirik `linear_probe.py`
   kullanıldı (ayrıntı: `lab/docs/research/linear-cryptanalysis.md`).
 - CASCADA/ArxPy/venv `lab/tools/` altındadır ve `.gitignore` ile dışlanır; depo

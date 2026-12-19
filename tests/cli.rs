@@ -49,6 +49,7 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
 
     let alice_key = base.join("alice.sdrk");
     let alice_pub = base.join("alice.sdrpub");
+    let alice_sigpub = base.join("alice.sigpub");
     let bob_key = base.join("bob.sdrk");
     let bob_pub = base.join("bob.sdrpub");
 
@@ -76,13 +77,23 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
         alice_pub.is_file(),
         "varsayılan açık anahtar yolu alice.sdrpub olmalı"
     );
+    assert!(
+        alice_sigpub.is_file(),
+        "varsayılan imza açık anahtarı yolu alice.sigpub olmalı"
+    );
     let secret_bytes = fs::read(&alice_key).unwrap();
     assert_eq!(&secret_bytes[..4], b"SBLK");
-    assert_eq!(secret_bytes.len(), 2498);
+    assert_eq!(secret_bytes.len(), 2562);
     let public_text = fs::read_to_string(&alice_pub).unwrap();
     assert!(public_text.starts_with("sable-pub-v1:"));
     let own_public_len = public_text.trim_end().len();
     assert_eq!(own_public_len, "sable-pub-v1:".len() + 1216 * 2);
+    let signer_text = fs::read_to_string(&alice_sigpub).unwrap();
+    assert!(signer_text.starts_with("sable-sign-pub-v1:"));
+    assert_eq!(
+        signer_text.trim_end().len(),
+        "sable-sign-pub-v1:".len() + 1984 * 2
+    );
 
     let out = sable()
         .args(["keygen", "--out"])
@@ -421,4 +432,207 @@ fn cli_encrypt_rejects_missing_input_and_bad_public_key() {
         .unwrap();
     assert_failed(&out);
     assert!(!base.join("girdi.txt.sdr").exists());
+}
+
+#[test]
+fn cli_signed_container_verify_from_and_tamper() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("alice.pass");
+    write_pass(&pass, "alice-alpha-parola-123");
+    let key = base.join("alice.sdrk");
+    let pubkey = base.join("alice.sdrpub");
+    let sigpub = base.join("alice.sigpub");
+
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(sigpub.is_file());
+
+    let out = sable().arg("identity").arg(&sigpub).output().unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("İmza açık anahtarı (Ed25519 + ML-DSA-65)"));
+
+    let input = base.join("mesaj.txt");
+    fs::write(&input, b"imzali gizli mesaj").unwrap();
+    let signed = base.join("mesaj.txt.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--sign")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("İmza: Ed25519 + ML-DSA-65 (v2)"));
+    assert!(signed.is_file());
+
+    let out = sable().arg("inspect").arg(&signed).output().unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("Biçim sürümü   : 2"));
+    assert!(text(&out.stdout).contains("v2 imza footer'ı"));
+
+    let clear = base.join("cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--from")
+        .arg(&sigpub)
+        .arg("--output")
+        .arg(&clear)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&clear).unwrap(), b"imzali gizli mesaj");
+    let stdout = text(&out.stdout);
+    assert!(stdout.contains("Gönderen imzası doğrulandı"));
+    assert!(stdout.contains("Beklenen imza anahtarıyla eşleşiyor."));
+
+    // --from olmadan imza geçerliliği doğrulanır ama anahtarın sahibi sabitlenmiş sayılmaz.
+    let unpinned = base.join("sabitlenmemis.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&unpinned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&unpinned).unwrap(), b"imzali gizli mesaj");
+    let stdout = text(&out.stdout);
+    assert!(stdout.contains("ancak gönderen anahtarı sabitlenmedi"));
+    assert!(!stdout.contains("Gönderen imzası doğrulandı"));
+
+    // Başka bir kimliğin imza açık anahtarı beklenen gönderen olarak verilirse reddedilmeli.
+    let other_pass = base.join("bob.pass");
+    write_pass(&other_pass, "bob-alpha-parola-456");
+    let other_key = base.join("bob.sdrk");
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&other_key)
+        .arg("--passphrase-file")
+        .arg(&other_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let wrong_out = base.join("yanlis-gonderen.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--from")
+        .arg(base.join("bob.sigpub"))
+        .arg("--output")
+        .arg(&wrong_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("imzalayan beklenen anahtar değil"));
+    assert!(!wrong_out.exists());
+
+    // İmzasız konteyner --from ile reddedilmeli.
+    let unsigned = base.join("imzasiz.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let unsigned_out = base.join("imzasiz-cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&unsigned)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--from")
+        .arg(&sigpub)
+        .arg("--output")
+        .arg(&unsigned_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("konteyner imzasız"));
+    assert!(!unsigned_out.exists());
+
+    // İmza footer'ında tek bit bozulması çıktı yayımlamamalı.
+    let mut bad = fs::read(&signed).unwrap();
+    let last = bad.len() - 1;
+    bad[last] ^= 1;
+    let tampered = base.join("bozuk-imza.sdr");
+    fs::write(&tampered, &bad).unwrap();
+    let tampered_out = base.join("bozuk-imza.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&tampered)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&tampered_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("gönderen imzası doğrulanamadı"));
+    assert!(!tampered_out.exists());
+
+    // Eksik footer da reddedilmeli.
+    let truncated = base.join("kesik-imza.sdr");
+    fs::write(&truncated, &bad[..bad.len() - 10]).unwrap();
+    let truncated_out = base.join("kesik-imza.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&truncated)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&truncated_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!truncated_out.exists());
 }

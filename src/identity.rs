@@ -3,23 +3,25 @@
 //!
 //! ## Anahtar hiyerarşisi
 //!
-//! Her kimlik iki anahtar çiftinden oluşur:
+//! v2 bir kimlik dört anahtar çiftinden oluşur; v1 yalnızca ilk ikisini içerir:
 //!
 //! * X25519 (klasik, eliptik eğri) — yalnızca klasik tehdide karşı
 //! * ML-KEM-768 (FIPS 203) — kuantum sonrası tehdide karşı
+//! * Ed25519 (RFC 8032) — klasik gönderen imzası (v2)
+//! * ML-DSA-65 (FIPS 204) — kuantum sonrası gönderen imzası (v2)
 //!
 //! Şifreleme için kullanıcı yalnızca [`RecipientPublic`] (açık anahtar) paylaşır.
 //! Gizli anahtar dosyası Argon2id ile türetilen bir anahtarla AES-256-GCM
 //! kullanılarak mühürlenir.
 //!
-//! ## Dosya biçimi (`.sdrk`, sürüm 1)
+//! ## Dosya biçimi (`.sdrk`, sürüm 1 ve 2)
 //!
 //! Tüm çok baytlı alanlar küçük endian'dır.
 //!
 //! ```text
 //! offset  boyut  alan
 //! 0       4      sihir "SBLK"
-//! 4       2      sürüm = 1
+//! 4       2      sürüm = 1 (yalnızca şifreleme) veya 2 (şifreleme + imza)
 //! 6       2      KDF kimliği = 1 (Argon2id)
 //! 8       2      AEAD kimliği = 1 (AES-256-GCM)
 //! 10      4      Argon2id m_cost (KiB)
@@ -27,11 +29,14 @@
 //! 18      4      Argon2id p_cost (paralellik)
 //! 22      16     tuz (salt)
 //! 38      12     nonce
-//! 50      2432   şifreli gizli anahtar + 16 bayt GCM etiketi
+//! 50      2432   v1'de şifreli gizli anahtar + 16 bayt GCM etiketi
+//! 50      2496   v2'de şifreli gizli anahtar + 16 bayt GCM etiketi
 //! ```
 //!
-//! Üst veri (offset 0..50) AEAD'in AAD'sidir. Düz metin gizli anahtarın
-//! düzeni: `x25519_gizli (32) || ml_kem_768_çözümleme_anahtarı (2400)`.
+//! Üst veri (offset 0..50) AEAD'in AAD'sidir. v1 düz metni
+//! `x25519_gizli (32) || ml_kem_768_çözümleme_anahtarı (2400)`; v2 buna
+//! `ed25519_tohumu (32) || ml_dsa_65_tohumu (32)` ekler. v1 dosyalar okunabilir;
+//! imza anahtarı içermedikleri için imzalama için kullanılamazlar.
 
 use std::fmt;
 use std::fs;
@@ -50,6 +55,7 @@ use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{Error, Result};
+use crate::signing::{SignerPublic, SigningIdentity, SIGNING_SEED_LEN};
 
 /// X25519 açık anahtar uzunluğu (bayt).
 pub const X25519_PUBLIC_LEN: usize = 32;
@@ -70,7 +76,8 @@ pub const PUBLIC_TEXT_PREFIX: &str = "sable-pub-v1:";
 
 /// Gizli kimlik dosyası sihirli baytları.
 const IDENTITY_MAGIC: &[u8; 4] = b"SBLK";
-const IDENTITY_VERSION: u16 = 1;
+const IDENTITY_VERSION_V1: u16 = 1;
+const IDENTITY_VERSION_V2: u16 = 2;
 const KDF_ARGON2ID: u16 = 1;
 const AEAD_AES256GCM: u16 = 1;
 const SALT_LEN: usize = 16;
@@ -79,6 +86,8 @@ const AEAD_TAG_LEN: usize = 16;
 const SYMMETRIC_KEY_LEN: usize = 32;
 const IDENTITY_HEADER_LEN: usize = 4 + 2 + 2 + 2 + 4 + 4 + 4 + SALT_LEN + AEAD_NONCE_LEN; // 50
 const SECRET_BLOB_LEN: usize = X25519_SECRET_LEN + MLKEM768_DK_LEN; // 2432
+/// v2 kimlik sırrı: v1 gövdesi + Ed25519 tohumu (32) + ML-DSA-65 tohumu (32).
+const SIGNED_SECRET_BLOB_LEN: usize = SECRET_BLOB_LEN + SIGNING_SEED_LEN; // 2496
 
 const RECIPIENT_ID_DOMAIN: &[u8] = b"sable/v1/recipient-id";
 const FINGERPRINT_DOMAIN: &[u8] = b"sable/v1/identity-fingerprint";
@@ -211,13 +220,15 @@ fn parse_mlkem_dk(bytes: &[u8; MLKEM768_DK_LEN]) -> Result<MlKem768Decapsulation
     Ok(MlKem768DecapsulationKey::from_bytes(&encoded))
 }
 
-/// Bir Sable kimliği: X25519 + ML-KEM-768 gizli anahtarları.
+/// Bir Sable kimliği: X25519 + ML-KEM-768 gizli anahtarları ve isteğe bağlı
+/// Ed25519 + ML-DSA-65 imza anahtarları.
 ///
 /// `Identity` gizli malzeme içerir; `Debug` çıktısı basılmaz ve bellekten
 /// düşerken (desteklenen kütüphanelerde) sıfırlanır.
 pub struct Identity {
     x25519: StaticSecret,
     mlkem_dk: MlKem768DecapsulationKey,
+    signing: Option<SigningIdentity>,
 }
 
 impl fmt::Debug for Identity {
@@ -231,17 +242,52 @@ impl fmt::Debug for Identity {
 }
 
 impl Identity {
-    /// İşletim sisteminin CSPRNG'si ile yeni bir kimlik üretir.
+    /// İşletim sisteminin CSPRNG'si ile yeni bir v2 kimlik üretir (şifreleme +
+    /// imza anahtarları).
     pub fn generate() -> Result<Self> {
         let mut rng = OsRng;
         Self::generate_with_rng(&mut rng)
     }
 
-    /// Verilen kriptografik RNG ile yeni bir kimlik üretir.
+    /// Verilen kriptografik RNG ile yeni bir v2 kimlik üretir.
     pub fn generate_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
         let x25519 = StaticSecret::random_from_rng(&mut *rng);
         let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
-        Ok(Self { x25519, mlkem_dk })
+        let signing = Some(SigningIdentity::generate_with_rng(rng)?);
+        Ok(Self {
+            x25519,
+            mlkem_dk,
+            signing,
+        })
+    }
+
+    /// Yalnızca şifreleme anahtarları içeren eski (v1) biçimde bir kimlik üretir.
+    /// Geriye uyumluluk testleri içindir; yeni kimlikler [`Identity::generate`]
+    /// ile imza anahtarlarıyla birlikte üretilmelidir.
+    pub fn generate_encryption_only() -> Result<Self> {
+        let mut rng = OsRng;
+        Self::generate_encryption_only_with_rng(&mut rng)
+    }
+
+    /// Verilen RNG ile yalnızca şifreleme anahtarları içeren (v1) kimlik üretir.
+    pub fn generate_encryption_only_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
+        let x25519 = StaticSecret::random_from_rng(&mut *rng);
+        let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
+        Ok(Self {
+            x25519,
+            mlkem_dk,
+            signing: None,
+        })
+    }
+
+    /// Bu kimliğin imza yeteneği var mı? v1 kimliklerde `None` döner.
+    pub fn signing_identity(&self) -> Option<&SigningIdentity> {
+        self.signing.as_ref()
+    }
+
+    /// Bu kimliğin gönderen imza doğrulama açık anahtarı (varsa).
+    pub fn signer_public(&self) -> Option<SignerPublic> {
+        self.signing.as_ref().map(|s| s.public())
     }
 
     /// Bu kimliğin paylaşılabilir açık anahtarı.
@@ -254,37 +300,67 @@ impl Identity {
         RecipientPublic { x25519, mlkem_ek }
     }
 
-    /// Ham gizli anahtar baytları: `x25519_gizli (32) || mlkem768_dk (2400)`.
+    /// Ham gizli anahtar baytları. v1 kimlikte 2432 bayt
+    /// (`x25519_gizli (32) || mlkem768_dk (2400)`); v2 kimlikte buna
+    /// `ed25519_tohumu (32) || ml_dsa_65_tohumu (32)` eklenir (2496 bayt).
     ///
     /// Dönen tampon `Zeroizing`'dir ve düştüğünde sıfırlanır. Bu baytlar asla
     /// diskte/uygulama günlüklerinde korumasız tutulmamalıdır; kalıcı saklama
     /// için [`seal_identity`] veya [`write_identity_file`] kullanın.
     pub fn to_secret_bytes(&self) -> Zeroizing<Vec<u8>> {
-        let mut out = Zeroizing::new(Vec::with_capacity(SECRET_BLOB_LEN));
+        let capacity = if self.signing.is_some() {
+            SIGNED_SECRET_BLOB_LEN
+        } else {
+            SECRET_BLOB_LEN
+        };
+        let mut out = Zeroizing::new(Vec::with_capacity(capacity));
         out.extend_from_slice(self.x25519.as_bytes());
         let mut dk_encoded = self.mlkem_dk.as_bytes();
         out.extend_from_slice(&dk_encoded);
         dk_encoded.zeroize();
+        if let Some(signing) = &self.signing {
+            let seeds = signing.to_seed_bytes();
+            out.extend_from_slice(&seeds);
+        }
         out
     }
 
     /// [`Identity::to_secret_bytes`] çıktısından kimliği yeniden kurar.
+    /// 2432 bayt v1 (imzasız), 2496 bayt v2 (imzalı) kabul edilir.
     pub fn from_secret_bytes(bytes: &[u8]) -> Result<Self> {
-        if bytes.len() != SECRET_BLOB_LEN {
-            return Err(Error::Key("gizli kimlik verisi 2432 bayt olmalı"));
-        }
+        let (has_signing, expected_len) = match bytes.len() {
+            SECRET_BLOB_LEN => (false, SECRET_BLOB_LEN),
+            SIGNED_SECRET_BLOB_LEN => (true, SIGNED_SECRET_BLOB_LEN),
+            _ => {
+                return Err(Error::Key(
+                    "gizli kimlik verisi 2432 (v1) veya 2496 (v2) bayt olmalı",
+                ))
+            }
+        };
         let mut x_bytes = [0u8; X25519_SECRET_LEN];
         x_bytes.copy_from_slice(&bytes[..X25519_SECRET_LEN]);
         let x25519 = StaticSecret::from(x_bytes);
         x_bytes.zeroize();
 
         let mut dk_bytes = [0u8; MLKEM768_DK_LEN];
-        dk_bytes.copy_from_slice(&bytes[X25519_SECRET_LEN..]);
+        dk_bytes.copy_from_slice(&bytes[X25519_SECRET_LEN..SECRET_BLOB_LEN]);
         let mlkem_dk = parse_mlkem_dk(&dk_bytes);
         dk_bytes.zeroize();
         let mlkem_dk = mlkem_dk?;
 
-        Ok(Self { x25519, mlkem_dk })
+        let signing = if has_signing {
+            Some(SigningIdentity::from_seed_bytes(
+                &bytes[SECRET_BLOB_LEN..expected_len],
+            )?)
+        } else {
+            None
+        };
+
+        Ok(Self {
+            x25519,
+            mlkem_dk,
+            signing,
+        })
     }
 
     pub(crate) fn x25519_secret(&self) -> &StaticSecret {
@@ -392,13 +468,14 @@ fn derive_identity_key(
 }
 
 fn identity_header(
+    version: u16,
     params: &IdentityFileParams,
     salt: &[u8; SALT_LEN],
     nonce: &[u8; AEAD_NONCE_LEN],
 ) -> Vec<u8> {
     let mut header = Vec::with_capacity(IDENTITY_HEADER_LEN);
     header.extend_from_slice(IDENTITY_MAGIC);
-    header.extend_from_slice(&IDENTITY_VERSION.to_le_bytes());
+    header.extend_from_slice(&version.to_le_bytes());
     header.extend_from_slice(&KDF_ARGON2ID.to_le_bytes());
     header.extend_from_slice(&AEAD_AES256GCM.to_le_bytes());
     header.extend_from_slice(&params.m_cost_kib.to_le_bytes());
@@ -430,7 +507,12 @@ pub fn seal_identity(
     rng.fill_bytes(&mut salt);
     rng.fill_bytes(&mut nonce);
 
-    let header = identity_header(&params, &salt, &nonce);
+    let version = if identity.signing.is_some() {
+        IDENTITY_VERSION_V2
+    } else {
+        IDENTITY_VERSION_V1
+    };
+    let header = identity_header(version, &params, &salt, &nonce);
     let key = derive_identity_key(passphrase, &salt, &params)?;
     let cipher = Aes256Gcm::new_from_slice(&key[..])
         .map_err(|_| Error::Passphrase("kimlik AEAD anahtarı oluşturulamadı"))?;
@@ -449,10 +531,7 @@ pub fn seal_identity(
     let mut out = Vec::with_capacity(IDENTITY_HEADER_LEN + ciphertext.len());
     out.extend_from_slice(&header);
     out.extend_from_slice(&ciphertext);
-    debug_assert_eq!(
-        out.len(),
-        IDENTITY_HEADER_LEN + SECRET_BLOB_LEN + AEAD_TAG_LEN
-    );
+    debug_assert_eq!(out.len(), IDENTITY_HEADER_LEN + secret.len() + AEAD_TAG_LEN);
     Ok(out)
 }
 
@@ -460,7 +539,7 @@ pub fn seal_identity(
 /// bozulmuş başlık/şifreli metin [`Error::Authentication`] ile sonuçlanır; sihir,
 /// sürüm, parametre aralığı gibi yapısal ihlaller `Format`/`Unsupported` döner.
 pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
-    if bytes.len() != IDENTITY_HEADER_LEN + SECRET_BLOB_LEN + AEAD_TAG_LEN {
+    if bytes.len() < IDENTITY_HEADER_LEN {
         return Err(Error::Format(
             "kimlik dosyası uzunluğu beklenen değerde değil",
         ));
@@ -469,8 +548,15 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
         return Err(Error::Format("kimlik dosyası sihri 'SBLK' değil"));
     }
     let version = u16::from_le_bytes([bytes[4], bytes[5]]);
-    if version != IDENTITY_VERSION {
-        return Err(Error::Unsupported("desteklenmeyen kimlik dosyası sürümü"));
+    let blob_len = match version {
+        IDENTITY_VERSION_V1 => SECRET_BLOB_LEN,
+        IDENTITY_VERSION_V2 => SIGNED_SECRET_BLOB_LEN,
+        _ => return Err(Error::Unsupported("desteklenmeyen kimlik dosyası sürümü")),
+    };
+    if bytes.len() != IDENTITY_HEADER_LEN + blob_len + AEAD_TAG_LEN {
+        return Err(Error::Format(
+            "kimlik dosyası uzunluğu beklenen değerde değil",
+        ));
     }
     let kdf = u16::from_le_bytes([bytes[6], bytes[7]]);
     if kdf != KDF_ARGON2ID {
@@ -509,7 +595,7 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
             )
             .map_err(|_| Error::Authentication)?,
     );
-    if plaintext.len() != SECRET_BLOB_LEN {
+    if plaintext.len() != blob_len {
         return Err(Error::Authentication);
     }
     Identity::from_secret_bytes(&plaintext).map_err(|_| Error::Authentication)
@@ -550,7 +636,7 @@ pub fn write_identity_file(
 /// boyutunun bir bayt fazlasıyla sınırlıdır; kötü niyetli/dev dosyanın belleğe
 /// tamamen alınmasını engeller.
 pub fn read_identity_file(path: &Path, passphrase: &str) -> Result<Identity> {
-    let expected = IDENTITY_HEADER_LEN + SECRET_BLOB_LEN + AEAD_TAG_LEN;
+    let expected = IDENTITY_HEADER_LEN + SIGNED_SECRET_BLOB_LEN + AEAD_TAG_LEN;
     let file = fs::File::open(path)?;
     let mut bytes = Vec::with_capacity(expected);
     file.take((expected + 1) as u64).read_to_end(&mut bytes)?;
@@ -609,7 +695,7 @@ pub fn inspect_identity_file(path: &Path) -> Result<IdentityFileSummary> {
         return Err(Error::Format("kimlik dosyası sihri 'SBLK' değil"));
     }
     let version = u16::from_le_bytes([head[4], head[5]]);
-    if version != IDENTITY_VERSION {
+    if version != IDENTITY_VERSION_V1 && version != IDENTITY_VERSION_V2 {
         return Err(Error::Unsupported("desteklenmeyen kimlik dosyası sürümü"));
     }
     let kdf = u16::from_le_bytes([head[6], head[7]]);
@@ -647,8 +733,13 @@ mod tests {
     fn sizes_are_consistent() {
         assert_eq!(RECIPIENT_PUBLIC_LEN, 1216);
         assert_eq!(SECRET_BLOB_LEN, 2432);
+        assert_eq!(SIGNED_SECRET_BLOB_LEN, 2496);
         assert_eq!(IDENTITY_HEADER_LEN, 50);
         assert_eq!(IDENTITY_HEADER_LEN + SECRET_BLOB_LEN + AEAD_TAG_LEN, 2498);
+        assert_eq!(
+            IDENTITY_HEADER_LEN + SIGNED_SECRET_BLOB_LEN + AEAD_TAG_LEN,
+            2562
+        );
     }
 
     #[test]
@@ -690,9 +781,11 @@ mod tests {
             p_cost: 1,
         };
         let sealed = seal_identity(&id, "dogru-parola-123", params).unwrap();
-        assert_eq!(sealed.len(), 2498);
+        assert_eq!(sealed.len(), 2562);
         let opened = open_identity(&sealed, "dogru-parola-123").unwrap();
         assert_eq!(opened.recipient_public(), id.recipient_public());
+        assert_eq!(opened.signer_public(), id.signer_public());
+        assert!(opened.signing_identity().is_some());
         assert!(matches!(
             open_identity(&sealed, "yanlis-parola"),
             Err(Error::Authentication)
@@ -706,6 +799,14 @@ mod tests {
         ));
         // Parola boş olamaz.
         assert!(seal_identity(&id, "", params).is_err());
+
+        // Eski (v1, imzasız) kimlik dosyası hâlâ okunabilir.
+        let legacy = Identity::generate_encryption_only().unwrap();
+        let sealed_legacy = seal_identity(&legacy, "dogru-parola-123", params).unwrap();
+        assert_eq!(sealed_legacy.len(), 2498);
+        let opened_legacy = open_identity(&sealed_legacy, "dogru-parola-123").unwrap();
+        assert_eq!(opened_legacy.recipient_public(), legacy.recipient_public());
+        assert!(opened_legacy.signing_identity().is_none());
     }
 
     #[test]
@@ -720,7 +821,7 @@ mod tests {
         };
         write_identity_file(&path, &id, "test-parola-123", params).unwrap();
         let info = inspect_identity_file(&path).unwrap();
-        assert_eq!(info.version, 1);
+        assert_eq!(info.version, 2);
         assert_eq!(info.m_cost_kib, 8 * 1024);
         let opened = read_identity_file(&path, "test-parola-123").unwrap();
         assert_eq!(opened.recipient_public(), id.recipient_public());

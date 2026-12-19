@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1 sabit anahtar modeli için CASCADA RX (rotational-XOR) ilk deneme.
+"""SL-128 v0.2 sabit anahtar modeli için CASCADA RX (rotational-XOR) ilk deneme.
 
 Sadece düşük turlu bir araştırma denemesidir. Tam-şifre iddiası yoktur.
 """

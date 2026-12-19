@@ -11,14 +11,14 @@
 //! son-parça bayrağını içerir; böylece başlık değiştirilemez, parçalar
 //! yeniden sıralanamaz, tekrarlanamaz veya dosya kesilemez.
 //!
-//! ## Biçim (sürüm 1)
+//! ## Biçim (sürüm 1 ve 2)
 //!
 //! Tüm çok baytlı tamsayılar küçük endian'dır.
 //!
 //! ```text
 //! Başlık (sabit kısım, 39 bayt):
 //!  0..4    sihir "SBLE"
-//!  4..6    sürüm = 1
+//!  4..6    sürüm = 1 (imzasız) veya 2 (imzalı)
 //!  6..8    suite = 1  (X25519 + ML-KEM-768 / HKDF-SHA-256 / AES-256-GCM)
 //!  8..12   parça boyutu = 65536
 //! 12..20   nonce öneki (8 rastgele bayt)
@@ -35,6 +35,9 @@
 //!
 //! Gövde (parçalar):
 //!  u32 ct_uzunluğu | u8 son_bayrağı (0/1) | şifreli metin + 16 bayt etiket
+//! v2'de son parçadan sonra 5365 baytlık imza footer'ı:
+//!  "SBSL" (4) | sürüm u16 | suite u16 | ed25519_pk (32) | ml_dsa_65_pk (1952)
+//!  | ed25519_sig (64) | ml_dsa_65_sig (3309)
 //! ```
 //!
 //! ## Anahtar türetme
@@ -43,7 +46,7 @@
 //! IKM  = ss_x25519 (32) || ss_mlkem (32) || eph_x25519_pub (32)
 //!        || mlkem_ct (1088) || alıcı_x25519_pub (32) || alıcı_mlkem_ek (1184)
 //! KEK  = HKDF-SHA-256(salt = file_id, IKM = IKM,
-//!                     info = "sable/v1/hkdf-hybrid-kem-to-kek")[0..32]
+//!                     info = "sable/v1/hkdf..." (v1) veya "sable/v2/hkdf..." (v2))[0..32]
 //! CEK  = rastgele 32 bayt; AES-256-GCM(KEK, wrap_nonce, aad = wrap_aad) ile sarılır
 //! ```
 //!
@@ -51,7 +54,11 @@
 //!
 //! Parça `i` (0'dan başlayarak):
 //! `nonce = nonce_prefix (8) || i (4, big-endian)`
-//! `aad   = başlığın tamamı || "sable/v1/chunk" || i (4, big-endian) || son_bayrağı`
+//! `aad   = başlığın tamamı || "sable/v1/chunk" (v1) / "sable/v2/chunk" (v2) || i (4, big-endian) || son_bayrağı`
+//!
+//! v2 imza özeti: `SHA-512("sable/v2/signature" || header+frames || footer_prefix)`;
+//! footer_prefix = footer'ın ilk 1992 baytı. 64 baytlık özet hem Ed25519 hem
+//! ML-DSA-65 ile imzalanır ve ikisi de doğrulanır. Ayrıntı: docs/FORMAT.md.
 //!
 //! > **UYARI:** Bu biçim ve uygulama bağımsız denetimden geçmemiştir.
 
@@ -64,7 +71,7 @@ use hkdf::Hkdf;
 use ml_kem::kem::Encapsulate;
 use rand::rngs::OsRng;
 use rand::{CryptoRng, RngCore};
-use sha2::Sha256;
+use sha2::{Digest, Sha256, Sha512};
 use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -72,11 +79,17 @@ use crate::error::{Error, Result};
 use crate::identity::{
     Identity, RecipientPublic, MLKEM768_CT_LEN, RECIPIENT_ID_LEN, X25519_PUBLIC_LEN,
 };
+use crate::signing::{
+    Signatures, SignerPublic, SigningIdentity, ED25519_PUBLIC_KEY_LEN, ED25519_SIGNATURE_LEN,
+    ML_DSA_65_PUBLIC_KEY_LEN, ML_DSA_65_SIGNATURE_LEN, SIGNING_DIGEST_LEN,
+};
 
 /// Konteyner sihirli baytları.
 const MAGIC: &[u8; 4] = b"SBLE";
 /// Bu uygulamanın ürettiği konteyner biçim sürümü.
 pub const FORMAT_VERSION: u16 = 1;
+/// v2: isteğe bağlı gönderen imzası (Ed25519 + ML-DSA-65) içeren konteyner.
+pub const SIGNED_FORMAT_VERSION: u16 = 2;
 /// Hibrit X25519 + ML-KEM-768, HKDF-SHA-256, AES-256-GCM suite kimliği.
 pub const SUITE_HYBRID_X25519_MLKEM768_AES256GCM: u16 = 1;
 /// Şifreleme parçası düz metin boyutu (bayt).
@@ -97,8 +110,20 @@ const ENTRY_LEN: usize = ENTRY_PREFIX_LEN + WRAPPED_CEK_LEN; // 1196
 const FIXED_HEADER_LEN: usize = 4 + 2 + 2 + 4 + NONCE_PREFIX_LEN + 1 + 2 + FILE_ID_LEN; // 39
 const FIXED_HEADER_RECIPIENT_COUNT_OFFSET: usize = 21;
 
-const HKDF_INFO: &[u8] = b"sable/v1/hkdf-hybrid-kem-to-kek";
-const CHUNK_AAD_DOMAIN: &[u8] = b"sable/v1/chunk";
+const HKDF_INFO_V1: &[u8] = b"sable/v1/hkdf-hybrid-kem-to-kek";
+const HKDF_INFO_V2: &[u8] = b"sable/v2/hkdf-hybrid-kem-to-kek";
+const CHUNK_AAD_DOMAIN_V1: &[u8] = b"sable/v1/chunk";
+const CHUNK_AAD_DOMAIN_V2: &[u8] = b"sable/v2/chunk";
+const SIGNATURE_DOMAIN: &[u8] = b"sable/v2/signature";
+
+/// İmza footer sihri.
+const FOOTER_MAGIC: &[u8; 4] = b"SBSL";
+const FOOTER_VERSION: u16 = 1;
+const SIGNATURE_SUITE_ED25519_MLDSA65: u16 = 1;
+const FOOTER_HEADER_LEN: usize = 4 + 2 + 2 + ED25519_PUBLIC_KEY_LEN + ML_DSA_65_PUBLIC_KEY_LEN; // 1992
+/// İmza footer'ının toplam uzunluğu (imza dahil): 5365 bayt.
+pub const SIGNATURE_FOOTER_LEN: usize =
+    FOOTER_HEADER_LEN + ED25519_SIGNATURE_LEN + ML_DSA_65_SIGNATURE_LEN;
 
 /// İnceleme çıktısında görünen alıcı özeti.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -197,7 +222,7 @@ impl Header {
             return Err(Error::Format("konteyner sihri 'SBLE' değil"));
         }
         let version = u16::from_le_bytes([fixed[4], fixed[5]]);
-        if version != FORMAT_VERSION {
+        if version != FORMAT_VERSION && version != SIGNED_FORMAT_VERSION {
             return Err(Error::Unsupported("desteklenmeyen konteyner sürümü"));
         }
         let suite = u16::from_le_bytes([fixed[6], fixed[7]]);
@@ -272,6 +297,7 @@ impl Header {
 }
 
 fn build_fixed_header(
+    version: u16,
     nonce_prefix: &[u8; NONCE_PREFIX_LEN],
     file_id: &[u8; FILE_ID_LEN],
     recipient_count: usize,
@@ -281,7 +307,10 @@ fn build_fixed_header(
     }
     let mut fixed = Vec::with_capacity(FIXED_HEADER_LEN);
     fixed.extend_from_slice(MAGIC);
-    fixed.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
+    if version != FORMAT_VERSION && version != SIGNED_FORMAT_VERSION {
+        return Err(Error::Unsupported("desteklenmeyen konteyner sürümü"));
+    }
+    fixed.extend_from_slice(&version.to_le_bytes());
     fixed.extend_from_slice(&SUITE_HYBRID_X25519_MLKEM768_AES256GCM.to_le_bytes());
     fixed.extend_from_slice(&CHUNK_SIZE.to_le_bytes());
     fixed.extend_from_slice(nonce_prefix);
@@ -318,6 +347,7 @@ fn wrap_aad(
 /// Hibrit paylaşılan sırlardan KEK türetir. Ayrıntılar için modül
 /// dokümantasyonuna bakın.
 fn derive_kek(
+    version: u16,
     file_id: &[u8; FILE_ID_LEN],
     shared_x25519: &[u8; 32],
     shared_mlkem: &[u8; 32],
@@ -342,7 +372,12 @@ fn derive_kek(
 
     let hkdf = Hkdf::<Sha256>::new(Some(file_id), ikm.as_slice());
     let mut kek = Zeroizing::new([0u8; 32]);
-    hkdf.expand(HKDF_INFO, &mut kek[..])
+    let info = if version == SIGNED_FORMAT_VERSION {
+        HKDF_INFO_V2
+    } else {
+        HKDF_INFO_V1
+    };
+    hkdf.expand(info, &mut kek[..])
         .map_err(|_| Error::Crypto("HKDF anahtar türetme başarısız"))?;
     Ok(kek)
 }
@@ -350,6 +385,7 @@ fn derive_kek(
 /// Tek bir alıcı için taze geçici X25519 anahtarı ve ML-KEM kapsüllemesi
 /// kullanarak CEK'yi sarar.
 fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
+    version: u16,
     recipient: &RecipientPublic,
     file_id: &[u8; FILE_ID_LEN],
     fixed: &[u8],
@@ -391,7 +427,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
     shared_ml_array.zeroize();
 
     let kek = derive_kek(
-        file_id, &shared_x, &shared_ml, &eph_pub, &mlkem_ct, recipient,
+        version, file_id, &shared_x, &shared_ml, &eph_pub, &mlkem_ct, recipient,
     )?;
 
     let mut wrap_nonce = [0u8; WRAP_NONCE_LEN];
@@ -431,13 +467,78 @@ fn chunk_nonce(prefix: &[u8; NONCE_PREFIX_LEN], counter: u32) -> [u8; 12] {
     nonce
 }
 
-fn chunk_aad(header_raw: &[u8], counter: u32, is_final: bool) -> Vec<u8> {
-    let mut aad = Vec::with_capacity(header_raw.len() + CHUNK_AAD_DOMAIN.len() + 5);
+fn chunk_aad(version: u16, header_raw: &[u8], counter: u32, is_final: bool) -> Vec<u8> {
+    let domain = if version == SIGNED_FORMAT_VERSION {
+        CHUNK_AAD_DOMAIN_V2
+    } else {
+        CHUNK_AAD_DOMAIN_V1
+    };
+    let mut aad = Vec::with_capacity(header_raw.len() + domain.len() + 5);
     aad.extend_from_slice(header_raw);
-    aad.extend_from_slice(CHUNK_AAD_DOMAIN);
+    aad.extend_from_slice(domain);
     aad.extend_from_slice(&counter.to_be_bytes());
     aad.push(u8::from(is_final));
     aad
+}
+
+/// İmza footer'ının imzalanan açık kısmı: sihir, sürüm, suite ve açık anahtarlar.
+fn signature_footer_prefix(public: &SignerPublic) -> Vec<u8> {
+    let public_bytes = public.to_bytes();
+    let mut out = Vec::with_capacity(FOOTER_HEADER_LEN);
+    out.extend_from_slice(FOOTER_MAGIC);
+    out.extend_from_slice(&FOOTER_VERSION.to_le_bytes());
+    out.extend_from_slice(&SIGNATURE_SUITE_ED25519_MLDSA65.to_le_bytes());
+    out.extend_from_slice(&public_bytes);
+    debug_assert_eq!(out.len(), FOOTER_HEADER_LEN);
+    out
+}
+
+/// İmza footer'ını okur, yapısal alanları doğrular ve açık anahtar + imzaları
+/// döndürür. Footer'ın imza değerleri burada doğrulanmaz; çağıran transcript
+/// özetini hesaplayıp [`SignerPublic::verify_digest`] çağırmalıdır.
+fn read_signature_footer<R: Read>(reader: &mut R) -> Result<(SignerPublic, Signatures, Vec<u8>)> {
+    let mut buf = vec![0u8; SIGNATURE_FOOTER_LEN];
+    if let Err(e) = reader.read_exact(&mut buf) {
+        return Err(match e.kind() {
+            io::ErrorKind::UnexpectedEof => {
+                Error::Format("imza alanı eksik veya kesilmiş (v2 imzalı konteyner)")
+            }
+            _ => Error::Io(e),
+        });
+    }
+    if &buf[..4] != FOOTER_MAGIC {
+        return Err(Error::Format("imza footer sihri 'SBSL' değil"));
+    }
+    let version = u16::from_le_bytes([buf[4], buf[5]]);
+    if version != FOOTER_VERSION {
+        return Err(Error::Unsupported("desteklenmeyen imza footer sürümü"));
+    }
+    let suite = u16::from_le_bytes([buf[6], buf[7]]);
+    if suite != SIGNATURE_SUITE_ED25519_MLDSA65 {
+        return Err(Error::Unsupported("desteklenmeyen imza suite kimliği"));
+    }
+    let public =
+        SignerPublic::from_bytes(&buf[8..8 + ED25519_PUBLIC_KEY_LEN + ML_DSA_65_PUBLIC_KEY_LEN])
+            .map_err(|_| Error::Signature("imza footer'ındaki açık anahtar geçersiz"))?;
+
+    let sig_start = FOOTER_HEADER_LEN;
+    let ed_start = sig_start;
+    let ml_start = ed_start + ED25519_SIGNATURE_LEN;
+    let ed_sig: [u8; ED25519_SIGNATURE_LEN] = buf[ed_start..ml_start]
+        .try_into()
+        .map_err(|_| Error::Format("Ed25519 imza alanı eksik"))?;
+    let ml_sig: [u8; ML_DSA_65_SIGNATURE_LEN] = buf[ml_start..SIGNATURE_FOOTER_LEN]
+        .try_into()
+        .map_err(|_| Error::Format("ML-DSA-65 imza alanı eksik"))?;
+    let prefix = buf[..FOOTER_HEADER_LEN].to_vec();
+    Ok((
+        public,
+        Signatures {
+            ed25519: ed_sig,
+            ml_dsa: ml_sig,
+        },
+        prefix,
+    ))
 }
 
 /// Verilen kriptografik RNG'yi kullanarak akışı şifreler ve `output`'a yazar.
@@ -449,6 +550,28 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
     input: &mut R,
     output: &mut W,
     recipients: &[RecipientPublic],
+    rng: &mut G,
+) -> Result<()> {
+    encrypt_inner(input, output, recipients, None, rng)
+}
+
+/// Verilen RNG ile **imzalı** (v2) konteyner üretir. Gönderen hem Ed25519 hem
+/// ML-DSA-65 ile imzalar; alıcılar her iki imzayı da doğrulamak zorundadır.
+pub fn encrypt_signed_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
+    input: &mut R,
+    output: &mut W,
+    recipients: &[RecipientPublic],
+    signer: &SigningIdentity,
+    rng: &mut G,
+) -> Result<()> {
+    encrypt_inner(input, output, recipients, Some(signer), rng)
+}
+
+fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
+    input: &mut R,
+    output: &mut W,
+    recipients: &[RecipientPublic],
+    signer: Option<&SigningIdentity>,
     rng: &mut G,
 ) -> Result<()> {
     if recipients.is_empty() {
@@ -471,12 +594,17 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
     rng.fill_bytes(&mut nonce_prefix);
     rng.fill_bytes(&mut *cek);
 
-    let fixed = build_fixed_header(&nonce_prefix, &file_id, recipients.len())?;
+    let version = if signer.is_some() {
+        SIGNED_FORMAT_VERSION
+    } else {
+        FORMAT_VERSION
+    };
+    let fixed = build_fixed_header(version, &nonce_prefix, &file_id, recipients.len())?;
 
     let mut entries = Vec::with_capacity(recipients.len());
     for recipient in recipients {
         entries.push(wrap_cek_for_recipient(
-            recipient, &file_id, &fixed, &cek, rng,
+            version, recipient, &file_id, &fixed, &cek, rng,
         )?);
     }
 
@@ -487,6 +615,12 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
     }
 
     output.write_all(&header_raw)?;
+    let mut sign_hasher = signer.map(|_| {
+        let mut hasher = Sha512::new();
+        hasher.update(SIGNATURE_DOMAIN);
+        hasher.update(&header_raw);
+        hasher
+    });
 
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
@@ -528,7 +662,7 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
         }
 
         let nonce = chunk_nonce(&nonce_prefix, counter);
-        let aad = chunk_aad(&header_raw, counter, is_final);
+        let aad = chunk_aad(version, &header_raw, counter, is_final);
         let ciphertext = cipher
             .encrypt(
                 Nonce::from_slice(&nonce),
@@ -541,9 +675,16 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
 
         let ct_len = u32::try_from(ciphertext.len())
             .map_err(|_| Error::Crypto("parça şifreli metni u32 sınırını aşıyor"))?;
-        output.write_all(&ct_len.to_le_bytes())?;
-        output.write_all(&[u8::from(is_final)])?;
+        let ct_len_bytes = ct_len.to_le_bytes();
+        let final_byte = [u8::from(is_final)];
+        output.write_all(&ct_len_bytes)?;
+        output.write_all(&final_byte)?;
         output.write_all(&ciphertext)?;
+        if let Some(hasher) = sign_hasher.as_mut() {
+            hasher.update(ct_len_bytes);
+            hasher.update(final_byte);
+            hasher.update(&ciphertext);
+        }
 
         if is_final {
             break;
@@ -551,6 +692,22 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
         counter = counter
             .checked_add(1)
             .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
+    }
+
+    if let Some(signer) = signer {
+        let public = signer.public();
+        let footer_prefix = signature_footer_prefix(&public);
+        let mut hasher = sign_hasher.take().expect("imzalı modda hash vardır");
+        hasher.update(&footer_prefix);
+        let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
+        let signatures = signer.sign_digest(&digest)?;
+
+        let mut footer = Vec::with_capacity(SIGNATURE_FOOTER_LEN);
+        footer.extend_from_slice(&footer_prefix);
+        footer.extend_from_slice(&signatures.ed25519);
+        footer.extend_from_slice(&signatures.ml_dsa);
+        debug_assert_eq!(footer.len(), SIGNATURE_FOOTER_LEN);
+        output.write_all(&footer)?;
     }
     Ok(())
 }
@@ -563,6 +720,17 @@ pub fn encrypt<R: Read, W: Write>(
 ) -> Result<()> {
     let mut rng = OsRng;
     encrypt_with_rng(input, output, recipients, &mut rng)
+}
+
+/// İşletim sisteminin CSPRNG'sini kullanarak **imzalı** (v2) konteyner üretir.
+pub fn encrypt_signed<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    recipients: &[RecipientPublic],
+    signer: &SigningIdentity,
+) -> Result<()> {
+    let mut rng = OsRng;
+    encrypt_signed_with_rng(input, output, recipients, signer, &mut rng)
 }
 
 /// `identity` ile eşleşen ilk alıcı girdisini açmayı dener.
@@ -587,6 +755,7 @@ fn try_unwrap_cek(
     let shared_ml = identity.decapsulate(&entry.mlkem_ct)?;
     let fixed = &header.raw[..FIXED_HEADER_LEN];
     let kek = derive_kek(
+        header.version,
         &header.file_id,
         &shared_x,
         &shared_ml,
@@ -625,8 +794,19 @@ fn try_unwrap_cek(
     }
 }
 
+/// Bir konteynerin çözüm sonucu hakkında üst bilgi.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DecryptionInfo {
+    /// Konteyner biçim sürümü (1 = imzasız, 2 = imzalı).
+    pub format_version: u16,
+    /// v2 imzalı konteynerde doğrulanmış gönderen imza açık anahtarı.
+    /// v1 (imzasız) konteynerde `None`.
+    pub signer: Option<SignerPublic>,
+}
+
 /// Sable konteynerini akış hâlinde çözer ve doğrulanan düz metin parçalarını
-/// `output`'a yazar.
+/// `output`'a yazar. v2 imzalı konteynerlerde iki imza da (Ed25519 + ML-DSA-65)
+/// doğrulanmadan fonksiyon `Ok` dönmez.
 ///
 /// # Akış ve kısmi çıktı uyarısı
 ///
@@ -637,12 +817,23 @@ fn try_unwrap_cek(
 /// uygular.
 ///
 /// Kimlik doğrulama hataları [`Error::Authentication`] ile, biçim hataları
-/// [`Error::Format`] ile döner.
+/// [`Error::Format`] ile, geçersiz gönderen imzası [`Error::Signature`] ile döner.
 pub fn decrypt<R: Read, W: Write>(
     input: &mut R,
     output: &mut W,
     identity: &Identity,
 ) -> Result<()> {
+    let _ = decrypt_with_info(input, output, identity)?;
+    Ok(())
+}
+
+/// [`decrypt`] gibi çalışır ve ek olarak biçim sürümü ile (varsa) doğrulanmış
+/// gönderen imza açık anahtarını döndürür.
+pub fn decrypt_with_info<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    identity: &Identity,
+) -> Result<DecryptionInfo> {
     let header = Header::read_from(input)?;
     let recipient_public = identity.recipient_public();
 
@@ -659,6 +850,15 @@ pub fn decrypt<R: Read, W: Write>(
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
     let mut counter: u32 = 0;
+    let mut signer: Option<SignerPublic> = None;
+    let mut sign_hasher = if header.version == SIGNED_FORMAT_VERSION {
+        let mut hasher = Sha512::new();
+        hasher.update(SIGNATURE_DOMAIN);
+        hasher.update(&header.raw);
+        Some(hasher)
+    } else {
+        None
+    };
 
     loop {
         let mut frame = [0u8; 5];
@@ -693,9 +893,13 @@ pub fn decrypt<R: Read, W: Write>(
                 _ => Error::Io(e),
             });
         }
+        if let Some(hasher) = sign_hasher.as_mut() {
+            hasher.update(frame);
+            hasher.update(&ciphertext);
+        }
 
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
-        let aad = chunk_aad(&header.raw, counter, is_final);
+        let aad = chunk_aad(header.version, &header.raw, counter, is_final);
         // Zeroizing: yazma hatası dahil her çıkış yolunda düz metin sıfırlanır.
         let plaintext = Zeroizing::new(
             cipher
@@ -712,6 +916,14 @@ pub fn decrypt<R: Read, W: Write>(
         output.write_all(&plaintext)?;
 
         if is_final {
+            if header.version == SIGNED_FORMAT_VERSION {
+                let (public, signatures, footer_prefix) = read_signature_footer(input)?;
+                let mut hasher = sign_hasher.take().expect("v2 için hash vardır");
+                hasher.update(&footer_prefix);
+                let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
+                public.verify_digest(&digest, &signatures.ed25519, &signatures.ml_dsa)?;
+                signer = Some(public);
+            }
             let mut extra = [0u8; 1];
             let read = input.read(&mut extra)?;
             if read != 0 {
@@ -723,7 +935,10 @@ pub fn decrypt<R: Read, W: Write>(
             .checked_add(1)
             .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
     }
-    Ok(())
+    Ok(DecryptionInfo {
+        format_version: header.version,
+        signer,
+    })
 }
 
 /// Yalnızca başlığı okuyarak bir konteyner hakkında parola gerektirmeyen bilgi

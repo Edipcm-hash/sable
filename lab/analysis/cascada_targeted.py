@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1: sabit girdi farkı için CASCADA ile bir XOR-diferansiyel iz bulma.
+"""SL-128 v0.2: sabit girdi farkı için CASCADA ile bir XOR-diferansiyel iz bulma.
 
 Kullanım (lab/tools/.venv Python'u ile):
     python lab/analysis/cascada_targeted.py --rounds 2 --input-diff "80000000,00000000,00000000,00000000"

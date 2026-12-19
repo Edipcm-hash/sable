@@ -1,4 +1,4 @@
-//! SL-128 v0.1 analiz ve test vektörü CLI'si.
+//! SL-128 v0.2 analiz ve test vektörü CLI'si.
 //!
 //! Bu araç bir kripto ürünü değildir; yalnızca araştırma ölçümleri ve KAT
 //! vektörleri üretir.
@@ -16,7 +16,7 @@ use sl128::{
 };
 
 const USAGE: &str = "\
-SL-128 v0.1 — Sable Lab araştırma şifresi (ÜRETİM DIŞI, güvenlik iddiası yok)
+SL-128 v0.2 — Sable Lab araştırma şifresi (ÜRETİM DIŞI, güvenlik iddiası yok)
 
 Kullanım:
   sl128 kat         Sabit anahtar/düz metin/şifreli metin vektörlerini yazdırır
@@ -166,7 +166,7 @@ fn kat_cases() -> Vec<(&'static str, [u8; KEY_BYTES], [u8; BLOCK_BYTES])> {
 }
 
 fn print_kat() {
-    println!("# SL-128 v0.1 — bilinen-cevap test vektörleri (Sable Lab, ARAŞTIRMA, ÜRETİM DIŞI)");
+    println!("# SL-128 v0.2 — bilinen-cevap test vektörleri (Sable Lab, ARAŞTIRMA, ÜRETİM DIŞI)");
     println!("# Blok: 128 bit, anahtar: 256 bit, tur: {ROUNDS}");
     println!("# Bayt sırası: little-endian kelime kodlaması; hex küçük harf.");
     println!("# Biçim: key=<64 hex> pt=<32 hex> ct=<32 hex>");
@@ -240,7 +240,7 @@ fn print_survey() {
     let key_mean_min = key_means.iter().copied().fold(f64::INFINITY, f64::min);
     let key_mean_max = key_means.iter().copied().fold(f64::NEG_INFINITY, f64::max);
 
-    println!("SL-128 v0.1 — çok örnekli istatistiksel survey (deterministik, araştırma amaçlı)");
+    println!("SL-128 v0.2 — çok örnekli istatistiksel survey (deterministik, araştırma amaçlı)");
     println!(
         "düz metin çığ, {PLAIN_SAMPLES} rastgele anahtar/blok: örnek ortalamaları ort={:.3} min={:.3} max={:.3} std={:.3}; tüm bitlerin min/max={}/{}",
         plain_avg, plain_min, plain_max, plain_sd, plain_pooled_min, plain_pooled_max
@@ -285,7 +285,7 @@ fn print_avalanche() {
     let schedule_stats = avalanche_key_schedule(&key);
     let f_stats = mix_f_avalanche(0x0123_4567, 0x89ab_cdef, 0x0fed_cba9);
 
-    println!("SL-128 v0.1 — çığ (avalanche) ölçümü; beklenen ortalama 128-bit çıktıda 64 bit");
+    println!("SL-128 v0.2 — çığ (avalanche) ölçümü; beklenen ortalama 128-bit çıktıda 64 bit");
     println!(
         "düz metin 1-bit çevirme : örnek={} min={} max={} ortalama={:.3} std={:.3}",
         plaintext_stats.samples,
@@ -325,7 +325,7 @@ fn print_avalanche() {
 fn print_rounds() {
     let (block, key) = sample_block_and_key();
     let table = avalanche_plaintext_by_round(&block, &key);
-    println!("SL-128 v0.1 — düz metin tek-bit çevirmede tur bazlı ortalama Hamming uzaklığı");
+    println!("SL-128 v0.2 — düz metin tek-bit çevirmede tur bazlı ortalama Hamming uzaklığı");
     println!("(128 bit çıktı; rastgele için beklenen 64.0; son beyazlatma hariç)");
     println!("tur   ortalama");
     for (i, value) in table.iter().enumerate() {

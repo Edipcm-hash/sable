@@ -1,4 +1,4 @@
-//! # SL-128 v0.1 — Sable Lab deneysel blok şifresi
+//! # SL-128 v0.2 — Sable Lab deneysel blok şifresi
 //!
 //! > **ÜRETİM DIŞI — ARAŞTIRMA / EĞİTİM.** Bu şifre yeni tasarlanmıştır, bağımsız
 //! > kriptanaliz görmemiştir ve hiçbir güvenlik iddiası taşımaz. Gerçek verileri
@@ -9,7 +9,7 @@
 //!
 //! * Blok: 128 bit = dört 32-bit kelime `(x0, x1, x2, x3)`
 //! * Anahtar: 256 bit = sekiz 32-bit kelime `(k0..k7)`
-//! * Tur sayısı: 32 (v0.1 başlangıç değeri, kriptanalitik gerekçe henüz yok)
+//! * Tur sayısı: 32 (v0.2'de de değişmedi; kriptanalitik gerekçe henüz yok)
 //! * Yapı: 4-dallı Tip-2 genelleştirilmiş Feistel ağı + iki şeritli ARX F
 //! * Bayt sırası: serileştirmede little-endian
 //!
@@ -43,7 +43,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-/// Tur sayısı (v0.1 başlangıç değeri).
+/// Tur sayısı (v0.2'de de 32).
 pub const ROUNDS: usize = 32;
 /// Blok bayt uzunluğu.
 pub const BLOCK_BYTES: usize = 16;
@@ -121,10 +121,21 @@ pub(crate) fn inverse_round(y: Block, rk: &Block) -> Block {
 }
 
 /// Anahtar programının tur sabiti (deterministik formül; gizli sabit yok).
+///
+/// v0.2: v0.1'deki `RC(4)=RC(39)` tekrarını gideren SplitMix64 son-karıştırıcısı.
+/// Tohum `(KS_XOR << 32) | GOLDEN`; `n` ile XOR'lanır ve 64-bit karıştırma sonunda
+/// alt/üst 32 bit XOR'lanarak 32-bit sabit elde edilir. Kullanılan 68 sabit
+/// (n=0..=67) içinde tekrar veya sıfır yoktur; bu, probe testleriyle kontrol edilir.
 #[inline]
 fn key_schedule_rc(n: u32) -> u32 {
-    let x = GOLDEN.wrapping_mul(n.wrapping_add(1));
-    KS_XOR ^ x.rotate_left((n.wrapping_mul(7) % 31) + 1)
+    const C1: u64 = 0xBF58_476D_1CE4_E5B9;
+    const C2: u64 = 0x94D0_49BB_1331_11EB;
+    let seed = ((KS_XOR as u64) << 32) | (GOLDEN as u64);
+    let mut z = seed ^ (n as u64);
+    z = (z ^ (z >> 30)).wrapping_mul(C1);
+    z = (z ^ (z >> 27)).wrapping_mul(C2);
+    z ^= z >> 31;
+    (z as u32) ^ ((z >> 32) as u32)
 }
 
 /// Anahtar durumunun bir karıştırma geçişi. Güncellemeler sırayla ve yerinde
@@ -338,6 +349,19 @@ mod tests {
         assert_ne!(base, mix_f(0x1234_5679, 0x9abc_def0, 0x0fed_cba9));
         assert_ne!(base, mix_f(0x1234_5678, 0x9abc_def1, 0x0fed_cba9));
         assert_ne!(base, mix_f(0x1234_5678, 0x9abc_def0, 0x0fed_cba8));
+    }
+
+    #[test]
+    fn round_constants_v0_2_are_distinct_nonzero_and_fix_rc4_rc39() {
+        let constants: Vec<u32> = (0..((ROUNDS as u32 + 2) * KS_PASSES as u32))
+            .map(key_schedule_rc)
+            .collect();
+        assert_eq!(constants.len(), 68);
+        let unique: std::collections::HashSet<u32> = constants.iter().copied().collect();
+        assert_eq!(unique.len(), 68, "68 tur sabitinin tamamı benzersiz olmalı");
+        assert!(!constants.contains(&0), "sıfır tur sabiti olmamalı");
+        assert_ne!(constants[4], constants[39], "v0.1 RC tekrarı düzeltildi");
+        assert_eq!(key_schedule_rc(0), 0x57fe_be6d);
     }
 
     #[test]

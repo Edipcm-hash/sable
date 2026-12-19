@@ -1,4 +1,9 @@
-//! CASCADA'nın 3-turlu SL-128 aday karakteristiğini ampirik olarak sınar.
+//! CASCADA'nın 3-turlu SL-128 **v0.1** aday karakteristiğini ampirik olarak sınar.
+//!
+//! > **TARİHSEL NOT:** Bu aday SL-128 v0.1 için bulunmuştu; v0.2'de tur sabiti
+//! > üreticisi değişti. v0.2 için 3-tur araması yeniden yapılmadı. Bu örnek,
+//! > v0.1 adayının neden ampirik doğrulama gerektirdiğini gösteren bir kayıttır;
+//! > v0.2 hakkında bir iddia değildir. 2^32 örnekte 0 eşleşme (beklenen ≈51.5).
 //!
 //! Aday (sabit anahtar = CLI `avalanche` örnek anahtarı):
 //!   Δin  = (0x80000000, 0, 0, 0)

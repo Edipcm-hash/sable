@@ -28,6 +28,8 @@ pub enum Error {
     Random,
     /// Beklenmedik bir kriptografik işlem hatası (normalde oluşmamalıdır).
     Crypto(&'static str),
+    /// Gönderen imzası (Ed25519 + ML-DSA-65) doğrulanamadı.
+    Signature(&'static str),
 }
 
 impl fmt::Display for Error {
@@ -44,6 +46,7 @@ impl fmt::Display for Error {
             Error::Passphrase(msg) => write!(f, "parola hatası: {msg}"),
             Error::Random => write!(f, "işletim sistemi rastgele sayı üreteci başarısız oldu"),
             Error::Crypto(msg) => write!(f, "kriptografik işlem başarısız: {msg}"),
+            Error::Signature(msg) => write!(f, "gönderen imzası doğrulanamadı: {msg}"),
         }
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SL-128 v0.1 için ampirik doğrusal korelasyon taraması (F ve indirgenmiş turlar).
+"""SL-128 v0.2 için ampirik doğrusal korelasyon taraması (F ve indirgenmiş turlar).
 
 Tek-bit giriş maskeleri × tek-bit çıkış maskeleri için
     corr(a,b) = E[(-1)^{<a,x> ⊕ <b,f(x)>}]

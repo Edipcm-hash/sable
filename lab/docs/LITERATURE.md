@@ -1,7 +1,10 @@
-# Sable Lab — Literatür Sentezi ve SL-128 v0.1 Değerlendirmesi
+# Sable Lab — Literatür Sentezi ve SL-128 v0.2 Değerlendirmesi
 
 **Tarih:** 20 Aralık 2026 (tarama notları 19 Aralık 2026)
-**Durum:** Araştırma notu. Güvenlik kanıtı değildir; SL-128 v0.1 üretim dışıdır.
+**Durum:** Araştırma notu. Güvenlik kanıtı değildir; SL-128 v0.2 üretim dışıdır.
+Buradaki literatür değerlendirmesi v0.2 için de geçerlidir; sayısal deney özetleri
+çoğunlukla v0.1'de yapılan taramalardandır. v0.2'nin yeni RC üreticisiyle yapılan
+ölçümler [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md) belgesindedir.
 
 Bu belge, dört odaklı araştırma notunun sentezidir. Ayrıntılı kaynaklı incelemeler:
 
@@ -36,16 +39,18 @@ açıkça belirtilmiştir. Web kaynakları veri olarak kullanılmıştır.
      eşikleridir, 128-bit güvenlik değildir.
 4. **ARX tarafında en olgun araçlar SMT/MILP tabanlı iz arama ve toplama olasılığı
    hesaplarıdır.** CASCADA (ArxPy'nin selefi) ile sabit anahtarlı SL-128 modelimiz
-   kuruldu. İlk sonuç: 2 turda, x0'a 0x80000000 farkı veren bir karakteristik
+   kuruldu. v0.1'de ilk sonuç: 2 turda, x0'a 0x80000000 farkı veren bir karakteristik
    ağırlık tahmini **7** olan bir aday karakteristik bulundu ve ampirik olasılığı
-   ~0.0077 ölçüldü. 3 tur için de ağırlık tahmini **26.313** olan bir aday bulundu
+   ~0.0077 ölçüldü. v0.2'de aynı aday için 705/100000≈0.00705 ölçüldü
+   ([ANALYSIS_v0.2.md](ANALYSIS_v0.2.md)). v0.1'de 3 tur için de ağırlık tahmini **26.313** olan bir aday bulundu
    (839 s); ancak bu aday ampirik sınamada **0/2^32** eşleşme verdi (model beklentisi
    ≈51.5). Yani 3-tur adayı doğrulanamadı; CASCADA'nın ağırlık modeli bu devre için
    yaklaşıktır (`ch_model.error()` ≈ 7.94 > 0) ve bağımlılıkları kaçırmış olabilir.
    Bu yüzden "bulunan aday" denmeli, ayırt edici olarak kullanılmamalıdır. 2-tur
    adayı ampirik olarak doğrulanmıştır; hiçbiri 32 turu tehdit etmez.
-5. **F non-injektiftir** (çakışma örneği bulundu: sabit anahtarda
-   `F(0x0000d51c) = F(0x0000e876)`). Bu, bijectif S-box'a dayanan integral/aktif S-box
+5. **F non-injektiftir** (v0.1'de çakışma örneği: sabit anahtarda
+   `F(0x0000d51c) = F(0x0000e876)`; v0.2'de farklı anahtarlarla yine çakışma bulunur,
+   ör. `F(0x0001594b)=F(0x00018a2c)`). Bu, bijectif S-box'a dayanan integral/aktif S-box
    argümanlarının SL-128'e taşınamayacağını gösterir; jenerik saldırı modelleri zaten
    non-invertible F'leri kapsar. Non-bijectivity tek başına kırılma değildir.
 6. **Ampirik RX taraması (α=0, 1–3 tur, 9 dönme, 20k örnek/konfigürasyon) sinyal
