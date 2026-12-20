@@ -107,7 +107,7 @@ ortaklık/onay ima edilmez.
 | `cargo deny check` | advisories, bans, licenses, sources — geçti |
 | `scripts/check_reproducible.py` | iki release derlemesi bayt-özdeş (kontrollü ortam) |
 | GitHub CI | test, audit, deny ve reproducible işleri |
-| Bağımsız doğrulama | [independent-verification-v0.9.md](lab/docs/research/independent-verification-v0.9.md) |
+| Bağımsız doğrulama | [independent-verification-v0.9.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.9.md) |
 
 JSON alan doğrulamaları mevcut CLI testlerine eklendi; yeni test fonksiyonu
 eklenmedi. Bağımsız doğrulama raporu yayından önce eklenmiştir. Testlerin, ACVP
@@ -150,6 +150,6 @@ vektörlerinin veya `cargo deny` sonucunun geçmesi güvenlik kanıtı değildir
 - [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
 - [fuzz/README.md](fuzz/README.md) / [fuzz/README.tr.md](fuzz/README.tr.md)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.9.md](lab/docs/research/independent-verification-v0.9.md)
+- [lab/docs/research/independent-verification-v0.9.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.9.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

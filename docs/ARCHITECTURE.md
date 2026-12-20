@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v0.9.0-alpha.1 (Bubbles). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: vB-0.1 Beta (Mordecai). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v0.9.0-alpha.1)
+## 6. Bilinçli olarak kapsam dışı (vB-0.1 Beta)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -213,6 +213,9 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 - Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBuffer` (mlock/VirtualLock,
   kilit reddedilirse yine `zeroize`); `examples/timing_probe.rs` keşifsel DudeCT
   probu (sabit zamanlılık kanıtı değildir).
+- Performans: AES-256-GCM parça şifreleme/çözme yerinde (in-place) yapılır ve parça
+  başına ciphertext tamponu yeniden kullanılır; `examples/transform_bench.rs` bellek
+  içi throughput ölçümü sağlar (yaklaşık sonuçlar sürüm notlarında; gürültülü smoke).
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` her zaman `false`'tur (inspect imza doğrulamaz).
 - Otomasyon: `sable verify <dosya> --json` ve `sable identity <anahtar> --json` başarıda
@@ -226,6 +229,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   yol eşleme ve `SOURCE_DATE_EPOCH=0` ile karşılaştırır; CI'da ayrı `reproducible`
   işi vardır (kontrollü ortam kontrolü, ortamlar arası garanti değil). Belgeler
   İngilizce/Türkçe çift dosyalar ve sayfa başındaki dil bağlantılarıyla sunulur.
+  Sable Lab ayrı [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
+  deposundadır; bu depo CI'ı Lab testlerini çalıştırmaz.
 - Elle CLI duman testi: kimlik üretimi (v2 + `.sigpub`), iki alıcılı şifreleme,
   imzalı v2 şifreleme, `--from` ile imza doğrulama/yanlış gönderen reddi,
   yanlış parola/anahtar reddi, başlık/gövde/imza bozulması reddi, çıktı üzerine yazma koruması.

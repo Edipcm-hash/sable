@@ -124,7 +124,7 @@ başlığı okur, imzayı doğrulamaz.
 | Yeni imza testleri | tur, boş/1 B/64 KiB sınırları, iki alıcı, boş dosya, her iki imzanın ayrı bozulması, footer sihir/sürüm/suite, kesme, sona ekleme, `--from` yanlış/eksik |
 | `cargo clippy --all-targets -- -D warnings` | temiz |
 | `cargo fmt --check` | temiz |
-| Bağımsız doğrulama ajanı | [independent-verification-v0.2.md](lab/docs/research/independent-verification-v0.2.md) |
+| Bağımsız doğrulama ajanı | [independent-verification-v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.2.md) |
 | v1 uyumluluğu | eski v1 konteynerler ve v1 kimlik dosyaları testlerle kapsanır |
 
 Bağımsız doğrulama raporu sürümden önce eklenmiştir; bulguları ve kalan riskleri içerir.
@@ -144,7 +144,7 @@ Raporun PASS demesi güvenlik kanıtı değildir.
 
 ## 2. Sable Lab — SL-128 v0.2
 
-Ayrıntılı not: [lab/docs/ANALYSIS_v0.2.md](lab/docs/ANALYSIS_v0.2.md). Üretim Sable bu
+Ayrıntılı not: [lab/docs/ANALYSIS_v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.md). Üretim Sable bu
 koddan bağımsızdır ve bu primitifi kullanmaz.
 
 ### 2.1 Tek tasarım değişikliği: RC tekrarının düzeltilmesi
@@ -244,10 +244,10 @@ Test ve lint komutları: `.\scripts\build.ps1 test --offline --quiet`,
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md),
   [docs/ROADMAP.md](docs/ROADMAP.md), [SECURITY.md](SECURITY.md),
   [CHANGELOG.md](CHANGELOG.md).
-- [lab/docs/ANALYSIS_v0.2.md](lab/docs/ANALYSIS_v0.2.md),
-  [lab/docs/DESIGN.md](lab/docs/DESIGN.md), [lab/README.md](lab/README.md).
-- Bağımsız doğrulama: [lab/docs/research/independent-verification.md](lab/docs/research/independent-verification.md)
-  (v0.1) ve [independent-verification-v0.2.md](lab/docs/research/independent-verification-v0.2.md)
+- [lab/docs/ANALYSIS_v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.md),
+  [lab/docs/DESIGN.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.md), [lab/README.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md).
+- Bağımsız doğrulama: [lab/docs/research/independent-verification.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.md)
+  (v0.1) ve [independent-verification-v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.2.md)
   (v0.2).
 - ML-DSA: [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), RustCrypto
   [`ml-dsa`](https://crates.io/crates/ml-dsa) 0.1.3; Ed25519: RFC 8032

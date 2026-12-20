@@ -614,7 +614,7 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
 
 /// Kimliği atomik olarak (geçici dosya + yeniden adlandırma) diske yazar.
 /// Unix'te dosya izinleri `0600` yapılır. Windows'ta ACL sıkılaştırması bu
-/// MVP'de henüz uygulanmamaktadır; kullanıcı klasörünü korumalıdır.
+/// beta'da henüz uygulanmamaktadır; kullanıcı klasörünü korumalıdır.
 pub fn write_identity_file(
     path: &Path,
     identity: &Identity,

@@ -104,7 +104,7 @@ ACVP vectors gave the same results.
 | ACVP vectors | **115 cases** (ML-KEM-768 60, ML-DSA-65 55) — official NIST ACVP-Server filter |
 | Sable Lab tests | **14/14** |
 | Clippy (`-D warnings`) / fmt | production + lab clean |
-| Independent verification | [independent-verification-v0.3.en.md](lab/docs/research/independent-verification-v0.3.en.md) |
+| Independent verification | [independent-verification-v0.3.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.3.en.md) |
 | Fuzz targets | 3 targets added; no libFuzzer campaign was run on local Windows-GNU |
 | CI | workflows added; first-run results on GitHub are on the workflow page |
 

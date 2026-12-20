@@ -53,7 +53,7 @@ environment; the libFuzzer smoke run is performed on GitHub Actions Ubuntu.
 | `cargo deny check` | advisories, bans, licenses, sources — passed |
 | `scripts/check_reproducible.py` | two release builds byte-identical (local Windows) |
 | GitHub CI | test, audit, deny and reproducible jobs |
-| Independent verification | [independent-verification-v0.6.en.md](lab/docs/research/independent-verification-v0.6.en.md) |
+| Independent verification | [independent-verification-v0.6.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.6.en.md) |
 
 The independent verification report was added before release. Passing tests, ACVP
 vectors, `cargo deny` or the reproducibility check is not a security proof.
@@ -95,6 +95,6 @@ vectors, `cargo deny` or the reproducibility check is not a security proof.
 - [scripts/check_reproducible.py](scripts/check_reproducible.py)
 - [fuzz/README.md](fuzz/README.md) / [fuzz/README.tr.md](fuzz/README.tr.md)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.6.en.md](lab/docs/research/independent-verification-v0.6.en.md)
+- [lab/docs/research/independent-verification-v0.6.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.6.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

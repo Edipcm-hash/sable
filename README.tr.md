@@ -2,11 +2,11 @@
 
 [English](README.md) | **[Türkçe](README.tr.md)**
 
-Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında bir dosya
+Sable, hibrit kuantum sonrası primitifler üzerine kurulu, beta aşamasında bir dosya
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.9.0-alpha.1 (Bubbles) — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: vB-0.1 Beta (Mordecai) — BETA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -35,6 +35,9 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 - **Makine okunur çıktılar:** `inspect --json`, `verify --json` ve `identity --json`
   otomasyon için kararlı JSON üretir; hatalar stderr'e yazılır, çıkış kodu sıfır
   olmaz ve başarı JSON'u basılmaz. İnsan okunur çıktı korunur.
+- **Yerinde AEAD yolu:** parça şifreleme/çözme, yeniden kullanılan ciphertext
+  tamponlarıyla yerinde AES-256-GCM kullanır. `examples/transform_bench.rs` bellek içi
+  throughput probudur; sayıları gürültülü bir smoke ölçümüdür, benchmark garantisi değildir.
 
 ## Konteynere bakış
 
@@ -113,8 +116,9 @@ argümanı olarak vermekten kaçının.
 
 ## Güvenlik notları
 
-- Bu **alpha yazılımıdır**. Bağımsız kriptografik veya güvenlik denetimi, fuzzing
-  kampanyası, yan kanal ölçümü ve resmi FIPS/ACVP doğrulaması yoktur.
+- Bu **beta yazılımıdır**. Bağımsız kriptografik veya güvenlik denetimi yoktur; fuzz
+  hedefleri ve keşifsel zamanlama probları vardır ancak kapsamlı fuzzing kampanyası,
+  yan kanal denetimi ve resmi FIPS/ACVP doğrulaması yoktur.
 - **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
   bilen herkes geçerli bir imzasız konteyner üretebilir. Gönderen güvencesi
   gerektiğinde `--from` kullanın veya `.sigpub` parmak izini güvenilir kanaldan doğrulayın.
@@ -137,10 +141,11 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.9.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
+vB-0.1 Beta ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
-115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
+115 vaka). Ayrı [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128`
+araştırma crate'inde 14 test vardır ve kendi CI'ı vardır. Fuzz hedefleri
 `inspect`, `decrypt`, `public_keys`, `identity`, `verify`; [`fuzz/`](fuzz/README.tr.md) altında,
 CI yapılandırması
 [`.github/workflows/`](.github/workflows/ci.yml) altındadır.
@@ -174,12 +179,13 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.9.0-alpha.1 (Bubbles)](RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
-- [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.1 Beta (Mordecai)](RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
+- [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
-`lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
-SL-128 blok şifresini ve araştırma belgelerini içerir. Her belgenin İngilizce ve
-Türkçe karşılığı vardır; sayfa başındaki dil bağlantısını kullanın.
+Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
+Güvenlik iddiası taşımayan deneysel SL-128 blok şifresini, kendi CI'ını ve sürüm
+notlarını içerir. Her belgenin İngilizce ve Türkçe karşılığı vardır; sayfa başındaki
+dil bağlantısını kullanın.
 
 ## Sürüm adları
 
@@ -194,6 +200,7 @@ Türkçe karşılığı vardır; sayfa başındaki dil bağlantısını kullanı
 | v0.7.0-alpha.1 | Steven Universe |
 | v0.8.0-alpha.1 | Jake the Dog |
 | v0.9.0-alpha.1 | Bubbles |
+| vB-0.1 Beta | Mordecai |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.
@@ -205,7 +212,6 @@ src/                  Sable kütüphanesi: konteyner, kimlik, imza, hatalar, dı
 src/main.rs           komut satırı arayüzü
 tests/                uçtan uca, imzalı konteyner ve CLI testleri
 docs/                 mimari, tel biçimi, tehdit modeli, yol haritası
-lab/                  Sable Lab: SL-128 araştırması ve analizleri (üretim kodu değildir)
 scripts/              Windows GNU derleme yardımcısı, SBOM + tekrarlanabilirlik denetleyicisi
 fuzz/                 güvenilmeyen girdiler için libFuzzer hedefleri
 sbom.cdx.json         CycloneDX 1.5 SBOM anlık görüntüsü

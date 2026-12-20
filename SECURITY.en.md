@@ -4,8 +4,8 @@
 
 ## Supported versions
 
-Sable **v0.9.0-alpha.1 (Bubbles) is an ALPHA release** and has not undergone an independent audit. There is no version
-supported for production use. Security fixes are made only for the latest 0.9.x alpha development release;
+Sable **vB-0.1 Beta (Mordecai) is a BETA release** and has not undergone an independent audit. There is no version
+supported for production use. Security fixes are made only for the latest beta development release;
 this is not a production SLA.
 
 ## Reporting a vulnerability
@@ -47,8 +47,9 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
   a full side-channel measurement.
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
-- Format v1/v2, identity v1/v2 and SL-128 are for experimental alpha purposes; stability
-  is not promised before 1.0.
+- Format v1/v2 and identity v1/v2 are for experimental beta purposes; stability
+  is not promised before 1.0. SL-128 is experimental research in the separate Sable
+  Lab repository.
 
 ## Responsible disclosure
 

@@ -1,6 +1,6 @@
 //! # Sable
 //!
-//! Kuantum sonrası çağ için hibrit dosya şifreleme **MVP'si**.
+//! Kuantum sonrası çağ için hibrit dosya şifreleme **beta sürümü**.
 //!
 //! Sable, kendi kriptografik primitifini icat etmez. Standart primitiflerin
 //! olgun Rust kriptografi kütüphanelerindeki uygulamalarını birleştirir.
@@ -12,7 +12,7 @@
 //! * İçerik şifreleme: **AES-256-GCM** (AEAD), 64 KiB parçalı akış
 //! * Kimlik dosyası: **Argon2id + AES-256-GCM**
 //!
-//! > **UYARI:** Bu sürüm bir mühendislik MVP'sidir; bağımsız denetimden
+//! > **UYARI:** Bu sürüm bir beta'dır; bağımsız denetimden
 //! > geçmemiştir ve üretimde gerçek sırları korumak için kullanılmamalıdır.
 //! > Ayrıntılar için `README.md` ve `docs/THREAT_MODEL.md` dosyalarına bakın.
 //!

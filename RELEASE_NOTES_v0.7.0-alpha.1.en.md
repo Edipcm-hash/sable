@@ -75,7 +75,7 @@ Every release has a real, popular Cartoon Network character in parentheses:
 | `cargo deny check` | advisories, bans, licenses, sources — passed |
 | `scripts/check_reproducible.py` | two release builds byte-identical (controlled environment) |
 | GitHub CI | test, audit, deny and reproducible jobs |
-| Independent verification | [independent-verification-v0.7.en.md](lab/docs/research/independent-verification-v0.7.en.md) |
+| Independent verification | [independent-verification-v0.7.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.7.en.md) |
 
 JSON field assertions were added to existing CLI tests. The independent verification
 report was added before release. Passing tests, ACVP vectors, `cargo deny` or the
@@ -116,6 +116,6 @@ reproducibility check is not a security proof.
 - [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
 - [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.7.en.md](lab/docs/research/independent-verification-v0.7.en.md)
+- [lab/docs/research/independent-verification-v0.7.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.7.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

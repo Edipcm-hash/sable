@@ -18,6 +18,7 @@
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, tüm sürümlere karakter adları** |
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: şifre çözmeden v2 imza doğrulama** |
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz hedefi** |
+| **vB-0.1 Beta (Mordecai)** | ✅ **Beta hattı; in-place AEAD + tampon yeniden kullanımı; Sable Lab ayrı deposu** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -156,7 +157,22 @@
 - [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); JSON alan
       doğrulamaları mevcut CLI testlerine eklendi.
 
-## Devam eden v0.9 — kapsamlı yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.1 Beta (Mordecai)
+
+- [x] **Beta sürüm hattı:** Görünen ad `vB-0.1 Beta`; git etiketi `vB-0.1-beta`;
+  Cargo sürümü `0.1.0-beta.1`. Eski alpha etiketleri tarihsel olarak korunur.
+- [x] **AEAD yol optimizasyonu:** parça şifreleme `encrypt_in_place_detached`,
+  çözme `decrypt_in_place_detached` ile yerinde; ciphertext tamponu parça başına
+  yeniden kullanılıyor; `verify_signature` da ciphertext tamponunu yeniden kullanıyor.
+  `examples/transform_bench.rs` bellek içi throughput ölçümü ekler.
+- [x] **Sable Lab ayrılığı:** `lab/` ana depodan kaldırıldı; bağımsız
+  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) deposunda
+  kendi CI'ı, README'si ve `vB-0.1-beta` sürüm notlarıyla bulunur; ana CI Lab
+  testlerini çalıştırmaz; Lab'ın `sl128` kodu Sable üretimine bağlı değildir.
+- [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); davranış
+  değişmedi, optimize yollar mevcut testlerle doğrulandı.
+
+## Devam eden vB-0.1 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -185,7 +201,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: v0.9 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.1 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı
@@ -214,7 +230,8 @@ derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutar
 
 ## Araştırma hattı (ürünle karışmaz)
 
-Sable Lab (`lab/`) ayrı bir araştırma hattıdır; üretim ürününün parçası değildir.
+Sable Lab ayrı bir araştırma deposudur ([Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab));
+üretim ürününün parçası değildir.
 Bu hattın kuralları:
 
 - "Eğitim/araştırma amaçlıdır; güvenli olduğu iddia edilmez" etiketi;

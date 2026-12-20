@@ -12,7 +12,7 @@
 //! * Açık imza anahtarı (1984 B): `ed25519_pk (32) || ml_dsa_65_pk (1952)`.
 //! * Metin kodlaması: `sable-sign-pub-v1:<hex>`.
 //!
-//! > **UYARI:** Bu bir alpha sürümüdür; bağımsız denetim yoktur. ML-DSA
+//! > **UYARI:** Bu bir beta sürümüdür; bağımsız denetim yoktur. ML-DSA
 //! > kütüphanesi (RustCrypto `ml-dsa 0.1.3`) README'sine göre bağımsız olarak
 //! > denetlenmemiştir. Üretim güvenliği için kullanmayın.
 

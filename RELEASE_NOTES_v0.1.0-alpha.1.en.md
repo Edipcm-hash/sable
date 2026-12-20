@@ -63,9 +63,9 @@ known defect below should be fixed in v0.2.
 
 ## 2. Research results (summary)
 
-Details: [lab/docs/ANALYSIS.en.md](lab/docs/ANALYSIS.en.md),
-[lab/docs/LITERATURE.en.md](lab/docs/LITERATURE.en.md),
-[lab/docs/research/](lab/docs/research/). There are four initial notes + three
+Details: [lab/docs/ANALYSIS.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS.en.md),
+[lab/docs/LITERATURE.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.en.md),
+[lab/docs/research/](https://github.com/Edipcm-hash/sable-lab/tree/main/docs/research/). There are four initial notes + three
 second-round notes + an independent verification report (~100 source records, 39
 selected sources in the synthesis).
 
@@ -144,7 +144,7 @@ selected sources in the synthesis).
 | `key_schedule_probe.py` | RC(4)=RC(39) repetition; invertibility 2000/2000 |
 | `integral_probe` | non-constant balance up to 4 rounds; none at 5–10 rounds |
 | `trail_verify` (3-round candidate) | 0/2^32 matches → candidate could not be verified |
-| Independent verification agent | report: [independent-verification.en.md](lab/docs/research/independent-verification.en.md) |
+| Independent verification agent | report: [independent-verification.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.en.md) |
 
 The independent verification agent also reviewed the repository and tests on 20 December
 2026; it confirmed the numerical claims exactly. The methodological/documentation issues
@@ -182,7 +182,7 @@ python lab\analysis\linear_probe.py
 ```
 
 The CASCADA (external, MIT) clone/venv is kept under `lab/tools/` and is not included
-in the repository; installation and running: [lab/analysis/README.en.md](lab/analysis/README.en.md).
+in the repository; installation and running: [lab/analysis/README.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/analysis/README.en.md).
 
 ## 4. Quick start
 
@@ -221,7 +221,7 @@ certification must be completed.
 
 This repository: the `sable` and `lab/sl128` Rust crates; the Python reference and
 analysis scripts; documentation and tests. For literature citations see
-[lab/docs/LITERATURE.en.md](lab/docs/LITERATURE.en.md) and the notes under
+[lab/docs/LITERATURE.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.en.md) and the notes under
 `lab/docs/research/`. Detailed production documentation is in the README and under
 `docs/`.
 

@@ -128,7 +128,7 @@ not verify the signature.
 | New signature tests | round-trip, empty/1 B/64 KiB boundaries, two recipients, empty file, separate corruption of each of the two signatures, footer magic/version/suite, truncation, appending at the end, `--from` wrong/missing |
 | `cargo clippy --all-targets -- -D warnings` | clean |
 | `cargo fmt --check` | clean |
-| Independent verification agent | [independent-verification-v0.2.en.md](lab/docs/research/independent-verification-v0.2.en.md) |
+| Independent verification agent | [independent-verification-v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.2.en.md) |
 | v1 compatibility | old v1 containers and v1 identity files are covered by tests |
 
 The independent verification report was added before the release; it contains its
@@ -148,7 +148,7 @@ findings and remaining risks. The report saying PASS is not a security proof.
 
 ## 2. Sable Lab — SL-128 v0.2
 
-Detailed note: [lab/docs/ANALYSIS_v0.2.en.md](lab/docs/ANALYSIS_v0.2.en.md). Production
+Detailed note: [lab/docs/ANALYSIS_v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.en.md). Production
 Sable is independent of this code and does not use this primitive.
 
 ### 2.1 The only design change: fixing the RC repetition
@@ -250,10 +250,10 @@ Test and lint commands: `.\scripts\build.ps1 test --offline --quiet`,
   [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md), [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md),
   [docs/ROADMAP.en.md](docs/ROADMAP.en.md), [SECURITY.en.md](SECURITY.en.md),
   [CHANGELOG.en.md](CHANGELOG.en.md).
-- [lab/docs/ANALYSIS_v0.2.en.md](lab/docs/ANALYSIS_v0.2.en.md),
-  [lab/docs/DESIGN.en.md](lab/docs/DESIGN.en.md), [lab/README.en.md](lab/README.en.md).
-- Independent verification: [lab/docs/research/independent-verification.en.md](lab/docs/research/independent-verification.en.md)
-  (v0.1) and [independent-verification-v0.2.en.md](lab/docs/research/independent-verification-v0.2.en.md)
+- [lab/docs/ANALYSIS_v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.en.md),
+  [lab/docs/DESIGN.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.en.md), [lab/README.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md).
+- Independent verification: [lab/docs/research/independent-verification.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.en.md)
+  (v0.1) and [independent-verification-v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.2.en.md)
   (v0.2).
 - ML-DSA: [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), RustCrypto
   [`ml-dsa`](https://crates.io/crates/ml-dsa) 0.1.3; Ed25519: RFC 8032

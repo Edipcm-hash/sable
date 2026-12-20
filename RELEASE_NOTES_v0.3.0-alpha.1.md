@@ -102,7 +102,7 @@ alındı. RNG kullanımı yeni dalek API'sine uyarlandı; tel biçimi ve üretil
 | ACVP vektörleri | **115 vaka** (ML-KEM-768 60, ML-DSA-65 55) — resmi NIST ACVP-Server filtresi |
 | Sable Lab testleri | **14/14** |
 | Clippy (`-D warnings`) / fmt | üretim + lab temiz |
-| Bağımsız doğrulama | [independent-verification-v0.3.md](lab/docs/research/independent-verification-v0.3.md) |
+| Bağımsız doğrulama | [independent-verification-v0.3.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.3.md) |
 | Fuzz hedefleri | 3 hedef eklendi; yerel Windows-GNU'da libFuzzer campaign çalıştırılmadı |
 | CI | workflow'lar eklendi; GitHub üzerindeki ilk koşu sonuçları workflow sayfasında |
 

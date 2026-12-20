@@ -18,6 +18,7 @@
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, character names for every release** |
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: v2 signature verification without decryption** |
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz target** |
+| **vB-0.1 Beta (Mordecai)** | ✅ **Beta train; in-place AEAD + buffer reuse; separate Sable Lab repository** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -159,7 +160,22 @@
 - [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); JSON field assertions
       were added to existing CLI tests.
 
-## Ongoing v0.9 — comprehensive side channels, memory and supply chain
+## Completed — vB-0.1 Beta (Mordecai)
+
+- [x] **Beta version train:** Visible name `vB-0.1 Beta`; git tag `vB-0.1-beta`;
+  Cargo version `0.1.0-beta.1`. Previous alpha tags are preserved historically.
+- [x] **AEAD path optimisation:** chunk encryption uses `encrypt_in_place_detached`,
+  decryption uses `decrypt_in_place_detached`; the ciphertext buffer is reused per
+  chunk, and `verify_signature` also reuses its ciphertext buffer.
+  `examples/transform_bench.rs` adds an in-memory throughput probe.
+- [x] **Sable Lab separation:** `lab/` was removed from the main repository; it now
+  lives in the independent [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
+  repository with its own CI, README and `vB-0.1-beta` release notes; main CI no longer
+  runs Lab tests; Lab `sl128` code is not linked to Sable production.
+- [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); behavior is unchanged and
+  the optimized paths are covered by existing tests.
+
+## Ongoing vB-0.1 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -188,7 +204,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: v0.9 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.1 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate
@@ -221,7 +237,8 @@ CI green; documentation and security claims consistent with the threat model.
 
 ## Research track (separate from the product)
 
-Sable Lab (`lab/`) is a separate research track; it is not part of the production product.
+Sable Lab is a separate research repository ([Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab));
+it is not part of the production product.
 The rules of this track:
 
 - the label "For training/research purposes; not claimed to be secure";

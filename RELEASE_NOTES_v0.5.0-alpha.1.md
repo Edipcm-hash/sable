@@ -90,7 +90,7 @@ maskeleme incelemesi veya bağımsız değerlendirme değildir.
 | Clippy (`-D warnings`) / fmt | üretim + lab + timing probe temiz |
 | `cargo deny check` | advisories, bans, licenses, sources — geçti |
 | GitHub CI | test, ayrı deny, audit ve SBOM artifact adımları |
-| Bağımsız doğrulama | [independent-verification-v0.5.md](lab/docs/research/independent-verification-v0.5.md) |
+| Bağımsız doğrulama | [independent-verification-v0.5.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.5.md) |
 
 Bağımsız doğrulama raporu yayından önce eklenmiştir. Testlerin, ACVP
 vektörlerinin, `cargo deny` sonucunun veya DudeCT çalıştırmasının geçmesi güvenlik
@@ -129,6 +129,6 @@ kanıtı değildir.
 - [examples/timing_probe.rs](examples/timing_probe.rs)
 - [deny.toml](deny.toml)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.5.md](lab/docs/research/independent-verification-v0.5.md)
+- [lab/docs/research/independent-verification-v0.5.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.5.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

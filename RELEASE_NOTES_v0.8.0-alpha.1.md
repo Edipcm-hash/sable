@@ -74,7 +74,7 @@ seçimidir; Cartoon Network veya Warner Bros. Discovery ile ortaklık/onay ima e
 | `cargo deny check` | advisories, bans, licenses, sources — geçti |
 | `scripts/check_reproducible.py` | iki release derlemesi bayt-özdeş (kontrollü ortam) |
 | GitHub CI | test, audit, deny ve reproducible işleri |
-| Bağımsız doğrulama | [independent-verification-v0.8.md](lab/docs/research/independent-verification-v0.8.md) |
+| Bağımsız doğrulama | [independent-verification-v0.8.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.8.md) |
 
 Verify kontrolleri mevcut CLI ve imza testlerine eklendi: geçerli v2 imzası (parmak
 izli), `--from` ile sabitleme, yanlış imzalayanın reddi, v1 imzasız konteynerin reddi
@@ -118,6 +118,6 @@ Testlerin, ACVP vektörlerinin veya `cargo deny` sonucunun geçmesi güvenlik ka
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
 - [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.8.md](lab/docs/research/independent-verification-v0.8.md)
+- [lab/docs/research/independent-verification-v0.8.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.8.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

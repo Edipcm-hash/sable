@@ -62,9 +62,9 @@ kusur v0.2'de düzeltilmelidir.
 
 ## 2. Araştırma sonuçları (özet)
 
-Ayrıntılar: [lab/docs/ANALYSIS.md](lab/docs/ANALYSIS.md),
-[lab/docs/LITERATURE.md](lab/docs/LITERATURE.md),
-[lab/docs/research/](lab/docs/research/). Dört ilk not + üç ikinci tur notu +
+Ayrıntılar: [lab/docs/ANALYSIS.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS.md),
+[lab/docs/LITERATURE.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.md),
+[lab/docs/research/](https://github.com/Edipcm-hash/sable-lab/tree/main/docs/research/). Dört ilk not + üç ikinci tur notu +
 bağımsız doğrulama raporu vardır (~100 kaynak kaydı, 39 seçili kaynak sentezde).
 
 ### 2.1 Literatürden
@@ -140,7 +140,7 @@ bağımsız doğrulama raporu vardır (~100 kaynak kaydı, 39 seçili kaynak sen
 | `key_schedule_probe.py` | RC(4)=RC(39) tekrarı; tersinirlik 2000/2000 |
 | `integral_probe` | 4 tura kadar sabit olmayan denge; 5–10 tur yok |
 | `trail_verify` (3-tur adayı) | 0/2^32 eşleşme → aday doğrulanamadı |
-| Bağımsız doğrulama ajanı | rapor: [independent-verification.md](lab/docs/research/independent-verification.md) |
+| Bağımsız doğrulama ajanı | rapor: [independent-verification.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.md) |
 
 Bağımsız doğrulama ajanı, 20 Aralık 2026'da depo ve testleri ayrıca inceledi;
 sayısal iddiaları birebir doğruladı. Bulduğu metodolojik/doküman sorunlar bu
@@ -177,7 +177,7 @@ python lab\analysis\linear_probe.py
 ```
 
 CASCADA (harici, MIT) klonu/venv `lab/tools/` altında tutulur, depoya dahil
-edilmez; kurulum ve çalıştırma: [lab/analysis/README.md](lab/analysis/README.md).
+edilmez; kurulum ve çalıştırma: [lab/analysis/README.md](https://github.com/Edipcm-hash/sable-lab/blob/main/analysis/README.md).
 
 ## 4. Hızlı başlangıç
 
@@ -216,7 +216,7 @@ gibi kapıların tamamlanması gerekir.
 
 Bu depo: `sable` ve `lab/sl128` Rust crate'leri; Python referansı ve analiz
 betikleri; belgeler ve testler. Literatür atıfları için
-[lab/docs/LITERATURE.md](lab/docs/LITERATURE.md) ve `lab/docs/research/` altındaki
+[lab/docs/LITERATURE.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.md) ve `lab/docs/research/` altındaki
 notlara bakın. Ayrıntılı üretim belgeleri README ve `docs/` altındadır.
 
 Bağımsız güvenlik denetimi, akademik hakemlik veya herhangi bir sertifikasyon

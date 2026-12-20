@@ -89,7 +89,7 @@ side-channel audit, masking review or independent evaluation.
 | Clippy (`-D warnings`) / fmt | production + lab + timing probe clean |
 | `cargo deny check` | advisories, bans, licenses, sources — passed |
 | GitHub CI | test, separate deny, audit and SBOM artifact steps |
-| Independent verification | [independent-verification-v0.5.en.md](lab/docs/research/independent-verification-v0.5.en.md) |
+| Independent verification | [independent-verification-v0.5.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.5.en.md) |
 
 The independent verification report was added before release. Passing tests, ACVP
 vectors, `cargo deny` or a DudeCT run is not a security proof.
@@ -128,6 +128,6 @@ vectors, `cargo deny` or a DudeCT run is not a security proof.
 - [examples/timing_probe.rs](examples/timing_probe.rs)
 - [deny.toml](deny.toml)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.5.en.md](lab/docs/research/independent-verification-v0.5.en.md)
+- [lab/docs/research/independent-verification-v0.5.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.5.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

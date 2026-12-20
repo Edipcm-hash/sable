@@ -5,6 +5,38 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.1 Beta] (Mordecai) — 2026-12-20
+
+**BETA — not independently audited, do not use in production.** The first beta release:
+visible name `vB-0.1 Beta`; git tag `vB-0.1-beta`; Cargo version `0.1.0-beta.1`.
+Detailed notes: [RELEASE_NOTES_vB-0.1-beta.en.md](RELEASE_NOTES_vB-0.1-beta.en.md).
+The wire format and cryptographic construction are unchanged.
+
+### Performance
+
+- Chunk encryption uses `encrypt_in_place_detached`, decryption uses
+  `decrypt_in_place_detached`; the ciphertext buffer is reused per chunk.
+  `verify_signature` also reuses its ciphertext buffer.
+- `examples/transform_bench.rs`: in-memory encrypt/decrypt throughput probe.
+- Approximate same-machine smoke: 32 MiB encrypt ~1.63→~1.72 GiB/s, decrypt
+  ~0.80→~1.08 GiB/s (noisy, single machine; details and caveats in the release notes).
+
+### Sable Lab separation
+
+- `lab/` was removed from the main repository and moved with history to the independent
+  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) repository. Lab has
+  its own CI, README and `vB-0.1-beta` release notes; the Sable main CI does not run
+  Lab tests.
+
+### Release name
+
+- vB-0.1 Beta → **Mordecai** (Regular Show). Previous alpha names and tags are preserved.
+
+### Tests
+
+- Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); optimized paths
+  are covered by existing tests.
+
 ## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
@@ -288,9 +320,9 @@ research line (SL-128 v0.1) together.
 
 ### Added
 
-- [lab/docs/LITERATURE.en.md](lab/docs/LITERATURE.en.md): sourced literature synthesis,
+- [lab/docs/LITERATURE.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.en.md): sourced literature synthesis,
   attack/defense table, and SL-128 evaluation.
-- [lab/docs/research/](lab/docs/research/): four focused sourced notes (GFN, ARX
+- [lab/docs/research/](https://github.com/Edipcm-hash/sable-lab/tree/main/docs/research/): four focused sourced notes (GFN, ARX
   cryptanalysis, key schedule/design, advanced attacks).
 - `sl128 survey`: multi-sample avalanche, round average, and 128×128-bit effect matrix.
 - `lab/analysis/`: `f_probe.py`, `verify_trail.py`, `rx_empirical.py`,
@@ -309,7 +341,7 @@ research line (SL-128 v0.1) together.
 - Empirical RX scan (fixed key, α=0, rounds 1–3) showed no signal in this sample.
 - The 3-round candidate (weight estimate 26.313) later gave 0 matches in 2^32 samples →
   could not be verified. Details are in the "Alpha preparation / second phase" section
-  below and in [lab/docs/ANALYSIS.en.md](lab/docs/ANALYSIS.en.md) §7–§8.
+  below and in [lab/docs/ANALYSIS.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS.en.md) §7–§8.
 - `scripts/build.ps1` puts TEMP/TMP under `target\tmp` for tests (an environment fix for
   a D:\Temp access error on this machine).
 

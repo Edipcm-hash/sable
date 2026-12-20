@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v0.9.0-alpha.1 (Bubbles). No independent audit. This document describes the design; it
+> Status: vB-0.1 Beta (Mordecai). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v0.9.0-alpha.1)
+## 6. Deliberately out of scope (vB-0.1 Beta)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -223,6 +223,9 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - Memory/hardening: `src/mem.rs` page-aligned `LockedBuffer` (`mlock`/`VirtualLock`,
   still zeroized if locking is refused); `examples/timing_probe.rs` exploratory DudeCT
   probe (not a constant-time proof).
+- Performance: AES-256-GCM chunk encryption/decryption is in-place and reuses a
+  per-chunk ciphertext buffer; `examples/transform_bench.rs` provides an in-memory
+  throughput probe (approximate numbers in the release notes; a noisy smoke test).
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
   fields; `signature_verified` is always `false` (inspect does not verify signatures).
 - Automation: `sable verify <file> --json` and `sable identity <key> --json` write stable
@@ -236,7 +239,9 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   release builds with path remapping and `SOURCE_DATE_EPOCH=0`; a separate CI
   `reproducible` job runs it (a controlled-environment check, not a cross-environment
   guarantee). Documentation is provided in English/Turkish pairs with language
-  switches at the top of each page.
+  switches at the top of each page. Sable Lab lives in the separate
+  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) repository; this
+  repository's CI does not run Lab tests.
 - Manual CLI smoke test: identity generation (v2 + `.sigpub`), two-recipient encryption,
   signed v2 encryption, signature verification/wrong-sender rejection with `--from`,
   wrong password/key rejection, header/body/signature corruption rejection, output

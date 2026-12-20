@@ -69,7 +69,7 @@ sertleştirmesi bu sürümde de yoktur.
 | Sable Lab testleri | **14/14** |
 | Clippy (`-D warnings`) / fmt | üretim + lab temiz |
 | GitHub CI | test, lab, release build, audit ve SBOM artifact adımları |
-| Bağımsız doğrulama | [independent-verification-v0.4.md](lab/docs/research/independent-verification-v0.4.md) |
+| Bağımsız doğrulama | [independent-verification-v0.4.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.4.md) |
 
 Bağımsız doğrulama raporu yayından önce eklenmiştir. Testlerin, ACVP vektörlerinin
 veya SBOM'un varlığı güvenlik kanıtı değildir.
@@ -101,6 +101,6 @@ veya SBOM'un varlığı güvenlik kanıtı değildir.
 - [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
 - [sbom.cdx.json](sbom.cdx.json)
 - [scripts/generate_sbom.py](scripts/generate_sbom.py)
-- [lab/docs/research/independent-verification-v0.4.md](lab/docs/research/independent-verification-v0.4.md)
+- [lab/docs/research/independent-verification-v0.4.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.4.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

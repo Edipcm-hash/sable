@@ -34,18 +34,6 @@ jobs:
       - name: Documentation tests
         run: cargo test --doc
 
-      - name: Lab format check
-        working-directory: lab/sl128
-        run: cargo fmt --check
-
-      - name: Lab clippy
-        working-directory: lab/sl128
-        run: cargo clippy --all-targets -- -D warnings
-
-      - name: Lab tests
-        working-directory: lab/sl128
-        run: cargo test --offline
-
       - name: Release build
         run: cargo build --release
 

@@ -106,7 +106,7 @@ Warner Bros. Discovery is implied.
 | `cargo deny check` | advisories, bans, licenses, sources — passed |
 | `scripts/check_reproducible.py` | two release builds byte-identical (controlled environment) |
 | GitHub CI | test, audit, deny and reproducible jobs |
-| Independent verification | [independent-verification-v0.9.en.md](lab/docs/research/independent-verification-v0.9.en.md) |
+| Independent verification | [independent-verification-v0.9.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.9.en.md) |
 
 JSON field assertions were added to existing CLI tests; no new test function was
 added. The independent verification report was added before release. Passing tests,
@@ -150,6 +150,6 @@ ACVP vectors or `cargo deny` is not a security proof.
 - [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
 - [fuzz/README.md](fuzz/README.md) / [fuzz/README.tr.md](fuzz/README.tr.md)
 - [sbom.cdx.json](sbom.cdx.json)
-- [lab/docs/research/independent-verification-v0.9.en.md](lab/docs/research/independent-verification-v0.9.en.md)
+- [lab/docs/research/independent-verification-v0.9.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.9.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

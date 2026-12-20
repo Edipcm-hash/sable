@@ -1,4 +1,4 @@
-//! Sable komut satırı arayüzü (MVP).
+//! Sable komut satırı arayüzü (beta).
 
 #![forbid(unsafe_code)]
 
@@ -26,18 +26,18 @@ use zeroize::Zeroizing;
 const WARNING: &str = concat!(
     "UYARI: Sable v",
     env!("CARGO_PKG_VERSION"),
-    " bir ALPHA/MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
+    " bir BETA'dır; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
 );
 
 #[derive(Parser)]
 #[command(
     name = "sable",
     version,
-    about = "Sable — hibrit kuantum sonrası dosya şifreleme (alpha)",
+    about = "Sable — hibrit kuantum sonrası dosya şifreleme (beta)",
     long_about = "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, \
                   AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler \
                   ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n\
-                  UYARI: Bu bir MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
+                  UYARI: Bu bir BETA'dır; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
 )]
 #[command(
     after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"

@@ -65,8 +65,8 @@
 use std::collections::HashSet;
 use std::io::{self, Read, Write};
 
-use aes_gcm::aead::{Aead, KeyInit, Payload};
-use aes_gcm::{Aes256Gcm, Nonce};
+use aes_gcm::aead::{Aead, AeadInPlace, KeyInit, Payload};
+use aes_gcm::{Aes256Gcm, Nonce, Tag};
 use hkdf::Hkdf;
 use ml_kem::kem::Encapsulate;
 use rand::rngs::OsRng;
@@ -635,6 +635,7 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
     let chunk_len = CHUNK_SIZE as usize;
     // Zeroizing: hata ile erken dönüşte de düz metin tamponu sıfırlanır.
     let mut buffer = LockedBuffer::zeroed(chunk_len);
+    let mut ciphertext = Vec::with_capacity(chunk_len + TAG_LEN);
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
 
@@ -671,15 +672,12 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
 
         let nonce = chunk_nonce(&nonce_prefix, counter);
         let aad = chunk_aad(version, &header_raw, counter, is_final);
-        let ciphertext = cipher
-            .encrypt(
-                Nonce::from_slice(&nonce),
-                Payload {
-                    msg: &buffer[..n],
-                    aad: &aad,
-                },
-            )
+        ciphertext.clear();
+        ciphertext.extend_from_slice(&buffer[..n]);
+        let tag = cipher
+            .encrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, &mut ciphertext)
             .map_err(|_| Error::Crypto("AES-256-GCM parça şifreleme başarısız"))?;
+        ciphertext.extend_from_slice(tag.as_slice());
 
         let ct_len = u32::try_from(ciphertext.len())
             .map_err(|_| Error::Crypto("parça şifreli metni u32 sınırını aşıyor"))?;
@@ -857,6 +855,7 @@ pub fn decrypt_with_info<R: Read, W: Write>(
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
+    let mut ciphertext = Vec::with_capacity(max_ct_len);
     let mut counter: u32 = 0;
     let mut signer: Option<SignerPublic> = None;
     let mut sign_hasher = if header.version == SIGNED_FORMAT_VERSION {
@@ -889,7 +888,8 @@ pub fn decrypt_with_info<R: Read, W: Write>(
             return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
         }
 
-        let mut ciphertext = vec![0u8; ct_len];
+        ciphertext.clear();
+        ciphertext.resize(ct_len, 0);
         if let Err(e) = input.read_exact(&mut ciphertext) {
             return Err(match e.kind() {
                 io::ErrorKind::UnexpectedEof => {
@@ -905,20 +905,19 @@ pub fn decrypt_with_info<R: Read, W: Write>(
 
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
         let aad = chunk_aad(header.version, &header.raw, counter, is_final);
+        let tag_start = ct_len - TAG_LEN;
+        let (message, tag_bytes) = ciphertext.split_at_mut(tag_start);
+        let tag = Tag::from_slice(tag_bytes);
+        if cipher
+            .decrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, message, tag)
+            .is_err()
+        {
+            message.zeroize();
+            return Err(Error::Authentication);
+        }
         // Zeroizing: yazma hatası dahil her çıkış yolunda düz metin sıfırlanır.
-        let plaintext_source = Zeroizing::new(
-            cipher
-                .decrypt(
-                    Nonce::from_slice(&nonce),
-                    Payload {
-                        msg: &ciphertext,
-                        aad: &aad,
-                    },
-                )
-                .map_err(|_| Error::Authentication)?,
-        );
-        let plaintext = LockedBuffer::copy_from_slice(&plaintext_source);
-        drop(plaintext_source);
+        let plaintext = LockedBuffer::copy_from_slice(message);
+        message.zeroize();
 
         output.write_all(plaintext.as_slice())?;
 
@@ -964,6 +963,7 @@ pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
     }
 
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
+    let mut ciphertext = Vec::with_capacity(max_ct_len);
     let mut counter: u32 = 0;
     let mut hasher = new_signature_hasher(&header.raw);
 
@@ -991,7 +991,8 @@ pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
             return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
         }
 
-        let mut ciphertext = vec![0u8; ct_len];
+        ciphertext.clear();
+        ciphertext.resize(ct_len, 0);
         if let Err(e) = input.read_exact(&mut ciphertext) {
             return Err(match e.kind() {
                 io::ErrorKind::UnexpectedEof => {

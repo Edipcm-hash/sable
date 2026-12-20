@@ -5,6 +5,38 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.1 Beta] (Mordecai) — 2026-12-20
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Beta serisinin ilk sürümü:
+görünen ad `vB-0.1 Beta`; git etiketi `vB-0.1-beta`; Cargo sürümü `0.1.0-beta.1`.
+Ayrıntılı notlar: [RELEASE_NOTES_vB-0.1-beta.md](RELEASE_NOTES_vB-0.1-beta.md).
+Tel biçimi ve kriptografik yapı değişmez.
+
+### Performans
+
+- Parça şifreleme `encrypt_in_place_detached`, çözme `decrypt_in_place_detached`
+  kullanır; ciphertext tamponu parça başına yeniden kullanılır. `verify_signature`
+  da ciphertext tamponunu yeniden kullanır.
+- `examples/transform_bench.rs`: bellek içi encrypt/decrypt throughput probu.
+- Aynı makinede yaklaşık smoke: 32 MiB encrypt ~1.63→~1.72 GiB/s, decrypt
+  ~0.80→~1.08 GiB/s (gürültülü, tek makine; ayrıntı ve çekinceler sürüm notlarında).
+
+### Sable Lab ayrılığı
+
+- `lab/` ana depodan kaldırıldı; bağımsız
+  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) deposuna
+  geçmişiyle taşındı. Lab kendi CI'ı, README'si ve `vB-0.1-beta` sürüm notlarına
+  sahiptir; Sable ana CI'ı Lab testlerini çalıştırmaz.
+
+### Sürüm adı
+
+- vB-0.1 Beta → **Mordecai** (Regular Show). Eski alpha adları ve etiketleri korunur.
+
+### Testler
+
+- Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); optimize
+  edilen yollar mevcut testlerle doğrulandı.
+
 ## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
@@ -279,9 +311,9 @@ araştırma hattını (SL-128 v0.1) birlikte içerir.
 
 ### Eklendi
 
-- [lab/docs/LITERATURE.md](lab/docs/LITERATURE.md): kaynaklı literatür sentezi,
+- [lab/docs/LITERATURE.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/LITERATURE.md): kaynaklı literatür sentezi,
   saldırı/savunma tablosu ve SL-128 değerlendirmesi.
-- [lab/docs/research/](lab/docs/research/): dört odaklı kaynaklı not (GFN, ARX
+- [lab/docs/research/](https://github.com/Edipcm-hash/sable-lab/tree/main/docs/research/): dört odaklı kaynaklı not (GFN, ARX
   kriptanalizi, anahtar programı/tasarım, ileri saldırılar).
 - `sl128 survey`: çok örnekli çığ, tur ortalaması ve 128×128 bit etki matrisi.
 - `lab/analysis/`: `f_probe.py`, `verify_trail.py`, `rx_empirical.py`,
@@ -299,7 +331,7 @@ araştırma hattını (SL-128 v0.1) birlikte içerir.
 - Ampirik RX taraması (sabit anahtar, α=0, 1–3 tur) bu örneklemde sinyal vermedi.
 - 3-tur adayı (ağırlık tahmini 26.313) daha sonra 2^32 örnekte 0 eşleşme verdi →
   doğrulanamadı. Ayrıntılar aşağıdaki "Alpha hazırlığı / ikinci aşama" bölümünde ve
-  [lab/docs/ANALYSIS.md](lab/docs/ANALYSIS.md) §7–§8'dedir.
+  [lab/docs/ANALYSIS.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS.md) §7–§8'dedir.
 - `scripts/build.ps1` testler için TEMP/TMP'yi `target\tmp` altına alır (bu makinede
   D:\Temp erişim hatasına karşı ortam düzeltmesi).
 

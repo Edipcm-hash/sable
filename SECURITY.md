@@ -4,8 +4,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.9.0-alpha.1 (Bubbles) bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.9.x alpha geliştirme sürümü için güvenlik
+Sable **vB-0.1 Beta (Mordecai) bir BETA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son beta geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
@@ -48,8 +48,8 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   veya tam yan kanal ölçümü değildir.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
-- Biçim v1/v2, kimlik v1/v2 ve SL-128 deneysel alpha amaçlıdır; 1.0 öncesi kararlılık
-  sözü verilmez.
+- Biçim v1/v2 ve kimlik v1/v2 deneysel beta amaçlıdır; 1.0 öncesi kararlılık sözü
+  verilmez. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 
 ## Sorumlu açıklama
 

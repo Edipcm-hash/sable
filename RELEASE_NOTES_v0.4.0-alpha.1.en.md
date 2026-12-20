@@ -70,7 +70,7 @@ still absent in this release.
 | Sable Lab tests | **14/14** |
 | Clippy (`-D warnings`) / fmt | production + lab clean |
 | GitHub CI | test, lab, release build, audit and SBOM artifact steps |
-| Independent verification | [independent-verification-v0.4.en.md](lab/docs/research/independent-verification-v0.4.en.md) |
+| Independent verification | [independent-verification-v0.4.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.4.en.md) |
 
 The independent verification report was added before release. Passing tests, ACVP
 vectors or the presence of an SBOM are not a security proof.
@@ -103,6 +103,6 @@ vectors or the presence of an SBOM are not a security proof.
 - [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
 - [sbom.cdx.json](sbom.cdx.json)
 - [scripts/generate_sbom.py](scripts/generate_sbom.py)
-- [lab/docs/research/independent-verification-v0.4.en.md](lab/docs/research/independent-verification-v0.4.en.md)
+- [lab/docs/research/independent-verification-v0.4.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.4.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**
