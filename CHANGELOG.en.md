@@ -5,6 +5,33 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [0.6.0-alpha.1] — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.6.0-alpha.1.en.md](RELEASE_NOTES_v0.6.0-alpha.1.en.md). This release
+does not change the wire format or CLI; it adds a controlled reproducible-build check
+and identity-header fuzz coverage.
+
+### Reproducibility
+
+- `scripts/check_reproducible.py`: builds the release binary in two separate target
+  directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
+  SHA-256.
+- A separate CI `reproducible` job; this is a controlled environment check, not a
+  cross-environment reproducibility guarantee.
+
+### Fuzzing
+
+- Public `sable::identity::inspect_identity_header(&[u8])` header parser;
+  `inspect_identity_file` uses it.
+- New `fuzz/fuzz_targets/identity.rs` target; fuzz smoke now runs
+  `inspect`, `decrypt`, `public_keys`, `identity`.
+
+### Tests
+
+- Test count: **35 on Windows**, **36 on Unix** (11 unit; includes the new direct
+  header-parser test).
+
 ## [0.5.0-alpha.1] — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:

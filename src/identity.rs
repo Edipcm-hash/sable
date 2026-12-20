@@ -702,6 +702,18 @@ pub fn inspect_identity_file(path: &Path) -> Result<IdentityFileSummary> {
     let mut file = fs::File::open(path)?;
     let mut head = [0u8; IDENTITY_HEADER_LEN];
     file.read_exact(&mut head)?;
+    inspect_identity_header(&head)
+}
+
+/// Ham bir `.sdrk` başlığından (en az 50 bayt) parola gerektirmeyen üst verileri okur.
+///
+/// Fazladan baytlar yok sayılır; bu işlev yalnızca başlığı doğrular, şifreli sır
+/// gövdesini veya AEAD etiketini açmaz.
+pub fn inspect_identity_header(head: &[u8]) -> Result<IdentityFileSummary> {
+    if head.len() < IDENTITY_HEADER_LEN {
+        return Err(Error::Format("kimlik dosyası başlığı 50 bayttan kısa"));
+    }
+    let head = &head[..IDENTITY_HEADER_LEN];
     if &head[..4] != IDENTITY_MAGIC {
         return Err(Error::Format("kimlik dosyası sihri 'SBLK' değil"));
     }
@@ -840,5 +852,69 @@ mod tests {
         write_public_key_file(&pub_path, &id.recipient_public()).unwrap();
         let read = read_public_key_file(&pub_path).unwrap();
         assert_eq!(read, id.recipient_public());
+    }
+
+    #[test]
+    fn inspect_identity_header_validates_structure_without_decrypting() {
+        let id = Identity::generate().unwrap();
+        let params = IdentityFileParams {
+            m_cost_kib: 8 * 1024,
+            t_cost: 1,
+            p_cost: 1,
+        };
+        let sealed = seal_identity(&id, "test-parola-123", params).unwrap();
+        let header = &sealed[..IDENTITY_HEADER_LEN];
+        let info = inspect_identity_header(header).unwrap();
+        assert_eq!(
+            info,
+            IdentityFileSummary {
+                version: IDENTITY_VERSION_V2,
+                m_cost_kib: 8 * 1024,
+                t_cost: 1,
+                p_cost: 1,
+            }
+        );
+
+        // Extra bytes after the fixed header are ignored.
+        let mut extended = header.to_vec();
+        extended.extend_from_slice(&[0xA5; 123]);
+        assert_eq!(inspect_identity_header(&extended).unwrap(), info);
+
+        // Short input and structural errors are rejected without panicking.
+        assert!(matches!(
+            inspect_identity_header(&header[..IDENTITY_HEADER_LEN - 1]),
+            Err(Error::Format(_))
+        ));
+        let mut bad_magic = header.to_vec();
+        bad_magic[0] ^= 1;
+        assert!(matches!(
+            inspect_identity_header(&bad_magic),
+            Err(Error::Format(_))
+        ));
+        let mut bad_version = header.to_vec();
+        bad_version[4] = 99;
+        bad_version[5] = 0;
+        assert!(matches!(
+            inspect_identity_header(&bad_version),
+            Err(Error::Unsupported(_))
+        ));
+        let mut bad_kdf = header.to_vec();
+        bad_kdf[6] ^= 1;
+        assert!(matches!(
+            inspect_identity_header(&bad_kdf),
+            Err(Error::Unsupported(_))
+        ));
+        let mut bad_aead = header.to_vec();
+        bad_aead[8] ^= 1;
+        assert!(matches!(
+            inspect_identity_header(&bad_aead),
+            Err(Error::Unsupported(_))
+        ));
+        let mut bad_params = header.to_vec();
+        bad_params[10..14].copy_from_slice(&0u32.to_le_bytes());
+        assert!(matches!(
+            inspect_identity_header(&bad_params),
+            Err(Error::Format(_))
+        ));
     }
 }

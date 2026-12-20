@@ -8,6 +8,7 @@ and decryption layer:
 - `inspect` — container header parsing.
 - `decrypt` — complete v1/v2 container processing against a generated recipient identity.
 - `public_keys` — raw/text public-key decoding for recipient and signer keys.
+- `identity` — password-free `.sdrk` header parsing (`inspect_identity_header`).
 
 Run locally (nightly toolchain and `cargo-fuzz` required; Linux/macOS or Windows MSVC):
 
@@ -16,6 +17,7 @@ cargo install cargo-fuzz --locked
 cargo +nightly fuzz run inspect
 cargo +nightly fuzz run decrypt
 cargo +nightly fuzz run public_keys
+cargo +nightly fuzz run identity
 ```
 
 A short smoke run is available from GitHub Actions: **Actions → Fuzz smoke → Run

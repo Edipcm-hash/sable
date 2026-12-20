@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.5.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.6.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -107,11 +107,12 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.5.0-alpha.1 ağacında **Windows'ta 34, Unix'te 35 üretim testi** vardır (bir Unix'e
+v0.6.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
-[`fuzz/`](fuzz/README.tr.md) altında, CI yapılandırması
+`inspect`, `decrypt`, `public_keys`, `identity`; [`fuzz/`](fuzz/README.tr.md) altında,
+CI yapılandırması
 [`.github/workflows/`](.github/workflows/ci.yml) altındadır.
 
 ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;
@@ -127,6 +128,11 @@ Cargo metadata'sından CycloneDX 1.5 SBOM'u üretilir:
 uyarıları, lisans izin listesi, yinelenen/joker sürüm yasakları ve kayıt/git kaynak
 kısıtları. CI bunu ayrı bir `deny` işi olarak çalıştırır.
 
+`python scripts/check_reproducible.py` release ikilisini ayrı hedef dizinlerinde
+`--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0` ile iki kez derleyip SHA-256'yı
+karşılaştırır. CI bunu ayrı bir `reproducible` işi olarak çalıştırır. Bu, kontrollü
+aynı makine/araç zinciri kontrolüdür; ortamlar arası garanti değildir.
+
 Keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
 dosyasındadır; v0.5 sürüm notları tek bir yerel çalıştırmanın başlangıç değerlerini
 kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
@@ -138,7 +144,7 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.6.0-alpha.1](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
@@ -153,7 +159,7 @@ src/main.rs           komut satırı arayüzü
 tests/                uçtan uca, imzalı konteyner ve CLI testleri
 docs/                 mimari, tel biçimi, tehdit modeli, yol haritası
 lab/                  Sable Lab: SL-128 araştırması ve analizleri (üretim kodu değildir)
-scripts/              Windows GNU derleme yardımcısı, SBOM üreticisi
+scripts/              Windows GNU derleme yardımcısı, SBOM + tekrarlanabilirlik denetleyicisi
 fuzz/                 güvenilmeyen girdiler için libFuzzer hedefleri
 sbom.cdx.json         CycloneDX 1.5 SBOM anlık görüntüsü
 deny.toml             cargo-deny bağımlılık politikası

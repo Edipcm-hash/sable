@@ -6,7 +6,7 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.5.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
+> **Status: v0.6.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -106,11 +106,12 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.5.0-alpha.1 tree has **34 production tests on Windows and 35 on Unix** (one
+The v0.6.0-alpha.1 tree has **35 production tests on Windows and 36 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness and official NIST ACVP vector tests
 (115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
-tests. Fuzz targets live in [`fuzz/`](fuzz/README.md) and CI is configured in
+tests. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`) live in
+[`fuzz/`](fuzz/README.md) and CI is configured in
 [`.github/workflows/`](.github/workflows/ci.yml).
 
 The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
@@ -125,6 +126,11 @@ as [`sbom.cdx.json`](sbom.cdx.json); CI regenerates it and uploads it as a build
 advisories, license allow-list, duplicate/wildcard bans and registry/git source
 restrictions. CI runs this as a separate `deny` job.
 
+`python scripts/check_reproducible.py` builds the release binary twice in separate
+target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
+SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
+same-machine/same-toolchain check, not a cross-environment guarantee.
+
 An exploratory DudeCT timing probe lives in
 [`examples/timing_probe.rs`](examples/timing_probe.rs); the v0.5 release notes record
 one local single-run baseline. It is not a constant-time proof or a side-channel audit.
@@ -136,7 +142,7 @@ one local single-run baseline. It is not a constant-time proof or a side-channel
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v0.6.0-alpha.1](RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
 - [Sable Lab](lab/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It
@@ -151,7 +157,7 @@ src/main.rs           command-line interface
 tests/                round-trip, signed-container and CLI tests
 docs/                 architecture, wire format, threat model, roadmap
 lab/                  Sable Lab: SL-128 research and analysis (not production code)
-scripts/              Windows GNU build helper, SBOM generator
+scripts/              Windows GNU build helper, SBOM + reproducibility checker
 fuzz/                 libFuzzer targets for untrusted input
 sbom.cdx.json         CycloneDX 1.5 SBOM snapshot
 deny.toml             cargo-deny dependency policy

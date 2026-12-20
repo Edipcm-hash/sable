@@ -14,6 +14,7 @@
 | **v0.3.0-alpha.1** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
 | **v0.4.0-alpha.1** | ✅ **İki dilli belgeler, CycloneDX SBOM, Unix izin regresyon testi** |
 | **v0.5.0-alpha.1** | ✅ **Kısa ömürlü kilitli tamponlar, cargo-deny politikası, keşifsel zamanlama probu** |
+| **v0.6.0-alpha.1** | ✅ **Tekrarlanabilir release kontrolü, kimlik başlığı fuzz hedefi** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -101,7 +102,20 @@
       birim testi; Unix'e özel dosya izni testi dahil). Zamanlama probu assert'li test
       değildir ve bu sayıya dahil değildir.
 
-## Devam eden v0.5 — kapsamlı yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar (v0.6.0-alpha.1)
+
+- [x] **Tekrarlanabilir release kontrolü:** `scripts/check_reproducible.py`, release
+      ikilisini ayrı hedef dizinlerinde `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0`
+      ile iki kez derleyip SHA-256 karşılaştırır; CI'da ayrı `reproducible` işi.
+      Kontrollü aynı ortam kontrolüdür, ortamlar arası garanti değildir.
+- [x] **Kimlik başlığı fuzz hedefi:** `inspect_identity_header(&[u8])` public API'si
+      (dosya okuyucu bunu kullanır) ve `fuzz/fuzz_targets/identity.rs`; fuzz smoke
+      işi artık `inspect`, `decrypt`, `public_keys`, `identity` hedeflerini çalıştırır.
+- [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim; yeni doğrudan başlık
+      parser testi dahil). Yeni fuzz hedefi assert'li birim testi değildir, ancak fuzz
+      smoke'ta derlenip çalışır.
+
+## Devam eden v0.6 — kapsamlı yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -112,7 +126,8 @@
 2. [x] **Resmi test vektörleri (P0) — kısmi.** ML-KEM-768 ve ML-DSA-65 için NIST ACVP
    vektörleri (115 vaka) eklendi. Tam ACVP sertifikasyonu, kendi biçimimiz için
    deterministic vektörler ve tüm FIPS 203/204 profilleri kapsam dışıdır.
-3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`;
+3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`,
+   `identity`;
    deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
    yerel Windows-GNU çalıştırması hâlâ açık iş.
 4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` iki DudeCT
@@ -123,12 +138,12 @@
    Windows'ta ACL/DPAPI/TPM/HSM, Argon2id belleği ve parola dosyası izinleri açık.
    Unix'te `.sdrk` için 0600 zaten uygulanıyor ve test ediliyor.
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
-   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi ve `cargo deny check`
-   eklendi. İmzalı sürüm ve tekrarlanabilir derleme henüz yok.
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi, `cargo deny check` ve
+   kontrollü tekrarlanabilir derleme kontrolü eklendi. İmzalı sürüm henüz yok.
 7. **Kullanılabilirlik (P2).** Anlaşılır hata mesajları, büyük dosya performansı,
    `inspect` için makine okunur seçenek (isterseniz), belge güncellemeleri.
 
-Kabul kriterleri: v0.5 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.6 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

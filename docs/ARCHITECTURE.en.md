@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v0.5.0-alpha.1. No independent audit. This document describes the design; it
+> Status: v0.6.0-alpha.1. No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v0.5.0-alpha.1)
+## 6. Deliberately out of scope (v0.6.0-alpha.1)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -212,20 +212,24 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 ## 7. Current state
 
 - Build: `cargo build --offline` — successful (with `scripts/build.ps1` in this environment).
-- Tests: **34 tests on Windows and 35 on Unix** pass (10 unit, 5 ACVP vectors, 4 CLI, 2
+- Tests: **35 tests on Windows and 36 on Unix** pass (11 unit, 5 ACVP vectors, 4 CLI, 2
   robustness, 9 end-to-end, 3 signed container, 1 documentation; one Unix-only file
   permission test). `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`
   are clean.
 - Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
   ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
-  tests; libFuzzer targets under `fuzz/`; CI `.github/workflows/ci.yml`.
+  tests; `fuzz/` targets `inspect`, `decrypt`, `public_keys`, `identity`; CI
+  `.github/workflows/ci.yml`.
 - Memory/hardening: `src/mem.rs` page-aligned `LockedBuffer` (`mlock`/`VirtualLock`,
   still zeroized if locking is refused); `examples/timing_probe.rs` exploratory DudeCT
   probe (not a constant-time proof).
 - Supply chain: `scripts/generate_sbom.py` generates a CycloneDX 1.5 SBOM from Cargo
   metadata (`sbom.cdx.json`); `cargo deny check` with `deny.toml` covers advisories,
-  licenses, bans and sources in CI. Documentation is provided in English/Turkish pairs
-  with language switches at the top of each page.
+  licenses, bans and sources in CI. `scripts/check_reproducible.py` compares two
+  release builds with path remapping and `SOURCE_DATE_EPOCH=0`; a separate CI
+  `reproducible` job runs it (a controlled-environment check, not a cross-environment
+  guarantee). Documentation is provided in English/Turkish pairs with language
+  switches at the top of each page.
 - Manual CLI smoke test: identity generation (v2 + `.sigpub`), two-recipient encryption,
   signed v2 encryption, signature verification/wrong-sender rejection with `--from`,
   wrong password/key rejection, header/body/signature corruption rejection, output

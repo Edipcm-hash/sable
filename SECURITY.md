@@ -4,8 +4,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.5.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.5.x alpha geliştirme sürümü için güvenlik
+Sable **v0.6.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.6.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi

@@ -80,3 +80,17 @@ jobs:
         with:
           command: check
           rust-version: "1.87"
+
+  reproducible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check reproducible release build
+        run: python3 scripts/check_reproducible.py

@@ -5,6 +5,32 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.6.0-alpha.1] — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.6.0-alpha.1.md](RELEASE_NOTES_v0.6.0-alpha.1.md). Bu sürüm tel
+biçimini veya CLI'yi değiştirmez; kontrollü tekrarlanabilir derleme doğrulaması ve
+kimlik başlığı fuzz kapsamı ekler.
+
+### Tekrarlanabilirlik
+
+- `scripts/check_reproducible.py`: release ikilisini iki ayrı hedef dizininde
+  `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0` ile derleyip SHA-256 karşılaştırır.
+- CI'da ayrı `reproducible` işi; bu kontrollü bir ortam kontrolüdür, ortamlar arası
+  tekrarlanabilirlik garantisi değildir.
+
+### Fuzzing
+
+- `sable::identity::inspect_identity_header(&[u8])` public başlık ayrıştırıcısı;
+  `inspect_identity_file` bunu kullanır.
+- Yeni `fuzz/fuzz_targets/identity.rs` hedefi; fuzz smoke işi artık `inspect`,
+  `decrypt`, `public_keys`, `identity` hedeflerini çalıştırır.
+
+### Testler
+
+- Test sayısı: Windows'ta **35**, Unix'te **36** (11 birim; yeni doğrudan başlık
+  parser testi dahil).
+
 ## [0.5.0-alpha.1] — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:

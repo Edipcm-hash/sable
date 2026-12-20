@@ -4,8 +4,8 @@
 
 ## Supported versions
 
-Sable **v0.5.0-alpha.1 is an ALPHA release** and has not undergone an independent audit. There is no version
-supported for production use. Security fixes are made only for the latest 0.5.x alpha development release;
+Sable **v0.6.0-alpha.1 is an ALPHA release** and has not undergone an independent audit. There is no version
+supported for production use. Security fixes are made only for the latest 0.6.x alpha development release;
 this is not a production SLA.
 
 ## Reporting a vulnerability

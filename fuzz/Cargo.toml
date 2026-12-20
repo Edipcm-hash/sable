@@ -33,3 +33,10 @@ path = "fuzz_targets/public_keys.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "identity"
+path = "fuzz_targets/identity.rs"
+test = false
+doc = false
+bench = false

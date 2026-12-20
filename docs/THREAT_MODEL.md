@@ -1,4 +1,4 @@
-# Sable Tehdit Modeli — v0.5.0-alpha.1
+# Sable Tehdit Modeli — v0.6.0-alpha.1
 
 > **Türkçe** | [English](THREAT_MODEL.en.md)
 
@@ -78,10 +78,10 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | T12 | Sürüm/suite düşürme (downgrade) | Sürüm 1 (imzasız) / 2 (imzalı) ve suite 1 başlıktadır; bilinmeyen değerler reddedilir. `--from` verilmişse imzasız v1 reddedilir. | Kullanıcı `--from` kullanmazsa imzasız v1 kabul edilir; CLI bunu açıkça yazar. v2 başlığını v1'e çevirmek AEAD'yi kırar; ama bildiği alıcı açık anahtarına yeni bir imzasız v1 dosyası üretebilen bir saldırgan (T16) için `--from` veya güvenilir imza anahtarı şarttır. |
 | T13 | Kötü niyetli başlıkla bellek/CPU tüketimi | Alıcı sayısı ≤ 1024; parça uzunluğu ≤ 65552; Argon2id parametreleri sınırlı (m ≤ 256 MiB). | 1024 alıcıya kadar başlık ~1.2 MB; kabul edilebilir. Çok büyük dosya gövdesi doğal olarak işlenir. Hizmet engelleme (DoS) kapsam dışıdır. |
 | T14 | Yanlış açık anahtarın kullanılması (key substitution) | Alıcı kimliği ve tam SHA-256 parmak izi gösterilir; kullanıcıdan doğrulaması istenir. | Doğrulama yapılmazsa saldırgan kendi açık anahtarını alıcı gibi verebilir. Sable PKI sağlamaz. |
-| T15 | Tedarik zinciri / kütüphane kusuru | `Cargo.lock` pinleri; `#![forbid(unsafe_code)]`; saf Rust kripto kütüphaneleri; RustSec audit-check, CycloneDX SBOM ve `deny.toml` ile `cargo deny check` (advisory, lisans, ban, kaynak). Ed25519 + ML-DSA-65 hibrit imza; ikisi de doğrulanır. | Bağımsız denetim, tekrarlanabilir derleme ve imzalı sürüm yok. `ml-dsa 0.1.3` README'si denetim olmadığını belirtir. Bu makinedeki derleme için yerel araç zinciri kullanılıyor. |
+| T15 | Tedarik zinciri / kütüphane kusuru | `Cargo.lock` pinleri; `#![forbid(unsafe_code)]`; saf Rust kripto kütüphaneleri; RustSec audit-check, CycloneDX SBOM ve `deny.toml` ile `cargo deny check` (advisory, lisans, ban, kaynak). `scripts/check_reproducible.py` iki release derlemesini yol eşleme + `SOURCE_DATE_EPOCH=0` ile karşılaştırır (CI `reproducible` işi). Ed25519 + ML-DSA-65 hibrit imza; ikisi de doğrulanır. | Bağımsız denetim ve imzalı sürüm yok; tekrarlanabilirlik yalnızca kontrollü ortamda doğrulandı, ortamlar arası garanti değil. `ml-dsa 0.1.3` README'si denetim olmadığını belirtir. Bu makinedeki derleme için yerel araç zinciri kullanılıyor. |
 | T16 | Sahte gönderen / imzasız konteyner / imza tekrarı (replay) | v2'de başlık+alıcı girdileri+tüm parçalar+açık anahtarlar SHA-512 transcript'iyle imzalanır; Ed25519 **ve** ML-DSA-65 zorunludur. CLI doğrulanan imza parmak izini yazdırır; `--from` imzayı ve beklenen anahtarı zorunlu kılar. | İmza isteğe bağlıdır: `--sign` kullanılmazsa v1 imzasız kalır. İmza gerçek bir göndereni kanıtlamaz, yalnızca "bu imza anahtarı bu dosyayı imzaladı" der. Aynı imzalı dosya tekrar oynatılabilir (tazelik/nonce protokolü yok). İmza, imzalandığı andaki anahtara bağlıdır; anahtar iptali/rotasyonu yoktur. |
 
-## 5. Kapsam dışı (v0.5.0-alpha.1'de korunmuyor)
+## 5. Kapsam dışı (v0.6.0-alpha.1'de korunmuyor)
 
 - **Gönderen kimlik doğrulaması yalnızca koşulludur.** v0.2'de `--sign` ile v2 imzalı
   konteyner üretilebilir; Ed25519 + ML-DSA-65 imzaları doğrulanır. Ancak imza
@@ -138,7 +138,8 @@ FIPS 140-3/ACVP uyumu, anahtar yönetimi çözümü.
    (tek yerel çalıştırma, sabit zamanlılık kanıtı değil).
 3. Kısa ömürlü tamponlar için en iyi çaba bellek kilitleme eklendi; uzun ömürlü anahtar
    nesneleri, Windows ACL/DPAPI/TPM ve Unix izinlerinin gözden geçirilmesi sürüyor.
-4. AAD/başlık biçiminin resmi güvenlik analizi ve fuzzing (cargo-fuzz).
+4. AAD/başlık biçiminin resmi güvenlik analizi ve kapsamlı fuzzing; `inspect`,
+   `decrypt`, `public_keys`, `identity` hedefleri var, kapsamlı kampanya yok.
 5. ACVP/KAT vektörleri; ML-DSA + Ed25519 hibrit imza kurgusunun bağımsız incelemesi,
    imza biçimi ve `--from` kullanımı için kullanılabilirlik incelemesi.
 6. 2030/2035 NIST geçiş takvimi (IR 8547) doğrultusunda sürüm ve çeviklik planı.

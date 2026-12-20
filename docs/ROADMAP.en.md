@@ -14,6 +14,7 @@
 | **v0.3.0-alpha.1** | ✅ **ACVP vector tests, robustness tests, fuzz targets, CI — 31 tests** |
 | **v0.4.0-alpha.1** | ✅ **Bilingual documentation, CycloneDX SBOM, Unix permission regression test** |
 | **v0.5.0-alpha.1** | ✅ **Short-lived locked buffers, cargo-deny policy, exploratory timing probe** |
+| **v0.6.0-alpha.1** | ✅ **Reproducible release check, identity-header fuzz target** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -103,7 +104,20 @@
       unit tests; the Unix-only file-permission test included). The timing probe is
       not an assertion test and is not counted.
 
-## Ongoing v0.5 — comprehensive side channels, memory and supply chain
+## Completed (v0.6.0-alpha.1)
+
+- [x] **Reproducible release check:** `scripts/check_reproducible.py` builds the release
+      binary twice in separate target directories with `--remap-path-prefix` and
+      `SOURCE_DATE_EPOCH=0`, then compares SHA-256; a separate CI `reproducible` job.
+      This is a controlled same-environment check, not a cross-environment guarantee.
+- [x] **Identity-header fuzz target:** public `inspect_identity_header(&[u8])` API
+      (the file reader uses it) and `fuzz/fuzz_targets/identity.rs`; fuzz smoke now runs
+      `inspect`, `decrypt`, `public_keys`, `identity`.
+- [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit; includes the new direct
+      header-parser test). The new fuzz target is not an assertion unit test but is
+      compiled and exercised by fuzz smoke.
+
+## Ongoing v0.6 — comprehensive side channels, memory and supply chain
 
 Priority order:
 
@@ -114,7 +128,8 @@ Priority order:
 2. [x] **Official test vectors (P0) — partial.** NIST ACVP vectors for ML-KEM-768 and
    ML-DSA-65 (115 cases) added. Full ACVP certification, deterministic vectors for our own
    format and all FIPS 203/204 profiles are out of scope.
-3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`;
+3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`,
+   `identity`;
    deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
    Windows-GNU run remain open work.
 4. [ ] **Side-channel measurement (P1) — starting point.** `examples/timing_probe.rs`
@@ -125,12 +140,12 @@ Priority order:
    Windows ACL/DPAPI/TPM/HSM, Argon2id memory and password-file permissions remain
    open. Unix `.sdrk` 0600 is already enforced and tested.
 6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
-   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation and `cargo deny check`
-   added. Signed release and reproducible build are not yet present.
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation, `cargo deny check` and
+   a controlled reproducible-build check added. Signed release is still absent.
 7. **Usability (P2).** Understandable error messages, large-file performance, a
    machine-readable option for `inspect` (if desired), documentation updates.
 
-Acceptance criteria: v0.5 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: v0.6 tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate

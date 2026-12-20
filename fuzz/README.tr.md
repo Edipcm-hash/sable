@@ -8,6 +8,7 @@ girdiler için libFuzzer hedeflerini içerir:
 - `inspect` — kapsayıcı başlığının ayrıştırılması.
 - `decrypt` — üretilmiş bir alıcı kimliğine karşı eksiksiz v1/v2 kapsayıcı işlemesi.
 - `public_keys` — alıcı ve imzalayan anahtarları için ham/metin biçimindeki açık anahtarların kodunun çözülmesi.
+- `identity` — parola gerektirmeyen `.sdrk` başlığı ayrıştırması (`inspect_identity_header`).
 
 Yerel olarak çalıştırma (nightly araç zinciri ve `cargo-fuzz` gerekir; Linux/macOS veya Windows MSVC):
 
@@ -16,6 +17,7 @@ cargo install cargo-fuzz --locked
 cargo +nightly fuzz run inspect
 cargo +nightly fuzz run decrypt
 cargo +nightly fuzz run public_keys
+cargo +nightly fuzz run identity
 ```
 
 GitHub Actions üzerinden kısa bir smoke çalıştırması yapılabilir: **Actions → Fuzz smoke → Run
