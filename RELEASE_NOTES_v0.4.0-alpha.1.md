@@ -30,6 +30,9 @@ README, fuzz README ve vektör README'si İngilizce ana dosya + `.tr.md` Türkç
 kullanır. İngilizce belgelerdeki yerel belge bağlantıları İngilizce karşılıklara
 yönlendirilir.
 
+README'lerde iki dilli bir v2 konteyner şeması da bulunur:
+`docs/assets/sable-container-v2.en.svg` ve `docs/assets/sable-container-v2.tr.svg`.
+
 Çeviriler bilgi amaçlıdır; teknik değerler, komutlar, sabitler, hash'ler, KAT/ACVP
 sayıları ve güvenlik uyarıları kaynakla aynı tutulmuştur. Bir tutarsızlık görülürse
 güncel sürüm kaynağı bağlayıcıdır.

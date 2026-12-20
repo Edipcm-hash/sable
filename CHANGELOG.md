@@ -19,6 +19,8 @@ regresyonuna odaklanır.
   yol haritası, sürüm notları, Sable Lab, araştırma ve doğrulama notları kapsandı.
 - Çeviri bağlantıları İngilizce belgelerde İngilizce karşılıklara yönlendirildi;
   README (İngilizce) ve README.tr.md zaten mevcut çiftti.
+- README'lerde iki dilli bir v2 konteyner şeması eklendi:
+  `docs/assets/sable-container-v2.en.svg` ve `docs/assets/sable-container-v2.tr.svg`.
 
 ### Tedarik zinciri
 

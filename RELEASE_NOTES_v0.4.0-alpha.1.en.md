@@ -30,6 +30,9 @@ README, the fuzz README and the vector README use an English base file plus a `.
 Turkish counterpart. Local document links in English documents point to English
 counterparts.
 
+The READMEs also include a bilingual v2 container diagram:
+`docs/assets/sable-container-v2.en.svg` and `docs/assets/sable-container-v2.tr.svg`.
+
 Translations are informational; technical values, commands, constants, hashes, KAT/ACVP
 counts and security warnings are kept identical to the source. If a discrepancy appears,
 the current version's source document is authoritative.

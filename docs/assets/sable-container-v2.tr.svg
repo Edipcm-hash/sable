@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="title desc">
+<title id="title">Sable v2 imzalı konteyner</title>
+<desc id="desc">Tek dosya: başlık + sarılmış anahtarlar + şifreli parçalar + imza footer'ı</desc>
+<rect width="1200" height="760" rx="18" fill="#F7FAFC"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#102A43">Sable v2 imzalı konteyner</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#486581">Tek dosya: başlık + sarılmış anahtarlar + şifreli parçalar + imza footer'ı</text>
+<g>
+<rect x="40" y="112" width="265" height="330" rx="14" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
+<rect x="40" y="112" width="265" height="48" rx="14" fill="#1E88E5"/>
+<text x="54" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">SABİT BAŞLIK</text>
+<text x="291" y="142" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#FFFFFF">39 bayt</text>
+<text x="54" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">sihir: SBLE</text>
+<text x="54" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">sürüm: 2  |  suite: 1</text>
+<text x="54" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">chunk_size: 65536</text>
+<text x="54" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">nonce_prefix (8 B)</text>
+<text x="54" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">recipient_count (2 B)</text>
+<text x="54" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">file_id (16 B)</text>
+</g>
+<text x="322" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#829AB1">+</text>
+<g>
+<rect x="325" y="112" width="265" height="330" rx="14" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<rect x="325" y="112" width="265" height="48" rx="14" fill="#2E7D32"/>
+<text x="339" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">ALICI GİRDİSİ</text>
+<text x="576" y="142" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#FFFFFF">her biri 1.196 B</text>
+<text x="339" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">recipient_id (16 B)</text>
+<text x="339" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">geçici X25519 pk (32 B)</text>
+<text x="339" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">ML-KEM-768 ct (1.088 B)</text>
+<text x="339" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">wrap nonce (12 B)</text>
+<text x="339" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">sarılmış CEK (48 B)</text>
+<text x="339" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">alıcı başına bir tane; N = 1..1024</text>
+</g>
+<text x="607" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#829AB1">+</text>
+<g>
+<rect x="610" y="112" width="265" height="330" rx="14" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<rect x="610" y="112" width="265" height="48" rx="14" fill="#EF6C00"/>
+<text x="624" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">ŞİFRELİ PARÇALAR</text>
+<text x="861" y="142" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#FFFFFF">64 KiB akış</text>
+<text x="624" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">u32 ct_len | u8 son bayrağı</text>
+<text x="624" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">AES-256-GCM şifreli metin</text>
+<text x="624" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">&lt;= 65.536 B düz metin / parça</text>
+<text x="624" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">AAD = tam başlık +</text>
+<text x="624" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">sayaç + son bayrağı</text>
+<text x="624" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">yeniden sıralama/kesme yok</text>
+</g>
+<text x="892" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#829AB1">+</text>
+<g>
+<rect x="895" y="112" width="265" height="330" rx="14" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<rect x="895" y="112" width="265" height="48" rx="14" fill="#6A1B9A"/>
+<text x="909" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">İMZA FOOTER'I</text>
+<text x="1146" y="142" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#FFFFFF">5.365 bayt</text>
+<text x="909" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">sihir: SBSL | sürüm 1</text>
+<text x="909" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">imza suite: 1</text>
+<text x="909" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">Ed25519 pk (32 B)</text>
+<text x="909" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">ML-DSA-65 pk (1.952 B)</text>
+<text x="909" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">Ed25519 imza (64 B)</text>
+<text x="909" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#102A43">ML-DSA-65 imza (3.309 B)</text>
+</g>
+<rect x="40" y="470" width="1120" height="250" rx="14" fill="#FFFFFF" stroke="#BCCCDC" stroke-width="2"/>
+<text x="62" y="505" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#102A43">İmza transcript'i (v2)</text>
+<rect x="62" y="520" width="1076" height="70" rx="8" fill="#102A43"/>
+<text x="78" y="547" font-family="Consolas, Courier New, monospace" font-size="14" fill="#D9E2EC">digest = SHA-512( "sable/v2/signature" || başlık + tüm parça çerçeveleri</text>
+<text x="78" y="572" font-family="Consolas, Courier New, monospace" font-size="14" fill="#D9E2EC">                  || footer_prefix 0..1992 )</text>
+<text x="62" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#334E68">Ed25519 ve ML-DSA-65 aynı 64 baytlık özeti imzalar. İki imza da doğrulanmalıdır.</text>
+<text x="62" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#334E68">Footer imzalayanın açık anahtarlarını taşır; güveni --from &lt;alice.sigpub&gt; veya doğrulanmış parmak iziyle sabitleyin.</text>
+<text x="62" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#334E68">v1 konteynerler imzasızdır: aynı başlık/parça düzeni, imza footer'ı yok.</text>
+</svg>

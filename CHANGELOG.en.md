@@ -20,6 +20,8 @@ documentation, SBOM and a file-permission regression.
   verification notes.
 - Links in English documents now point to English counterparts; README (English) and
   README.tr.md were already a pair.
+- Bilingual v2 container diagrams were added to the READMEs:
+  `docs/assets/sable-container-v2.en.svg` and `docs/assets/sable-container-v2.tr.svg`.
 
 ### Supply chain
 

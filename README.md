@@ -25,6 +25,12 @@ container so recipients can verify the sender.
   success; existing output is protected unless `--force` is given.
 - **Memory hygiene:** `zeroize` for secrets and `#![forbid(unsafe_code)]`.
 
+## Container at a glance
+
+![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
+
+The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
+
 ## Build
 
 Requires Rust 1.87 or newer. Dependencies are pinned in `Cargo.lock`.

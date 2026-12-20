@@ -24,6 +24,12 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
   mevcut çıktı `--force` verilmeden değiştirilmez.
 - **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]`.
 
+## Konteynere bakış
+
+![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
+
+Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
+
 ## Derleme
 
 Rust 1.87 veya üzeri gerekir. Bağımlılıklar `Cargo.lock` ile sabitlenmiştir.
