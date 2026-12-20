@@ -9,18 +9,19 @@
 
 | Aşama | Durum |
 |---|---|
-| v0.1.0 MVP | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
-| v0.2.0-alpha.1 | ✅ Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, SL-128 v0.2 |
-| **v0.3.0-alpha.1** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
-| **v0.4.0-alpha.1** | ✅ **İki dilli belgeler, CycloneDX SBOM, Unix izin regresyon testi** |
-| **v0.5.0-alpha.1** | ✅ **Kısa ömürlü kilitli tamponlar, cargo-deny politikası, keşifsel zamanlama probu** |
-| **v0.6.0-alpha.1** | ✅ **Tekrarlanabilir release kontrolü, kimlik başlığı fuzz hedefi** |
+| v0.1.0 MVP (Finn the Human) | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
+| v0.2.0-alpha.1 (Samurai Jack) | ✅ Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, SL-128 v0.2 |
+| **v0.3.0-alpha.1 (Dexter)** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
+| **v0.4.0-alpha.1 (Gumball Watterson)** | ✅ **İki dilli belgeler, CycloneDX SBOM, Unix izin regresyon testi** |
+| **v0.5.0-alpha.1 (Garnet)** | ✅ **Kısa ömürlü kilitli tamponlar, cargo-deny politikası, keşifsel zamanlama probu** |
+| **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Tekrarlanabilir release kontrolü, kimlik başlığı fuzz hedefi** |
+| **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, tüm sürümlere karakter adları** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
 | Üretim kullanımı | ⛔ Henüz değil |
 
-## Tamamlananlar (v0.1.0)
+## Tamamlananlar — v0.1.0 (Finn the Human)
 
 - [x] Kapsam: alıcı açık anahtarına dosya şifreleme; MVP sınırları belgeli
 - [x] Hibrit KEM: X25519 + ML-KEM-768 (FIPS 203), HKDF-SHA-256 ile birleştirme
@@ -33,7 +34,7 @@
 - [x] 18 test: birim, entegrasyon (tur, sınır, bozulma, yanlış anahtar), CLI süreç testleri
 - [x] Tehdit modeli, mimari, tel biçimi, güvenlik politikası
 
-## Tamamlananlar (v0.2.0-alpha.1)
+## Tamamlananlar — v0.2.0-alpha.1 (Samurai Jack)
 
 - [x] **Hibrit gönderen imzası:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204). İki imza
       bağımsız doğrulanır; biri geçersizse dosya reddedilir (`Error::Signature`).
@@ -52,7 +53,7 @@
 - [x] **Sable Lab SL-128 v0.2:** RC(4)=RC(39) tekrarı düzeltildi; 68/68 sabit benzersiz;
       yeni KAT + v0.2 ölçüm notu. Laboratuvar hattı üretimden bağımsız ve üretim dışıdır.
 
-## Tamamlananlar (v0.3.0-alpha.1)
+## Tamamlananlar — v0.3.0-alpha.1 (Dexter)
 
 - [x] **NIST ACVP vektör testleri:** `tests/acvp.rs`; resmi ACVP-Server commit
       `c719d09b` internal projection verilerinden filtrelenmiş ML-KEM-768 keyGen,
@@ -73,7 +74,7 @@
 - [x] **Test sayısı:** 7 birim + 5 ACVP + 4 CLI + 2 robustluk + 9 uçtan uca +
       3 imzalı konteyner + 1 doküman = **31 test**; clippy `-D warnings`, fmt temiz.
 
-## Tamamlananlar (v0.4.0-alpha.1)
+## Tamamlananlar — v0.4.0-alpha.1 (Gumball Watterson)
 
 - [x] **İki dilli belgeler:** Türkçe/İngilizce tüm belge çiftleri ve her sayfada dil
       bağlantısı. Çeviri kapsamı README, güvenlik/tehdit/mimari/biçim/yol haritası,
@@ -85,7 +86,7 @@
 - [x] **Test sayısı:** Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi);
       kriptografik biçim, CLI ve anahtar biçimi v0.3 ile aynı.
 
-## Tamamlananlar (v0.5.0-alpha.1)
+## Tamamlananlar — v0.5.0-alpha.1 (Garnet)
 
 - [x] **Kısa ömürlü kilitli tamponlar:** `src/mem.rs` sayfa hizalı 64 KiB `LockedBuffer`
       (`mlock`/`VirtualLock`, `region` crate); kimlik sırrı serileştirmesi ve parça düz
@@ -102,7 +103,7 @@
       birim testi; Unix'e özel dosya izni testi dahil). Zamanlama probu assert'li test
       değildir ve bu sayıya dahil değildir.
 
-## Tamamlananlar (v0.6.0-alpha.1)
+## Tamamlananlar — v0.6.0-alpha.1 (Ben Tennyson)
 
 - [x] **Tekrarlanabilir release kontrolü:** `scripts/check_reproducible.py`, release
       ikilisini ayrı hedef dizinlerinde `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0`
@@ -115,7 +116,21 @@
       parser testi dahil). Yeni fuzz hedefi assert'li birim testi değildir, ancak fuzz
       smoke'ta derlenip çalışır.
 
-## Devam eden v0.6 — kapsamlı yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — v0.7.0-alpha.1 (Steven Universe)
+
+- [x] **`inspect --json`:** parola gerektirmeyen başlık özetini kararlı JSON olarak
+      yazdırır (`version`, `suite`, `chunk_size`, `file_id_hex`, `recipients`,
+      `signature_present`, `signature_verified: false`). İnsan çıktısı korunur; yeni
+      çalışma zamanı bağımlılığı yoktur. `signature_verified` her zaman `false`'tur:
+      `inspect` imzayı doğrulamaz.
+- [x] **Sürüm adları:** v0.1'den v0.7'ye her sürüme parantez içinde popüler bir
+      Cartoon Network karakteri verildi (gerçek karakterler; resmi ortaklık değil).
+      GitHub sürüm başlıkları/gövdeleri, sürüm notları, değişiklik günlüğü başlıkları
+      ve yol haritası tabloları güncellendi; eski etiketler değiştirilmedi.
+- [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); CLI JSON
+      doğrulamaları mevcut testlere eklendi.
+
+## Devam eden v0.7 — kapsamlı yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -140,10 +155,10 @@
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi, `cargo deny check` ve
    kontrollü tekrarlanabilir derleme kontrolü eklendi. İmzalı sürüm henüz yok.
-7. **Kullanılabilirlik (P2).** Anlaşılır hata mesajları, büyük dosya performansı,
-   `inspect` için makine okunur seçenek (isterseniz), belge güncellemeleri.
+7. [x] **Kullanılabilirlik (P2) — kısmi.** `inspect --json` eklendi; anlaşılır hata
+   mesajları, büyük dosya performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: v0.6 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.7 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

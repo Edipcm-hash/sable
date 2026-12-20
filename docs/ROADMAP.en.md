@@ -9,18 +9,19 @@
 
 | Stage | Status |
 |---|---|
-| v0.1.0 MVP | ✅ Hybrid KEM + AES-256-GCM file encryption, identity file, CLI, tests, documentation |
-| v0.2.0-alpha.1 | ✅ Hybrid sender signature (Ed25519 + ML-DSA-65), v2 container/identity, SL-128 v0.2 |
-| **v0.3.0-alpha.1** | ✅ **ACVP vector tests, robustness tests, fuzz targets, CI — 31 tests** |
-| **v0.4.0-alpha.1** | ✅ **Bilingual documentation, CycloneDX SBOM, Unix permission regression test** |
-| **v0.5.0-alpha.1** | ✅ **Short-lived locked buffers, cargo-deny policy, exploratory timing probe** |
-| **v0.6.0-alpha.1** | ✅ **Reproducible release check, identity-header fuzz target** |
+| v0.1.0 MVP (Finn the Human) | ✅ Hybrid KEM + AES-256-GCM file encryption, identity file, CLI, tests, documentation |
+| v0.2.0-alpha.1 (Samurai Jack) | ✅ Hybrid sender signature (Ed25519 + ML-DSA-65), v2 container/identity, SL-128 v0.2 |
+| **v0.3.0-alpha.1 (Dexter)** | ✅ **ACVP vector tests, robustness tests, fuzz targets, CI — 31 tests** |
+| **v0.4.0-alpha.1 (Gumball Watterson)** | ✅ **Bilingual documentation, CycloneDX SBOM, Unix permission regression test** |
+| **v0.5.0-alpha.1 (Garnet)** | ✅ **Short-lived locked buffers, cargo-deny policy, exploratory timing probe** |
+| **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Reproducible release check, identity-header fuzz target** |
+| **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, character names for every release** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
 | Production use | ⛔ Not yet |
 
-## Completed (v0.1.0)
+## Completed — v0.1.0 (Finn the Human)
 
 - [x] Scope: file encryption to the recipient public key; MVP limits documented
 - [x] Hybrid KEM: X25519 + ML-KEM-768 (FIPS 203), combined with HKDF-SHA-256
@@ -33,7 +34,7 @@
 - [x] 18 tests: unit, integration (round-trip, boundary, corruption, wrong key), CLI process tests
 - [x] Threat model, architecture, wire format, security policy
 
-## Completed (v0.2.0-alpha.1)
+## Completed — v0.2.0-alpha.1 (Samurai Jack)
 
 - [x] **Hybrid sender signature:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204). The two
       signatures are verified independently; if either is invalid, the file is rejected
@@ -55,7 +56,7 @@
       new KAT + v0.2 measurement note. The laboratory track is independent of and outside
       production.
 
-## Completed (v0.3.0-alpha.1)
+## Completed — v0.3.0-alpha.1 (Dexter)
 
 - [x] **NIST ACVP vector tests:** `tests/acvp.rs`; ML-KEM-768 keyGen, encapsulation,
       decapsulation (60 cases) and ML-DSA-65 keyGen, deterministic sigGen, sigVer
@@ -76,7 +77,7 @@
 - [x] **Test count:** 7 unit + 5 ACVP + 4 CLI + 2 robustness + 9 end-to-end +
       3 signed container + 1 doc = **31 tests**; clippy `-D warnings`, fmt clean.
 
-## Completed (v0.4.0-alpha.1)
+## Completed — v0.4.0-alpha.1 (Gumball Watterson)
 
 - [x] **Bilingual documentation:** All Turkish/English document pairs and a language
       switch on every page. Coverage includes README, security/threat/architecture/format/
@@ -88,7 +89,7 @@
 - [x] **Test count:** **31 on Windows, 32 on Unix** (one Unix-only permission test);
       cryptographic format, CLI and identity format are unchanged from v0.3.
 
-## Completed (v0.5.0-alpha.1)
+## Completed — v0.5.0-alpha.1 (Garnet)
 
 - [x] **Short-lived locked buffers:** `src/mem.rs` page-aligned 64 KiB `LockedBuffer`
       (`mlock`/`VirtualLock`, `region` crate); used for identity-secret serialization
@@ -104,7 +105,7 @@
       unit tests; the Unix-only file-permission test included). The timing probe is
       not an assertion test and is not counted.
 
-## Completed (v0.6.0-alpha.1)
+## Completed — v0.6.0-alpha.1 (Ben Tennyson)
 
 - [x] **Reproducible release check:** `scripts/check_reproducible.py` builds the release
       binary twice in separate target directories with `--remap-path-prefix` and
@@ -117,7 +118,21 @@
       header-parser test). The new fuzz target is not an assertion unit test but is
       compiled and exercised by fuzz smoke.
 
-## Ongoing v0.6 — comprehensive side channels, memory and supply chain
+## Completed — v0.7.0-alpha.1 (Steven Universe)
+
+- [x] **`inspect --json`:** prints the password-free header summary as stable JSON
+      (`version`, `suite`, `chunk_size`, `file_id_hex`, `recipients`,
+      `signature_present`, `signature_verified: false`). Human output is preserved;
+      no new runtime dependency. `signature_verified` is always `false`: `inspect`
+      does not verify the signature.
+- [x] **Release names:** every release from v0.1 to v0.7 has a popular Cartoon Network
+      character in parentheses (real characters; no official affiliation).
+      GitHub release titles/bodies, release notes, changelog headings and roadmap
+      tables were updated; existing tags were not changed.
+- [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); CLI JSON assertions were
+      added to existing tests.
+
+## Ongoing v0.7 — comprehensive side channels, memory and supply chain
 
 Priority order:
 
@@ -142,10 +157,10 @@ Priority order:
 6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation, `cargo deny check` and
    a controlled reproducible-build check added. Signed release is still absent.
-7. **Usability (P2).** Understandable error messages, large-file performance, a
-   machine-readable option for `inspect` (if desired), documentation updates.
+7. [x] **Usability (P2) — partial.** `inspect --json` added; clearer error messages,
+   large-file performance and other usability work may remain open.
 
-Acceptance criteria: v0.6 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: v0.7 tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate

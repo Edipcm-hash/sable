@@ -10,7 +10,8 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 use sable::container::{
-    encrypt, encrypt_signed, inspect, CHUNK_SIZE, SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+    encrypt, encrypt_signed, inspect, CHUNK_SIZE, SIGNED_FORMAT_VERSION,
+    SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
 };
 use sable::identity::{
     read_identity_file, read_public_key_file, write_identity_file, write_public_key_file, Identity,
@@ -58,6 +59,9 @@ enum Command {
     Inspect {
         /// İncelenecek .sdr dosyası
         input: PathBuf,
+        /// İnsan metni yerine kararlı, makine okunur JSON yaz
+        #[arg(long)]
+        json: bool,
     },
     /// Bir açık anahtar dosyasının alıcı kimliğini ve parmak izini gösterir
     Identity {
@@ -182,7 +186,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::Keygen(args) => cmd_keygen(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
-        Command::Inspect { input } => cmd_inspect(&input),
+        Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key } => cmd_identity(&key),
     }
 }
@@ -587,11 +591,39 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     Ok(())
 }
 
-fn cmd_inspect(input: &Path) -> CliResult<()> {
+fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
     let file = File::open(input)
         .map_err(|e| CliError::msg(format!("konteyner açılamadı ({}): {e}", input.display())))?;
     let mut reader = BufReader::new(file);
     let info = inspect(&mut reader)?;
+    if json {
+        // This output is intentionally assembled by hand: all interpolated
+        // strings are validated hex identifiers, and avoiding a JSON runtime
+        // dependency keeps the release binary small.
+        println!("{{");
+        println!("  \"version\": {},", info.version);
+        println!("  \"suite\": {},", info.suite);
+        println!("  \"chunk_size\": {},", info.chunk_size);
+        println!("  \"file_id_hex\": \"{}\",", info.file_id_hex);
+        print!("  \"recipients\": [");
+        for (i, recipient) in info.recipients.iter().enumerate() {
+            if i > 0 {
+                print!(", ");
+            }
+            print!(
+                "{{\"recipient_id_hex\": \"{}\"}}",
+                recipient.recipient_id_hex
+            );
+        }
+        println!("],");
+        println!(
+            "  \"signature_present\": {},",
+            info.version == SIGNED_FORMAT_VERSION
+        );
+        println!("  \"signature_verified\": false");
+        println!("}}");
+        return Ok(());
+    }
     println!("Sable konteyneri");
     println!("  Biçim sürümü   : {}", info.version);
     println!(

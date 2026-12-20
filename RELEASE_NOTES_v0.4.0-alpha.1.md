@@ -1,4 +1,4 @@
-# Sable v0.4.0-alpha.1 — ALPHA sürüm notları
+# Sable v0.4.0-alpha.1 (Gumball Watterson) — ALPHA sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v0.4.0-alpha.1.en.md)
 

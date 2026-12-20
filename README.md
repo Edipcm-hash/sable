@@ -6,7 +6,7 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.6.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
+> **Status: v0.7.0-alpha.1 (Steven Universe) — ALPHA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -26,12 +26,21 @@ container so recipients can verify the sender.
 - **Memory hygiene:** `zeroize` for secrets, `#![forbid(unsafe_code)]`, and best-effort
   page-aligned locked buffers (`mlock`/`VirtualLock`) for transient plaintext-chunk and
   identity-secret serialization buffers.
+- **Script-friendly inspection:** `sable inspect <file> --json` emits a stable JSON
+  header summary; `signature_verified` is always `false` because inspect never verifies
+  the signature.
 
 ## Container at a glance
 
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
+
+`sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
+`recipients` (objects with `recipient_id_hex`), `signature_present` and
+`signature_verified` (always `false`; inspect does not verify signatures). `signature_present`
+reflects only the header version: it is `true` for a v2 header even when the footer is
+truncated or invalid. Human-readable inspect output is unchanged.
 
 ## Build
 
@@ -106,7 +115,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.6.0-alpha.1 tree has **35 production tests on Windows and 36 on Unix** (one
+The v0.7.0-alpha.1 tree has **35 production tests on Windows and 36 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness and official NIST ACVP vector tests
 (115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
@@ -142,12 +151,27 @@ one local single-run baseline. It is not a constant-time proof or a side-channel
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v0.6.0-alpha.1](RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.en.md)
 - [Sable Lab](lab/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It
 contains SL-128, an experimental block cipher with no security claim. Every document
 has an English and a Turkish counterpart; use the language switch at the top of a page.
+
+## Release names
+
+| Release | Nickname |
+|---|---|
+| v0.1.0-alpha.1 | Finn the Human |
+| v0.2.0-alpha.1 | Samurai Jack |
+| v0.3.0-alpha.1 | Dexter |
+| v0.4.0-alpha.1 | Gumball Watterson |
+| v0.5.0-alpha.1 | Garnet |
+| v0.6.0-alpha.1 | Ben Tennyson |
+| v0.7.0-alpha.1 | Steven Universe |
+
+Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
+or endorsement by Cartoon Network or Warner Bros. Discovery is implied.
 
 ## Repository layout
 

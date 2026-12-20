@@ -5,7 +5,32 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [0.6.0-alpha.1] — 2026-12-20
+## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.7.0-alpha.1.md](RELEASE_NOTES_v0.7.0-alpha.1.md). Tel biçimi,
+şifreleme yapısı ve mevcut CLI komutları değişmez.
+
+### CLI
+
+- `sable inspect <dosya> --json`: başlık özetini kararlı JSON alanlarıyla yazar:
+  `version`, `suite`, `chunk_size`, `file_id_hex`, `recipients` (`recipient_id_hex`),
+  `signature_present`, `signature_verified` (her zaman `false`; inspect imza doğrulamaz).
+- İnsan okunur `inspect` çıktısı korunur; yeni çalışma zamanı bağımlılığı yoktur.
+
+### Sürüm adları
+
+- v0.1.0-alpha.1 (Finn the Human), v0.2.0-alpha.1 (Samurai Jack), v0.3.0-alpha.1 (Dexter),
+  v0.4.0-alpha.1 (Gumball Watterson), v0.5.0-alpha.1 (Garnet), v0.6.0-alpha.1
+  (Ben Tennyson), v0.7.0-alpha.1 (Steven Universe). Tüm sürüm başlıkları, sürüm notları,
+  değişiklik günlüğü başlıkları ve yol haritası tabloları buna göre güncellendi.
+
+### Testler
+
+- Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); JSON alan
+  doğrulamaları mevcut CLI testlerine eklendi.
+
+## [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.6.0-alpha.1.md](RELEASE_NOTES_v0.6.0-alpha.1.md). Bu sürüm tel
@@ -31,7 +56,7 @@ kimlik başlığı fuzz kapsamı ekler.
 - Test sayısı: Windows'ta **35**, Unix'te **36** (11 birim; yeni doğrudan başlık
   parser testi dahil).
 
-## [0.5.0-alpha.1] — 2026-12-20
+## [0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.5.0-alpha.1.md](RELEASE_NOTES_v0.5.0-alpha.1.md). Bu sürüm
@@ -59,7 +84,7 @@ kriptografik biçimi veya CLI'yi değiştirmez; bellek, tedarik zinciri ve yan k
   zamanlılık kanıtı değildir.
 - Test sayısı: Windows'ta **34**, Unix'te **35**.
 
-## [0.4.0-alpha.1] — 2026-12-20
+## [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.4.0-alpha.1.md](RELEASE_NOTES_v0.4.0-alpha.1.md). Bu sürüm
@@ -89,7 +114,7 @@ regresyonuna odaklanır.
   (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows'ta ACL sertleştirmesi yoktur.
 - Test sayısı Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi).
 
-## [0.3.0-alpha.1] — 2026-12-20
+## [0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.3.0-alpha.1.md](RELEASE_NOTES_v0.3.0-alpha.1.md). Bu sürüm yeni bir
@@ -138,7 +163,7 @@ kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısı
   yeni `RELEASE_NOTES_v0.3.0-alpha.1.md` güncellendi.
 - `fuzz/README.md`, `tests/vectors/README.md` eklendi.
 
-## [0.2.0-alpha.1] — 2026-12-20
+## [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.2.0-alpha.1.md](RELEASE_NOTES_v0.2.0-alpha.1.md). Bu sürüm
@@ -187,7 +212,7 @@ düzeltmesini getirir.
   `README.tr.md` (Türkçe). Adlandırma, eski plan ve süreç ayrıntılarını taşıyan
   meta belgeler kaldırıldı.
 
-## [0.1.0-alpha.1] — 2026-12-20
+## [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **İlk ALPHA yayını — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm
 notları: [RELEASE_NOTES_v0.1.0-alpha.1.md](RELEASE_NOTES_v0.1.0-alpha.1.md).
@@ -242,7 +267,7 @@ araştırma hattını (SL-128 v0.1) birlikte içerir.
   `scripts/build.ps1` `-DenyWarnings` switch kazandı.
 - Bağımsız doğrulama raporu: `lab/docs/research/independent-verification.md`.
 
-## [0.1.0] — 2026-12-19
+## [0.1.0] (Finn the Human) — 2026-12-19
 
 İlk MVP. **Bağımsız denetim yok; üretimde kullanmayın.**
 

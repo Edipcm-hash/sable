@@ -1,4 +1,4 @@
-# Sable v0.2.0-alpha.1 — ALPHA release notes
+# Sable v0.2.0-alpha.1 (Samurai Jack) — ALPHA release notes
 
 > [Türkçe](RELEASE_NOTES_v0.2.0-alpha.1.md) | **English**
 

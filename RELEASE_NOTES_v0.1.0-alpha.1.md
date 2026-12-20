@@ -1,4 +1,4 @@
-# Sable v0.1.0-alpha.1 — ALPHA sürüm notları
+# Sable v0.1.0-alpha.1 (Finn the Human) — ALPHA sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v0.1.0-alpha.1.en.md)
 

@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v0.6.0-alpha.1. No independent audit. This document describes the design; it
+> Status: v0.7.0-alpha.1 (Steven Universe). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v0.6.0-alpha.1)
+## 6. Deliberately out of scope (v0.7.0-alpha.1)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -223,6 +223,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - Memory/hardening: `src/mem.rs` page-aligned `LockedBuffer` (`mlock`/`VirtualLock`,
   still zeroized if locking is refused); `examples/timing_probe.rs` exploratory DudeCT
   probe (not a constant-time proof).
+- Usability: `sable inspect <file> --json` writes the header summary as stable JSON
+  fields; `signature_verified` is always `false` (inspect does not verify signatures).
 - Supply chain: `scripts/generate_sbom.py` generates a CycloneDX 1.5 SBOM from Cargo
   metadata (`sbom.cdx.json`); `cargo deny check` with `deny.toml` covers advisories,
   licenses, bans and sources in CI. `scripts/check_reproducible.py` compares two

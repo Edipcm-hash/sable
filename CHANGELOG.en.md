@@ -5,7 +5,33 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
-## [0.6.0-alpha.1] — 2026-12-20
+## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.7.0-alpha.1.en.md](RELEASE_NOTES_v0.7.0-alpha.1.en.md). The wire
+format, cryptographic construction and existing CLI commands are unchanged.
+
+### CLI
+
+- `sable inspect <file> --json`: prints the header summary with stable JSON fields:
+  `version`, `suite`, `chunk_size`, `file_id_hex`, `recipients` (`recipient_id_hex`),
+  `signature_present`, `signature_verified` (always `false`; inspect does not verify
+  signatures).
+- Human-readable `inspect` output is preserved; no new runtime dependency.
+
+### Release names
+
+- v0.1.0-alpha.1 (Finn the Human), v0.2.0-alpha.1 (Samurai Jack), v0.3.0-alpha.1 (Dexter),
+  v0.4.0-alpha.1 (Gumball Watterson), v0.5.0-alpha.1 (Garnet), v0.6.0-alpha.1
+  (Ben Tennyson), v0.7.0-alpha.1 (Steven Universe). All release titles, release notes,
+  changelog headings and roadmap tables were updated accordingly.
+
+### Tests
+
+- Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); JSON field
+  assertions were added to existing CLI tests.
+
+## [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.6.0-alpha.1.en.md](RELEASE_NOTES_v0.6.0-alpha.1.en.md). This release
@@ -32,7 +58,7 @@ and identity-header fuzz coverage.
 - Test count: **35 on Windows**, **36 on Unix** (11 unit; includes the new direct
   header-parser test).
 
-## [0.5.0-alpha.1] — 2026-12-20
+## [0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.5.0-alpha.1.en.md](RELEASE_NOTES_v0.5.0-alpha.1.en.md). This release
@@ -60,7 +86,7 @@ a starting point for side-channel measurement.
   proof.
 - Test count: **34 on Windows**, **35 on Unix**.
 
-## [0.4.0-alpha.1] — 2026-12-20
+## [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.4.0-alpha.1.en.md](RELEASE_NOTES_v0.4.0-alpha.1.en.md). This release
@@ -91,7 +117,7 @@ documentation, SBOM and a file-permission regression.
   (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows ACL hardening is still absent.
 - Test count is **31 on Windows** and **32 on Unix** (one Unix-only permission test).
 
-## [0.3.0-alpha.1] — 2026-12-20
+## [0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.3.0-alpha.1.en.md](RELEASE_NOTES_v0.3.0-alpha.1.en.md). This release does not
@@ -142,7 +168,7 @@ infrastructure.
   `RELEASE_NOTES_v0.3.0-alpha.1.en.md` were updated.
 - `fuzz/README.md`, `tests/vectors/README.md` added.
 
-## [0.2.0-alpha.1] — 2026-12-20
+## [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.2.0-alpha.1.en.md](RELEASE_NOTES_v0.2.0-alpha.1.en.md). This release
@@ -194,7 +220,7 @@ fix to the lab side.
   `README.tr.md` (Turkish). Meta-documents carrying naming, old plan, and process
   details were removed.
 
-## [0.1.0-alpha.1] — 2026-12-20
+## [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **First ALPHA release — no independent audit, do not use in production.** Detailed
 release notes: [RELEASE_NOTES_v0.1.0-alpha.1.en.md](RELEASE_NOTES_v0.1.0-alpha.1.en.md).
@@ -252,7 +278,7 @@ research line (SL-128 v0.1) together.
   `scripts/build.ps1` gained a `-DenyWarnings` switch.
 - Independent verification report: `lab/docs/research/independent-verification.md`.
 
-## [0.1.0] — 2026-12-19
+## [0.1.0] (Finn the Human) — 2026-12-19
 
 First MVP. **No independent audit; do not use in production.**
 

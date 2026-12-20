@@ -170,6 +170,33 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
     assert!(inspect_stdout.contains("AES-256-GCM"));
     assert!(inspect_stdout.contains("ML-KEM-768"));
 
+    let out = sable()
+        .args(["inspect", "--json"])
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let inspect_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("inspect --json geçerli JSON olmalı");
+    assert_eq!(inspect_json["version"], 1);
+    assert_eq!(inspect_json["suite"], 1);
+    assert_eq!(inspect_json["chunk_size"], 65536);
+    assert_eq!(inspect_json["recipients"].as_array().unwrap().len(), 2);
+    assert_eq!(inspect_json["signature_present"], false);
+    assert_eq!(inspect_json["signature_verified"], false);
+    let file_id_hex = inspect_json["file_id_hex"].as_str().unwrap();
+    assert_eq!(file_id_hex.len(), 32);
+    assert!(file_id_hex
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    for recipient in inspect_json["recipients"].as_array().unwrap() {
+        let id = recipient["recipient_id_hex"].as_str().unwrap();
+        assert_eq!(id.len(), 32);
+        assert!(id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    }
+
     // --- her iki alıcı da çözebilmeli ---
     let alice_out = base.join("alice-out.bin");
     let bob_out = base.join("bob-out.bin");
@@ -488,6 +515,26 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert_ok(&out);
     assert!(text(&out.stdout).contains("Biçim sürümü   : 2"));
     assert!(text(&out.stdout).contains("v2 imza footer'ı"));
+
+    let out = sable()
+        .args(["inspect", "--json"])
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let signed_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("inspect --json geçerli JSON olmalı");
+    assert_eq!(signed_json["version"], 2);
+    assert_eq!(signed_json["suite"], 1);
+    assert_eq!(signed_json["chunk_size"], 65536);
+    assert_eq!(signed_json["recipients"].as_array().unwrap().len(), 1);
+    let signed_file_id = signed_json["file_id_hex"].as_str().unwrap();
+    assert_eq!(signed_file_id.len(), 32);
+    assert!(signed_file_id
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    assert_eq!(signed_json["signature_present"], true);
+    assert_eq!(signed_json["signature_verified"], false);
 
     let clear = base.join("cikti.txt");
     let out = sable()

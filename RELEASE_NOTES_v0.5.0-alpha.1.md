@@ -1,4 +1,4 @@
-# Sable v0.5.0-alpha.1 — ALPHA sürüm notları
+# Sable v0.5.0-alpha.1 (Garnet) — ALPHA sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v0.5.0-alpha.1.en.md)
 

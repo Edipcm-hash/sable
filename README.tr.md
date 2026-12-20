@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.6.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.7.0-alpha.1 (Steven Universe) — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -25,12 +25,20 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 - **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]` ve kısa ömürlü
   düz metin parçası / kimlik sırrı serileştirme tamponları için en iyi çaba düzeyinde
   sayfa hizalı kilitli tamponlar (`mlock`/`VirtualLock`).
+- **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
+  özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
 
 ## Konteynere bakış
 
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
+
+`sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
+`recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
+`signature_verified` (her zaman `false`; inspect imzayı doğrulamaz) alanlarını yazar.
+`signature_present` yalnızca başlık sürümünden gelir: footer kesik veya geçersiz olsa
+bile v2 başlığında `true`'dur. İnsan okunur inspect çıktısı değişmedi.
 
 ## Derleme
 
@@ -107,7 +115,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.6.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
+v0.7.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
@@ -144,12 +152,27 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.6.0-alpha.1](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
 SL-128 blok şifresini ve araştırma belgelerini içerir. Her belgenin İngilizce ve
 Türkçe karşılığı vardır; sayfa başındaki dil bağlantısını kullanın.
+
+## Sürüm adları
+
+| Sürüm | Takma ad |
+|---|---|
+| v0.1.0-alpha.1 | Finn the Human |
+| v0.2.0-alpha.1 | Samurai Jack |
+| v0.3.0-alpha.1 | Dexter |
+| v0.4.0-alpha.1 | Gumball Watterson |
+| v0.5.0-alpha.1 | Garnet |
+| v0.6.0-alpha.1 | Ben Tennyson |
+| v0.7.0-alpha.1 | Steven Universe |
+
+Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
+Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.
 
 ## Depo yapısı
 
