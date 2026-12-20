@@ -3,6 +3,8 @@
 //! Run:
 //!     cargo run --release --example timing_probe -- --filter x25519
 //!     cargo run --release --example timing_probe -- --filter mlkem
+//!     cargo run --release --example timing_probe -- --filter aead
+//!     cargo run --release --example timing_probe -- --filter ed25519
 //!
 //! DudeCT measures two chosen input distributions. A small t-value is not a proof
 //! of constant-time behavior, and these probes are not a complete side-channel
@@ -10,8 +12,11 @@
 
 use std::hint::black_box;
 
+use aes_gcm::aead::AeadInPlace;
+use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
 use dudect_bencher::rand::{Rng, RngExt};
 use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
+use ed25519_dalek::{Signature as EdSignature, Signer, SigningKey as EdSigningKey};
 use ml_kem::kem::{Decapsulate, Encapsulate};
 use ml_kem::{Ciphertext, KemCore, MlKem768};
 use x25519_dalek::{x25519, X25519_BASEPOINT_BYTES};
@@ -76,4 +81,76 @@ fn mlkem_decapsulation_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRn
     }
 }
 
-ctbench_main!(x25519_scalar_bit3, mlkem_decapsulation_valid_vs_invalid);
+/// Time AES-256-GCM decryption with a valid tag (Left) versus a tag with one bit
+/// flipped (Right). The ciphertext and AAD are fixed; only the authentication tag
+/// differs. This is an exploratory probe of the AEAD path, not a proof.
+fn aes256gcm_tag_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let cipher = Aes256Gcm::new_from_slice(&[0x42u8; 32]).expect("AES-256 key");
+    let nonce = [0x11u8; 12];
+    let aad = b"sable/timing-probe/aead";
+    let mut sealed = vec![0x5Au8; 64];
+    let tag = cipher
+        .encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut sealed)
+        .expect("encrypt probe");
+    let mut invalid = tag;
+    invalid[0] ^= 0x01;
+
+    let mut inputs = Vec::with_capacity(20_000);
+    let mut classes = Vec::with_capacity(20_000);
+    for _ in 0..20_000 {
+        if rng.random::<bool>() {
+            inputs.push(tag);
+            classes.push(Class::Left);
+        } else {
+            inputs.push(invalid);
+            classes.push(Class::Right);
+        }
+    }
+    for (tag, class) in inputs.into_iter().zip(classes) {
+        runner.run_one(class, || {
+            let mut buffer = sealed.clone();
+            let result =
+                cipher.decrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut buffer, &tag);
+            black_box(result.is_ok());
+        });
+    }
+}
+
+/// Time Ed25519 verification for a valid signature (Left) versus a signature with
+/// one bit flipped (Right). The message and key are fixed. Exploratory only.
+fn ed25519_verify_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let signing = EdSigningKey::from_bytes(&[0x24u8; 32]);
+    let message = b"sable/timing-probe/ed25519";
+    let valid = signing.sign(message);
+    let mut invalid_bytes = valid.to_bytes();
+    invalid_bytes[0] ^= 0x01;
+    let invalid = EdSignature::from_bytes(&invalid_bytes);
+    let verifying = signing.verifying_key();
+
+    let mut inputs = Vec::with_capacity(20_000);
+    let mut classes = Vec::with_capacity(20_000);
+    for _ in 0..20_000 {
+        if rng.random::<bool>() {
+            inputs.push(valid);
+            classes.push(Class::Left);
+        } else {
+            inputs.push(invalid);
+            classes.push(Class::Right);
+        }
+    }
+    for (signature, class) in inputs.into_iter().zip(classes) {
+        runner.run_one(class, || {
+            let ok = verifying
+                .verify_strict(black_box(message), black_box(&signature))
+                .is_ok();
+            black_box(ok);
+        });
+    }
+}
+
+ctbench_main!(
+    x25519_scalar_bit3,
+    mlkem_decapsulation_valid_vs_invalid,
+    aes256gcm_tag_valid_vs_invalid,
+    ed25519_verify_valid_vs_invalid
+);

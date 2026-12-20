@@ -5,6 +5,39 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.7 Beta] (Ed) — 2026-12-21
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.7 Beta`; git tag `vB-0.7-beta`; Cargo version `0.7.0-beta.1`. Detailed notes:
+[release-notes/RELEASE_NOTES_vB-0.7-beta.en.md](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md).
+
+### Side-channel measurement scope
+
+- `examples/timing_probe.rs`: two new exploratory DudeCT probes —
+  `aes256gcm_tag_valid_vs_invalid` and `ed25519_verify_valid_vs_invalid`.
+- Four probes total; new `docs/SIDE_CHANNEL.en.md`/`.md` documents the probes, run
+  commands, vB-0.7 local observations (three runs each), and uncertainty/not-proof
+  limits. The Ed25519 difference relates to the public signature-verification path,
+  not a secret-key proof; no probe may be used as a constant-time proof.
+- Memory scope unchanged: transient CEK/KEK in `LockedKey`; known unlocked areas and
+  best-effort locking limits remain.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: `byte_codecs_roundtrip_and_use_little_endian_words` test
+  (little-endian layout and round-trip of block/key codecs).
+- Lab test count **18** (7 library + 11 integration); `sl128` version 0.2.2 and
+  SL-128 v0.2 design unchanged.
+
+### Release name
+
+- vB-0.7 Beta → **Ed** (Ed, Edd n Eddy). Previous names and tags are preserved.
+
+### Tests
+
+- Sable Rust tests unchanged: **37 on Windows, 38 on Unix**. Test Me smoke **43 checks**;
+  Lab **18/18**; ACVP **115 cases**.
+
 ## [vB-0.6 Beta] (Bloo) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name

@@ -6,7 +6,7 @@ Sable is a beta-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: vB-0.6 Beta (Bloo) — BETA.** Not independently audited. Do not use it for
+> **Status: vB-0.7 Beta (Ed) — BETA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -46,7 +46,7 @@ container so recipients can verify the sender.
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for vB-0.6 Beta; the v2 wire format itself is unchanged.
+The diagram is current for vB-0.7 Beta; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -142,12 +142,12 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The vB-0.6 Beta tree has **37 production tests on Windows and 38 on Unix** (one
+The vB-0.7 Beta tree has **37 production tests on Windows and 38 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests) and official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases).
 The Test Me smoke adds **43 checks**. The separate
-[Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 17
+[Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 18
 tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`) live in
 [`fuzz/`](fuzz/README.md); general CI is in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml), and the manual fuzz smoke is
@@ -170,9 +170,12 @@ target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then co
 SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
 same-machine/same-toolchain check, not a cross-environment guarantee.
 
-An exploratory DudeCT timing probe lives in
-[`examples/timing_probe.rs`](examples/timing_probe.rs); the v0.5 release notes record
-one local single-run baseline. It is not a constant-time proof or a side-channel audit.
+Four exploratory DudeCT timing probes live in
+[`examples/timing_probe.rs`](examples/timing_probe.rs); vB-0.7 added an AES-256-GCM
+tag-validation probe and an Ed25519 verification probe. The v0.5 release notes record
+one local single-run baseline; vB-0.7 observations and caveats are in
+[docs/SIDE_CHANNEL.en.md](docs/SIDE_CHANNEL.en.md). These are not a constant-time
+proof or a side-channel audit.
 
 ## Documentation
 
@@ -183,8 +186,9 @@ one local single-run baseline. It is not a constant-time proof or a side-channel
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)
 - [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 - [Release process and checksums](docs/RELEASE_PROCESS.en.md)
+- [Side-channel probes](docs/SIDE_CHANNEL.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -209,13 +213,13 @@ describes the planned path after vB-0.9 Beta.
 
 ## Test snapshot
 
-![Sable vB-0.6 Beta test snapshot: 37/38 Rust tests, 43 Test Me checks, 115 ACVP cases, 17/17 Lab tests](docs/assets/test-summary-vB-0.6.en.png)
+![Sable vB-0.7 Beta test snapshot: 37/38 Rust tests, 43 Test Me checks, 115 ACVP cases, 18/18 Lab tests](docs/assets/test-summary-vB-0.7.en.png)
 
-![Sable vB-0.6 Beta fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-vB-0.6.en.png)
+![Sable vB-0.7 Beta fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-vB-0.7.en.png)
 
-These are snapshots of the vB-0.6 Beta engineering checks; not a security proof or an
-independent audit. Sources: [verification report](docs/research/independent-verification-vB-0.6.en.md)
-and [release notes](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md).
+These are snapshots of the vB-0.7 Beta engineering checks; not a security proof or an
+independent audit. Sources: [verification report](docs/research/independent-verification-vB-0.7.en.md)
+and [release notes](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md).
 
 ## Release names
 
@@ -236,6 +240,7 @@ and [release notes](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md).
 | vB-0.4 Beta | Benson |
 | vB-0.5 Beta | Courage |
 | vB-0.6 Beta | Bloo |
+| vB-0.7 Beta | Ed |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

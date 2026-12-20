@@ -24,6 +24,7 @@
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 kontrol), v1.0 Stable Untested yol haritası, release-notes klasörü** |
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz hedefi; deterministik ağda imza yolu; Lab indirgenmiş planlı çözme API'si** |
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM doğrulama, sürüm paketleme/checksum, GitHub artefaktları; Lab tur sınırı regresyonu** |
+| **vB-0.7 Beta (Ed)** | ✅ **Dört DudeCT probu + yan kanal notu; bellek kapsamı incelemesi; Lab bayt kodek regresyonu** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -265,7 +266,25 @@
 - [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
   12 birim + 1 KAT); Test Me **43 kontrol**; Lab **17/17**.
 
-## Devam eden vB-0.6 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.7 Beta (Ed)
+
+- [x] **Yan kanal kapsamı:** `examples/timing_probe.rs` iki yeni keşifsel DudeCT probu
+  (`aes256gcm_tag_valid_vs_invalid`, `ed25519_verify_valid_vs_invalid`); toplam dört
+  prob. Yeni `docs/SIDE_CHANNEL.md`/`.en.md` probları, komutları, üçer yerel
+  çalıştırmanın t değerlerini ve belirsizlik/kanıt olmama sınırlarını belgeler.
+- [x] **Bellek kapsamı incelemesi:** yeni kilit iddiası yok; `LockedKey` CEK/KEK,
+  `LockedBuffer` parça düz metni/kimlik serileştirmesi kapsamı ve kilitli olmayan
+  alanlar (uzun ömürlü anahtarlar, Argon2id, shared/IKM) açıkça belgelendi.
+- [x] **Lab vB-0.7:** `byte_codecs_roundtrip_and_use_little_endian_words` testi; Lab
+  test sayısı **18** (7 kütüphane + 11 entegrasyon); `sl128` sürümü 0.2.2 ve SL-128
+  v0.2 tasarımı değişmez.
+- [x] **Sürüm adı:** vB-0.7 Beta → **Ed** (Ed, Edd n Eddy). Eski adlar/etiketler korunur.
+- [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
+  12 birim + 1 KAT); Test Me **43 kontrol**; Lab **18/18**.
+- [x] **Sürüm artefaktları:** vB-0.7 GitHub yayınına Windows x86_64 GNU arşivi,
+  SBOM, manifest ve `SHA256SUMS` eklenecek; kod imzası/SLSA yok.
+
+## Devam eden vB-0.7 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -280,8 +299,8 @@
    `identity`, `verify`, `valid_mutations`;
    deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
    yerel Windows-GNU çalıştırması hâlâ açık iş.
-4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` iki DudeCT
-   probu içerir; kapsamlı ölçüm, maskeleme ve sabit zamanlı kod incelemesi açık.
+4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` dört keşifsel
+   DudeCT probu içerir; kapsamlı ölçüm, maskeleme ve sabit zamanlı kod incelemesi açık.
    Sabit zamanlılık iddiaları ölçüme dayandırılmalıdır.
 5. [ ] **Bellek ve dosya sistemi sertleştirmesi (P1) — kısmi.** Kısa ömürlü
    tamponlarda en iyi çaba `VirtualLock`/`mlock` var; uzun ömürlü anahtar nesneleri,
@@ -294,7 +313,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.6 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.7 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested

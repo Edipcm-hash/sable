@@ -24,6 +24,7 @@
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 checks), v1.0 Stable Untested roadmap, release-notes folder** |
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz target; signature path in deterministic net; Lab reduced-round scheduled-decrypt API** |
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM validation, release packaging/checksums, GitHub artifacts; Lab round-limit regression** |
+| **vB-0.7 Beta (Ed)** | ✅ **Four DudeCT probes + side-channel note; memory-scope review; Lab byte-codec regression** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -271,7 +272,26 @@
 - [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
   12 unit + 1 KAT); Test Me **43 checks**; Lab **17/17**.
 
-## Ongoing vB-0.6 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.7 Beta (Ed)
+
+- [x] **Side-channel scope:** `examples/timing_probe.rs` gained two exploratory DudeCT
+  probes (`aes256gcm_tag_valid_vs_invalid`, `ed25519_verify_valid_vs_invalid`); four
+  probes total. New `docs/SIDE_CHANNEL.en.md`/`.md` documents the probes, commands, t
+  values from three local runs each, and uncertainty/not-proof limits.
+- [x] **Memory-scope review:** no new locking claim; `LockedKey` CEK/KEK,
+  `LockedBuffer` chunk plaintext/identity serialization and unlocked areas (long-lived
+  keys, Argon2id, shared/IKM) explicitly documented.
+- [x] **Lab vB-0.7:** `byte_codecs_roundtrip_and_use_little_endian_words` test; Lab
+  test count **18** (7 library + 11 integration); `sl128` version 0.2.2 and SL-128
+  v0.2 design unchanged.
+- [x] **Release nickname:** vB-0.7 Beta → **Ed** (Ed, Edd n Eddy). Previous names/tags
+  preserved.
+- [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
+  12 unit + 1 KAT); Test Me **43 checks**; Lab **18/18**.
+- [x] **Release artifacts:** the vB-0.7 GitHub release will include the Windows x86_64
+  GNU archive, SBOM, manifest and `SHA256SUMS`; no code signing/SLSA.
+
+## Ongoing vB-0.7 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -287,8 +307,8 @@ Priority order:
    deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
    Windows-GNU run remain open work.
 4. [ ] **Side-channel measurement (P1) — starting point.** `examples/timing_probe.rs`
-   contains two DudeCT probes; comprehensive measurement, masking and constant-time
-   code review remain open. Constant-time claims must be based on measurement.
+   contains four exploratory DudeCT probes; comprehensive measurement, masking and
+   constant-time code review remain open. Constant-time claims must be based on measurement.
 5. [ ] **Memory and filesystem hardening (P1) — partial.** Best-effort
    `VirtualLock`/`mlock` for short-lived buffers exists; long-lived key objects,
    Windows ACL/DPAPI/TPM/HSM, Argon2id memory and password-file permissions remain
@@ -300,7 +320,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.6 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.7 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## After vB-0.9: v1.0 Stable Untested

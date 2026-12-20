@@ -5,6 +5,40 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.7 Beta] (Ed) — 2026-12-21
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.7 Beta`;
+git etiketi `vB-0.7-beta`; Cargo sürümü `0.7.0-beta.1`. Ayrıntılı notlar:
+[release-notes/RELEASE_NOTES_vB-0.7-beta.md](release-notes/RELEASE_NOTES_vB-0.7-beta.md).
+
+### Yan kanal ölçüm kapsamı
+
+- `examples/timing_probe.rs`: iki yeni keşifsel DudeCT probu —
+  `aes256gcm_tag_valid_vs_invalid` ve `ed25519_verify_valid_vs_invalid`.
+- Toplam dört prob; yeni `docs/SIDE_CHANNEL.md`/`.en.md` probları, çalıştırma
+  komutlarını, vB-0.7 yerel gözlemlerini (üçer çalıştırma) ve belirsizlik/kanıt
+  olmama sınırlarını belgeler. Ed25519 probundaki fark açık imza doğrulama yoluyla
+  ilgilidir, gizli anahtar kanıtı değildir; hiçbir prob sabit zamanlılık kanıtı olarak
+  kullanılamaz.
+- Bellek kapsamı değişmedi: kısa ömürlü CEK/KEK `LockedKey`; bilinen kilitli olmayan
+  alanlar ve en iyi çaba kilitleme sınırı korunuyor.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: `byte_codecs_roundtrip_and_use_little_endian_words` testi
+  (blok ve anahtar kodeklerinin küçük-endian düzeni ve gidiş-dönüşü).
+- Lab test sayısı **18** (7 kütüphane + 11 entegrasyon); `sl128` sürümü 0.2.2 ve
+  SL-128 v0.2 tasarımı değişmez.
+
+### Sürüm adı
+
+- vB-0.7 Beta → **Ed** (Ed, Edd n Eddy). Eski adlar ve etiketler korunur.
+
+### Testler
+
+- Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38**. Test Me smoke
+  **43 kontrol**; Lab **18/18**; ACVP **115 vaka**.
+
 ## [vB-0.6 Beta] (Bloo) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.6 Beta`;
