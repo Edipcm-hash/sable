@@ -8,7 +8,7 @@ constant-time proof or a side-channel evaluation.
 
 ## 1. Probes
 
-| Probe | Left class | Right class | Samples |
+| Probe | Left class | Right class | Input pool |
 |---|---|---|---:|
 | `x25519_scalar_bit3` | random scalar with bit 3 set | random scalar with bit 3 clear | 50,000 |
 | `mlkem_decapsulation_valid_vs_invalid` | valid ML-KEM-768 ciphertext | ciphertext with first bit flipped | 20,000 |

@@ -3,7 +3,7 @@
 //! Run:
 //!     cargo run --release --example timing_probe -- --filter x25519
 //!     cargo run --release --example timing_probe -- --filter mlkem
-//!     cargo run --release --example timing_probe -- --filter aead
+//!     cargo run --release --example timing_probe -- --filter aes256gcm
 //!     cargo run --release --example timing_probe -- --filter ed25519
 //!
 //! DudeCT measures two chosen input distributions. A small t-value is not a proof

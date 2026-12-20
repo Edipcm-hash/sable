@@ -8,7 +8,7 @@ kanıtı veya yan kanal değerlendirmesi değildir.
 
 ## 1. Problar
 
-| Proba | Sınıf Left | Sınıf Right | Örnek |
+| Proba | Sınıf Left | Sınıf Right | Girdi havuzu |
 |---|---|---|---:|
 | `x25519_scalar_bit3` | bit 3 açık rastgele skaler | bit 3 kapalı rastgele skaler | 50.000 |
 | `mlkem_decapsulation_valid_vs_invalid` | geçerli ML-KEM-768 ciphertext | ilk biti değiştirilmiş ciphertext | 20.000 |
