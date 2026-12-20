@@ -41,7 +41,10 @@ python scripts/test_me.py --binary target/release/sable.exe
 - `check_reproducible.py` compares two release builds on the same machine/toolchain; it
   is not a cross-environment guarantee.
 - CI runs test, Test Me smoke, SBOM generation/diff, SBOM consistency validation,
-  packaging smoke, `cargo deny`, audit and reproducible jobs on Linux.
+  official CycloneDX 1.5 JSON-Schema validation, packaging smoke, `cargo deny`,
+  audit and reproducible jobs on Linux. The Windows CI job runs tests on
+  `windows-latest` (MSVC host); the published artifact is built separately in the
+  local development environment for the `x86_64-pc-windows-gnu` target.
 
 ## 3. Packaging and checksums
 
@@ -53,6 +56,11 @@ python scripts/package_release.py --tag vB-0.6-beta `
 ```
 
 Outputs under `target/release-artifacts/`:
+
+By default `package_release.py` requires the tag to exist, point at HEAD, and the
+working tree to be clean; the CI packaging smoke intentionally uses
+`--allow-untagged`. `--allow-dirty` is only for local trials and is recorded as
+`working_tree_dirty: true` in the manifest.
 
 - `sable-vB-0.6-beta-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
   `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), and release notes if present.

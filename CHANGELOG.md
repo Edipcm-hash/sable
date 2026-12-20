@@ -23,7 +23,7 @@ git etiketi `vB-0.6-beta`; Cargo sürümü `0.6.0-beta.1`. Ayrıntılı notlar:
   eklendi.
 - Yeni `docs/RELEASE_PROCESS.md` / `.en.md`: sürüm öncesi kontroller, paketleme,
   GitHub sürümüne artefakt ekleme, doğrulama ve sınırlar. vB-0.6 GitHub sürümüne
-  Windows x86_64 GNU arşivi, SBOM, manifest ve SHA256SUMS eklendi. **Kod imzası,
+  Windows x86_64 GNU arşivi, SBOM, manifest ve SHA256SUMS yayınla birlikte yüklenecek. **Kod imzası,
   imzalı checksum veya SLSA provenance yoktur.**
 
 ### Denetim düzeltmeleri

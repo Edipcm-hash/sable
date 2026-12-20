@@ -65,7 +65,7 @@ jobs:
 
       - name: Package release candidate smoke
         run: >-
-          python3 scripts/package_release.py --tag ci
+          python3 scripts/package_release.py --tag ci --allow-untagged
           --binary target/release/sable --target-label linux-x86_64-gnu
           --output-dir target/ci-release-artifacts
 
@@ -90,6 +90,8 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+  # Windows MSVC test coverage. Published artifacts are built separately as
+  # x86_64-pc-windows-gnu; this job is not the artifact builder.
   windows-test:
     runs-on: windows-latest
     steps:

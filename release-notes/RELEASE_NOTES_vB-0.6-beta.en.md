@@ -29,7 +29,7 @@ artifacts.
   [`Türkçe`](../docs/RELEASE_PROCESS.md): pre-release checks, packaging, attaching
   artifacts to GitHub releases, verification commands, scope and limits.
 - CI now runs SBOM structural validation, a packaging smoke and `sha256sum -c`.
-- Assets attached to the vB-0.6 GitHub release:
+- Assets to be attached with the vB-0.6 GitHub release:
   - `sable-vB-0.6-beta-windows-x86_64-gnu.zip`
   - `SHA256SUMS`
   - `RELEASE_MANIFEST.json`

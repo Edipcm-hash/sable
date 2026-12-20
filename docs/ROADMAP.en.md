@@ -258,7 +258,7 @@
   fixed-timestamp ZIP, `RELEASE_MANIFEST.json` and `sha256sum -c`-compatible
   `SHA256SUMS`. CI has a packaging smoke and `sha256sum -c`. New
   `docs/RELEASE_PROCESS.en.md`/`.md` documents the process and limits.
-- [x] **GitHub assets:** the vB-0.6 release includes the Windows x86_64 GNU archive,
+- [x] **GitHub assets:** the vB-0.6 release will include the Windows x86_64 GNU archive,
   `SHA256SUMS`, `RELEASE_MANIFEST.json` and `sbom.cdx.json`. There is **no code
   signing, signed checksum or SLSA provenance**.
 - [x] **Project audit:** pre-vB-0.6 whole-project health audit recorded in
@@ -283,7 +283,7 @@ Priority order:
    ML-DSA-65 (115 cases) added. Full ACVP certification, deterministic vectors for our own
    format and all FIPS 203/204 profiles are out of scope.
 3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`,
-   `identity`, `verify`;
+   `identity`, `verify`, `valid_mutations`;
    deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
    Windows-GNU run remain open work.
 4. [ ] **Side-channel measurement (P1) — starting point.** `examples/timing_probe.rs`

@@ -40,7 +40,10 @@ python scripts/test_me.py --binary target/release/sable.exe
 - `check_reproducible.py` aynı makine/araç zincirinde iki release derlemesini
   karşılaştırır; ortamlar arası garanti değildir.
 - CI: Linux'ta test, Test Me smoke, SBOM üretimi/diff, SBOM tutarlılık doğrulaması,
-  paketleme smoke'u, `cargo deny`, audit ve reproducible işleri.
+  resmi CycloneDX 1.5 şeması doğrulaması, paketleme smoke'u, `cargo deny`, audit ve
+  reproducible işleri. Windows CI işi `windows-latest` üzerinde testleri çalıştırır
+  (MSVC host); yayınlanan artefakt ayrı olarak yerel geliştirme ortamında
+  `x86_64-pc-windows-gnu` hedefiyle üretilir.
 
 ## 3. Paketleme ve checksum
 
@@ -52,6 +55,11 @@ python scripts/package_release.py --tag vB-0.6-beta `
 ```
 
 Çıktılar `target/release-artifacts/` altında:
+
+`package_release.py` varsayılan olarak tag'in var olup HEAD'i gösterdiğini ve çalışma
+ağacının temiz olduğunu doğrular; CI paketleme smoke'u bilinçli olarak
+`--allow-untagged` kullanır. `--allow-dirty` yalnızca yerel deneme içindir ve manifestte
+`working_tree_dirty: true` olarak görünür.
 
 - `sable-vB-0.6-beta-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
   `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), varsa sürüm notları.

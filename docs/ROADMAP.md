@@ -251,8 +251,8 @@
   ZIP, `RELEASE_MANIFEST.json` ve `sha256sum -c` uyumlu `SHA256SUMS` üretir. CI
   paketleme smoke'u ve `sha256sum -c` adımı vardır. Yeni
   `docs/RELEASE_PROCESS.md`/`.en.md` süreci ve sınırları belgeler.
-- [x] **GitHub varlıkları:** vB-0.6 sürümüne Windows x86_64 GNU arşivi,
-  `SHA256SUMS`, `RELEASE_MANIFEST.json` ve `sbom.cdx.json` eklendi. Kod imzası/signed
+- [x] **GitHub varlıkları:** vB-0.6 sürümüyle birlikte Windows x86_64 GNU arşivi,
+  `SHA256SUMS`, `RELEASE_MANIFEST.json` ve `sbom.cdx.json` yüklenecek. Kod imzası/signed
   checksum/SLSA provenance **yoktur**.
 - [x] **Proje denetimi:** vB-0.6 öncesi tüm proje sağlık denetimi
   `docs/research/project-audit-pre-vB-0.6.md`/`.en.md` ve doğrulama raporunda
@@ -277,7 +277,7 @@
    vektörleri (115 vaka) eklendi. Tam ACVP sertifikasyonu, kendi biçimimiz için
    deterministic vektörler ve tüm FIPS 203/204 profilleri kapsam dışıdır.
 3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`,
-   `identity`, `verify`;
+   `identity`, `verify`, `valid_mutations`;
    deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
    yerel Windows-GNU çalıştırması hâlâ açık iş.
 4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` iki DudeCT

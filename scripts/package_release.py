@@ -64,16 +64,21 @@ def main() -> int:
     parser.add_argument("--target-label", default="windows-x86_64-gnu" if os.name == "nt" else "linux-x86_64-gnu")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "target" / "release-artifacts")
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument("--allow-untagged", action="store_true", help="smoke/test runs only; final releases must be tagged")
     args = parser.parse_args()
 
     binary = args.binary if args.binary.is_absolute() else ROOT / args.binary
     if not binary.is_file():
         raise SystemExit(f"binary not found: {binary} (build with cargo build --release --locked --offline)")
-    if not args.allow_dirty and run("git", "status", "--porcelain", "--untracked-files=no"):
-        raise SystemExit("working tree has tracked changes; commit first or pass --allow-dirty")
+    dirty = bool(run("git", "status", "--porcelain"))
+    if dirty and not args.allow_dirty:
+        raise SystemExit("working tree has uncommitted changes; commit first or pass --allow-dirty")
 
     commit = run("git", "rev-parse", "HEAD")
-    tag_commit = run("git", "rev-parse", "-q", "--verify", f"refs/tags/{args.tag}^{{commit}}") if run("git", "tag", "--list", args.tag) else ""
+    tag_exists = bool(run("git", "tag", "--list", args.tag))
+    if not tag_exists and not args.allow_untagged:
+        raise SystemExit(f"tag {args.tag} does not exist; create the annotated tag or pass --allow-untagged for a smoke run")
+    tag_commit = run("git", "rev-parse", "-q", "--verify", f"refs/tags/{args.tag}^{{commit}}") if tag_exists else ""
     if tag_commit and tag_commit != commit:
         raise SystemExit(f"tag {args.tag} points to {tag_commit}, not HEAD {commit}")
     version = cargo_version()
@@ -104,6 +109,7 @@ def main() -> int:
         "target": args.target_label,
         "git_commit": commit,
         "tag_commit_verified": bool(tag_commit),
+        "working_tree_dirty": dirty,
         "binary_name": binary.name,
         "binary_sha256": sha256(binary),
         "binary_bytes": binary.stat().st_size,

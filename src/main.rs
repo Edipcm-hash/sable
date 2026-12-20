@@ -431,7 +431,12 @@ fn commit_temp(tmp: tempfile::NamedTempFile, out: &Path, force: bool) -> CliResu
     })?;
     match tmp.persist(out) {
         Ok(_) => {
-            let _ = fs::remove_file(&backup);
+            if let Err(e) = fs::remove_file(&backup) {
+                eprintln!(
+                    "UYARI: önceki çıktının geçici yedeği silinemedi ({}): {e}; dosyayı güvenli biçimde silin",
+                    backup.display()
+                );
+            }
             Ok(())
         }
         Err(e) => match fs::rename(&backup, out) {

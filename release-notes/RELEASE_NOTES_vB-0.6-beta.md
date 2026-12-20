@@ -28,7 +28,7 @@ SBOM tutarlılık doğrulaması, paketleme/checksum araçları ve yayınlanan ar
   [`English`](../docs/RELEASE_PROCESS.en.md): sürüm öncesi kontroller, paketleme,
   GitHub sürümüne artefakt ekleme, doğrulama komutları, kapsam ve sınırlar.
 - CI'ya SBOM yapısal doğrulaması, paketleme smoke'u ve `sha256sum -c` adımı eklendi.
-- vB-0.6 GitHub sürümüne eklenen varlıklar:
+- vB-0.6 GitHub yayınıyla yüklenecek varlıklar:
   - `sable-vB-0.6-beta-windows-x86_64-gnu.zip`
   - `SHA256SUMS`
   - `RELEASE_MANIFEST.json`

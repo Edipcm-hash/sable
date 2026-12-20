@@ -22,7 +22,7 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - CI now runs SBOM consistency validation, a packaging smoke and `sha256sum -c`.
 - New `docs/RELEASE_PROCESS.en.md` / `.md`: pre-release checks, packaging, attaching
   artifacts to the GitHub release, verification and limits. The vB-0.6 GitHub release
-  includes the Windows x86_64 GNU archive, SBOM, manifest and SHA256SUMS. **There is
+  will include the Windows x86_64 GNU archive, SBOM, manifest and SHA256SUMS when published. **There is
   no code signing, signed checksum or SLSA provenance.**
 
 ### Audit fixes
