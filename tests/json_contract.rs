@@ -28,6 +28,10 @@ fn object_with_exact_keys(
     expected: &[&str],
 ) -> serde_json::Map<String, serde_json::Value> {
     assert_ok(output);
+    assert!(
+        output.stderr.is_empty(),
+        "success JSON commands must keep stderr empty"
+    );
     let value: serde_json::Value =
         serde_json::from_slice(&output.stdout).expect("machine output must be valid JSON");
     let object = value
@@ -193,6 +197,96 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
     assert_eq!(verify["signer_pinned"], true);
     assert!(verify["signer_pinned"].is_boolean());
 
+    let unpinned = object_with_exact_keys(
+        &sable()
+            .arg("verify")
+            .arg(&signed)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &[
+            "format_version",
+            "signature_verified",
+            "signer_fingerprint_hex",
+            "signer_pinned",
+        ],
+    );
+    assert_eq!(unpinned["signer_pinned"], false);
+    assert!(unpinned["signer_pinned"].is_boolean());
+
+    // Unsigned v1: inspect reports version 1 / no signature; verify refuses it.
+    let unsigned = base.join("unsigned.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(base.join("plain.bin"))
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let unsigned_inspect = object_with_exact_keys(
+        &sable()
+            .arg("inspect")
+            .arg(&unsigned)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &[
+            "version",
+            "suite",
+            "chunk_size",
+            "file_id_hex",
+            "recipients",
+            "signature_present",
+            "signature_verified",
+        ],
+    );
+    assert_eq!(unsigned_inspect["version"], 1);
+    assert!(unsigned_inspect["version"].is_number());
+    assert_eq!(unsigned_inspect["signature_present"], false);
+    assert!(unsigned_inspect["signature_present"].is_boolean());
+    assert_eq!(unsigned_inspect["signature_verified"], false);
+    let v1_verify = sable()
+        .arg("verify")
+        .arg(&unsigned)
+        .args(["--json"])
+        .output()
+        .unwrap();
+    assert!(
+        !v1_verify.status.success(),
+        "verify must refuse unsigned v1"
+    );
+    assert!(
+        v1_verify.stdout.is_empty(),
+        "v1 verify failure must not print JSON"
+    );
+    assert!(!v1_verify.stderr.is_empty());
+
+    // CLI input errors keep the same stdout/stderr shape.
+    for bad_out in [
+        sable()
+            .arg("inspect")
+            .arg(base.join("missing.sdr"))
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        sable()
+            .arg("identity")
+            .arg(base.join("missing.sdrpub"))
+            .args(["--json"])
+            .output()
+            .unwrap(),
+    ] {
+        assert!(!bad_out.status.success());
+        assert!(
+            bad_out.stdout.is_empty(),
+            "input failure must not print success JSON"
+        );
+        assert!(!bad_out.stderr.is_empty());
+    }
+
     // Failures keep stdout empty (no success JSON) and explain the failure on stderr.
     let mut tampered = fs::read(&signed).unwrap();
     let middle = tampered.len() / 2;
@@ -213,5 +307,10 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
     assert!(
         !failed.stderr.is_empty(),
         "failure must explain itself on stderr"
+    );
+    let stderr = text(&failed.stderr);
+    assert!(
+        !stderr.contains("gönderen imzası doğrulanamadı: gönderen imzası doğrulanamadı"),
+        "verify error prefix must not be duplicated"
     );
 }

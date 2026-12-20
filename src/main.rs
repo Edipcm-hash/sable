@@ -729,8 +729,15 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
         ))
     })?;
     let mut reader = BufReader::new(file);
-    let signer = verify_signature(&mut reader)
-        .map_err(|e| CliError::msg(format!("gönderen imzası doğrulanamadı: {e}")))?;
+    let signer = verify_signature(&mut reader).map_err(|e| {
+        let message = e.to_string();
+        let message = if message.starts_with("gönderen imzası doğrulanamadı: ") {
+            message
+        } else {
+            format!("gönderen imzası doğrulanamadı: {message}")
+        };
+        CliError::msg(message)
+    })?;
 
     let expected = if let Some(expected_path) = args.from {
         let expected = read_signer_public_file(&expected_path).map_err(|e| {
