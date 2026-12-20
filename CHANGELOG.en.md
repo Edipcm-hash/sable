@@ -5,6 +5,52 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.6 Beta] (Bloo) — 2026-12-21
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.6 Beta`; git tag `vB-0.6-beta`; Cargo version `0.6.0-beta.1`. Detailed notes:
+[release-notes/RELEASE_NOTES_vB-0.6-beta.en.md](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md).
+
+### Supply chain and release
+
+- New `scripts/validate_sbom.py`: CycloneDX 1.5 structural consistency (root Cargo
+  version, unique bom-refs, a dependency node for every component, no unknown target);
+  optional `--schema` applies the official JSON Schema.
+- New `scripts/package_release.py`: produces a fixed-timestamp ZIP,
+  `RELEASE_MANIFEST.json` and `sha256sum -c`-compatible `SHA256SUMS`. The manifest
+  records tag, commit, target, rustc and binary/SBOM hashes.
+- CI now runs SBOM consistency validation, a packaging smoke and `sha256sum -c`.
+- New `docs/RELEASE_PROCESS.en.md` / `.md`: pre-release checks, packaging, attaching
+  artifacts to the GitHub release, verification and limits. The vB-0.6 GitHub release
+  includes the Windows x86_64 GNU archive, SBOM, manifest and SHA256SUMS. **There is
+  no code signing, signed checksum or SLSA provenance.**
+
+### Audit fixes
+
+- `src/main.rs`: with `--force`, the existing output is moved to a temporary backup
+  name; if writing the new file fails, the old output is restored. Without `--force`,
+  `persist_noclobber` is used.
+- CI: added official CycloneDX 1.5 JSON-Schema validation, SBOM consistency validation,
+  a packaging smoke, `sha256sum -c`, and a Windows test/Test Me job.
+- Fixed the README fuzz-workflow link to `fuzz.yml`; refreshed the roadmap for the
+  current release.
+
+### Sable Lab
+
+- `sl128`: `reduced_decrypt_rejects_more_than_rounds` regression test (the round limit
+  is documented with `#[should_panic]`). Lab test count **17** (7 library + 10
+  integration); crate version 0.2.2 and SL-128 v0.2 design unchanged.
+
+### Release name
+
+- vB-0.6 Beta → **Bloo** (Foster's Home for Imaginary Friends). Previous names and
+  tags are preserved.
+
+### Tests
+
+- Sable Rust tests unchanged: **37 on Windows**, **38 on Unix** (12 unit + 1 KAT).
+  Test Me smoke **43 checks**; Lab **17/17**. ACVP **115 cases**.
+
 ## [vB-0.5 Beta] (Courage) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name

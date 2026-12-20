@@ -388,19 +388,65 @@ fn load_recipients(paths: &[PathBuf]) -> CliResult<Vec<RecipientPublic>> {
     Ok(recipients)
 }
 
-fn commit_temp(tmp: tempfile::NamedTempFile, out: &Path, force: bool) -> CliResult<()> {
-    if out.exists() {
-        if !force {
-            return Err(CliError::msg(format!(
-                "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
-                out.display()
-            )));
+fn backup_path_for(out: &Path) -> PathBuf {
+    let parent = out.parent().unwrap_or_else(|| Path::new("."));
+    let name = out
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("sable-out");
+    for attempt in 0..100u32 {
+        let candidate = parent.join(format!(
+            ".{name}.sable-backup-{}-{attempt}",
+            std::process::id()
+        ));
+        if !candidate.exists() {
+            return candidate;
         }
-        fs::remove_file(out)?;
     }
-    tmp.persist(out)
-        .map_err(|e| CliError::msg(format!("çıktı dosyası yazılamadı: {}", e.error)))?;
-    Ok(())
+    parent.join(format!(".{name}.sable-backup-{}", std::process::id()))
+}
+
+fn commit_temp(tmp: tempfile::NamedTempFile, out: &Path, force: bool) -> CliResult<()> {
+    if !out.exists() {
+        return tmp
+            .persist_noclobber(out)
+            .map(|_| ())
+            .map_err(|e| CliError::msg(format!("çıktı dosyası yazılamadı: {}", e.error)));
+    }
+    if !force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            out.display()
+        )));
+    }
+
+    // Keep the previous output until the new file is in place. If persist fails,
+    // restore it instead of losing both the old and the replacement file.
+    let backup = backup_path_for(out);
+    fs::rename(out, &backup).map_err(|e| {
+        CliError::msg(format!(
+            "mevcut çıktı yedeklenemedi ({}): {e}",
+            out.display()
+        ))
+    })?;
+    match tmp.persist(out) {
+        Ok(_) => {
+            let _ = fs::remove_file(&backup);
+            Ok(())
+        }
+        Err(e) => match fs::rename(&backup, out) {
+            Ok(_) => Err(CliError::msg(format!(
+                "çıktı dosyası yazılamadı: {}",
+                e.error
+            ))),
+            Err(restore_error) => Err(CliError::msg(format!(
+                "çıktı dosyası yazılamadı: {}; önceki çıktı geri yüklenemedi ({}), yedek: {}",
+                e.error,
+                restore_error,
+                backup.display()
+            ))),
+        },
+    }
 }
 
 fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {

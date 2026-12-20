@@ -46,6 +46,33 @@ jobs:
       - name: Check committed SBOM is current
         run: git diff --exit-code -- sbom.cdx.json
 
+      - name: Validate SBOM consistency
+        run: python3 scripts/validate_sbom.py --sbom sbom.cdx.json
+
+      - name: Install jsonschema for official schema validation
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Fetch CycloneDX 1.5 schema
+        run: >-
+          curl -fsSL
+          https://raw.githubusercontent.com/CycloneDX/specification/1.5/schema/bom-1.5.schema.json
+          -o /tmp/bom-1.5.schema.json
+
+      - name: Validate SBOM against CycloneDX 1.5 schema
+        run: >-
+          python3 scripts/validate_sbom.py --sbom sbom.cdx.json
+          --schema /tmp/bom-1.5.schema.json
+
+      - name: Package release candidate smoke
+        run: >-
+          python3 scripts/package_release.py --tag ci
+          --binary target/release/sable --target-label linux-x86_64-gnu
+          --output-dir target/ci-release-artifacts
+
+      - name: Verify SHA256SUMS
+        working-directory: target/ci-release-artifacts
+        run: sha256sum -c SHA256SUMS
+
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:
@@ -62,6 +89,28 @@ jobs:
       - uses: rustsec/audit-check@v2.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  windows-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Production tests (Windows)
+        run: cargo test --all-targets --locked
+
+      - name: Documentation tests (Windows)
+        run: cargo test --doc --locked
+
+      - name: Release build and Test Me smoke (Windows)
+        run: |
+          cargo build --release --locked
+          python scripts/test_me.py --binary target/release/sable.exe
 
   deny:
     runs-on: ubuntu-latest

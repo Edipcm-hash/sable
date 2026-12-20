@@ -5,6 +5,53 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.6 Beta] (Bloo) — 2026-12-21
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.6 Beta`;
+git etiketi `vB-0.6-beta`; Cargo sürümü `0.6.0-beta.1`. Ayrıntılı notlar:
+[release-notes/RELEASE_NOTES_vB-0.6-beta.md](release-notes/RELEASE_NOTES_vB-0.6-beta.md).
+
+### Tedarik zinciri ve sürüm
+
+- Yeni `scripts/validate_sbom.py`: CycloneDX 1.5 yapısal tutarlılığı (kök Cargo
+  sürümü, benzersiz bom-ref'ler, her bileşen için dependency düğümü, bilinmeyen hedef
+  yok); isteğe bağlı `--schema` ile resmi JSON Schema doğrulaması.
+- Yeni `scripts/package_release.py`: sabit zaman damgalı ZIP, `RELEASE_MANIFEST.json`
+  ve `sha256sum -c` uyumlu `SHA256SUMS` üretir. Manifest; tag, commit, hedef, rustc,
+  binary/SBOM hash'lerini kaydeder.
+- CI: SBOM tutarlılık doğrulaması, paketleme smoke'u ve `sha256sum -c` adımları
+  eklendi.
+- Yeni `docs/RELEASE_PROCESS.md` / `.en.md`: sürüm öncesi kontroller, paketleme,
+  GitHub sürümüne artefakt ekleme, doğrulama ve sınırlar. vB-0.6 GitHub sürümüne
+  Windows x86_64 GNU arşivi, SBOM, manifest ve SHA256SUMS eklendi. **Kod imzası,
+  imzalı checksum veya SLSA provenance yoktur.**
+
+### Denetim düzeltmeleri
+
+- `src/main.rs`: `--force` ile mevcut çıktı artık geçici yedek adına taşınır; yeni
+  dosya yazılamazsa eski çıktı geri yüklenmeye çalışılır. `--force` yoksa
+  `persist_noclobber` kullanılır.
+- CI: SBOM'un resmi CycloneDX 1.5 şemasına karşı doğrulanması, SBOM tutarlılık
+  doğrulaması, paketleme smoke'u, `sha256sum -c` ve Windows test/Test Me işi eklendi.
+- README fuzz workflow bağlantısı `fuzz.yml` olarak düzeltildi; roadmap güncel sürüme
+  göre yenilendi.
+
+### Sable Lab
+
+- `sl128`: `reduced_decrypt_rejects_more_than_rounds` regresyon testi (tur sınırı
+  `#[should_panic]` ile belgelendi). Lab test sayısı **17** (7 kütüphane + 10
+  entegrasyon); crate sürümü 0.2.2 ve SL-128 v0.2 tasarımı değişmez.
+
+### Sürüm adı
+
+- vB-0.6 Beta → **Bloo** (Foster's Home for Imaginary Friends). Eski adlar ve
+  etiketler korunur.
+
+### Testler
+
+- Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38** (12 birim + 1 KAT).
+  Test Me smoke **43 kontrol**; Lab **17/17**. ACVP **115 vaka**.
+
 ## [vB-0.5 Beta] (Courage) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.5 Beta`;

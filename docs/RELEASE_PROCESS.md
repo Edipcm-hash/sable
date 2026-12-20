@@ -1,0 +1,98 @@
+# Sable sürüm süreci — vB-0.6 Beta
+
+> **Türkçe** | [English](RELEASE_PROCESS.en.md)
+
+Bu belge, bir beta sürümünü yeniden üretilebilir biçimde doğrulamak, paketlemek ve
+yayınlamak için izlenen adımları anlatır. **BETA — bağımsız denetim yok; üretimde
+kullanmayın.** Artefakt ve checksum'lar bütünlük kontrolüne yardımcı olur; bağımsız bir
+güvenlik onayı, dijital imza veya SLSA provenance değildir.
+
+## 1. Sürüm kimliği ve kaynak durumu
+
+- Görünen ad: `vB-<x.y> Beta (<takma ad>)`
+- Git etiketi ve branch: `vB-<x.y>-beta`
+- Cargo sürümü: `0.<x>.0-beta.1` · tag eşlemesi `package_release.py` tarafından kontrol edilir.
+- Sürüm notları: `release-notes/RELEASE_NOTES_vB-<x.y>-beta.md` ve `.en.md`; indeks
+  `release-notes/README(.en).md`.
+- Çalışma ağacı temiz olmalı; sürüm commit'i ve tag aynı commit'i göstermeli.
+
+## 2. Doğrulama
+
+```powershell
+.\scripts\build.ps1 fmt
+.\scripts\build.ps1 clippy --offline --all-targets --quiet -DenyWarnings
+.\scripts\build.ps1 test --offline --locked --quiet
+cargo test --doc --offline --locked
+cargo check --all-targets --target x86_64-unknown-linux-gnu --offline
+cargo deny check
+python scripts/generate_sbom.py --output sbom.cdx.json
+git diff --exit-code -- sbom.cdx.json
+python scripts/validate_sbom.py --sbom sbom.cdx.json
+python scripts/check_reproducible.py --offline
+cargo build --release --locked --offline
+python scripts/test_me.py --binary target/release/sable.exe
+```
+
+- SBOM: CycloneDX 1.5; `validate_sbom.py` yapısal tutarlılığı (kök Cargo sürümü,
+  benzersiz `bom-ref`, tüm bileşenler için dependency düğümü, bilinmeyen hedef yok)
+  doğrular. İsteğe bağlı `--schema <bom-1.5.schema.json>` resmi JSON Schema'yı da
+  uygular (`jsonschema` Python paketi gerekir); yerel doğrulamada bu adım geçti.
+- `check_reproducible.py` aynı makine/araç zincirinde iki release derlemesini
+  karşılaştırır; ortamlar arası garanti değildir.
+- CI: Linux'ta test, Test Me smoke, SBOM üretimi/diff, SBOM tutarlılık doğrulaması,
+  paketleme smoke'u, `cargo deny`, audit ve reproducible işleri.
+
+## 3. Paketleme ve checksum
+
+Windows x86_64 GNU artifact'ı bu geliştirme ortamında üretilir:
+
+```powershell
+python scripts/package_release.py --tag vB-0.6-beta `
+  --binary target/release/sable.exe --target-label windows-x86_64-gnu
+```
+
+Çıktılar `target/release-artifacts/` altında:
+
+- `sable-vB-0.6-beta-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
+  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), varsa sürüm notları.
+- `RELEASE_MANIFEST.json` — tag, Cargo sürümü, commit, hedef, rustc sürümü, binary/
+  SBOM SHA-256 değerleri ve uyarı.
+- `sbom.cdx.json` — sürümün kopyası.
+- `SHA256SUMS` — arşiv, SBOM ve manifest için `sha256sum -c` uyumlu satırlar.
+
+ZIP sabit zaman damgası (1980-01-01) ve sıralı girdilerle yazılır; bu, arşivin
+tekrar üretilebilirliğini kolaylaştırır, fakat farklı platformlar arası garanti
+değildir. `SHA256SUMS` **imzalı değildir**; güvenilir bir kanaldan alınmalıdır.
+
+## 4. GitHub sürümüne ekleme
+
+1. Commit'i ve annotated tag'i push et: `vB-0.6-beta` / `refs/heads/vB-0.6-beta`.
+2. CI yeşil olmadan yayınlama.
+3. Release'i `--prerelease` ve `release-notes/RELEASE_NOTES_vB-0.6-beta.md` ile oluştur.
+4. Artefaktları ekle: zip, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
+5. Yayınlanan varlıkları doğrula:
+
+```powershell
+gh release view vB-0.6-beta --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-vB-0.6-beta-windows-x86_64-gnu.zip
+Get-Content .\target\release-artifacts\SHA256SUMS
+```
+
+Linux'ta eşdeğer doğrulama: `cd <artifacts> && sha256sum -c SHA256SUMS`.
+
+## 5. Kapsam ve sınırlar
+
+- Arşiv yalnızca **Windows x86_64 GNU** binary'sini içerir; başka platformlar için ayrı
+  build/artifact gerekir.
+- Kod imzalama, imzalı checksum, SLSA/build provenance, bağımsız yeniden derleme veya
+  dış denetim **yoktur**. Bunlar v1.0 yolu haritasında değerlendirilmeye devam eder.
+- `RELEASE_MANIFEST.json` çalışma ortamını ve hash'leri kaydeder; artefaktın güvenilir
+  kaynaktan geldiğini tek başına kanıtlamaz.
+- Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder; kötü niyetli bir
+  yayıncıya karşı korumaz.
+
+## 6. v1.0 ile ilişki
+
+Bu süreç `v1.0 Stable Untested` ([ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md))
+yol haritasındaki vB-0.6 tedarik zinciri adımını uygular. v1.0 için hâlâ dış denetim,
+kapsamlı test ve insan incelemesi gerekir; `Stable` etiketi bunları kapsamaz.

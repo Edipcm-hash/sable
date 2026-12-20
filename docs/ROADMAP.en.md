@@ -23,6 +23,7 @@
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey for CEK/KEK memory locking; Lab scheduled-decrypt API** |
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 checks), v1.0 Stable Untested roadmap, release-notes folder** |
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz target; signature path in deterministic net; Lab reduced-round scheduled-decrypt API** |
+| **vB-0.6 Beta (Bloo)** | ✅ **SBOM validation, release packaging/checksums, GitHub artifacts; Lab round-limit regression** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -247,7 +248,30 @@
 - [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
   12 unit + 1 KAT); Test Me **43 checks**; Lab **16/16**.
 
-## Ongoing vB-0.5 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.6 Beta (Bloo)
+
+- [x] **SBOM validation:** new `scripts/validate_sbom.py` checks structural
+  consistency (root Cargo version, unique `bom-ref`s, a dependency node for every
+  component, no unknown target); optional `--schema` applies the official JSON Schema.
+  Added to CI.
+- [x] **Packaging/checksums:** new `scripts/package_release.py` produces a
+  fixed-timestamp ZIP, `RELEASE_MANIFEST.json` and `sha256sum -c`-compatible
+  `SHA256SUMS`. CI has a packaging smoke and `sha256sum -c`. New
+  `docs/RELEASE_PROCESS.en.md`/`.md` documents the process and limits.
+- [x] **GitHub assets:** the vB-0.6 release includes the Windows x86_64 GNU archive,
+  `SHA256SUMS`, `RELEASE_MANIFEST.json` and `sbom.cdx.json`. There is **no code
+  signing, signed checksum or SLSA provenance**.
+- [x] **Project audit:** pre-vB-0.6 whole-project health audit recorded in
+  `docs/research/project-audit-pre-vB-0.6.en.md`/`.md` and the verification report.
+- [x] **Lab vB-0.6:** `reduced_decrypt_rejects_more_than_rounds` regression (round
+  limit via `#[should_panic]`); Lab test count **17** (7 library + 10 integration);
+  `sl128` version 0.2.2, SL-128 v0.2 design unchanged.
+- [x] **Release nickname:** vB-0.6 Beta → **Bloo** (Foster's Home for Imaginary Friends).
+  Previous names/tags preserved.
+- [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
+  12 unit + 1 KAT); Test Me **43 checks**; Lab **17/17**.
+
+## Ongoing vB-0.6 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -276,7 +300,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.5 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.6 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## After vB-0.9: v1.0 Stable Untested

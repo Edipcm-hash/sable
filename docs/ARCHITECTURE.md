@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: vB-0.5 Beta (Courage). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: vB-0.6 Beta (Bloo). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (vB-0.5 Beta)
+## 6. Bilinçli olarak kapsam dışı (vB-0.6 Beta)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -238,6 +238,10 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   yol eşleme ve `SOURCE_DATE_EPOCH=0` ile karşılaştırır; CI'da ayrı `reproducible`
   işi vardır (kontrollü ortam kontrolü, ortamlar arası garanti değil). Belgeler
   İngilizce/Türkçe çift dosyalar ve sayfa başındaki dil bağlantılarıyla sunulur.
+  `scripts/validate_sbom.py` SBOM'un yapısal tutarlılığını doğrular;
+  `scripts/package_release.py` sürüm arşivi, `RELEASE_MANIFEST.json` ve
+  `SHA256SUMS` üretir. Artefaktlar GitHub sürümüne eklenir; imza/SLSA provenance
+  yoktur. Ayrıntılar [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
   Sable Lab ayrı [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
   deposundadır; bu depo CI'ı Lab testlerini çalıştırmaz.
 - Elle CLI duman testi: kimlik üretimi (v2 + `.sigpub`), iki alıcılı şifreleme,

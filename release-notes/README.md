@@ -7,6 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| vB-0.6 Beta | Bloo | [TR](RELEASE_NOTES_vB-0.6-beta.md) · [EN](RELEASE_NOTES_vB-0.6-beta.en.md) |
 | vB-0.5 Beta | Courage | [TR](RELEASE_NOTES_vB-0.5-beta.md) · [EN](RELEASE_NOTES_vB-0.5-beta.en.md) |
 | vB-0.4 Beta | Benson | [TR](RELEASE_NOTES_vB-0.4-beta.md) · [EN](RELEASE_NOTES_vB-0.4-beta.en.md) |
 | vB-0.3 Beta | Darwin Watterson | [TR](RELEASE_NOTES_vB-0.3-beta.md) · [EN](RELEASE_NOTES_vB-0.3-beta.en.md) |

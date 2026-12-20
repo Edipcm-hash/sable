@@ -23,6 +23,7 @@
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey ile CEK/KEK bellek kilitleme; Lab planlı çözme API'si** |
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 kontrol), v1.0 Stable Untested yol haritası, release-notes klasörü** |
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz hedefi; deterministik ağda imza yolu; Lab indirgenmiş planlı çözme API'si** |
+| **vB-0.6 Beta (Bloo)** | ✅ **SBOM doğrulama, sürüm paketleme/checksum, GitHub artefaktları; Lab tur sınırı regresyonu** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -241,7 +242,30 @@
 - [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
   12 birim + 1 KAT); Test Me **43 kontrol**; Lab **16/16**.
 
-## Devam eden vB-0.5 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.6 Beta (Bloo)
+
+- [x] **SBOM doğrulama:** yeni `scripts/validate_sbom.py` yapısal tutarlılığı (kök
+  Cargo sürümü, benzersiz `bom-ref`'ler, her bileşen için dependency düğümü, bilinmeyen
+  hedef yok) doğrular; isteğe bağlı `--schema` resmi JSON Schema uygular. CI'ya eklendi.
+- [x] **Paketleme/checksum:** yeni `scripts/package_release.py` sabit zaman damgalı
+  ZIP, `RELEASE_MANIFEST.json` ve `sha256sum -c` uyumlu `SHA256SUMS` üretir. CI
+  paketleme smoke'u ve `sha256sum -c` adımı vardır. Yeni
+  `docs/RELEASE_PROCESS.md`/`.en.md` süreci ve sınırları belgeler.
+- [x] **GitHub varlıkları:** vB-0.6 sürümüne Windows x86_64 GNU arşivi,
+  `SHA256SUMS`, `RELEASE_MANIFEST.json` ve `sbom.cdx.json` eklendi. Kod imzası/signed
+  checksum/SLSA provenance **yoktur**.
+- [x] **Proje denetimi:** vB-0.6 öncesi tüm proje sağlık denetimi
+  `docs/research/project-audit-pre-vB-0.6.md`/`.en.md` ve doğrulama raporunda
+  belgelendi.
+- [x] **Lab vB-0.6:** `reduced_decrypt_rejects_more_than_rounds` regresyonu (tur sınırı
+  `#[should_panic]`); Lab test sayısı **17** (7 kütüphane + 10 entegrasyon); `sl128`
+  sürümü 0.2.2, SL-128 v0.2 tasarımı değişmez.
+- [x] **Sürüm adı:** vB-0.6 Beta → **Bloo** (Foster's Home for Imaginary Friends).
+  Eski adlar/etiketler korunur.
+- [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
+  12 birim + 1 KAT); Test Me **43 kontrol**; Lab **17/17**.
+
+## Devam eden vB-0.6 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -270,7 +294,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.5 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.6 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested
