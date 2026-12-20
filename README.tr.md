@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, beta aşamasında bi
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: vB-0.2 Beta (Rigby) — BETA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: vB-0.3 Beta (Darwin Watterson) — BETA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -141,7 +141,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-vB-0.2 Beta ağacında **Windows'ta 36, Unix'te 37 üretim testi** vardır (bir Unix'e
+vB-0.3 Beta ağacında **Windows'ta 37, Unix'te 38 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet)
 ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka). Ayrı
@@ -180,7 +180,7 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.2 Beta (Rigby)](RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.3 Beta (Darwin Watterson)](RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
@@ -203,6 +203,7 @@ dil bağlantısını kullanın.
 | v0.9.0-alpha.1 | Bubbles |
 | vB-0.1 Beta | Mordecai |
 | vB-0.2 Beta | Rigby |
+| vB-0.3 Beta | Darwin Watterson |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.

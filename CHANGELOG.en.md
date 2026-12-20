@@ -5,6 +5,37 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.3 Beta`; git tag `vB-0.3-beta`; Cargo version `0.3.0-beta.1`. Detailed notes:
+[RELEASE_NOTES_vB-0.3-beta.en.md](RELEASE_NOTES_vB-0.3-beta.en.md). Wire format and
+cryptographic construction are unchanged.
+
+### Memory hardening
+
+- `src/mem.rs`: generic `LockedBytes<N>` locked-memory types for the 64 KiB
+  `LockedBuffer` and the 4 KiB-usable-payload `LockedKey` (16 KiB aligned allocation).
+- The transient content encryption key (CEK) and key-encryption key (KEK) now live
+  in `LockedKey`; drop zeroizes before releasing the lock. Zeroization still applies
+  if locking fails.
+- A new unit test covers `LockedKey` usage.
+
+### Sable Lab
+
+- Added the `sl128::decrypt_block_with_schedule` API; `decrypt_block` uses it. The
+  throughput example compares one-shot and precomputed schedules.
+- `sl128` crate version 0.2.1; SL-128 v0.2 design and KAT files unchanged.
+
+### Release name
+
+- vB-0.3 Beta → **Darwin Watterson** (The Amazing World of Gumball). Previous names
+  and tags are preserved.
+
+### Tests
+
+- Test count: **37 on Windows**, **38 on Unix** (12 unit + 1 deterministic KAT test).
+
 ## [vB-0.2 Beta] (Rigby) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name
@@ -42,8 +73,8 @@ The wire format and cryptographic construction are unchanged.
   `decrypt_in_place_detached`; the ciphertext buffer is reused per chunk.
   `verify_signature` also reuses its ciphertext buffer.
 - `examples/transform_bench.rs`: in-memory encrypt/decrypt throughput probe.
-- Approximate same-machine smoke: 32 MiB encrypt ~1.63→~1.72 GiB/s, decrypt
-  ~0.80→~1.08 GiB/s (noisy, single machine; details and caveats in the release notes).
+- Approximate same-machine smoke: 32 MiB encrypt ~1.63→~1.72 MiB/s, decrypt
+  ~0.80→~1.08 MiB/s (noisy, single machine; details and caveats in the release notes).
 
 ### Sable Lab separation
 

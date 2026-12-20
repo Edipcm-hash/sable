@@ -20,6 +20,7 @@
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz hedefi** |
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta hattı; in-place AEAD + tampon yeniden kullanımı; Sable Lab ayrı deposu** |
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministik konteyner KAT'leri; Sable Lab throughput örneği** |
+| **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey ile CEK/KEK bellek kilitleme; Lab planlı çözme API'si** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -185,7 +186,23 @@
 - [x] **Test sayısı:** Windows'ta **36**, Unix'te **37** (11 birim + 1 deterministik
       konteyner KAT testi).
 
-## Devam eden vB-0.2 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.3 Beta (Darwin Watterson)
+
+- [x] **Bellek sertleştirmesi:** `LockedBytes<N>` generic kilitli bellek türü;
+  `LockedKey` (4 KiB kullanılabilir alan, 16 KiB hizalı ayırma) geçici CEK ve KEK
+  için kullanılır; 64 KiB `LockedBuffer` parça düz metni/kimlik serileştirmesinde
+  kalır. Drop önce kullanılabilir payload'ı `zeroize` eder, sonra kilidi bırakır;
+  hizalama dolgusu kullanılmaz ve sır taşımaz; kilit başarısız olsa da sıfırlama
+  geçerlidir.
+- [x] **Lab vB-0.3:** `sl128::decrypt_block_with_schedule` API'si eklendi;
+  `decrypt_block` bunu kullanır. Throughput örneği one-shot ve önceden hesaplanan
+  planı karşılaştırır; `sl128` crate sürümü 0.2.1 (SL-128 v0.2 tasarımı değişmez).
+- [x] **Sürüm adı:** vB-0.3 Beta → **Darwin Watterson** (The Amazing World of Gumball).
+  Eski adlar/etiketler korunur.
+- [x] **Test sayısı:** Windows'ta **37**, Unix'te **38** (12 birim + 1 deterministik
+  konteyner KAT testi).
+
+## Devam eden vB-0.3 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -214,7 +231,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.2 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.3 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

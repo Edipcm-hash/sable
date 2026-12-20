@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: vB-0.2 Beta (Rigby). No independent audit. This document describes the design; it
+> Status: vB-0.3 Beta (Darwin Watterson). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (vB-0.2 Beta)
+## 6. Deliberately out of scope (vB-0.3 Beta)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -212,7 +212,7 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 ## 7. Current state
 
 - Build: `cargo build --offline` — successful (with `scripts/build.ps1` in this environment).
-- Tests: **36 tests on Windows and 37 on Unix** pass (11 unit, 5 ACVP vectors, 4 CLI, 2
+- Tests: **37 tests on Windows and 38 on Unix** pass (12 unit, 5 ACVP vectors, 4 CLI, 2
   robustness, 9 end-to-end, 3 signed container, 1 deterministic known-answer, 1
   documentation; one Unix-only file permission test). `cargo clippy --all-targets -- -D warnings`
   and `cargo fmt --check` are clean.
@@ -221,9 +221,11 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   tests; `fuzz/` targets `inspect`, `decrypt`, `public_keys`, `identity`, `verify`; CI
   `.github/workflows/ci.yml`; `tests/known_answer.rs` fixed deterministic container/AEAD
   golden digests.
-- Memory/hardening: `src/mem.rs` page-aligned `LockedBuffer` (`mlock`/`VirtualLock`,
-  still zeroized if locking is refused); `examples/timing_probe.rs` exploratory DudeCT
-  probe (not a constant-time proof).
+- Memory/hardening: `src/mem.rs` page-aligned `LockedBytes<N>` (`mlock`/`VirtualLock`,
+  still zeroized if locking is refused); the 64 KiB `LockedBuffer` holds chunk plaintext
+  or identity-secret serialization, while `LockedKey` (4 KiB usable payload) holds
+  transient CEK and KEK material; `examples/timing_probe.rs` exploratory DudeCT probe
+  (not a constant-time proof).
 - Performance: AES-256-GCM chunk encryption/decryption is in-place and reuses a
   per-chunk ciphertext buffer; `examples/transform_bench.rs` provides an in-memory
   throughput probe (approximate numbers in the release notes; a noisy smoke test).

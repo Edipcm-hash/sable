@@ -5,6 +5,37 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.3 Beta`;
+git etiketi `vB-0.3-beta`; Cargo sürümü `0.3.0-beta.1`. Ayrıntılı notlar:
+[RELEASE_NOTES_vB-0.3-beta.md](RELEASE_NOTES_vB-0.3-beta.md). Tel biçimi ve
+kriptografik yapı değişmez.
+
+### Bellek sertleştirmesi
+
+- `src/mem.rs`: `LockedBytes<N>` generic kilitli bellek türü; 64 KiB `LockedBuffer`
+  ve 4 KiB kullanılabilir alanlı `LockedKey` (16 KiB hizalı ayırma) türleri.
+- Geçici içerik anahtarı (CEK) ve anahtar sarma anahtarı (KEK) artık `LockedKey`
+  içinde tutuluyor; drop önce `zeroize`, sonra kilidi bırakıyor. Kilit başarısız olsa
+  da sıfırlama geçerli.
+- Yeni birim testi ile `LockedKey` kullanımı doğrulandı.
+
+### Sable Lab
+
+- `sl128::decrypt_block_with_schedule` API'si eklendi; `decrypt_block` bunu kullanır.
+  Throughput örneği one-shot ve önceden hesaplanan planı karşılaştırır.
+- `sl128` crate sürümü 0.2.1; SL-128 v0.2 tasarımı ve KAT dosyaları değişmez.
+
+### Sürüm adı
+
+- vB-0.3 Beta → **Darwin Watterson** (The Amazing World of Gumball). Eski adlar ve
+  etiketler korunur.
+
+### Testler
+
+- Test sayısı: Windows'ta **37**, Unix'te **38** (12 birim + 1 deterministik KAT testi).
+
 ## [vB-0.2 Beta] (Rigby) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.2 Beta`;
@@ -41,8 +72,8 @@ Tel biçimi ve kriptografik yapı değişmez.
   kullanır; ciphertext tamponu parça başına yeniden kullanılır. `verify_signature`
   da ciphertext tamponunu yeniden kullanır.
 - `examples/transform_bench.rs`: bellek içi encrypt/decrypt throughput probu.
-- Aynı makinede yaklaşık smoke: 32 MiB encrypt ~1.63→~1.72 GiB/s, decrypt
-  ~0.80→~1.08 GiB/s (gürültülü, tek makine; ayrıntı ve çekinceler sürüm notlarında).
+- Aynı makinede yaklaşık smoke: 32 MiB encrypt ~1.63→~1.72 MiB/s, decrypt
+  ~0.80→~1.08 MiB/s (gürültülü, tek makine; ayrıntı ve çekinceler sürüm notlarında).
 
 ### Sable Lab ayrılığı
 

@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: vB-0.2 Beta (Rigby). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: vB-0.3 Beta (Darwin Watterson). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (vB-0.2 Beta)
+## 6. Bilinçli olarak kapsam dışı (vB-0.3 Beta)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -203,7 +203,7 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 ## 7. Mevcut durum
 
 - Derleme: `cargo build --offline` — başarılı (bu ortamda `scripts/build.ps1` ile).
-- Testler: Windows'ta **36**, Unix'te **37** test başarılı (11 birim, 5 ACVP vektör, 4 CLI,
+- Testler: Windows'ta **37**, Unix'te **38** test başarılı (12 birim, 5 ACVP vektör, 4 CLI,
   2 sağlamlık, 9 uçtan uca, 3 imzalı konteyner, 1 deterministik known-answer, 1 doküman;
   Unix'e özel 1 dosya izni testi).
   `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
@@ -212,9 +212,11 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`, `verify`
   hedefleri; `tests/known_answer.rs` sabit altyapılı deterministik konteyner/AEAD
   altın özetleri; CI `.github/workflows/ci.yml`.
-- Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBuffer` (mlock/VirtualLock,
-  kilit reddedilirse yine `zeroize`); `examples/timing_probe.rs` keşifsel DudeCT
-  probu (sabit zamanlılık kanıtı değildir).
+- Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBytes<N>` (mlock/VirtualLock,
+  kilit reddedilirse yine `zeroize`); 64 KiB `LockedBuffer` parça düz metni/kimlik
+  serileştirmesi, 4 KiB kullanılabilir alanlı `LockedKey` ise geçici CEK ve KEK için
+  kullanılır; `examples/timing_probe.rs` keşifsel DudeCT probu (sabit zamanlılık
+  kanıtı değildir).
 - Performans: AES-256-GCM parça şifreleme/çözme yerinde (in-place) yapılır ve parça
   başına ciphertext tamponu yeniden kullanılır; `examples/transform_bench.rs` bellek
   içi throughput ölçümü sağlar (yaklaşık sonuçlar sürüm notlarında; gürültülü smoke).

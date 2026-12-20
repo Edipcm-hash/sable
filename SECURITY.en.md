@@ -4,7 +4,7 @@
 
 ## Supported versions
 
-Sable **vB-0.2 Beta (Rigby) is a BETA release** and has not undergone an independent audit. There is no version
+Sable **vB-0.3 Beta (Darwin Watterson) is a BETA release** and has not undergone an independent audit. There is no version
 supported for production use. Security fixes are made only for the latest beta development release;
 this is not a production SLA.
 

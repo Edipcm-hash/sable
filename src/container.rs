@@ -79,7 +79,7 @@ use crate::error::{Error, Result};
 use crate::identity::{
     Identity, RecipientPublic, MLKEM768_CT_LEN, RECIPIENT_ID_LEN, X25519_PUBLIC_LEN,
 };
-use crate::mem::LockedBuffer;
+use crate::mem::{LockedBuffer, LockedKey};
 use crate::signing::{
     Signatures, SignerPublic, SigningIdentity, ED25519_PUBLIC_KEY_LEN, ED25519_SIGNATURE_LEN,
     ML_DSA_65_PUBLIC_KEY_LEN, ML_DSA_65_SIGNATURE_LEN, SIGNING_DIGEST_LEN,
@@ -364,7 +364,7 @@ fn derive_kek(
     eph_x25519_pub: &[u8; EPHEMERAL_PUBLIC_LEN],
     mlkem_ct: &[u8; MLKEM768_CT_LEN],
     recipient: &RecipientPublic,
-) -> Result<Zeroizing<[u8; 32]>> {
+) -> Result<LockedKey> {
     let mut ikm = Zeroizing::new(Vec::with_capacity(
         shared_x25519.len()
             + shared_mlkem.len()
@@ -381,7 +381,7 @@ fn derive_kek(
     ikm.extend_from_slice(&recipient.mlkem_ek);
 
     let hkdf = Hkdf::<Sha256>::new(Some(file_id), ikm.as_slice());
-    let mut kek = Zeroizing::new([0u8; 32]);
+    let mut kek = LockedKey::zeroed(32);
     let info = if version == SIGNED_FORMAT_VERSION {
         HKDF_INFO_V2
     } else {
@@ -399,7 +399,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
     recipient: &RecipientPublic,
     file_id: &[u8; FILE_ID_LEN],
     fixed: &[u8],
-    cek: &[u8; CEK_LEN],
+    cek: &[u8],
     rng: &mut R,
 ) -> Result<RecipientEntry> {
     let recipient_id = recipient.recipient_id();
@@ -453,7 +453,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
         .encrypt(
             Nonce::from_slice(&wrap_nonce),
             Payload {
-                msg: cek.as_slice(),
+                msg: cek,
                 aad: &aad,
             },
         )
@@ -602,10 +602,10 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
 
     let mut file_id = [0u8; FILE_ID_LEN];
     let mut nonce_prefix = [0u8; NONCE_PREFIX_LEN];
-    let mut cek = Zeroizing::new([0u8; CEK_LEN]);
+    let mut cek = LockedKey::zeroed(CEK_LEN);
     rng.fill_bytes(&mut file_id);
     rng.fill_bytes(&mut nonce_prefix);
-    rng.fill_bytes(&mut *cek);
+    rng.fill_bytes(&mut cek[..]);
 
     let version = if signer.is_some() {
         SIGNED_FORMAT_VERSION
@@ -617,7 +617,12 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
     let mut entries = Vec::with_capacity(recipients.len());
     for recipient in recipients {
         entries.push(wrap_cek_for_recipient(
-            version, recipient, &file_id, &fixed, &cek, rng,
+            version,
+            recipient,
+            &file_id,
+            &fixed,
+            cek.as_slice(),
+            rng,
         )?);
     }
 
@@ -747,7 +752,7 @@ fn try_unwrap_cek(
     entry: &RecipientEntry,
     identity: &Identity,
     recipient_public: &RecipientPublic,
-) -> Result<Option<Zeroizing<[u8; CEK_LEN]>>> {
+) -> Result<Option<LockedKey>> {
     if entry.recipient_id != recipient_public.recipient_id() {
         return Ok(None);
     }
@@ -791,7 +796,7 @@ fn try_unwrap_cek(
                 plaintext.zeroize();
                 return Ok(None);
             }
-            let mut cek = Zeroizing::new([0u8; CEK_LEN]);
+            let mut cek = LockedKey::zeroed(CEK_LEN);
             cek.copy_from_slice(&plaintext);
             plaintext.zeroize();
             Ok(Some(cek))
@@ -843,7 +848,7 @@ pub fn decrypt_with_info<R: Read, W: Write>(
     let header = Header::read_from(input)?;
     let recipient_public = identity.recipient_public();
 
-    let mut cek: Option<Zeroizing<[u8; CEK_LEN]>> = None;
+    let mut cek: Option<LockedKey> = None;
     for entry in &header.recipients {
         if let Some(opened) = try_unwrap_cek(&header, entry, identity, &recipient_public)? {
             cek = Some(opened);

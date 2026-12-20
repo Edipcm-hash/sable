@@ -20,6 +20,7 @@
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz target** |
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta train; in-place AEAD + buffer reuse; separate Sable Lab repository** |
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministic container KATs; Sable Lab throughput example** |
+| **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey for CEK/KEK memory locking; Lab scheduled-decrypt API** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -190,7 +191,22 @@
 - [x] **Test count:** **36 on Windows, 37 on Unix** (11 unit + 1 deterministic
       container KAT test).
 
-## Ongoing vB-0.2 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.3 Beta (Darwin Watterson)
+
+- [x] **Memory hardening:** generic `LockedBytes<N>` locked-memory type; `LockedKey`
+  (4 KiB usable payload, 16 KiB aligned allocation) holds transient CEK and KEK;
+  the 64 KiB `LockedBuffer` remains for chunk plaintext/identity serialization. Drop
+  zeroizes the usable payload before releasing the lock; alignment padding is unused
+  and carries no secret; zeroization still applies if locking fails.
+- [x] **Lab vB-0.3:** added `sl128::decrypt_block_with_schedule`; `decrypt_block` uses
+  it. The throughput example compares one-shot and precomputed schedules; `sl128`
+  crate version is 0.2.1 (SL-128 v0.2 design unchanged).
+- [x] **Release nickname:** vB-0.3 Beta → **Darwin Watterson** (The Amazing World of Gumball).
+  Previous names/tags are preserved.
+- [x] **Test count:** **37 on Windows, 38 on Unix** (12 unit + 1 deterministic
+  container KAT test).
+
+## Ongoing vB-0.3 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -219,7 +235,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.2 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.3 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate

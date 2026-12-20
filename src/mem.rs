@@ -15,34 +15,38 @@ use zeroize::Zeroize;
 /// A 64 KiB page-aligned allocation. The chunk plaintext buffer is at most this
 /// large; identity-secret serialization (2,496 B) also fits comfortably.
 const LOCKED_BUF_LEN: usize = 64 * 1024;
+/// Usable payload for short-lived key material. The aligned allocation itself is
+/// rounded up to 16 KiB; this is still much smaller than a full chunk buffer.
+const LOCKED_KEY_LEN: usize = 4096;
 
 #[repr(align(16384))]
-struct Aligned([u8; LOCKED_BUF_LEN]);
+struct Aligned<const N: usize>([u8; N]);
 
 /// A page-aligned heap buffer that is zeroized before the memory lock is released.
 ///
 /// Field order is deliberate: the explicit `Drop` implementation zeroizes the
 /// bytes, then drops the lock guard, then the remaining fields are dropped.
-pub(crate) struct LockedBuffer {
-    data: Box<Aligned>,
+pub(crate) struct LockedBytes<const N: usize> {
+    data: Box<Aligned<N>>,
     len: usize,
     guard: Option<region::LockGuard>,
 }
 
-impl LockedBuffer {
+/// A full 64 KiB locked buffer for plaintext chunks and serialized identity secrets.
+pub(crate) type LockedBuffer = LockedBytes<LOCKED_BUF_LEN>;
+/// A small locked buffer for short-lived key material (CEK/KEK and similar).
+pub(crate) type LockedKey = LockedBytes<LOCKED_KEY_LEN>;
+
+impl<const N: usize> LockedBytes<N> {
     /// Allocates a zero-filled locked buffer with a usable prefix of `len` bytes.
     ///
     /// # Panics
     ///
-    /// Panics if `len` exceeds the fixed 64 KiB locked-buffer size. Callers in
-    /// this crate pass at most one Sable chunk or one identity-secret blob.
+    /// Panics if `len` exceeds this buffer's payload capacity.
     pub(crate) fn zeroed(len: usize) -> Self {
-        assert!(
-            len <= LOCKED_BUF_LEN,
-            "locked buffer request exceeds {LOCKED_BUF_LEN} bytes"
-        );
-        let data = Box::new(Aligned([0u8; LOCKED_BUF_LEN]));
-        let guard = region::lock(data.0.as_ptr(), LOCKED_BUF_LEN).ok();
+        assert!(len <= N, "locked buffer request exceeds {N} bytes");
+        let data = Box::new(Aligned([0u8; N]));
+        let guard = region::lock(data.0.as_ptr(), std::mem::size_of::<Aligned<N>>()).ok();
         Self { data, len, guard }
     }
 
@@ -73,7 +77,7 @@ impl LockedBuffer {
     }
 }
 
-impl Deref for LockedBuffer {
+impl<const N: usize> Deref for LockedBytes<N> {
     type Target = [u8];
 
     fn deref(&self) -> &[u8] {
@@ -81,13 +85,13 @@ impl Deref for LockedBuffer {
     }
 }
 
-impl DerefMut for LockedBuffer {
+impl<const N: usize> DerefMut for LockedBytes<N> {
     fn deref_mut(&mut self) -> &mut [u8] {
         self.as_mut_slice()
     }
 }
 
-impl Drop for LockedBuffer {
+impl<const N: usize> Drop for LockedBytes<N> {
     fn drop(&mut self) {
         self.data.0.zeroize();
         let guard = self.guard.take();
@@ -121,5 +125,14 @@ mod tests {
     #[should_panic(expected = "locked buffer request")]
     fn oversized_request_is_rejected() {
         let _ = LockedBuffer::zeroed(LOCKED_BUF_LEN + 1);
+    }
+
+    #[test]
+    fn locked_key_buffer_holds_small_secret() {
+        let mut key = LockedKey::zeroed(32);
+        key.copy_from_slice(&[7u8; 32]);
+        assert_eq!(key.len(), 32);
+        assert_eq!(key[0], 7);
+        let _ = key.is_locked();
     }
 }
