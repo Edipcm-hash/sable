@@ -44,6 +44,7 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
+Görsel vB-0.5 Beta için günceldir; v2 tel biçimi değişmemiştir.
 
 `sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
@@ -205,6 +206,16 @@ Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve 43 kontrol yapar. B
 duman testidir, denetim değildir; yalnızca sentetik veya vazgeçilebilir veri kullanın,
 gerçek sırlar asla. [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
 vB-0.9 Beta sonrası planlanan yolu anlatır.
+
+## Test özeti
+
+![Sable vB-0.5 Beta test özeti: 37/38 Rust testi, 43 Test Me kontrolü, 115 ACVP vakası, 16/16 Lab testi](docs/assets/test-summary-vB-0.5.tr.png)
+
+![Sable vB-0.5 Beta fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-vB-0.5.tr.png)
+
+Bu görseller vB-0.5 Beta mühendislik kontrollerinin anlık özetidir; güvenlik kanıtı
+veya bağımsız denetim değildir. Kaynaklar: [doğrulama raporu](docs/research/independent-verification-vB-0.5.md)
+ve [sürüm notları](release-notes/RELEASE_NOTES_vB-0.5-beta.md).
 
 ## Sürüm adları
 

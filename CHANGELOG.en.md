@@ -36,6 +36,14 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - vB-0.5 Beta → **Courage** (Courage the Cowardly Dog). Previous names and tags are
   preserved.
 
+### Visuals
+
+- Updated `docs/assets/sable-container-v2.{en,tr}.svg` with the current vB-0.5 Beta
+  badge and footer; the v2 wire format is unchanged.
+- New bilingual test summary and fuzz map: `docs/assets/test-summary-vB-0.5.*.png`,
+  `docs/assets/fuzz-targets-vB-0.5.*.png`; README embeds them in the
+  `Test snapshot/Test özeti` section.
+
 ## [vB-0.4 Beta] (Benson) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name

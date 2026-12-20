@@ -35,6 +35,14 @@ git etiketi `vB-0.5-beta`; Cargo sürümü `0.5.0-beta.1`. Ayrıntılı notlar:
 
 - vB-0.5 Beta → **Courage** (Courage the Cowardly Dog). Eski adlar ve etiketler korunur.
 
+### Görseller
+
+- `docs/assets/sable-container-v2.{en,tr}.svg` güncel vB-0.5 Beta rozeti ve alt bilgiyle
+  güncellendi; biçim v2 değişmedi.
+- Yeni iki dilli test özeti ve fuzz haritası: `docs/assets/test-summary-vB-0.5.*.png`,
+  `docs/assets/fuzz-targets-vB-0.5.*.png`; README bunları `Test snapshot/Test özeti`
+  bölümünde gömüyor.
+
 ## [vB-0.4 Beta] (Benson) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.4 Beta`;

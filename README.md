@@ -46,6 +46,7 @@ container so recipients can verify the sender.
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
+The diagram is current for vB-0.5 Beta; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -203,6 +204,16 @@ It creates disposable synthetic identities/files in a temporary directory and ru
 43 checks. It is a smoke test, not an audit; use only synthetic or expendable data,
 never real secrets. The [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 describes the planned path after vB-0.9 Beta.
+
+## Test snapshot
+
+![Sable vB-0.5 Beta test snapshot: 37/38 Rust tests, 43 Test Me checks, 115 ACVP cases, 16/16 Lab tests](docs/assets/test-summary-vB-0.5.en.png)
+
+![Sable vB-0.5 Beta fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-vB-0.5.en.png)
+
+These are snapshots of the vB-0.5 Beta engineering checks; not a security proof or an
+independent audit. Sources: [verification report](docs/research/independent-verification-vB-0.5.en.md)
+and [release notes](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md).
 
 ## Release names
 
