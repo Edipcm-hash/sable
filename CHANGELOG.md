@@ -5,6 +5,36 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.5 Beta] (Courage) — 2026-12-21
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.5 Beta`;
+git etiketi `vB-0.5-beta`; Cargo sürümü `0.5.0-beta.1`. Ayrıntılı notlar:
+[release-notes/RELEASE_NOTES_vB-0.5-beta.md](release-notes/RELEASE_NOTES_vB-0.5-beta.md).
+
+### Dayanıklılık ve fuzz derinliği
+
+- Yeni fuzz hedefi `fuzz/fuzz_targets/valid_mutations.rs`: sabit, geçerli imzalı v2
+  konteyner üzerine fuzz girdisini XOR mutasyonu olarak uygular ve `inspect`,
+  `verify_signature`, `decrypt_with_info` yollarını çalıştırır. Böylece tamamen rastgele
+  girdinin nadiren ulaştığı başlık/KEM/AEAD sonrası yollara erişim hedeflenir.
+- Fuzz smoke workflow'u artık altı hedefi çalıştırır:
+  `inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`.
+- `tests/robustness.rs` mutasyon/rastgele girdi döngülerine `verify_signature` da
+  eklendi; deterministik regresyon ağı imza ayrıştırma yolunu da tarar.
+- Test sayısı değişmedi: Windows'ta **37**, Unix'te **38**. Test Me smoke **43 kontrol**.
+
+### Sable Lab
+
+- `sl128`: `decrypt_block_reduced_with_schedule(cipher, &schedule, rounds)` API'si
+  eklendi; `decrypt_block_reduced` bunu kullanır. 64 rastgele blok × 10 tur değeri için
+  planlı/tek-atışlık eşdeğerlik regresyon testi eklendi.
+- Lab test sayısı **16** (7 kütüphane + 9 entegrasyon); `sl128` crate sürümü 0.2.2.
+  SL-128 v0.2 tasarımı ve KAT vektörleri değişmez.
+
+### Sürüm adı
+
+- vB-0.5 Beta → **Courage** (Courage the Cowardly Dog). Eski adlar ve etiketler korunur.
+
 ## [vB-0.4 Beta] (Benson) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.4 Beta`;

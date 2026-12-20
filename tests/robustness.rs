@@ -3,7 +3,7 @@
 //! These tests are a fast regression net; they do not replace coverage-guided fuzzing
 //! under `fuzz/`.
 
-use sable::container::{decrypt_with_info, encrypt_signed, inspect};
+use sable::container::{decrypt_with_info, encrypt_signed, inspect, verify_signature};
 use sable::identity::{Identity, RecipientPublic};
 use sable::signing::SignerPublic;
 
@@ -97,6 +97,7 @@ fn random_and_mutated_inputs_never_panic() {
         let input = mutate(&valid, &mut rng);
         let mut cursor = &input[..];
         let _ = inspect(&mut cursor);
+        let _ = verify_signature(&mut &input[..]);
         let mut sink = Vec::new();
         let _ = decrypt_with_info(&mut &input[..], &mut sink, &alice);
     }
@@ -105,6 +106,7 @@ fn random_and_mutated_inputs_never_panic() {
         let bytes = rng.bytes(len);
         let mut cursor = &bytes[..];
         let _ = inspect(&mut cursor);
+        let _ = verify_signature(&mut &bytes[..]);
         let _ = decrypt_with_info(&mut &bytes[..], &mut std::io::sink(), &alice);
     }
 }

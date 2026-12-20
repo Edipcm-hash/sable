@@ -22,6 +22,7 @@
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministik konteyner KAT'leri; Sable Lab throughput örneği** |
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey ile CEK/KEK bellek kilitleme; Lab planlı çözme API'si** |
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 kontrol), v1.0 Stable Untested yol haritası, release-notes klasörü** |
+| **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz hedefi; deterministik ağda imza yolu; Lab indirgenmiş planlı çözme API'si** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -222,7 +223,25 @@
 - [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
   12 birim + 1 KAT); Test Me smoke **43 kontrol**; Lab **15/15**.
 
-## Devam eden vB-0.4 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.5 Beta (Courage)
+
+- [x] **Fuzz derinliği:** yeni `fuzz/fuzz_targets/valid_mutations.rs` sabit geçerli
+  imzalı v2 konteyner üzerine fuzz girdisini XOR mutasyonu uygular ve `inspect`,
+  `verify_signature`, `decrypt_with_info` çalıştırır. Fuzz smoke workflow'u altı
+  hedefe çıkarıldı: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations`. Tüm hedefler Windows GNU'da `cargo check --bins` ile doğrulandı.
+- [x] **Deterministik dayanıklılık:** `tests/robustness.rs` mutasyon/rastgele girdi
+  döngüleri artık `verify_signature` yolunu da çağırıyor.
+- [x] **Lab vB-0.5:** `decrypt_block_reduced_with_schedule` API'si; 64 rastgele blok ×
+  10 tur değeri için planlı/tek-atışlık eşdeğerlik regresyon testi. Lab test sayısı
+  **16** (7 kütüphane + 9 entegrasyon); `sl128` sürümü 0.2.2; SL-128 v0.2 tasarımı
+  değişmez.
+- [x] **Sürüm adı:** vB-0.5 Beta → **Courage** (Courage the Cowardly Dog). Eski
+  adlar/etiketler korunur.
+- [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
+  12 birim + 1 KAT); Test Me **43 kontrol**; Lab **16/16**.
+
+## Devam eden vB-0.5 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -251,7 +270,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.4 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.5 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested

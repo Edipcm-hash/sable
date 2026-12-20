@@ -73,7 +73,8 @@ the script's scope.
   headers, and zero/chunk-count edge cases.
 - Read `tests/robustness.rs`, `tests/known_answer.rs` and the fuzz targets; if you find
   a new case, add the smallest reproduction (input file + command).
-- Fuzz targets: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`; see
+- Fuzz targets: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations`; see
   [fuzz/README.md](../fuzz/README.md) and `.github/workflows/fuzz.yml` for how to run them.
 
 ### L3–L6 — deeper review

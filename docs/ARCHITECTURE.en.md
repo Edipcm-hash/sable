@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: vB-0.4 Beta (Benson). No independent audit. This document describes the design; it
+> Status: vB-0.5 Beta (Courage). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (vB-0.4 Beta)
+## 6. Deliberately out of scope (vB-0.5 Beta)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -218,7 +218,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   and `cargo fmt --check` are clean.
 - Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
   ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
-  tests; `fuzz/` targets `inspect`, `decrypt`, `public_keys`, `identity`, `verify`; CI
+  tests; `fuzz/` targets `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations` (XOR mutations over a valid signed container); CI
   `.github/workflows/ci.yml`; `tests/known_answer.rs` fixed deterministic container/AEAD
   golden digests.
 - Memory/hardening: `src/mem.rs` page-aligned `LockedBytes<N>` (`mlock`/`VirtualLock`,

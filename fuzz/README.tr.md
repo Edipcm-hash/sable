@@ -10,6 +10,12 @@ girdiler için libFuzzer hedeflerini içerir:
 - `public_keys` — alıcı ve imzalayan anahtarları için ham/metin biçimindeki açık anahtarların kodunun çözülmesi.
 - `identity` — parola gerektirmeyen `.sdrk` başlığı ayrıştırması (`inspect_identity_header`).
 - `verify` — şifre çözmeden v2 imza doğrulaması (`verify_signature`).
+- `valid_mutations` — fuzz girdisini sabit, geçerli bir imzalı v2 konteynerin baytları
+  üzerine XOR mutasyonu olarak uygular ve `inspect`, `verify_signature`,
+  `decrypt_with_info` yollarını çalıştırır; girdinin ilk `container.len()` baytı
+  kullanılır. Tamamen rastgele girdinin nadiren ulaştığı ayrıştırma/AEAD yollarına
+  ulaşmayı amaçlar. Manifest onu diğer beş hedefin yanında bir `[[bin]]` hedefi
+  olarak kaydeder.
 
 Yerel olarak çalıştırma (nightly araç zinciri ve `cargo-fuzz` gerekir; Linux/macOS veya Windows MSVC):
 
@@ -20,6 +26,7 @@ cargo +nightly fuzz run decrypt
 cargo +nightly fuzz run public_keys
 cargo +nightly fuzz run identity
 cargo +nightly fuzz run verify
+cargo +nightly fuzz run valid_mutations
 ```
 
 GitHub Actions üzerinden kısa bir smoke çalıştırması yapılabilir: **Actions → Fuzz smoke → Run

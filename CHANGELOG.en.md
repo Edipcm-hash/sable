@@ -5,6 +5,37 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.5 Beta] (Courage) — 2026-12-21
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.5 Beta`; git tag `vB-0.5-beta`; Cargo version `0.5.0-beta.1`. Detailed notes:
+[release-notes/RELEASE_NOTES_vB-0.5-beta.en.md](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md).
+
+### Robustness and fuzz depth
+
+- New fuzz target `fuzz/fuzz_targets/valid_mutations.rs`: applies the fuzz input as an
+  XOR mutation over a fixed, valid signed v2 container and runs `inspect`,
+  `verify_signature` and `decrypt_with_info`. This aims to reach post-header/KEM/AEAD
+  paths that fully random input rarely reaches.
+- The fuzz smoke workflow now runs six targets: `inspect`, `decrypt`, `public_keys`,
+  `identity`, `verify`, `valid_mutations`.
+- `tests/robustness.rs` mutation/random-input loops now also call `verify_signature`;
+  the deterministic regression net covers the signature parsing path too.
+- Test count unchanged: **37 on Windows, 38 on Unix**. Test Me smoke: **43 checks**.
+
+### Sable Lab
+
+- `sl128`: added `decrypt_block_reduced_with_schedule(cipher, &schedule, rounds)`;
+  `decrypt_block_reduced` uses it. Added a scheduled/one-shot equivalence regression
+  test across 64 random blocks × 10 round values.
+- Lab test count **16** (7 library + 9 integration); `sl128` crate version 0.2.2.
+  SL-128 v0.2 design and KAT vectors are unchanged.
+
+### Release name
+
+- vB-0.5 Beta → **Courage** (Courage the Cowardly Dog). Previous names and tags are
+  preserved.
+
 ## [vB-0.4 Beta] (Benson) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name

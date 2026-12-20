@@ -72,7 +72,8 @@ betiğin kapsamı dışındadır.
   başlık ve sıfır/çok parça sınırlarını dene.
 - `tests/robustness.rs`, `tests/known_answer.rs` ve fuzz hedeflerini oku; yeni bir
   vaka bulursan en küçük yeniden üretimi (girdi dosyası + komut) ekle.
-- Fuzz hedefleri: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`; nasıl
+- Fuzz hedefleri: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations`; nasıl
   çalıştırılacağı [fuzz/README.tr.md](../fuzz/README.tr.md) ve
   `.github/workflows/fuzz.yml` içindedir.
 

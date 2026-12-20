@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| vB-0.5 Beta | Courage | [EN](RELEASE_NOTES_vB-0.5-beta.en.md) · [TR](RELEASE_NOTES_vB-0.5-beta.md) |
 | vB-0.4 Beta | Benson | [EN](RELEASE_NOTES_vB-0.4-beta.en.md) · [TR](RELEASE_NOTES_vB-0.4-beta.md) |
 | vB-0.3 Beta | Darwin Watterson | [EN](RELEASE_NOTES_vB-0.3-beta.en.md) · [TR](RELEASE_NOTES_vB-0.3-beta.md) |
 | vB-0.2 Beta | Rigby | [EN](RELEASE_NOTES_vB-0.2-beta.en.md) · [TR](RELEASE_NOTES_vB-0.2-beta.md) |

@@ -22,6 +22,7 @@
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministic container KATs; Sable Lab throughput example** |
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey for CEK/KEK memory locking; Lab scheduled-decrypt API** |
 | **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 checks), v1.0 Stable Untested roadmap, release-notes folder** |
+| **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz target; signature path in deterministic net; Lab reduced-round scheduled-decrypt API** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -228,7 +229,25 @@
 - [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
   12 unit + 1 KAT); Test Me smoke **43 checks**; Lab **15/15**.
 
-## Ongoing vB-0.4 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.5 Beta (Courage)
+
+- [x] **Fuzz depth:** new `fuzz/fuzz_targets/valid_mutations.rs` applies fuzz input as
+  XOR mutations over a fixed valid signed v2 container and runs `inspect`,
+  `verify_signature`, `decrypt_with_info`. The fuzz smoke workflow now has six
+  targets: `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations`. All targets were checked with `cargo check --bins` on Windows GNU.
+- [x] **Deterministic robustness:** `tests/robustness.rs` mutation/random-input loops
+  now also call `verify_signature`.
+- [x] **Lab vB-0.5:** `decrypt_block_reduced_with_schedule` API; scheduled/one-shot
+  equivalence regression test across 64 random blocks × 10 round values. Lab test
+  count **16** (7 library + 9 integration); `sl128` version 0.2.2; SL-128 v0.2 design
+  unchanged.
+- [x] **Release nickname:** vB-0.5 Beta → **Courage** (Courage the Cowardly Dog).
+  Previous names/tags preserved.
+- [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
+  12 unit + 1 KAT); Test Me **43 checks**; Lab **16/16**.
+
+## Ongoing vB-0.5 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -257,7 +276,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.4 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.5 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## After vB-0.9: v1.0 Stable Untested

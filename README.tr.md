@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, beta aşamasında bi
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: vB-0.4 Beta (Benson) — BETA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: vB-0.5 Beta (Courage) — BETA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -141,14 +141,14 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-vB-0.4 Beta ağacında **Windows'ta 37, Unix'te 38 üretim testi** vardır (bir Unix'e
+vB-0.5 Beta ağacında **Windows'ta 37, Unix'te 38 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet)
 ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka). Test Me
 smoke **43 kontrol** ekler. Ayrı
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128`
-araştırma crate'inde 15 test vardır ve kendi CI'ı vardır. Fuzz hedefleri
-`inspect`, `decrypt`, `public_keys`, `identity`, `verify`; [`fuzz/`](fuzz/README.tr.md) altında,
+araştırma crate'inde 16 test vardır ve kendi CI'ı vardır. Fuzz hedefleri
+`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`; [`fuzz/`](fuzz/README.tr.md) altında,
 CI yapılandırması
 [`.github/workflows/`](.github/workflows/ci.yml) altındadır.
 
@@ -183,7 +183,7 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Test Me — test etme ve değerlendirme yol haritası](docs/TEST_ME.md)
 - [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
@@ -223,6 +223,7 @@ vB-0.9 Beta sonrası planlanan yolu anlatır.
 | vB-0.2 Beta | Rigby |
 | vB-0.3 Beta | Darwin Watterson |
 | vB-0.4 Beta | Benson |
+| vB-0.5 Beta | Courage |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.

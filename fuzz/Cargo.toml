@@ -47,3 +47,10 @@ path = "fuzz_targets/verify.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "valid_mutations"
+path = "fuzz_targets/valid_mutations.rs"
+test = false
+doc = false
+bench = false

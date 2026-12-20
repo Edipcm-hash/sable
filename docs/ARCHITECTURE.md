@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: vB-0.4 Beta (Benson). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: vB-0.5 Beta (Courage). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (vB-0.4 Beta)
+## 6. Bilinçli olarak kapsam dışı (vB-0.5 Beta)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -209,8 +209,9 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
 - Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
   için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
-  testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`, `verify`
-  hedefleri; `tests/known_answer.rs` sabit altyapılı deterministik konteyner/AEAD
+  testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  `valid_mutations` (geçerli imzalı konteyner üzerine XOR mutasyonu) hedefleri;
+  `tests/known_answer.rs` sabit altyapılı deterministik konteyner/AEAD
   altın özetleri; CI `.github/workflows/ci.yml`.
 - Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBytes<N>` (mlock/VirtualLock,
   kilit reddedilirse yine `zeroize`); 64 KiB `LockedBuffer` parça düz metni/kimlik
