@@ -17,6 +17,7 @@
 | **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Tekrarlanabilir release kontrolü, kimlik başlığı fuzz hedefi** |
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, tüm sürümlere karakter adları** |
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: şifre çözmeden v2 imza doğrulama** |
+| **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz hedefi** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -142,7 +143,20 @@
 - [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); verify kontrolleri
       mevcut CLI ve imza testlerine eklendi.
 
-## Devam eden v0.8 — kapsamlı yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — v0.9.0-alpha.1 (Bubbles)
+
+- [x] **Otomasyon JSON'ları:** `sable verify <dosya> --json` başarıda `format_version`,
+      `signature_verified: true`, `signer_fingerprint_hex`, `signer_pinned` alanlarını;
+      `sable identity <anahtar> --json` ise `kind`, `fingerprint_hex`, `size_bytes` ve
+      alıcı için `recipient_id_hex` alanlarını yazar. Hatalar stderr'e gider, başarı
+      JSON'u basılmaz; insan okunur çıktı korunur.
+- [x] **Verify fuzz hedefi:** `fuzz/fuzz_targets/verify.rs`; fuzz smoke artık beş hedefi
+      (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`) çalıştırır.
+- [x] **Sürüm takma adı:** v0.9.0-alpha.1 → **Bubbles** (The Powerpuff Girls).
+- [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); JSON alan
+      doğrulamaları mevcut CLI testlerine eklendi.
+
+## Devam eden v0.9 — kapsamlı yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -154,7 +168,7 @@
    vektörleri (115 vaka) eklendi. Tam ACVP sertifikasyonu, kendi biçimimiz için
    deterministic vektörler ve tüm FIPS 203/204 profilleri kapsam dışıdır.
 3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`,
-   `identity`;
+   `identity`, `verify`;
    deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
    yerel Windows-GNU çalıştırması hâlâ açık iş.
 4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` iki DudeCT
@@ -167,11 +181,11 @@
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi, `cargo deny check` ve
    kontrollü tekrarlanabilir derleme kontrolü eklendi. İmzalı sürüm henüz yok.
-7. [x] **Kullanılabilirlik (P2) — kısmi.** `inspect --json` ve `sable verify` eklendi;
-   anlaşılır hata mesajları, büyük dosya performansı ve diğer kullanılabilirlik işleri
-   açık kalabilir.
+7. [x] **Kullanılabilirlik (P2) — kısmi.** `inspect --json`, `verify --json`,
+   `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
+   performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: v0.8 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.9 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

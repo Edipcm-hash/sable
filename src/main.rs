@@ -69,6 +69,9 @@ enum Command {
     Identity {
         /// Açık anahtar dosyası (.sdrpub)
         key: PathBuf,
+        /// İnsan metni yerine kararlı, makine okunur JSON yaz
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -149,6 +152,9 @@ struct VerifyArgs {
     /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse eşleşme zorunludur
     #[arg(long, value_name = "SIGNPUB")]
     from: Option<PathBuf>,
+    /// İnsan metni yerine kararlı, makine okunur JSON yaz (yalnız başarıda)
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Debug)]
@@ -200,7 +206,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::Decrypt(args) => cmd_decrypt(args),
         Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
-        Command::Identity { key } => cmd_identity(&key),
+        Command::Identity { key, json } => cmd_identity(&key, json),
     }
 }
 
@@ -690,6 +696,19 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
         None
     };
 
+    if args.json {
+        println!("{{");
+        println!("  \"format_version\": {},", SIGNED_FORMAT_VERSION);
+        println!("  \"signature_verified\": true,");
+        println!(
+            "  \"signer_fingerprint_hex\": \"{}\",",
+            signer.fingerprint_hex()
+        );
+        println!("  \"signer_pinned\": {}", expected.is_some());
+        println!("}}");
+        return Ok(());
+    }
+
     println!("Gönderen imzası doğrulandı (Ed25519 + ML-DSA-65).");
     println!("İmza parmak izi: {}", signer.fingerprint_hex());
     if expected.is_some() {
@@ -700,12 +719,20 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
     Ok(())
 }
 
-fn cmd_identity(key: &Path) -> CliResult<()> {
+fn cmd_identity(key: &Path, json: bool) -> CliResult<()> {
     let mut text = String::new();
     File::open(key)?.take(16 * 1024).read_to_string(&mut text)?;
     if text.trim_start().starts_with(SIGNER_PUBLIC_TEXT_PREFIX) {
         let signer = SignerPublic::decode_text(&text)
             .map_err(|e| CliError::msg(format!("imza açık anahtarı okunamadı: {e}")))?;
+        if json {
+            println!("{{");
+            println!("  \"kind\": \"signer\",");
+            println!("  \"fingerprint_hex\": \"{}\",", signer.fingerprint_hex());
+            println!("  \"size_bytes\": {SIGNER_PUBLIC_LEN}");
+            println!("}}");
+            return Ok(());
+        }
         println!("İmza açık anahtarı (Ed25519 + ML-DSA-65)");
         println!("İmza parmak izi (SHA-256)  : {}", signer.fingerprint_hex());
         println!("İmza açık anahtar boyutu   : {SIGNER_PUBLIC_LEN} bayt");
@@ -713,6 +740,15 @@ fn cmd_identity(key: &Path) -> CliResult<()> {
     }
     let public = read_public_key_file(key)
         .map_err(|e| CliError::msg(format!("açık anahtar okunamadı ({}): {e}", key.display())))?;
+    if json {
+        println!("{{");
+        println!("  \"kind\": \"recipient\",");
+        println!("  \"recipient_id_hex\": \"{}\",", public.recipient_id_hex());
+        println!("  \"fingerprint_hex\": \"{}\",", public.fingerprint_hex());
+        println!("  \"size_bytes\": {RECIPIENT_PUBLIC_LEN}");
+        println!("}}");
+        return Ok(());
+    }
     println!(
         "Alıcı kimliği (recipient id): {}",
         public.recipient_id_hex()

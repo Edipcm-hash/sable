@@ -5,6 +5,37 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.9.0-alpha.1.en.md](RELEASE_NOTES_v0.9.0-alpha.1.en.md). The wire
+format and existing human-readable output are unchanged; automation JSON and fuzz
+coverage are added.
+
+### Automation
+
+- `sable verify <file> --json`: on success prints `format_version`,
+  `signature_verified: true`, `signer_fingerprint_hex`, `signer_pinned`. On failure
+  no success JSON is written to stdout; stderr + non-zero exit are used.
+- `sable identity <key> --json`: `kind` (`recipient`/`signer`), `fingerprint_hex`,
+  `size_bytes`; recipient keys also include `recipient_id_hex`.
+- `inspect --json` and human-readable output are unchanged; no new runtime dependency.
+
+### Fuzzing
+
+- New `fuzz/fuzz_targets/verify.rs`; fuzz smoke now runs `inspect`, `decrypt`,
+  `public_keys`, `identity`, `verify` targets.
+- `fuzz/README.md` and `fuzz/README.tr.md` updated.
+
+### Release name
+
+- v0.9.0-alpha.1 → **Bubbles** (The Powerpuff Girls). Previous names/tags are preserved.
+
+### Tests
+
+- Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); JSON assertions
+  were added to existing CLI tests.
+
 ## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:

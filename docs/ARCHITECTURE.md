@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v0.8.0-alpha.1 (Jake the Dog). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v0.9.0-alpha.1 (Bubbles). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v0.8.0-alpha.1)
+## 6. Bilinçli olarak kapsam dışı (v0.9.0-alpha.1)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -208,13 +208,15 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
 - Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
   için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
-  testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`
+  testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`, `verify`
   hedefleri; CI `.github/workflows/ci.yml`.
 - Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBuffer` (mlock/VirtualLock,
   kilit reddedilirse yine `zeroize`); `examples/timing_probe.rs` keşifsel DudeCT
   probu (sabit zamanlılık kanıtı değildir).
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` her zaman `false`'tur (inspect imza doğrulamaz).
+- Otomasyon: `sable verify <dosya> --json` ve `sable identity <anahtar> --json` başarıda
+  kararlı JSON yazar; hatalar stderr + sıfır dışı çıkış kodudur ve başarı JSON'u basılmaz.
 - İmza doğrulama: `sable verify <dosya> [--from <sigpub>]` v2 imzasını şifre çözmeden
   ve parola olmadan doğrular; imzalayanın parmak izini yazdırır, `--from` ile beklenen
   anahtarı sabitler, v1/bozuk/kesik konteynerleri reddeder.

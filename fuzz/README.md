@@ -9,6 +9,7 @@ and decryption layer:
 - `decrypt` — complete v1/v2 container processing against a generated recipient identity.
 - `public_keys` — raw/text public-key decoding for recipient and signer keys.
 - `identity` — password-free `.sdrk` header parsing (`inspect_identity_header`).
+- `verify` — v2 signature verification without decryption (`verify_signature`).
 
 Run locally (nightly toolchain and `cargo-fuzz` required; Linux/macOS or Windows MSVC):
 
@@ -18,6 +19,7 @@ cargo +nightly fuzz run inspect
 cargo +nightly fuzz run decrypt
 cargo +nightly fuzz run public_keys
 cargo +nightly fuzz run identity
+cargo +nightly fuzz run verify
 ```
 
 A short smoke run is available from GitHub Actions: **Actions → Fuzz smoke → Run

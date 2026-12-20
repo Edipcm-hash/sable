@@ -139,6 +139,27 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
     assert!(identity_stdout.contains("Alıcı kimliği (recipient id): "));
     assert!(identity_stdout.contains("Açık anahtar boyutu         : 1216 bayt"));
 
+    let out = sable()
+        .args(["identity", "--json"])
+        .arg(&alice_pub)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let identity_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("identity --json geçerli JSON olmalı");
+    assert_eq!(identity_json["kind"], "recipient");
+    assert_eq!(identity_json["size_bytes"], 1216);
+    let recipient_id_hex = identity_json["recipient_id_hex"].as_str().unwrap();
+    assert_eq!(recipient_id_hex.len(), 32);
+    assert!(recipient_id_hex
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    let recipient_fingerprint = identity_json["fingerprint_hex"].as_str().unwrap();
+    assert_eq!(recipient_fingerprint.len(), 64);
+    assert!(recipient_fingerprint
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+
     // --- encrypt (iki alıcı, varsayılan çıktı adı) ---
     let input = base.join("veri.bin");
     let plaintext: Vec<u8> = (0..(2 * 65536 + 123)).map(|i| (i % 251) as u8).collect();
@@ -459,6 +480,14 @@ fn cli_encrypt_rejects_missing_input_and_bad_public_key() {
         .unwrap();
     assert_failed(&out);
     assert!(!base.join("girdi.txt.sdr").exists());
+
+    let out = sable()
+        .args(["identity", "--json"])
+        .arg(&bad_pub)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(out.stdout.is_empty(), "hata halinde JSON basılmamalı");
 }
 
 #[test]
@@ -492,6 +521,29 @@ fn cli_signed_container_verify_from_and_tamper() {
     let out = sable().arg("identity").arg(&sigpub).output().unwrap();
     assert_ok(&out);
     assert!(text(&out.stdout).contains("İmza açık anahtarı (Ed25519 + ML-DSA-65)"));
+
+    let out = sable()
+        .args(["identity", "--json"])
+        .arg(&sigpub)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let signer_identity_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("identity --json geçerli JSON olmalı");
+    assert_eq!(signer_identity_json["kind"], "signer");
+    assert_eq!(signer_identity_json["size_bytes"], 1984);
+    assert!(
+        signer_identity_json.get("recipient_id_hex").is_none(),
+        "signer JSON'u recipient_id_hex içermemeli"
+    );
+    let signer_fingerprint = signer_identity_json["fingerprint_hex"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(signer_fingerprint.len(), 64);
+    assert!(signer_fingerprint
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
 
     let input = base.join("mesaj.txt");
     fs::write(&input, b"imzali gizli mesaj").unwrap();
@@ -545,6 +597,22 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert!(stdout.contains("--from <sigpub>"));
 
     let out = sable()
+        .args(["verify", "--json"])
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let verify_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("verify --json geçerli JSON olmalı");
+    assert_eq!(verify_json["format_version"], 2);
+    assert_eq!(verify_json["signature_verified"], true);
+    assert_eq!(verify_json["signer_pinned"], false);
+    assert_eq!(
+        verify_json["signer_fingerprint_hex"].as_str().unwrap(),
+        signer_fingerprint
+    );
+
+    let out = sable()
         .arg("verify")
         .arg(&signed)
         .arg("--from")
@@ -553,6 +621,23 @@ fn cli_signed_container_verify_from_and_tamper() {
         .unwrap();
     assert_ok(&out);
     assert!(text(&out.stdout).contains("Beklenen imza anahtarıyla eşleşiyor."));
+
+    let out = sable()
+        .args(["verify", "--json"])
+        .arg(&signed)
+        .arg("--from")
+        .arg(&sigpub)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let pinned_json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("verify --json geçerli JSON olmalı");
+    assert_eq!(pinned_json["signature_verified"], true);
+    assert_eq!(pinned_json["signer_pinned"], true);
+    assert_eq!(
+        pinned_json["signer_fingerprint_hex"].as_str().unwrap(),
+        signer_fingerprint
+    );
 
     let clear = base.join("cikti.txt");
     let out = sable()
@@ -629,6 +714,19 @@ fn cli_signed_container_verify_from_and_tamper() {
         .unwrap();
     assert_failed(&out);
     assert!(text(&out.stderr).contains("imzalayan beklenen anahtar değil"));
+
+    let out = sable()
+        .args(["verify", "--json"])
+        .arg(&signed)
+        .arg("--from")
+        .arg(base.join("bob.sigpub"))
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        out.stdout.is_empty(),
+        "hata halinde başarı JSON'u basılmamalı"
+    );
     assert!(!wrong_out.exists());
 
     let out = sable()
@@ -675,6 +773,17 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert_failed(&out);
     assert!(text(&out.stderr).contains("imzasız"));
 
+    let out = sable()
+        .args(["verify", "--json"])
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        out.stdout.is_empty(),
+        "hata halinde başarı JSON'u basılmamalı"
+    );
+
     // İmza footer'ında tek bit bozulması çıktı yayımlamamalı.
     let mut bad = fs::read(&signed).unwrap();
     let last = bad.len() - 1;
@@ -700,6 +809,17 @@ fn cli_signed_container_verify_from_and_tamper() {
     let out = sable().arg("verify").arg(&tampered).output().unwrap();
     assert_failed(&out);
     assert!(text(&out.stderr).contains("gönderen imzası doğrulanamadı"));
+
+    let out = sable()
+        .args(["verify", "--json"])
+        .arg(&tampered)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        out.stdout.is_empty(),
+        "hata halinde başarı JSON'u basılmamalı"
+    );
 
     // Eksik footer da reddedilmeli.
     let truncated = base.join("kesik-imza.sdr");

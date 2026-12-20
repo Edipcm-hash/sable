@@ -4,8 +4,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.8.0-alpha.1 (Jake the Dog) bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.8.x alpha geliştirme sürümü için güvenlik
+Sable **v0.9.0-alpha.1 (Bubbles) bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.9.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi

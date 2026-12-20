@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:cc1db8d3-df72-5c19-8697-f072d5a541cf",
+  "serialNumber": "urn:uuid:824abfc2-1a81-5a3c-b29f-e7a628a62821",
   "version": 1,
   "metadata": {
     "tools": {
@@ -15,10 +15,10 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:cargo/sable@0.8.0-alpha.1",
+      "bom-ref": "pkg:cargo/sable@0.9.0-alpha.1",
       "name": "sable",
-      "version": "0.8.0-alpha.1",
-      "purl": "pkg:cargo/sable@0.8.0-alpha.1"
+      "version": "0.9.0-alpha.1",
+      "purl": "pkg:cargo/sable@0.9.0-alpha.1"
     },
     "properties": [
       {
@@ -2362,7 +2362,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sable@0.8.0-alpha.1",
+      "ref": "pkg:cargo/sable@0.9.0-alpha.1",
       "dependsOn": [
         "pkg:cargo/aes-gcm@0.10.3",
         "pkg:cargo/argon2@0.5.3",

@@ -6,7 +6,7 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.8.0-alpha.1 (Jake the Dog) — ALPHA.** Not independently audited. Do not use it for
+> **Status: v0.9.0-alpha.1 (Bubbles) — ALPHA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -34,6 +34,9 @@ container so recipients can verify the sender.
   recipient key. It validates header, chunk framing and footer, prints the signer
   fingerprint, rejects unsigned v1 and tampered/truncated containers, and can pin the
   expected signer with `--from`.
+- **Machine-readable outputs:** `inspect --json`, `verify --json` and `identity --json`
+  produce stable JSON for automation; failures remain on stderr with a non-zero exit
+  and no success JSON. Human-readable output is preserved.
 
 ## Container at a glance
 
@@ -53,6 +56,13 @@ the signer to match that key. Verification proves that the embedded key signed t
 container; it does not prove who owns that key. v1 containers are unsigned and are
 rejected by `verify`. A valid signature does not mean the AEAD tag is valid or that
 the content is decryptable; `verify` checks only the signature transcript.
+
+`sable verify <file> --json` prints
+`{"format_version": 2, "signature_verified": true, "signer_fingerprint_hex": "...",
+"signer_pinned": false}` after a successful check. `sable identity <key> --json`
+prints `kind` (`recipient` or `signer`), `fingerprint_hex`, `size_bytes`, and
+`recipient_id_hex` for recipient keys. JSON is printed only on success; human-readable
+output is unchanged.
 
 ## Build
 
@@ -127,11 +137,11 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.8.0-alpha.1 tree has **35 production tests on Windows and 36 on Unix** (one
+The v0.9.0-alpha.1 tree has **35 production tests on Windows and 36 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness and official NIST ACVP vector tests
 (115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
-tests. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`) live in
+tests. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`) live in
 [`fuzz/`](fuzz/README.md) and CI is configured in
 [`.github/workflows/`](.github/workflows/ci.yml).
 
@@ -163,7 +173,7 @@ one local single-run baseline. It is not a constant-time proof or a side-channel
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v0.9.0-alpha.1 (Bubbles)](RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.en.md)
 - [Sable Lab](lab/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It
@@ -182,6 +192,7 @@ has an English and a Turkish counterpart; use the language switch at the top of 
 | v0.6.0-alpha.1 | Ben Tennyson |
 | v0.7.0-alpha.1 | Steven Universe |
 | v0.8.0-alpha.1 | Jake the Dog |
+| v0.9.0-alpha.1 | Bubbles |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

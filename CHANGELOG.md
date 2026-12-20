@@ -5,6 +5,37 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.9.0-alpha.1.md](RELEASE_NOTES_v0.9.0-alpha.1.md). Tel biçimi ve
+mevcut insan okunur çıktılar değişmez; otomasyon JSON'ları ve fuzz kapsamı eklenir.
+
+### Otomasyon
+
+- `sable verify <dosya> --json`: başarıda `format_version`, `signature_verified: true`,
+  `signer_fingerprint_hex`, `signer_pinned` alanlarını yazar. Hatalarda stdout'a başarı
+  JSON'u basılmaz; stderr + sıfır dışı çıkış kodu kullanılır.
+- `sable identity <anahtar> --json`: `kind` (`recipient`/`signer`), `fingerprint_hex`,
+  `size_bytes`; alıcı anahtarlarında ayrıca `recipient_id_hex`.
+- `inspect --json` ve insan okunur çıktılar değişmedi; yeni çalışma zamanı
+  bağımlılığı yok.
+
+### Fuzzing
+
+- Yeni `fuzz/fuzz_targets/verify.rs`; fuzz smoke artık `inspect`, `decrypt`,
+  `public_keys`, `identity`, `verify` hedeflerini çalıştırır.
+- `fuzz/README.md` ve `fuzz/README.tr.md` güncellendi.
+
+### Sürüm adı
+
+- v0.9.0-alpha.1 → **Bubbles** (The Powerpuff Girls). Eski adlar/etiketler korunur.
+
+### Testler
+
+- Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); JSON
+  doğrulamaları mevcut CLI testlerine eklendi.
+
 ## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:

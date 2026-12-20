@@ -17,6 +17,7 @@
 | **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Reproducible release check, identity-header fuzz target** |
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, character names for every release** |
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: v2 signature verification without decryption** |
+| **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz target** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -145,7 +146,20 @@
 - [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); verify assertions were
       added to existing CLI and signing tests.
 
-## Ongoing v0.8 — comprehensive side channels, memory and supply chain
+## Completed — v0.9.0-alpha.1 (Bubbles)
+
+- [x] **Automation JSON:** `sable verify <file> --json` prints `format_version`,
+      `signature_verified: true`, `signer_fingerprint_hex`, `signer_pinned` on success;
+      `sable identity <key> --json` prints `kind`, `fingerprint_hex`, `size_bytes` and
+      `recipient_id_hex` for recipient keys. Failures go to stderr with no success
+      JSON; human-readable output is preserved.
+- [x] **Verify fuzz target:** `fuzz/fuzz_targets/verify.rs`; fuzz smoke now runs five
+      targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`).
+- [x] **Release nickname:** v0.9.0-alpha.1 → **Bubbles** (The Powerpuff Girls).
+- [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); JSON field assertions
+      were added to existing CLI tests.
+
+## Ongoing v0.9 — comprehensive side channels, memory and supply chain
 
 Priority order:
 
@@ -157,7 +171,7 @@ Priority order:
    ML-DSA-65 (115 cases) added. Full ACVP certification, deterministic vectors for our own
    format and all FIPS 203/204 profiles are out of scope.
 3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`,
-   `identity`;
+   `identity`, `verify`;
    deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
    Windows-GNU run remain open work.
 4. [ ] **Side-channel measurement (P1) — starting point.** `examples/timing_probe.rs`
@@ -170,10 +184,11 @@ Priority order:
 6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation, `cargo deny check` and
    a controlled reproducible-build check added. Signed release is still absent.
-7. [x] **Usability (P2) — partial.** `inspect --json` and `sable verify` added; clearer
-   error messages, large-file performance and other usability work may remain open.
+7. [x] **Usability (P2) — partial.** `inspect --json`, `verify --json`,
+   `identity --json` and `sable verify` added; clearer error messages, large-file
+   performance and other usability work may remain open.
 
-Acceptance criteria: v0.8 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: v0.9 tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate
