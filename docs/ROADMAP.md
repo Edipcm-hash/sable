@@ -19,6 +19,7 @@
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: şifre çözmeden v2 imza doğrulama** |
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz hedefi** |
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta hattı; in-place AEAD + tampon yeniden kullanımı; Sable Lab ayrı deposu** |
+| **vB-0.2 Beta (Rigby)** | ✅ **Deterministik konteyner KAT'leri; Sable Lab throughput örneği** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -172,7 +173,19 @@
 - [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); davranış
   değişmedi, optimize yollar mevcut testlerle doğrulandı.
 
-## Devam eden vB-0.1 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.2 Beta (Rigby)
+
+- [x] **Deterministik konteyner KAT'leri:** `tests/known_answer.rs`; sabit SplitMix64
+      akışıyla sabit kimlik/anahtar/nonce üretir ve unsigned küçük, 64 KiB+1 sınır
+      konteyneri ile imzalı küçük konteynerin SHA-256 altın özetlerini doğrular.
+- [x] **Lab vB-0.2:** `sable-lab` deposunda `sl128/examples/throughput.rs` blok
+      throughput smoke örneği, yeni sürüm notları ve README güncellemesi; eşzamanlı
+      `vB-0.2-beta` etiketiyle yayınlanır.
+- [x] **Sürüm adı:** vB-0.2 Beta → **Rigby** (Regular Show). Eski adlar/etiketler korunur.
+- [x] **Test sayısı:** Windows'ta **36**, Unix'te **37** (11 birim + 1 deterministik
+      konteyner KAT testi).
+
+## Devam eden vB-0.2 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -201,7 +214,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.1 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.2 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

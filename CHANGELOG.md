@@ -5,6 +5,29 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.2 Beta] (Rigby) — 2026-12-20
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.2 Beta`;
+git etiketi `vB-0.2-beta`; Cargo sürümü `0.2.0-beta.1`. Ayrıntılı notlar:
+[RELEASE_NOTES_vB-0.2-beta.md](RELEASE_NOTES_vB-0.2-beta.md). Tel biçimi ve
+kriptografik yapı değişmez.
+
+### Doğrulama
+
+- `tests/known_answer.rs`: sabit SplitMix64 ile üretilen deterministik kimlik/konteyner
+  için üç SHA-256 altın özeti (unsigned küçük, unsigned 64 KiB+1 sınır, signed küçük).
+  Yeni bağımlılık yok.
+- Test sayısı: Windows'ta **36**, Unix'te **37** (11 birim + 1 deterministik KAT testi).
+
+### Sable Lab
+
+- Bağımsız `sable-lab` deposunda `sl128/examples/throughput.rs` blok throughput
+  smoke örneği, yeni README ve `RELEASE_NOTES_vB-0.2-beta` notları eklendi.
+
+### Sürüm adı
+
+- vB-0.2 Beta → **Rigby** (Regular Show). Eski beta/alpha adları ve etiketleri korunur.
+
 ## [vB-0.1 Beta] (Mordecai) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Beta serisinin ilk sürümü:

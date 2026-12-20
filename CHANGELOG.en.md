@@ -5,6 +5,30 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.2 Beta] (Rigby) — 2026-12-20
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.2 Beta`; git tag `vB-0.2-beta`; Cargo version `0.2.0-beta.1`. Detailed notes:
+[RELEASE_NOTES_vB-0.2-beta.en.md](RELEASE_NOTES_vB-0.2-beta.en.md). Wire format and
+cryptographic construction are unchanged.
+
+### Verification
+
+- `tests/known_answer.rs`: a fixed SplitMix64 stream produces a deterministic
+  identity/container and verifies three SHA-256 golden digests (small unsigned,
+  64 KiB+1 unsigned boundary, small signed). No new dependency.
+- Test count: **36 on Windows**, **37 on Unix** (11 unit + 1 deterministic KAT test).
+
+### Sable Lab
+
+- The independent `sable-lab` repository gains `sl128/examples/throughput.rs`, a
+  block throughput smoke example, plus new README and `RELEASE_NOTES_vB-0.2-beta`
+  notes.
+
+### Release name
+
+- vB-0.2 Beta → **Rigby** (Regular Show). Previous beta/alpha names and tags are preserved.
+
 ## [vB-0.1 Beta] (Mordecai) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** The first beta release:

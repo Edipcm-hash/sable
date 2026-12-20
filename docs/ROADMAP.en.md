@@ -19,6 +19,7 @@
 | **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: v2 signature verification without decryption** |
 | **v0.9.0-alpha.1 (Bubbles)** | ✅ **`verify --json`, `identity --json`, `verify` fuzz target** |
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta train; in-place AEAD + buffer reuse; separate Sable Lab repository** |
+| **vB-0.2 Beta (Rigby)** | ✅ **Deterministic container KATs; Sable Lab throughput example** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -173,9 +174,23 @@
   repository with its own CI, README and `vB-0.1-beta` release notes; main CI no longer
   runs Lab tests; Lab `sl128` code is not linked to Sable production.
 - [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); behavior is unchanged and
-  the optimized paths are covered by existing tests.
+      the optimized paths are covered by existing tests.
 
-## Ongoing vB-0.1 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.2 Beta (Rigby)
+
+- [x] **Deterministic container KATs:** `tests/known_answer.rs`; a fixed SplitMix64
+      stream makes identity/keys/nonces/randomness reproducible and verifies SHA-256
+      golden digests for a small unsigned container, a 64 KiB+1 boundary container and
+      a small signed container.
+- [x] **Lab vB-0.2:** `sl128/examples/throughput.rs` block throughput smoke example,
+      new release notes and README updates in the `sable-lab` repository; published
+      in sync with the `vB-0.2-beta` tag.
+- [x] **Release nickname:** vB-0.2 Beta → **Rigby** (Regular Show). Previous
+      names/tags are preserved.
+- [x] **Test count:** **36 on Windows, 37 on Unix** (11 unit + 1 deterministic
+      container KAT test).
+
+## Ongoing vB-0.2 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -204,7 +219,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.1 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.2 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate
