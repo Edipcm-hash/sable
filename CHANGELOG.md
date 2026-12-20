@@ -5,6 +5,33 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.8.0-alpha.1.md](RELEASE_NOTES_v0.8.0-alpha.1.md). Tel biçimi ve
+mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama eklenir.
+
+### CLI ve kütüphane
+
+- `sable verify <dosya> [--from <sigpub>]`: v2 konteynerin Ed25519 + ML-DSA-65
+  imzasını parola veya alıcı anahtarı olmadan doğrular. Başlık, parça çerçeveleri
+  ve imza footer'ı doğrulanır; parmak izi yazdırılır. `--from` beklenen imzalayanı
+  sabitler; v1 imzasız, bozuk, kesik ve fazladan veri içeren konteynerler reddedilir.
+- Yeni kütüphane API'si: `sable::container::verify_signature<R: Read>(&mut R) ->
+  Result<SignerPublic>`.
+- `inspect --json` ve insan okunur çıktılar değişmedi; yeni çalışma zamanı
+  bağımlılığı yok.
+
+### Sürüm adları
+
+- v0.8.0-alpha.1 için yeni takma ad: **Jake the Dog** (Adventure Time). Eski
+  sürümlerin adları ve etiketleri korundu.
+
+### Testler
+
+- Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); verify
+  kontrolleri mevcut CLI ve imza testlerine eklendi.
+
 ## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:

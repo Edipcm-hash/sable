@@ -16,6 +16,7 @@
 | **v0.5.0-alpha.1 (Garnet)** | ✅ **Kısa ömürlü kilitli tamponlar, cargo-deny politikası, keşifsel zamanlama probu** |
 | **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Tekrarlanabilir release kontrolü, kimlik başlığı fuzz hedefi** |
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, tüm sürümlere karakter adları** |
+| **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: şifre çözmeden v2 imza doğrulama** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -130,7 +131,18 @@
 - [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); CLI JSON
       doğrulamaları mevcut testlere eklendi.
 
-## Devam eden v0.7 — kapsamlı yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — v0.8.0-alpha.1 (Jake the Dog)
+
+- [x] **`sable verify`:** v2 konteynerin Ed25519 + ML-DSA-65 imzasını şifre çözmeden
+      ve parola/anahtar olmadan doğrular. Başlık + tüm parça çerçeveleri + footer'ı
+      doğrular, imzalayan parmak izini yazdırır; `--from <sigpub>` beklenen imzalayanı
+      sabitler. v1 imzasız, bozuk, kesik veya fazladan veri içeren konteynerler reddedilir.
+- [x] **Kütüphane API'si:** `sable::container::verify_signature<R: Read>(&mut R) ->
+      Result<SignerPublic>`; imza geçerliyse gömülü açık anahtarı döndürür.
+- [x] **Test sayısı:** Windows'ta **35**, Unix'te **36** (11 birim); verify kontrolleri
+      mevcut CLI ve imza testlerine eklendi.
+
+## Devam eden v0.8 — kapsamlı yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -155,10 +167,11 @@
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi, `cargo deny check` ve
    kontrollü tekrarlanabilir derleme kontrolü eklendi. İmzalı sürüm henüz yok.
-7. [x] **Kullanılabilirlik (P2) — kısmi.** `inspect --json` eklendi; anlaşılır hata
-   mesajları, büyük dosya performansı ve diğer kullanılabilirlik işleri açık kalabilir.
+7. [x] **Kullanılabilirlik (P2) — kısmi.** `inspect --json` ve `sable verify` eklendi;
+   anlaşılır hata mesajları, büyük dosya performansı ve diğer kullanılabilirlik işleri
+   açık kalabilir.
 
-Kabul kriterleri: v0.7 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.8 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

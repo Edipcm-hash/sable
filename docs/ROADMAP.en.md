@@ -16,6 +16,7 @@
 | **v0.5.0-alpha.1 (Garnet)** | ✅ **Short-lived locked buffers, cargo-deny policy, exploratory timing probe** |
 | **v0.6.0-alpha.1 (Ben Tennyson)** | ✅ **Reproducible release check, identity-header fuzz target** |
 | **v0.7.0-alpha.1 (Steven Universe)** | ✅ **`inspect --json`, character names for every release** |
+| **v0.8.0-alpha.1 (Jake the Dog)** | ✅ **`sable verify`: v2 signature verification without decryption** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -132,7 +133,19 @@
 - [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); CLI JSON assertions were
       added to existing tests.
 
-## Ongoing v0.7 — comprehensive side channels, memory and supply chain
+## Completed — v0.8.0-alpha.1 (Jake the Dog)
+
+- [x] **`sable verify`:** verifies a v2 container's Ed25519 + ML-DSA-65 signature
+      without decryption or a passphrase/key. Validates header + all chunk frames +
+      footer, prints the signer fingerprint, pins the expected signer with
+      `--from <sigpub>`. Unsigned v1, corrupt, truncated or trailing-data containers
+      are rejected.
+- [x] **Library API:** `sable::container::verify_signature<R: Read>(&mut R) ->
+      Result<SignerPublic>`; returns the embedded public key when the signature is valid.
+- [x] **Test count:** **35 on Windows, 36 on Unix** (11 unit); verify assertions were
+      added to existing CLI and signing tests.
+
+## Ongoing v0.8 — comprehensive side channels, memory and supply chain
 
 Priority order:
 
@@ -157,10 +170,10 @@ Priority order:
 6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
    `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation, `cargo deny check` and
    a controlled reproducible-build check added. Signed release is still absent.
-7. [x] **Usability (P2) — partial.** `inspect --json` added; clearer error messages,
-   large-file performance and other usability work may remain open.
+7. [x] **Usability (P2) — partial.** `inspect --json` and `sable verify` added; clearer
+   error messages, large-file performance and other usability work may remain open.
 
-Acceptance criteria: v0.7 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: v0.8 tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate

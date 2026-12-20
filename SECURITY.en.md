@@ -4,8 +4,8 @@
 
 ## Supported versions
 
-Sable **v0.7.0-alpha.1 (Steven Universe) is an ALPHA release** and has not undergone an independent audit. There is no version
-supported for production use. Security fixes are made only for the latest 0.7.x alpha development release;
+Sable **v0.8.0-alpha.1 (Jake the Dog) is an ALPHA release** and has not undergone an independent audit. There is no version
+supported for production use. Security fixes are made only for the latest 0.8.x alpha development release;
 this is not a production SLA.
 
 ## Reporting a vulnerability

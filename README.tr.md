@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.7.0-alpha.1 (Steven Universe) — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.8.0-alpha.1 (Jake the Dog) — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -27,6 +27,11 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
   sayfa hizalı kilitli tamponlar (`mlock`/`VirtualLock`).
 - **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
   özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
+- **Şifre çözmeden imza doğrulama:** `sable verify <dosya> [--from <sigpub>]` v2
+  konteynerin Ed25519 + ML-DSA-65 imzasını parola veya alıcı anahtarı olmadan
+  doğrular. Başlık, parça çerçeveleri ve footer'ı doğrular, imzalayan parmak izini
+  yazdırır, imzasız v1 ile bozuk/kesik konteynerleri reddeder ve `--from` ile
+  beklenen imzalayanı sabitleyebilir.
 
 ## Konteynere bakış
 
@@ -39,6 +44,14 @@ Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
 `signature_verified` (her zaman `false`; inspect imzayı doğrulamaz) alanlarını yazar.
 `signature_present` yalnızca başlık sürümünden gelir: footer kesik veya geçersiz olsa
 bile v2 başlığında `true`'dur. İnsan okunur inspect çıktısı değişmedi.
+
+`sable verify <dosya>`, v2 imzasını hiçbir şeyi şifreden çözmeden başlık, tüm parça
+çerçeveleri ve footer'ın açık anahtar öneki üzerinden doğrular. `--from <sigpub>`
+ayrıca imzalayanın bu anahtarla eşleşmesini zorunlu kılar. Doğrulama, gömülü anahtarın
+konteyneri imzaladığını kanıtlar; anahtarın kime ait olduğunu kanıtlamaz. v1
+konteynerler imzasızdır ve `verify` tarafından reddedilir. Geçerli bir imza, AEAD
+etiketinin geçerli veya içeriğin çözülebilir olduğu anlamına gelmez; `verify`
+yalnızca imza transcript'ini kontrol eder.
 
 ## Derleme
 
@@ -115,7 +128,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.7.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
+v0.8.0-alpha.1 ağacında **Windows'ta 35, Unix'te 36 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
@@ -152,7 +165,7 @@ kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.8.0-alpha.1 (Jake the Dog)](RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](RELEASE_NOTES_v0.1.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
@@ -170,6 +183,7 @@ Türkçe karşılığı vardır; sayfa başındaki dil bağlantısını kullanı
 | v0.5.0-alpha.1 | Garnet |
 | v0.6.0-alpha.1 | Ben Tennyson |
 | v0.7.0-alpha.1 | Steven Universe |
+| v0.8.0-alpha.1 | Jake the Dog |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.

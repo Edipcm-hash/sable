@@ -5,6 +5,34 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.8.0-alpha.1.en.md](RELEASE_NOTES_v0.8.0-alpha.1.en.md). The wire
+format and existing command behavior are unchanged; signature verification without
+decryption is added.
+
+### CLI and library
+
+- `sable verify <file> [--from <sigpub>]`: verifies a v2 container's Ed25519 +
+  ML-DSA-65 signature without a passphrase or recipient key. It validates the
+  header, chunk frames and signature footer and prints the fingerprint. `--from`
+  pins the expected signer; unsigned v1, corrupt, truncated and trailing-data
+  containers are rejected.
+- New library API: `sable::container::verify_signature<R: Read>(&mut R) ->
+  Result<SignerPublic>`.
+- `inspect --json` and human-readable outputs are unchanged; no new runtime dependency.
+
+### Release names
+
+- New nickname for v0.8.0-alpha.1: **Jake the Dog** (Adventure Time). Names and
+  tags of previous releases are preserved.
+
+### Tests
+
+- Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); verify
+  assertions were added to existing CLI and signing tests.
+
 ## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:

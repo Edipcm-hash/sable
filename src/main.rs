@@ -10,7 +10,7 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 use sable::container::{
-    encrypt, encrypt_signed, inspect, CHUNK_SIZE, SIGNED_FORMAT_VERSION,
+    encrypt, encrypt_signed, inspect, verify_signature, CHUNK_SIZE, SIGNED_FORMAT_VERSION,
     SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
 };
 use sable::identity::{
@@ -40,7 +40,7 @@ const WARNING: &str = concat!(
                   UYARI: Bu bir MVP'dir; bağımsız denetimden geçmemiştir, üretimde kullanmayın."
 )]
 #[command(
-    after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable inspect belge.txt.sdr"
+    after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -55,6 +55,8 @@ enum Command {
     Encrypt(EncryptArgs),
     /// Bir Sable konteynerini kimliğinizle çözer
     Decrypt(DecryptArgs),
+    /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
+    Verify(VerifyArgs),
     /// Bir konteynerin parola gerektirmeyen başlık özetini gösterir
     Inspect {
         /// İncelenecek .sdr dosyası
@@ -139,6 +141,16 @@ struct DecryptArgs {
     from: Option<PathBuf>,
 }
 
+#[derive(Args)]
+struct VerifyArgs {
+    /// Doğrulanacak Sable konteyneri (.sdr)
+    #[arg(value_name = "DOSYA")]
+    input: PathBuf,
+    /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse eşleşme zorunludur
+    #[arg(long, value_name = "SIGNPUB")]
+    from: Option<PathBuf>,
+}
+
 #[derive(Debug)]
 struct CliError(String);
 
@@ -186,6 +198,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::Keygen(args) => cmd_keygen(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
+        Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key } => cmd_identity(&key),
     }
@@ -648,6 +661,42 @@ fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
         );
     }
     println!("Not: başlık yalnızca AEAD anahtarıyla birlikte doğrulanır; inspect kimlik doğrulaması yapmaz.");
+    Ok(())
+}
+
+fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
+    let file = File::open(&args.input).map_err(|e| {
+        CliError::msg(format!(
+            "konteyner açılamadı ({}): {e}",
+            args.input.display()
+        ))
+    })?;
+    let mut reader = BufReader::new(file);
+    let signer = verify_signature(&mut reader)
+        .map_err(|e| CliError::msg(format!("gönderen imzası doğrulanamadı: {e}")))?;
+
+    let expected = if let Some(expected_path) = args.from {
+        let expected = read_signer_public_file(&expected_path).map_err(|e| {
+            CliError::msg(format!(
+                "imza açık anahtarı okunamadı ({}): {e}",
+                expected_path.display()
+            ))
+        })?;
+        if expected.fingerprint() != signer.fingerprint() {
+            return Err(CliError::msg("imzalayan beklenen anahtar değil"));
+        }
+        Some(expected)
+    } else {
+        None
+    };
+
+    println!("Gönderen imzası doğrulandı (Ed25519 + ML-DSA-65).");
+    println!("İmza parmak izi: {}", signer.fingerprint_hex());
+    if expected.is_some() {
+        println!("Beklenen imza anahtarıyla eşleşiyor.");
+    } else {
+        println!("Güvenilir kanaldan doğrulayın veya --from <sigpub> kullanın.");
+    }
     Ok(())
 }
 

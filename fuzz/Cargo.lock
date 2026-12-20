@@ -807,7 +807,7 @@ dependencies = [
 
 [[package]]
 name = "sable"
-version = "0.7.0-alpha.1"
+version = "0.8.0-alpha.1"
 dependencies = [
  "aes-gcm",
  "argon2",

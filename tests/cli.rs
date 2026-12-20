@@ -536,6 +536,24 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert_eq!(signed_json["signature_present"], true);
     assert_eq!(signed_json["signature_verified"], false);
 
+    // verify, şifre çözmeden imzayı doğrular; parmak izi gösterir ve --from ile sabitlenir.
+    let out = sable().arg("verify").arg(&signed).output().unwrap();
+    assert_ok(&out);
+    let stdout = text(&out.stdout);
+    assert!(stdout.contains("Gönderen imzası doğrulandı (Ed25519 + ML-DSA-65)."));
+    assert!(stdout.contains("İmza parmak izi: "));
+    assert!(stdout.contains("--from <sigpub>"));
+
+    let out = sable()
+        .arg("verify")
+        .arg(&signed)
+        .arg("--from")
+        .arg(&sigpub)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("Beklenen imza anahtarıyla eşleşiyor."));
+
     let clear = base.join("cikti.txt");
     let out = sable()
         .arg("decrypt")
@@ -613,6 +631,16 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert!(text(&out.stderr).contains("imzalayan beklenen anahtar değil"));
     assert!(!wrong_out.exists());
 
+    let out = sable()
+        .arg("verify")
+        .arg(&signed)
+        .arg("--from")
+        .arg(base.join("bob.sigpub"))
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("imzalayan beklenen anahtar değil"));
+
     // İmzasız konteyner --from ile reddedilmeli.
     let unsigned = base.join("imzasiz.sdr");
     let out = sable()
@@ -643,6 +671,10 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert!(text(&out.stderr).contains("konteyner imzasız"));
     assert!(!unsigned_out.exists());
 
+    let out = sable().arg("verify").arg(&unsigned).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("imzasız"));
+
     // İmza footer'ında tek bit bozulması çıktı yayımlamamalı.
     let mut bad = fs::read(&signed).unwrap();
     let last = bad.len() - 1;
@@ -665,6 +697,10 @@ fn cli_signed_container_verify_from_and_tamper() {
     assert!(text(&out.stderr).contains("gönderen imzası doğrulanamadı"));
     assert!(!tampered_out.exists());
 
+    let out = sable().arg("verify").arg(&tampered).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("gönderen imzası doğrulanamadı"));
+
     // Eksik footer da reddedilmeli.
     let truncated = base.join("kesik-imza.sdr");
     fs::write(&truncated, &bad[..bad.len() - 10]).unwrap();
@@ -682,4 +718,42 @@ fn cli_signed_container_verify_from_and_tamper() {
         .unwrap();
     assert_failed(&out);
     assert!(!truncated_out.exists());
+
+    let out = sable().arg("verify").arg(&truncated).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("gönderen imzası doğrulanamadı"));
+
+    // verify; fazladan veri, geçersiz çerçeve ve kesik parçayı da reddetmeli.
+    let signed_bytes = fs::read(&signed).unwrap();
+    let first_frame = 39 + 1196;
+
+    let mut trailing_bytes = signed_bytes.clone();
+    trailing_bytes.push(0);
+    let trailing = base.join("fazla-veri.sdr");
+    fs::write(&trailing, &trailing_bytes).unwrap();
+    let out = sable().arg("verify").arg(&trailing).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("fazladan veri"));
+
+    let mut bad_len = signed_bytes.clone();
+    bad_len[first_frame..first_frame + 4].copy_from_slice(&0u32.to_le_bytes());
+    let bad_len_path = base.join("gecersiz-uzunluk.sdr");
+    fs::write(&bad_len_path, &bad_len).unwrap();
+    let out = sable().arg("verify").arg(&bad_len_path).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("uzunluğu geçersiz"));
+
+    let mut bad_flag = signed_bytes.clone();
+    bad_flag[first_frame + 4] = 2;
+    let bad_flag_path = base.join("gecersiz-bayrak.sdr");
+    fs::write(&bad_flag_path, &bad_flag).unwrap();
+    let out = sable().arg("verify").arg(&bad_flag_path).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("son-parça bayrağı geçersiz"));
+
+    let partial_chunk = base.join("kesik-parca.sdr");
+    fs::write(&partial_chunk, &signed_bytes[..first_frame + 5 + 8]).unwrap();
+    let out = sable().arg("verify").arg(&partial_chunk).output().unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("şifreli parça"));
 }

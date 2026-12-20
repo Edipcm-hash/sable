@@ -1,8 +1,8 @@
 //! v0.2: hibrit gönderen imzası (Ed25519 + ML-DSA-65) ve v2 konteyner testleri.
 
 use sable::container::{
-    decrypt_with_info, encrypt, encrypt_signed, inspect, CHUNK_SIZE, SIGNATURE_FOOTER_LEN,
-    SIGNED_FORMAT_VERSION,
+    decrypt_with_info, encrypt, encrypt_signed, inspect, verify_signature, CHUNK_SIZE,
+    SIGNATURE_FOOTER_LEN, SIGNED_FORMAT_VERSION,
 };
 use sable::error::Error;
 use sable::identity::Identity;
@@ -47,6 +47,10 @@ fn signed_roundtrip_boundaries_and_signer_info() {
         let header = inspect(&mut &container[..]).unwrap();
         assert_eq!(header.version, 2);
         assert_eq!(header.recipients.len(), 2);
+        assert_eq!(
+            verify_signature(&mut &container[..]).unwrap(),
+            signer_public
+        );
 
         for recipient in [&bob, &carol] {
             let mut plain = Vec::new();
@@ -69,6 +73,10 @@ fn unsigned_container_has_no_signer() {
     assert_eq!(plain, data);
     assert_eq!(info.format_version, 1);
     assert!(info.signer.is_none());
+    assert!(matches!(
+        verify_signature(&mut &container[..]),
+        Err(Error::Signature(_))
+    ));
 }
 
 #[test]

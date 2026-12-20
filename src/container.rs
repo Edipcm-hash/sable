@@ -122,6 +122,15 @@ const FOOTER_MAGIC: &[u8; 4] = b"SBSL";
 const FOOTER_VERSION: u16 = 1;
 const SIGNATURE_SUITE_ED25519_MLDSA65: u16 = 1;
 const FOOTER_HEADER_LEN: usize = 4 + 2 + 2 + ED25519_PUBLIC_KEY_LEN + ML_DSA_65_PUBLIC_KEY_LEN; // 1992
+
+/// Starts the v2 signature transcript with the domain separator and the header.
+fn new_signature_hasher(header_raw: &[u8]) -> Sha512 {
+    let mut hasher = Sha512::new();
+    hasher.update(SIGNATURE_DOMAIN);
+    hasher.update(header_raw);
+    hasher
+}
+
 /// İmza footer'ının toplam uzunluğu (imza dahil): 5365 bayt.
 pub const SIGNATURE_FOOTER_LEN: usize =
     FOOTER_HEADER_LEN + ED25519_SIGNATURE_LEN + ML_DSA_65_SIGNATURE_LEN;
@@ -619,12 +628,7 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
     }
 
     output.write_all(&header_raw)?;
-    let mut sign_hasher = signer.map(|_| {
-        let mut hasher = Sha512::new();
-        hasher.update(SIGNATURE_DOMAIN);
-        hasher.update(&header_raw);
-        hasher
-    });
+    let mut sign_hasher = signer.map(|_| new_signature_hasher(&header_raw));
 
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
@@ -856,10 +860,7 @@ pub fn decrypt_with_info<R: Read, W: Write>(
     let mut counter: u32 = 0;
     let mut signer: Option<SignerPublic> = None;
     let mut sign_hasher = if header.version == SIGNED_FORMAT_VERSION {
-        let mut hasher = Sha512::new();
-        hasher.update(SIGNATURE_DOMAIN);
-        hasher.update(&header.raw);
-        Some(hasher)
+        Some(new_signature_hasher(&header.raw))
     } else {
         None
     };
@@ -945,6 +946,78 @@ pub fn decrypt_with_info<R: Read, W: Write>(
         format_version: header.version,
         signer,
     })
+}
+
+/// Bir v2 konteynerin gönderen imzasını şifre çözmeden ve parola olmadan doğrular.
+///
+/// Başlık ve parça çerçevelerinin yapısını, zorunlu imza footer'ını, Ed25519 ve
+/// ML-DSA-65 imzalarını doğrular; imzalayan açık anahtarını döndürür. Bu anahtarın
+/// kimin olduğunu kanıtlamaz: parmak izini güvenilir bir kanaldan doğrulayın veya
+/// anahtarı `--from` ile sabitleyin. v1 imzasız konteynerler için
+/// [`Error::Signature`] döner.
+pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
+    let header = Header::read_from(input)?;
+    if header.version != SIGNED_FORMAT_VERSION {
+        return Err(Error::Signature(
+            "v1 imzasız konteynerde doğrulanacak imza yok",
+        ));
+    }
+
+    let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
+    let mut counter: u32 = 0;
+    let mut hasher = new_signature_hasher(&header.raw);
+
+    loop {
+        let mut frame = [0u8; 5];
+        if let Err(e) = input.read_exact(&mut frame) {
+            return Err(match e.kind() {
+                io::ErrorKind::UnexpectedEof => {
+                    Error::Format("şifreli gövde beklenmedik şekilde kesilmiş")
+                }
+                _ => Error::Io(e),
+            });
+        }
+        let ct_len = u32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]) as usize;
+        let final_flag = frame[4];
+        if final_flag > 1 {
+            return Err(Error::Format("parça son-parça bayrağı geçersiz"));
+        }
+        let is_final = final_flag == 1;
+        if ct_len < TAG_LEN || ct_len > max_ct_len {
+            return Err(Error::Format("parça şifreli metin uzunluğu geçersiz"));
+        }
+        let plaintext_len = ct_len - TAG_LEN;
+        if !is_final && plaintext_len != CHUNK_SIZE as usize {
+            return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
+        }
+
+        let mut ciphertext = vec![0u8; ct_len];
+        if let Err(e) = input.read_exact(&mut ciphertext) {
+            return Err(match e.kind() {
+                io::ErrorKind::UnexpectedEof => {
+                    Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
+                }
+                _ => Error::Io(e),
+            });
+        }
+        hasher.update(frame);
+        hasher.update(&ciphertext);
+
+        if is_final {
+            let (public, signatures, footer_prefix) = read_signature_footer(input)?;
+            hasher.update(&footer_prefix);
+            let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
+            public.verify_digest(&digest, &signatures.ed25519, &signatures.ml_dsa)?;
+            let mut extra = [0u8; 1];
+            if input.read(&mut extra)? != 0 {
+                return Err(Error::Format("son parçadan sonra fazladan veri var"));
+            }
+            return Ok(public);
+        }
+        counter = counter
+            .checked_add(1)
+            .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
+    }
 }
 
 /// Yalnızca başlığı okuyarak bir konteyner hakkında parola gerektirmeyen bilgi
