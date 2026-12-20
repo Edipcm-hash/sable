@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v0.4.0-alpha.1. Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v0.5.0-alpha.1. Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -161,6 +161,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 | Sabit üst sınırlar (alıcı ≤ 1024, parça ≤ 64 KiB+16) | Hatalı/kinetiksel veriyle bellek tüketimini sınırlama |
 | Genel hata mesajları | Hangi alıcı/alanın başarısız olduğunu dışarıya sızdırmama |
 | `zeroize` | Gizli anahtar, paylaşılan sır ve CEK gibi tamponları düşerken/sonrasında sıfırlama |
+| Sayfa hizalı kilitli tamponlar | Kısa ömürlü parça düz metni ve kimlik sırrı serileştirmesi için en iyi çaba düzeyinde `mlock`/`VirtualLock`; kilit reddedilirse tampon yine sıfırlanır |
 | `#![forbid(unsafe_code)]` | Bellek güvenliği hatalarını kaynak dil düzeyinde engelleme |
 | Kendi primitifi yok | Bağımsız kriptanaliz görmemiş tasarımların riskini almama |
 
@@ -181,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v0.4.0-alpha.1)
+## 6. Bilinçli olarak kapsam dışı (v0.5.0-alpha.1)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -191,8 +192,9 @@ işlem ancak başarıyla biterse hedef ada taşınır.
   iptal, kurtarma, HSM/TPM entegrasyonu.
 - İleriye dönük gizlilik (alıcı uzun vadeli anahtarı ele geçerse geçmiş dosyaların
   korunması), post-compromise security.
-- Yan kanal sertleştirmesi (maskeleme, sabit zamanlama kanıtı), güvenli bellek kilitleme
-  (`mlock`/`VirtualLock`), çekirdek dump'larına karşı koruma.
+- Yan kanal sertleştirmesi (maskeleme, sabit zamanlama kanıtı) ve tam bellek kilitleme
+  kapsamı (uzun ömürlü anahtar nesneleri, çekirdek dump'ları, hibernation) kapsam dışıdır;
+  yalnızca kısa ömürlü tamponlarda en iyi çaba `mlock`/`VirtualLock` vardır.
 - Resmi FIPS 203/204 sertifikasyonu/tam ACVP uyumu, bağımsız denetim, biçim kararlılığı.
 - Kullanıcı kimlik doğrulaması dışındaki yetkilendirme, çok kişili politika.
 
@@ -201,15 +203,19 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 ## 7. Mevcut durum
 
 - Derleme: `cargo build --offline` — başarılı (bu ortamda `scripts/build.ps1` ile).
-- Testler: Windows'ta **31**, Unix'te **32** test başarılı (7 birim, 5 ACVP vektör, 4 CLI,
+- Testler: Windows'ta **34**, Unix'te **35** test başarılı (10 birim, 5 ACVP vektör, 4 CLI,
   2 sağlamlık, 9 uçtan uca, 3 imzalı konteyner, 1 doküman; Unix'e özel 1 dosya izni testi).
   `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
 - Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
   için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
   testleri; `fuzz/` altında libFuzzer hedefleri; CI `.github/workflows/ci.yml`.
+- Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBuffer` (mlock/VirtualLock,
+  kilit reddedilirse yine `zeroize`); `examples/timing_probe.rs` keşifsel DudeCT
+  probu (sabit zamanlılık kanıtı değildir).
 - Tedarik zinciri: `scripts/generate_sbom.py` Cargo metadata'sından CycloneDX 1.5 SBOM
-  üretir (`sbom.cdx.json`); CI artifact olarak yükler. Belgeler İngilizce/Türkçe çift
-  dosyalar ve sayfa başındaki dil bağlantılarıyla sunulur.
+  üretir (`sbom.cdx.json`); `deny.toml` ile `cargo deny check` (advisory, lisans, ban,
+  kaynak) CI'da çalışır. Belgeler İngilizce/Türkçe çift dosyalar ve sayfa başındaki
+  dil bağlantılarıyla sunulur.
 - Elle CLI duman testi: kimlik üretimi (v2 + `.sigpub`), iki alıcılı şifreleme,
   imzalı v2 şifreleme, `--from` ile imza doğrulama/yanlış gönderen reddi,
   yanlış parola/anahtar reddi, başlık/gövde/imza bozulması reddi, çıktı üzerine yazma koruması.

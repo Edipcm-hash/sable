@@ -13,6 +13,7 @@
 | v0.2.0-alpha.1 | ✅ Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, SL-128 v0.2 |
 | **v0.3.0-alpha.1** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
 | **v0.4.0-alpha.1** | ✅ **İki dilli belgeler, CycloneDX SBOM, Unix izin regresyon testi** |
+| **v0.5.0-alpha.1** | ✅ **Kısa ömürlü kilitli tamponlar, cargo-deny politikası, keşifsel zamanlama probu** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -83,7 +84,24 @@
 - [x] **Test sayısı:** Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi);
       kriptografik biçim, CLI ve anahtar biçimi v0.3 ile aynı.
 
-## Devam eden v0.4 — yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar (v0.5.0-alpha.1)
+
+- [x] **Kısa ömürlü kilitli tamponlar:** `src/mem.rs` sayfa hizalı 64 KiB `LockedBuffer`
+      (`mlock`/`VirtualLock`, `region` crate); kimlik sırrı serileştirmesi ve parça düz
+      metni tamponlarında kullanılır. Kilit reddedilirse `zeroize` yine uygulanır.
+      Uzun ömürlü anahtar nesneleri, Argon2id belleği, çekirdek dump'ları ve hibernation
+      kapsam dışıdır.
+- [x] **Tedarik zinciri politikası:** `deny.toml`; `cargo deny check` (RustSec
+      advisory'leri, lisans izin listesi, banlar, kaynaklar); CI ayrı `deny` işi
+      (`EmbarkStudios/cargo-deny-action@v2.1.5`).
+- [x] **Yan kanal başlangıcı:** `examples/timing_probe.rs` keşifsel DudeCT probu;
+      X25519 skaler biti ve ML-KEM-768 geçerli/geçersiz şifreli metin sınıfları.
+      Tek yerel çalıştırma ve sınırlı örneklem; sabit zamanlılık kanıtı değildir.
+- [x] **Test sayısı:** Windows'ta **34**, Unix'te **35** (10 birim; 3'ü kilitli tampon
+      birim testi; Unix'e özel dosya izni testi dahil). Zamanlama probu assert'li test
+      değildir ve bu sayıya dahil değildir.
+
+## Devam eden v0.5 — kapsamlı yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -97,19 +115,20 @@
 3. [x] **Fuzzing (P0) — hedefler eklendi.** `inspect`, `decrypt`, `public_keys`;
    deterministik sağlamlık testleri CI'da koşar. Kapsamlı libFuzzer campaign'i ve
    yerel Windows-GNU çalıştırması hâlâ açık iş.
-4. **Yan kanal ölçümü (P1).** `dudect` ile sarma/açma zamanlaması; sabit zamanlılık
-   iddialarını ölçüme dayandırma. Gerekirse maskeleme/sabit zamanlı kod incelemesi.
-5. **Bellek ve dosya sistemi sertleştirmesi (P1).** Anahtar ve düz metin tamponlarını
-   kilitleme (`VirtualLock`/`mlock`); Windows'ta ACL sıkılaştırması, DPAPI/TPM/HSM ile
-   anahtar koruma; Unix'te 0600 zaten uygulanıyor. Parola politikası ve parola dosyası
-   için güvenli izinler.
+4. [ ] **Yan kanal ölçümü (P1) — başlangıç.** `examples/timing_probe.rs` iki DudeCT
+   probu içerir; kapsamlı ölçüm, maskeleme ve sabit zamanlı kod incelemesi açık.
+   Sabit zamanlılık iddiaları ölçüme dayandırılmalıdır.
+5. [ ] **Bellek ve dosya sistemi sertleştirmesi (P1) — kısmi.** Kısa ömürlü
+   tamponlarda en iyi çaba `VirtualLock`/`mlock` var; uzun ömürlü anahtar nesneleri,
+   Windows'ta ACL/DPAPI/TPM/HSM, Argon2id belleği ve parola dosyası izinleri açık.
+   Unix'te `.sdrk` için 0600 zaten uygulanıyor ve test ediliyor.
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
-   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi eklendi. `cargo deny`
-   yapılandırması, imzalı sürüm ve tekrarlanabilir derleme henüz yok.
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi ve `cargo deny check`
+   eklendi. İmzalı sürüm ve tekrarlanabilir derleme henüz yok.
 7. **Kullanılabilirlik (P2).** Anlaşılır hata mesajları, büyük dosya performansı,
    `inspect` için makine okunur seçenek (isterseniz), belge güncellemeleri.
 
-Kabul kriterleri: v0.4 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.5 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı

@@ -79,6 +79,7 @@ use crate::error::{Error, Result};
 use crate::identity::{
     Identity, RecipientPublic, MLKEM768_CT_LEN, RECIPIENT_ID_LEN, X25519_PUBLIC_LEN,
 };
+use crate::mem::LockedBuffer;
 use crate::signing::{
     Signatures, SignerPublic, SigningIdentity, ED25519_PUBLIC_KEY_LEN, ED25519_SIGNATURE_LEN,
     ML_DSA_65_PUBLIC_KEY_LEN, ML_DSA_65_SIGNATURE_LEN, SIGNING_DIGEST_LEN,
@@ -629,7 +630,7 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let chunk_len = CHUNK_SIZE as usize;
     // Zeroizing: hata ile erken dönüşte de düz metin tamponu sıfırlanır.
-    let mut buffer = Zeroizing::new(vec![0u8; chunk_len]);
+    let mut buffer = LockedBuffer::zeroed(chunk_len);
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
 
@@ -904,7 +905,7 @@ pub fn decrypt_with_info<R: Read, W: Write>(
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
         let aad = chunk_aad(header.version, &header.raw, counter, is_final);
         // Zeroizing: yazma hatası dahil her çıkış yolunda düz metin sıfırlanır.
-        let plaintext = Zeroizing::new(
+        let plaintext_source = Zeroizing::new(
             cipher
                 .decrypt(
                     Nonce::from_slice(&nonce),
@@ -915,8 +916,10 @@ pub fn decrypt_with_info<R: Read, W: Write>(
                 )
                 .map_err(|_| Error::Authentication)?,
         );
+        let plaintext = LockedBuffer::copy_from_slice(&plaintext_source);
+        drop(plaintext_source);
 
-        output.write_all(&plaintext)?;
+        output.write_all(plaintext.as_slice())?;
 
         if is_final {
             if header.version == SIGNED_FORMAT_VERSION {

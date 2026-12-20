@@ -1,0 +1,79 @@
+//! Exploratory DudeCT timing probes for the constant-time building blocks Sable uses.
+//!
+//! Run:
+//!     cargo run --release --example timing_probe -- --filter x25519
+//!     cargo run --release --example timing_probe -- --filter mlkem
+//!
+//! DudeCT measures two chosen input distributions. A small t-value is not a proof
+//! of constant-time behavior, and these probes are not a complete side-channel
+//! audit. Results depend on the machine, operating system, compiler and build.
+
+use std::hint::black_box;
+
+use dudect_bencher::rand::{Rng, RngExt};
+use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
+use ml_kem::kem::{Decapsulate, Encapsulate};
+use ml_kem::{Ciphertext, KemCore, MlKem768};
+use x25519_dalek::{x25519, X25519_BASEPOINT_BYTES};
+
+/// Time X25519 for random scalars whose bit 3 is either clear (Left) or set (Right).
+/// The scalar is clamped by X25519; this probe looks for a timing difference between
+/// two scalar bit patterns while the basepoint stays fixed.
+fn x25519_scalar_bit3(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let mut inputs = Vec::with_capacity(50_000);
+    let mut classes = Vec::with_capacity(50_000);
+    for _ in 0..50_000 {
+        let mut secret = [0u8; 32];
+        rng.fill_bytes(&mut secret);
+        if rng.random::<bool>() {
+            secret[0] &= !(1 << 3);
+            classes.push(Class::Left);
+        } else {
+            secret[0] |= 1 << 3;
+            classes.push(Class::Right);
+        }
+        inputs.push(secret);
+    }
+    for (secret, class) in inputs.into_iter().zip(classes) {
+        runner.run_one(class, || {
+            let out = x25519(black_box(secret), X25519_BASEPOINT_BYTES);
+            black_box(out);
+        });
+    }
+}
+
+/// Time ML-KEM-768 decapsulation for a valid ciphertext (Left) versus a
+/// ciphertext with one bit flipped (Right, implicit-rejection path).
+fn mlkem_decapsulation_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let mut os_rng = rand::rngs::OsRng;
+    let (dk, ek) = MlKem768::generate(&mut os_rng);
+    let (valid_ct, _shared) = ek.encapsulate(&mut os_rng).expect("encapsulation failed");
+    let mut invalid_raw: [u8; 1088] = valid_ct
+        .as_slice()
+        .try_into()
+        .expect("unexpected ML-KEM ciphertext length");
+    let valid_raw: [u8; 1088] = valid_ct.as_slice().try_into().unwrap();
+    invalid_raw[0] ^= 0x01;
+    let valid: Ciphertext<MlKem768> = valid_raw.as_slice().try_into().unwrap();
+    let invalid: Ciphertext<MlKem768> = invalid_raw.as_slice().try_into().unwrap();
+
+    let mut inputs = Vec::with_capacity(20_000);
+    let mut classes = Vec::with_capacity(20_000);
+    for _ in 0..20_000 {
+        if rng.random::<bool>() {
+            inputs.push(valid);
+            classes.push(Class::Left);
+        } else {
+            inputs.push(invalid);
+            classes.push(Class::Right);
+        }
+    }
+    for (ciphertext, class) in inputs.into_iter().zip(classes) {
+        runner.run_one(class, || {
+            let shared = dk.decapsulate(&ciphertext).expect("decapsulation failed");
+            black_box(shared);
+        });
+    }
+}
+
+ctbench_main!(x25519_scalar_bit3, mlkem_decapsulation_valid_vs_invalid);

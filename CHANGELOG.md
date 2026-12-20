@@ -5,6 +5,34 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [0.5.0-alpha.1] — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.5.0-alpha.1.md](RELEASE_NOTES_v0.5.0-alpha.1.md). Bu sürüm
+kriptografik biçimi veya CLI'yi değiştirmez; bellek, tedarik zinciri ve yan kanal
+ölçümü başlangıcına odaklanır.
+
+### Bellek
+
+- `src/mem.rs`: sayfa hizalı 64 KiB `LockedBuffer`; kısa ömürlü parça düz metni ve
+  kimlik sırrı serileştirmesinde `mlock`/`VirtualLock` (en iyi çaba). Kilit reddedilirse
+  tampon yine `zeroize` edilir; 3 yeni birim testi vardır.
+- Kapsam sınırı: uzun ömürlü anahtar nesneleri, Argon2id belleği, çekirdek dump'ları,
+  hibernation ve soğuk bellek saldırıları kapsanmaz.
+
+### Tedarik zinciri
+
+- `deny.toml` + `cargo deny check`: RustSec advisory'leri, lisans izin listesi, banlar ve
+  kaynak politikası. CI'da ayrı `deny` işi (`cargo-deny-action@v2.1.5`).
+- `dudect-bencher` dev bağımlılığı eklendi; `sbom.cdx.json` yeniden üretildi.
+
+### Yan kanal
+
+- `examples/timing_probe.rs`: X25519 skaler-bit ve ML-KEM-768 geçerli/geçersiz
+  şifreli metin sınıfları için keşifsel DudeCT probu. Tek yerel çalıştırma; sabit
+  zamanlılık kanıtı değildir.
+- Test sayısı: Windows'ta **34**, Unix'te **35**.
+
 ## [0.4.0-alpha.1] — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:

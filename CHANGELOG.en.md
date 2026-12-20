@@ -5,6 +5,34 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [0.5.0-alpha.1] — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.5.0-alpha.1.en.md](RELEASE_NOTES_v0.5.0-alpha.1.en.md). This release
+does not change the cryptographic format or CLI; it focuses on memory, supply chain and
+a starting point for side-channel measurement.
+
+### Memory
+
+- `src/mem.rs`: page-aligned 64 KiB `LockedBuffer`; best-effort `mlock`/`VirtualLock`
+  for short-lived chunk plaintext and identity-secret serialization. If locking is
+  refused, the buffer is still `zeroize`d; 3 new unit tests.
+- Coverage limit: long-lived key objects, Argon2id memory, core dumps, hibernation and
+  cold-boot attacks are not covered.
+
+### Supply chain
+
+- `deny.toml` + `cargo deny check`: RustSec advisories, license allow-list, bans and
+  source policy. A separate CI `deny` job (`cargo-deny-action@v2.1.5`).
+- Added the `dudect-bencher` dev dependency; regenerated `sbom.cdx.json`.
+
+### Side channel
+
+- `examples/timing_probe.rs`: exploratory DudeCT probe for X25519 scalar-bit and
+  ML-KEM-768 valid/invalid ciphertext classes. Single local run; not a constant-time
+  proof.
+- Test count: **34 on Windows**, **35 on Unix**.
+
 ## [0.4.0-alpha.1] — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:

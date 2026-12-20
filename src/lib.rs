@@ -39,6 +39,7 @@
 pub mod container;
 pub mod error;
 pub mod identity;
+mod mem;
 pub mod signing;
 
 pub use container::{

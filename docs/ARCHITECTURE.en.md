@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v0.4.0-alpha.1. No independent audit. This document describes the design; it
+> Status: v0.5.0-alpha.1. No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -168,6 +168,7 @@ successfully.
 | Hard upper bounds (recipients ≤ 1024, chunk ≤ 64 KiB+16) | Limit memory consumption from malformed/adversarial data |
 | Generic error messages | Do not leak which recipient/field failed |
 | `zeroize` | Zero buffers such as secret keys, shared secrets and CEK on drop/after use |
+| Page-aligned locked buffers | Best-effort `mlock`/`VirtualLock` for short-lived chunk plaintext and identity-secret serialization; if locking is refused, the buffer is still zeroized |
 | `#![forbid(unsafe_code)]` | Prevent memory safety bugs at the source-language level |
 | No custom primitives | Avoid the risk of designs that have not undergone independent cryptanalysis |
 
@@ -189,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v0.4.0-alpha.1)
+## 6. Deliberately out of scope (v0.5.0-alpha.1)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -199,8 +200,9 @@ successfully.
   recovery, HSM/TPM integration.
 - Forward secrecy (protection of past files if the recipient's long-term key is
   compromised), post-compromise security.
-- Side-channel hardening (masking, constant-time evidence), secure memory locking
-  (`mlock`/`VirtualLock`), protection against core dumps.
+- Side-channel hardening (masking, constant-time evidence) and full memory-lock
+  coverage (long-lived key objects, core dumps, hibernation) are out of scope; only
+  short-lived buffers receive best-effort `mlock`/`VirtualLock`.
 - Official FIPS 203/204 certification/full ACVP compliance, independent audit, format
   stability.
 - Authorization beyond user authentication, multi-party policy.
@@ -210,16 +212,20 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 ## 7. Current state
 
 - Build: `cargo build --offline` — successful (with `scripts/build.ps1` in this environment).
-- Tests: **31 tests on Windows and 32 on Unix** pass (7 unit, 5 ACVP vectors, 4 CLI, 2
+- Tests: **34 tests on Windows and 35 on Unix** pass (10 unit, 5 ACVP vectors, 4 CLI, 2
   robustness, 9 end-to-end, 3 signed container, 1 documentation; one Unix-only file
   permission test). `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`
   are clean.
 - Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
   ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
   tests; libFuzzer targets under `fuzz/`; CI `.github/workflows/ci.yml`.
+- Memory/hardening: `src/mem.rs` page-aligned `LockedBuffer` (`mlock`/`VirtualLock`,
+  still zeroized if locking is refused); `examples/timing_probe.rs` exploratory DudeCT
+  probe (not a constant-time proof).
 - Supply chain: `scripts/generate_sbom.py` generates a CycloneDX 1.5 SBOM from Cargo
-  metadata (`sbom.cdx.json`); CI uploads it as an artifact. Documentation is provided in
-  English/Turkish pairs with language switches at the top of each page.
+  metadata (`sbom.cdx.json`); `cargo deny check` with `deny.toml` covers advisories,
+  licenses, bans and sources in CI. Documentation is provided in English/Turkish pairs
+  with language switches at the top of each page.
 - Manual CLI smoke test: identity generation (v2 + `.sigpub`), two-recipient encryption,
   signed v2 encryption, signature verification/wrong-sender rejection with `--from`,
   wrong password/key rejection, header/body/signature corruption rejection, output

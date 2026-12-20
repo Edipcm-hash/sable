@@ -55,6 +55,7 @@ use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{Error, Result};
+use crate::mem::LockedBuffer;
 use crate::signing::{SignerPublic, SigningIdentity, SIGNING_SEED_LEN};
 
 /// X25519 açık anahtar uzunluğu (bayt).
@@ -523,7 +524,9 @@ pub fn seal_identity(
     let cipher = Aes256Gcm::new_from_slice(&key[..])
         .map_err(|_| Error::Passphrase("kimlik AEAD anahtarı oluşturulamadı"))?;
 
-    let secret = identity.to_secret_bytes();
+    let secret_source = identity.to_secret_bytes();
+    let secret = LockedBuffer::copy_from_slice(&secret_source);
+    drop(secret_source);
     let ciphertext = cipher
         .encrypt(
             Nonce::from_slice(&nonce),
@@ -590,7 +593,7 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
     let key = derive_identity_key(passphrase, &salt, &params)?;
     let cipher = Aes256Gcm::new_from_slice(&key[..])
         .map_err(|_| Error::Passphrase("kimlik AEAD anahtarı oluşturulamadı"))?;
-    let plaintext = Zeroizing::new(
+    let plaintext_source = Zeroizing::new(
         cipher
             .decrypt(
                 Nonce::from_slice(&nonce),
@@ -601,10 +604,12 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
             )
             .map_err(|_| Error::Authentication)?,
     );
+    let plaintext = LockedBuffer::copy_from_slice(&plaintext_source);
+    drop(plaintext_source);
     if plaintext.len() != blob_len {
         return Err(Error::Authentication);
     }
-    Identity::from_secret_bytes(&plaintext).map_err(|_| Error::Authentication)
+    Identity::from_secret_bytes(plaintext.as_slice()).map_err(|_| Error::Authentication)
 }
 
 /// Kimliği atomik olarak (geçici dosya + yeniden adlandırma) diske yazar.

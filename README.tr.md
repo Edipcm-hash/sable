@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.4.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.5.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -22,7 +22,9 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
   (`.sdrpub`) ve imza açık anahtarı (`.sigpub`) ayrı dosyalardır.
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
   mevcut çıktı `--force` verilmeden değiştirilmez.
-- **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]`.
+- **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]` ve kısa ömürlü
+  düz metin parçası / kimlik sırrı serileştirme tamponları için en iyi çaba düzeyinde
+  sayfa hizalı kilitli tamponlar (`mlock`/`VirtualLock`).
 
 ## Konteynere bakış
 
@@ -105,7 +107,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.4.0-alpha.1 ağacında **Windows'ta 31, Unix'te 32 üretim testi** vardır (bir Unix'e
+v0.5.0-alpha.1 ağacında **Windows'ta 34, Unix'te 35 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
@@ -121,6 +123,14 @@ Cargo metadata'sından CycloneDX 1.5 SBOM'u üretilir:
 [`sbom.cdx.json`](sbom.cdx.json) olarak depodadır; CI bunu yeniden üretip yapı
 çıktısı olarak yükler.
 
+[`deny.toml`](deny.toml), `cargo deny check` için bağımlılık politikasıdır: RustSec
+uyarıları, lisans izin listesi, yinelenen/joker sürüm yasakları ve kayıt/git kaynak
+kısıtları. CI bunu ayrı bir `deny` işi olarak çalıştırır.
+
+Keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
+dosyasındadır; v0.5 sürüm notları tek bir yerel çalıştırmanın başlangıç değerlerini
+kaydeder. Bu bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
+
 ## Belgeler
 
 - [Mimari](docs/ARCHITECTURE.md)
@@ -128,7 +138,7 @@ Cargo metadata'sından CycloneDX 1.5 SBOM'u üretilir:
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
@@ -146,6 +156,8 @@ lab/                  Sable Lab: SL-128 araştırması ve analizleri (üretim ko
 scripts/              Windows GNU derleme yardımcısı, SBOM üreticisi
 fuzz/                 güvenilmeyen girdiler için libFuzzer hedefleri
 sbom.cdx.json         CycloneDX 1.5 SBOM anlık görüntüsü
+deny.toml             cargo-deny bağımlılık politikası
+examples/             keşifsel zamanlama probu
 ```
 
 ## Lisans

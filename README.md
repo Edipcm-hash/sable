@@ -6,7 +6,7 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.4.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
+> **Status: v0.5.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -23,7 +23,9 @@ container so recipients can verify the sender.
   (`.sdrpub`) and public signing key (`.sigpub`) are separate files.
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
   success; existing output is protected unless `--force` is given.
-- **Memory hygiene:** `zeroize` for secrets and `#![forbid(unsafe_code)]`.
+- **Memory hygiene:** `zeroize` for secrets, `#![forbid(unsafe_code)]`, and best-effort
+  page-aligned locked buffers (`mlock`/`VirtualLock`) for transient plaintext-chunk and
+  identity-secret serialization buffers.
 
 ## Container at a glance
 
@@ -104,7 +106,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.4.0-alpha.1 tree has **31 production tests on Windows and 32 on Unix** (one
+The v0.5.0-alpha.1 tree has **34 production tests on Windows and 35 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness and official NIST ACVP vector tests
 (115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
@@ -119,6 +121,14 @@ An attendant CycloneDX 1.5 SBOM is generated from Cargo metadata:
 `python scripts/generate_sbom.py --output sbom.cdx.json`. A snapshot is committed
 as [`sbom.cdx.json`](sbom.cdx.json); CI regenerates it and uploads it as a build artifact.
 
+[`deny.toml`](deny.toml) is the dependency policy for `cargo deny check`: RustSec
+advisories, license allow-list, duplicate/wildcard bans and registry/git source
+restrictions. CI runs this as a separate `deny` job.
+
+An exploratory DudeCT timing probe lives in
+[`examples/timing_probe.rs`](examples/timing_probe.rs); the v0.5 release notes record
+one local single-run baseline. It is not a constant-time proof or a side-channel audit.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.en.md)
@@ -126,7 +136,7 @@ as [`sbom.cdx.json`](sbom.cdx.json); CI regenerates it and uploads it as a build
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v0.5.0-alpha.1](RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
 - [Sable Lab](lab/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It
@@ -144,6 +154,8 @@ lab/                  Sable Lab: SL-128 research and analysis (not production co
 scripts/              Windows GNU build helper, SBOM generator
 fuzz/                 libFuzzer targets for untrusted input
 sbom.cdx.json         CycloneDX 1.5 SBOM snapshot
+deny.toml             cargo-deny dependency policy
+examples/             exploratory timing probe
 ```
 
 ## License

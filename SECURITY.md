@@ -4,8 +4,8 @@
 
 ## Desteklenen sürümler
 
-Sable **v0.4.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.4.x alpha geliştirme sürümü için güvenlik
+Sable **v0.5.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.5.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
@@ -37,7 +37,15 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
 - Meta veri gizliliği, ileriye dönük gizlilik ve uç nokta güvenliği kapsam dışıdır.
 - Bağımsız kriptografik/kod incelemesi yoktur. NIST ACVP kısmi vektör testleri
   (`tests/acvp.rs`), deterministik sağlamlık testleri ve fuzz hedefleri vardır; resmi
-  tam ACVP doğrulaması, kapsamlı fuzzing kampanyası ve yan kanal ölçümü yoktur.
+  tam ACVP doğrulaması, kapsamlı fuzzing kampanyası ve kapsamlı yan kanal ölçümü yoktur.
+- Bellek kilitleme yalnızca kısa ömürlü düz metin parçası ve kimlik sırrı
+  serileştirme tamponlarında, en iyi çaba düzeyindedir; işletim sistemi kilidi
+  reddederse tampon yine sıfırlanır ama kilitlenmez. Uzun ömürlü anahtar nesneleri,
+  çekirdek dump'ları, hibernation ve soğuk bellek saldırıları kapsam dışıdır.
+  CEK/KEK, paylaşılan sırlar, geçici anahtarlar, parola tamponları ve Argon2id belleği
+  `zeroize` edilir ama kilitlenmez.
+  `examples/timing_probe.rs` keşifsel bir DudeCT probudur; sabit zamanlılık kanıtı
+  veya tam yan kanal ölçümü değildir.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
 - Biçim v1/v2, kimlik v1/v2 ve SL-128 deneysel alpha amaçlıdır; 1.0 öncesi kararlılık

@@ -4,8 +4,8 @@
 
 ## Supported versions
 
-Sable **v0.4.0-alpha.1 is an ALPHA release** and has not undergone an independent audit. There is no version
-supported for production use. Security fixes are made only for the latest 0.4.x alpha development release;
+Sable **v0.5.0-alpha.1 is an ALPHA release** and has not undergone an independent audit. There is no version
+supported for production use. Security fixes are made only for the latest 0.5.x alpha development release;
 this is not a production SLA.
 
 ## Reporting a vulnerability
@@ -37,7 +37,14 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
 - Metadata privacy, forward secrecy and endpoint security are out of scope.
 - There is no independent cryptographic/code review. Partial NIST ACVP vector tests
   (`tests/acvp.rs`), deterministic robustness tests and fuzz targets exist; there is no official
-  full ACVP validation, comprehensive fuzzing campaign or side-channel measurement.
+  full ACVP validation, comprehensive fuzzing campaign or comprehensive side-channel measurement.
+- Memory locking is best-effort and limited to short-lived plaintext-chunk and
+  identity-secret serialization buffers; if the operating system refuses the lock,
+  the buffer is still zeroized but remains unlocked. Long-lived key objects, core
+  dumps, hibernation and cold-boot attacks are out of scope. CEK/KEK, shared secrets,
+  temporary keys, password buffers and Argon2id memory are `zeroize`d but not locked.
+  The `examples/timing_probe.rs` exploratory DudeCT probe is not a constant-time proof or
+  a full side-channel measurement.
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
 - Format v1/v2, identity v1/v2 and SL-128 are for experimental alpha purposes; stability

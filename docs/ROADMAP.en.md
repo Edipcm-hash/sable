@@ -13,6 +13,7 @@
 | v0.2.0-alpha.1 | ✅ Hybrid sender signature (Ed25519 + ML-DSA-65), v2 container/identity, SL-128 v0.2 |
 | **v0.3.0-alpha.1** | ✅ **ACVP vector tests, robustness tests, fuzz targets, CI — 31 tests** |
 | **v0.4.0-alpha.1** | ✅ **Bilingual documentation, CycloneDX SBOM, Unix permission regression test** |
+| **v0.5.0-alpha.1** | ✅ **Short-lived locked buffers, cargo-deny policy, exploratory timing probe** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -86,7 +87,23 @@
 - [x] **Test count:** **31 on Windows, 32 on Unix** (one Unix-only permission test);
       cryptographic format, CLI and identity format are unchanged from v0.3.
 
-## Ongoing v0.4 — side channels, memory and supply chain
+## Completed (v0.5.0-alpha.1)
+
+- [x] **Short-lived locked buffers:** `src/mem.rs` page-aligned 64 KiB `LockedBuffer`
+      (`mlock`/`VirtualLock`, `region` crate); used for identity-secret serialization
+      and chunk plaintext. If locking is refused, `zeroize` still applies. Long-lived
+      key objects, Argon2id memory, core dumps and hibernation are out of scope.
+- [x] **Supply-chain policy:** `deny.toml`; `cargo deny check` (RustSec advisories,
+      license allow-list, bans, sources); a separate CI `deny` job
+      (`EmbarkStudios/cargo-deny-action@v2.1.5`).
+- [x] **Side-channel starting point:** `examples/timing_probe.rs` exploratory DudeCT
+      probes; X25519 scalar-bit and ML-KEM-768 valid/invalid ciphertext classes. One
+      local run with limited samples; not a constant-time proof.
+- [x] **Test count:** **34 on Windows, 35 on Unix** (10 unit; 3 are locked-buffer
+      unit tests; the Unix-only file-permission test included). The timing probe is
+      not an assertion test and is not counted.
+
+## Ongoing v0.5 — comprehensive side channels, memory and supply chain
 
 Priority order:
 
@@ -100,19 +117,20 @@ Priority order:
 3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`;
    deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
    Windows-GNU run remain open work.
-4. **Side-channel measurement (P1).** Wrapping/unwrapping timing with `dudect`; base
-   constant-time claims on measurement. Masking/constant-time code review if needed.
-5. **Memory and filesystem hardening (P1).** Locking key and plaintext buffers
-   (`VirtualLock`/`mlock`); ACL tightening on Windows, key protection with DPAPI/TPM/HSM;
-   on Unix, 0600 is already enforced. Password policy and secure permissions for the
-   password file.
+4. [ ] **Side-channel measurement (P1) — starting point.** `examples/timing_probe.rs`
+   contains two DudeCT probes; comprehensive measurement, masking and constant-time
+   code review remain open. Constant-time claims must be based on measurement.
+5. [ ] **Memory and filesystem hardening (P1) — partial.** Best-effort
+   `VirtualLock`/`mlock` for short-lived buffers exists; long-lived key objects,
+   Windows ACL/DPAPI/TPM/HSM, Argon2id memory and password-file permissions remain
+   open. Unix `.sdrk` 0600 is already enforced and tested.
 6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
-   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation added. `cargo deny`
-   configuration, signed release and reproducible build are not yet present.
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation and `cargo deny check`
+   added. Signed release and reproducible build are not yet present.
 7. **Usability (P2).** Understandable error messages, large-file performance, a
    machine-readable option for `inspect` (if desired), documentation updates.
 
-Acceptance criteria: v0.4 tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: v0.5 tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## Pre-production: v1.0 gate
