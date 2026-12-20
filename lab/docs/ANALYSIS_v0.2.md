@@ -1,5 +1,7 @@
 # SL-128 v0.2 — Ölçüm ve doğrulama notu
 
+> **Türkçe** | [English](ANALYSIS_v0.2.en.md)
+
 **Tarih:** 20 Aralık 2026 — Sable v0.2.0-alpha.1
 **Durum:** Araştırma notu; güvenlik kanıtı değildir. SL-128 v0.2 üretim dışıdır.
 

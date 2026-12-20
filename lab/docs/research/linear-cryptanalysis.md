@@ -1,5 +1,7 @@
 # SL-128 v0.1: Doğrusal ve Zero-Correlation Kriptanaliz — Kaynaklı Araştırma Notu
 
+> **Türkçe** | [English](linear-cryptanalysis.en.md)
+
 **Erişim:** 20 Aralık 2026. **Durum:** Araştırma notu; SL-128 v0.1 üretim dışıdır ve bu not güvenlik kanıtı değildir.
 
 ## 1. Özet

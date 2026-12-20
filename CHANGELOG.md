@@ -1,7 +1,37 @@
 # Değişiklik Günlüğü
 
+> **Türkçe** | [English](CHANGELOG.en.md)
+
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
+
+## [0.4.0-alpha.1] — 2026-12-20
+
+**ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
+[RELEASE_NOTES_v0.4.0-alpha.1.md](RELEASE_NOTES_v0.4.0-alpha.1.md). Bu sürüm
+kriptografik biçimi, kimlik biçimini veya CLI'yi değiştirmez; belge, SBOM ve dosya izni
+regresyonuna odaklanır.
+
+### Belgeler
+
+- Tüm Türkçe belgelerin İngilizce karşılıkları eklendi (`*.en.md`) ve her belge
+  çiftine dil değiştirici eklendi. README, güvenlik, tehdit modeli, mimari, biçim,
+  yol haritası, sürüm notları, Sable Lab, araştırma ve doğrulama notları kapsandı.
+- Çeviri bağlantıları İngilizce belgelerde İngilizce karşılıklara yönlendirildi;
+  README (İngilizce) ve README.tr.md zaten mevcut çiftti.
+
+### Tedarik zinciri
+
+- `scripts/generate_sbom.py`: Cargo metadata'sından CycloneDX 1.5 SBOM üretir.
+- `sbom.cdx.json`: v0.4 için üretilen SBOM anlık görüntüsü.
+- CI, SBOM'u üretip artifact olarak yükler; test/audit adımları korunur.
+- `cargo deny`, imzalı sürüm ve tekrarlanabilir derleme hâlâ yoktur.
+
+### Testler
+
+- Unix'te `.sdrk` dosyasının `0600` kalmasını doğrulayan teste eklendi
+  (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows'ta ACL sertleştirmesi yoktur.
+- Test sayısı Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi).
 
 ## [0.3.0-alpha.1] — 2026-12-20
 

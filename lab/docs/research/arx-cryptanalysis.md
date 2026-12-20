@@ -1,5 +1,7 @@
 # ARX Blok Şifrelerinde Kriptanaliz ve Otomatik İz Arama: SL-128 v0.1 için Araştırma Notu
 
+> **Türkçe** | [English](arx-cryptanalysis.en.md)
+
 ## 1. Özet
 
 Bu taramada SL-128 v0.1'e özgü yayımlanmış kriptanaliz bulunmadı. Literatür üç hatta ilerliyor: modüler toplamanın diferansiyel/doğrusal olasılıklarını hesaplama [1,2,16]; SAT, MILP, SMT ve constraint programming (CP) ile iz arama; taşıma yayılımını pencereleyen son yöntemler ChaCha çekirdeğinde 4 tur için $2^{-256}$'dan büyük olasılıklı diferansiyel yol buluyor [3,11,15-17]; rotational/RX, differential-linear (DL), boomerang, integral ve imkânsız diferansiyel saldırıları [4-10,12-15]. Speck'te otomatik arama diferansiyel/doğrusal izleri iyileştirdi. ChaCha/Salsa dönme sonuçları çoğunlukla related-key, permütasyon veya bağımsızlık varsayımı altındadır; tam şifre saldırısı değildir. SL-128'in 32 turu güvenlik gerekçesi değildir; aşağıdakiler indirgenmiş turlarda iz bulma önerileridir.

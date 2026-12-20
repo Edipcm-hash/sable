@@ -1,5 +1,7 @@
 # Sable v0.2.0-alpha.1 — Bağımsız Doğrulama Raporu (v0.2 turu)
 
+> **Türkçe** | [English](independent-verification-v0.2.en.md)
+
 - **Tarih:** 2026-12-20, 01:14–01:18 (+03:00)
 - **Dal / commit:** `v0.2-alpha` dalı; `HEAD = 0764964d3a8bfd5dac10fe3eb48dce9371aab04f` (`release: Sable v0.1.0-alpha.1 - second research round and alpha hardening`). Yeni commit yok; v0.2 değişiklikleri çalışma ağacında commit edilmemiş.
 - **Durum:** Çalışma ağacı bilinçli olarak kirli: 29 izlenen dosya değişmiş; `RELEASE_NOTES_v0.2.0-alpha.1.md`, `lab/docs/ANALYSIS_v0.2.md`, `lab/vectors/sl128_v0.2.txt`, `src/signing.rs`, `tests/signing.rs` izlenmeyen yeni dosyalar. Belgeler inceleme sırasında hazırlanmaya devam etti (`RELEASE_NOTES_v0.2.0-alpha.1.md` 01:14:48'de oluştu). Aşağıdaki sonuçlar 01:17:30 civarındaki hâle aittir.

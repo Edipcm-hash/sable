@@ -1,5 +1,7 @@
 # Sable Lab — Araştırma Hattı
 
+> **Türkçe** | [English](README.en.md)
+
 > **ÜRETİM DIŞI — ARAŞTIRMA / EĞİTİM / DENEY.**
 > Bu klasördeki tasarım, kod ve vektörler **kriptografik güvenlik iddiası taşımaz**.
 > Yeni tasarlanmış bir primitifi inceliyoruz; bağımsız kriptanaliz görmeden "güvenli"
@@ -100,7 +102,7 @@ python lab\analysis\linear_probe.py        # numpy gerekir
 Bu geliştirme ortamında Rust `x86_64-pc-windows-gnu` hedefli ve linker olarak
 kök dizindeki `.cargo/config.toml` üzerinden `rust-lld` kullanılıyor. SL-128 crate'i
 harici crate kullanmadığından `dlltool`/ağ gerekmez. (Üretim Sable'ın bu makinedeki
-derleme notları kök [README](../README.md) dosyasındadır.)
+derleme notları kök [README](../README.tr.md) dosyasındadır.)
 
 ## Sonuçlar (özet)
 

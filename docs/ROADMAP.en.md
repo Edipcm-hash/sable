@@ -1,0 +1,160 @@
+# Sable Roadmap
+
+> [Türkçe](ROADMAP.md) | **English**
+
+> Current status of Sable, completed work and pre-production requirements.
+> Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
+
+## Status summary
+
+| Stage | Status |
+|---|---|
+| v0.1.0 MVP | ✅ Hybrid KEM + AES-256-GCM file encryption, identity file, CLI, tests, documentation |
+| v0.2.0-alpha.1 | ✅ Hybrid sender signature (Ed25519 + ML-DSA-65), v2 container/identity, SL-128 v0.2 |
+| **v0.3.0-alpha.1** | ✅ **ACVP vector tests, robustness tests, fuzz targets, CI — 31 tests** |
+| **v0.4.0-alpha.1** | ✅ **Bilingual documentation, CycloneDX SBOM, Unix permission regression test** |
+| Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
+| Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
+| Independent security review / audit | ⬜ Mandatory before production |
+| Production use | ⛔ Not yet |
+
+## Completed (v0.1.0)
+
+- [x] Scope: file encryption to the recipient public key; MVP limits documented
+- [x] Hybrid KEM: X25519 + ML-KEM-768 (FIPS 203), combined with HKDF-SHA-256
+- [x] AEAD: AES-256-GCM, 64 KiB chunked stream, header + counter + final flag in AAD
+- [x] Multi-recipient wrapping; fresh ephemeral X25519 and ML-KEM encapsulation per recipient
+- [x] Password-protected identity: Argon2id + AES-256-GCM (`.sdrk`), public key text (`.sdrpub`)
+- [x] CLI: `keygen`, `identity`, `encrypt`, `decrypt`, `inspect`
+- [x] Output via temporary file (rename on the normal path; delete first on the `--force` path); no output publication on failed decryption; overwrite protection
+- [x] `zeroize` for secret material, `#![forbid(unsafe_code)]`
+- [x] 18 tests: unit, integration (round-trip, boundary, corruption, wrong key), CLI process tests
+- [x] Threat model, architecture, wire format, security policy
+
+## Completed (v0.2.0-alpha.1)
+
+- [x] **Hybrid sender signature:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204). The two
+      signatures are verified independently; if either is invalid, the file is rejected
+      (`Error::Signature`).
+- [x] **v2 signed container:** v2 header + 5365-byte signature footer (`SBSL`) after the
+      final chunk. The signature transcript covers the header + all chunks + signing
+      public keys with SHA-512. v1 unsigned containers remain readable.
+- [x] **v2 identity + `.sigpub`:** In v2 the identity file carries Ed25519 and ML-DSA-65
+      seeds (2496 B blob; 2562 B `.sdrk`); new `.sigpub` (1984 B) signing public key.
+      `keygen` produces v2; v1 identities remain readable (no signing key).
+- [x] **CLI:** `encrypt --sign <sdrk>` (signed v2), `decrypt --from <sigpub>` (enforces
+      the expected sender), `identity <sigpub>`, `inspect` v2 information.
+- [x] **Tests:** 7 unit + 9 integration + 3 signed container + 4 CLI + 1 doc =
+      **24 tests**; clippy `-D warnings` and fmt clean. Signature/footer corruption and
+      truncation tests.
+- [x] **Documentation:** FORMAT v1/v2, ARCHITECTURE, THREAT_MODEL, README, CHANGELOG and
+      `RELEASE_NOTES_v0.2.0-alpha.1.en.md` updated.
+- [x] **Sable Lab SL-128 v0.2:** RC(4)=RC(39) repetition fixed; 68/68 constants unique;
+      new KAT + v0.2 measurement note. The laboratory track is independent of and outside
+      production.
+
+## Completed (v0.3.0-alpha.1)
+
+- [x] **NIST ACVP vector tests:** `tests/acvp.rs`; ML-KEM-768 keyGen, encapsulation,
+      decapsulation (60 cases) and ML-DSA-65 keyGen, deterministic sigGen, sigVer
+      (55 cases) filtered from official ACVP-Server commit `c719d09b` internal projection
+      data. Total **115 cases**; source/summary: `tests/vectors/README.md`.
+- [x] **Deterministic robustness tests:** `tests/robustness.rs`; no panics on random and
+      mutated header/container bytes and malformed public key texts
+      (1500 mutations + 600 random inputs + 2000 texts).
+- [x] **Fuzz targets:** `inspect`, `decrypt`, `public_keys` under `fuzz/`
+      (libFuzzer/cargo-fuzz); manual smoke workflow via `fuzz.yml`. A local campaign could
+      not be run in this Windows-GNU environment due to the libfuzzer-sys/MinGW link
+      limitation; comprehensive fuzzing remains open work.
+- [x] **CI and source control:** `.github/workflows/ci.yml` (fmt, clippy, production + lab
+      tests, release build, RustSec audit-check) and `.github/workflows/fuzz.yml`.
+      SBOM, signed release and reproducible build are not yet present.
+- [x] **Dependency test tooling:** `ml-kem` `deterministic` feature (KAT API only; does
+      not change the runtime RNG path), `serde_json` dev dependency.
+- [x] **Test count:** 7 unit + 5 ACVP + 4 CLI + 2 robustness + 9 end-to-end +
+      3 signed container + 1 doc = **31 tests**; clippy `-D warnings`, fmt clean.
+
+## Completed (v0.4.0-alpha.1)
+
+- [x] **Bilingual documentation:** All Turkish/English document pairs and a language
+      switch on every page. Coverage includes README, security/threat/architecture/format/
+      roadmap, release notes, Lab and research/verification notes.
+- [x] **SBOM:** `scripts/generate_sbom.py` generates a CycloneDX 1.5 SBOM from Cargo
+      metadata; `sbom.cdx.json` is committed and uploaded by CI as an artifact.
+- [x] **File-permission regression:** a test in `tests/roundtrip.rs` verifies `.sdrk`
+      stays `0600` on Unix; Windows ACL hardening is still absent.
+- [x] **Test count:** **31 on Windows, 32 on Unix** (one Unix-only permission test);
+      cryptographic format, CLI and identity format are unchanged from v0.3.
+
+## Ongoing v0.4 — side channels, memory and supply chain
+
+Priority order:
+
+1. [x] **Sender signature (P0) — completed in v0.2.0-alpha.1.** FIPS 204 ML-DSA-65 +
+   Ed25519 hybrid signature; v2 header and footer, `--sign`/`--from`. Library: RustCrypto
+   `ml-dsa 0.1.3` (not independently audited) + `ed25519-dalek 3.0.0`. Remaining:
+   independent review and coverage/side-channel tests.
+2. [x] **Official test vectors (P0) — partial.** NIST ACVP vectors for ML-KEM-768 and
+   ML-DSA-65 (115 cases) added. Full ACVP certification, deterministic vectors for our own
+   format and all FIPS 203/204 profiles are out of scope.
+3. [x] **Fuzzing (P0) — targets added.** `inspect`, `decrypt`, `public_keys`;
+   deterministic robustness tests run in CI. A comprehensive libFuzzer campaign and a local
+   Windows-GNU run remain open work.
+4. **Side-channel measurement (P1).** Wrapping/unwrapping timing with `dudect`; base
+   constant-time claims on measurement. Masking/constant-time code review if needed.
+5. **Memory and filesystem hardening (P1).** Locking key and plaintext buffers
+   (`VirtualLock`/`mlock`); ACL tightening on Windows, key protection with DPAPI/TPM/HSM;
+   on Unix, 0600 is already enforced. Password policy and secure permissions for the
+   password file.
+6. [x] **Supply chain and CI (P1) — partial.** `.github/workflows/ci.yml` and
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM generation added. `cargo deny`
+   configuration, signed release and reproducible build are not yet present.
+7. **Usability (P2).** Understandable error messages, large-file performance, a
+   machine-readable option for `inspect` (if desired), documentation updates.
+
+Acceptance criteria: v0.4 tests green; ACVP vector tests pass; fuzz targets compile;
+CI green; documentation and security claims consistent with the threat model.
+
+## Pre-production: v1.0 gate
+
+- [ ] **Independent cryptographic review.** In particular, our hybrid KEM combiner, AAD
+      layout, format and threat model should be reviewed by a cryptography expert/audit
+      firm. "Secure" should not be claimed until findings are closed.
+- [ ] Independent software security review/penetration test; finding management.
+- [ ] Official ACVP/KAT results; evaluation via a FIPS 140-3 validated module or Common
+      Criteria if required for the target market. (The requirement depends on the product
+      goal.)
+- [ ] Freezing format v1, backward compatibility and crypto agility: algorithm IDs,
+      upgrade path, deprecation policy for old versions.
+- [ ] Key lifecycle: rotation, revocation, backup, recovery, multiple devices, access
+      control, enterprise integration (HSM/KMS if needed).
+- [ ] Trust model, key distribution and trust anchor for sender signatures.
+- [ ] Production runbook: release schedule, rollback, incident response, responsible
+      disclosure.
+- [ ] Alignment with the 2030/2035 NIST IR 8547 transition: plan for migrating off
+      classical algorithms.
+
+## Agility and compliance
+
+- The suite id is in a separate field; a new primitive/parameter set requires a new suite.
+- Unknown version/suite is rejected; downgrade protection for the future will be
+  re-evaluated.
+- For long-lived data, hybrid/PQC wrapping is used starting today (harvest-now-decrypt-later).
+- Expert legal advice should be obtained on KVKK/GDPR, export control and the legal status
+  of key backups (this document is not legal advice).
+
+## Research track (separate from the product)
+
+Sable Lab (`lab/`) is a separate research track; it is not part of the production product.
+The rules of this track:
+
+- the label "For training/research purposes; not claimed to be secure";
+- real secrets are not encrypted with these designs;
+- production Sable code does not take primitives from this track;
+- no security claims without independent review.
+
+## Product boundaries
+
+- Bringing a new block cipher, hash or S-box into the production product.
+- Substituting passing tests for independent audit or formal verification.
+- Claiming "secure in production" before independent review.

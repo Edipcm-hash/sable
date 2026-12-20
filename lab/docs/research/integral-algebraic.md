@@ -1,5 +1,7 @@
 # SL-128 v0.1 için integral, division property ve cebirsel derece notu
 
+> **Türkçe** | [English](integral-algebraic.en.md)
+
 **Tarih:** 20 Aralık 2026 · **Durum:** Kaynaklı araştırma notu; SL-128 v0.1 üretim dışıdır ve bu not güvenlik kanıtı değildir.
 
 **Erişim notu:** HTML özet sayfaları, ToSC/İACR tam metin arama alıntıları ve bir kısmının açık kodu okundu. Çoğu PDF bot korumasından doğrudan açılamadı; görmediğim ayrıntı yok.

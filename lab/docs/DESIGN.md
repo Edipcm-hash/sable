@@ -1,5 +1,7 @@
 # SL-128 v0.2 — Tasarım Belgesi
 
+> **Türkçe** | [English](DESIGN.en.md)
+
 > **SABLE LAB — ARAŞTIRMA / EĞİTİM. ÜRETİM DIŞI.**
 > Bu belge yeni bir deneysel blok şifreyi tanımlar. Bağımsız kriptanaliz yoktur,
 > güvenlik iddiası yoktur. Ayrıntılar için [../README.md](../README.md).

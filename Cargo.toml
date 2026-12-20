@@ -1,6 +1,6 @@
 [package]
 name = "sable"
-version = "0.3.0-alpha.1"
+version = "0.4.0-alpha.1"
 edition = "2021"
 rust-version = "1.87"
 description = "Sable — hybrid X25519 + ML-KEM-768 and AES-256-GCM file encryption with optional Ed25519 + ML-DSA-65 sender signatures (alpha)"

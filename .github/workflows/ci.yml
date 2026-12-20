@@ -49,6 +49,18 @@ jobs:
       - name: Release build
         run: cargo build --release
 
+      - name: Generate CycloneDX SBOM
+        run: python3 scripts/generate_sbom.py --output sbom.cdx.json
+
+      - name: Check committed SBOM is current
+        run: git diff --exit-code -- sbom.cdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sable-cyclonedx-sbom
+          path: sbom.cdx.json
+
   audit:
     runs-on: ubuntu-latest
     permissions:

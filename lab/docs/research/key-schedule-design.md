@@ -1,5 +1,7 @@
 # SL-128 anahtar programı, ilgili-anahtar saldırıları ve güvenlik marjı
 
+> **Türkçe** | [English](key-schedule-design.en.md)
+
 **Kapsam.** Bu not, SL-128 v0.1'in [tasarım belgesindeki](../DESIGN.md) anahtar programını ve 32 tur tercihini literatürle karşılaştırır; yeni saldırı iddia etmez. [D] yerel belgeye, sayılar kaynakçaya işaret eder.
 
 ## 1. Özet

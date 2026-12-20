@@ -1,5 +1,7 @@
 # Sable Lab — Araştırma Planı
 
+> **Türkçe** | [English](RESEARCH_PLAN.en.md)
+
 > Bu hat **üretim dışıdır**. Amaç yeni bir şifre tasarlamak, onu kırmayı denemek ve
 > kriptanaliz öğrenmek. Herhangi bir sonuç yalnızca eğitim/araştırma amaçlıdır.
 > Üretim Sable standart primitifleri kullanmaya devam eder.

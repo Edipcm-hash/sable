@@ -1,5 +1,7 @@
 # SL-128 v0.1 — İlk Analiz Notu
 
+> **Türkçe** | [English](ANALYSIS.en.md)
+
 > **TARİHSEL v0.1 KAYDI.** v0.2'de tur sabiti üreticisi değiştirildi; bu belgedeki
 > tüm sayısal ölçümler v0.1'e aittir ve **v0.2'ye taşınmaz**. v0.2 ölçümleri:
 > [ANALYSIS_v0.2.md](ANALYSIS_v0.2.md).

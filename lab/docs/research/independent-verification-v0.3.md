@@ -1,5 +1,7 @@
 # Sable v0.3.0-alpha.1 — Bağımsız Doğrulama Raporu (v0.3 turu)
 
+> **Türkçe** | [English](independent-verification-v0.3.en.md)
+
 - **Tarih:** 2026-12-20, 02:37–02:42 (+03:00)
 - **Dal / commit:** `main`; `HEAD = 37ff1fe9e02fc081fdf2fb167ab00409e41cfcfd` (`docs: simplify README, add English/Turkish versions and remove process meta`). v0.3 değişiklikleri commit edilmemiş çalışma ağacında.
 - **Durum:** 9 izlenen dosya değişmiş (`CHANGELOG.md`, `Cargo.lock`, `Cargo.toml`, `README.md`, `README.tr.md`, `SECURITY.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/THREAT_MODEL.md`); yeni dosyalar: `.github/workflows/{ci,fuzz}.yml`, `fuzz/` (Cargo.toml, Cargo.lock, README, 3 hedef), `tests/acvp.rs`, `tests/robustness.rs`, `tests/vectors/` (2 JSON + README), `RELEASE_NOTES_v0.3.0-alpha.1.md`. Release notes 02:37:38'de oluştu; aşağıdaki sonuçlar 02:39–02:42 arası hâle aittir. `src/` ve `scripts/` bu turda değişmemiş.

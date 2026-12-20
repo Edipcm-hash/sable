@@ -1,5 +1,7 @@
 # Sable v0.2.0-alpha.1 — ALPHA sürüm notları
 
+> **Türkçe** | [English](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
+
 **Tarih:** 20 Aralık 2026
 **Etiket:** `v0.2.0-alpha.1`
 **Durum:** **ALPHA — deneysel, bağımsız denetim yok, üretimde kullanmayın.**
@@ -238,7 +240,7 @@ Test ve lint komutları: `.\scripts\build.ps1 test --offline --quiet`,
 
 ## 5. Kaynaklar ve belgeler
 
-- [README.md](README.md), [docs/FORMAT.md](docs/FORMAT.md),
+- [README.tr.md](README.tr.md), [docs/FORMAT.md](docs/FORMAT.md),
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md),
   [docs/ROADMAP.md](docs/ROADMAP.md), [SECURITY.md](SECURITY.md),
   [CHANGELOG.md](CHANGELOG.md).

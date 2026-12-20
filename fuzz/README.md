@@ -1,5 +1,7 @@
 # Fuzz targets
 
+> **English** | [Türkçe](README.tr.md)
+
 The `fuzz/` crate contains libFuzzer targets for untrusted input to Sable's parsing
 and decryption layer:
 

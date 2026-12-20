@@ -1,5 +1,7 @@
 # Sable v0.1.0-alpha.1 — ALPHA sürüm notları
 
+> **Türkçe** | [English](RELEASE_NOTES_v0.1.0-alpha.1.en.md)
+
 **Tarih:** 20 Aralık 2026
 **Etiket:** `v0.1.0-alpha.1`
 **Durum:** **ALPHA — deneysel, bağımsız denetim yok, üretimde kullanmayın.**
@@ -190,7 +192,7 @@ target\release\sable.exe decrypt belge.txt.sdr --key alice.sdrk
 target\release\sable.exe inspect belge.txt.sdr
 ```
 
-Kurulum, lisans notu, biçim ayrıntıları: [README.md](README.md),
+Kurulum, lisans notu, biçim ayrıntıları: [README.tr.md](README.tr.md),
 [docs/FORMAT.md](docs/FORMAT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/ROADMAP.md](docs/ROADMAP.md).
 Kullanım yalnızca değerlendirme ve araştırmadır; üretim dağıtımı için bağımsız

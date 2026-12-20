@@ -1,5 +1,7 @@
 # SL-128 anahtar programı: ilgili-anahtar araştırmalarında ikinci tarama
 
+> **Türkçe** | [English](related-key-followup.en.md)
+
 **Kapsam.** [Önceki not](key-schedule-design.md) ve [tasarım belgesi](../DESIGN.md) tamamlanır; 20 Aralık 2026'da erişilen kaynaklar ve referans Python hesapları raporlanır. Saldırı iddiası yoktur.
 
 ## 1. Özet

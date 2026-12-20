@@ -1,5 +1,7 @@
 # Sable Tel Biçimi — Sürüm 1 ve 2
 
+> **Türkçe** | [English](FORMAT.en.md)
+
 > Durum: deneysel alpha biçimi. 1.0 öncesi geriye uyumluluk garanti edilmez.
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.

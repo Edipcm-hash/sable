@@ -1,5 +1,7 @@
 # Sable Lab — Literatür Sentezi ve SL-128 v0.2 Değerlendirmesi
 
+> **Türkçe** | [English](LITERATURE.en.md)
+
 **Tarih:** 20 Aralık 2026 (tarama notları 19 Aralık 2026)
 **Durum:** Araştırma notu. Güvenlik kanıtı değildir; SL-128 v0.2 üretim dışıdır.
 Buradaki literatür değerlendirmesi v0.2 için de geçerlidir; sayısal deney özetleri

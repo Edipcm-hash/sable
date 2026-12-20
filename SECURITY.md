@@ -1,9 +1,11 @@
 # Güvenlik Politikası — Sable
 
+> **Türkçe** | [English](SECURITY.en.md)
+
 ## Desteklenen sürümler
 
-Sable **v0.3.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son 0.3.x alpha geliştirme sürümü için güvenlik
+Sable **v0.4.0-alpha.1 bir ALPHA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+desteklenen bir sürüm yoktur. Yalnızca en son 0.4.x alpha geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi

@@ -1,5 +1,7 @@
 # SL-128 Analiz Araçları (Araştırma)
 
+> **Türkçe** | [English](README.en.md)
+
 Bu dizin, `lab/sl128` Rust referansına ek olarak yapılan Python deneylerini içerir.
 Hepsi **araştırma amaçlıdır**; hiçbiri güvenlik kanıtı değildir. SL-128 üretim dışıdır.
 Betikler güncel SL-128 **v0.2** referansını (`lab/reference/sl128_ref.py`) kullanır.

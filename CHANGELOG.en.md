@@ -1,0 +1,225 @@
+# Changelog
+
+> [Türkçe](CHANGELOG.md) | **English**
+
+This project aims to follow [Semantic Versioning](https://semver.org/); no backward
+compatibility is guaranteed for formats and APIs before 1.0.0.
+
+## [0.4.0-alpha.1] — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.4.0-alpha.1.en.md](RELEASE_NOTES_v0.4.0-alpha.1.en.md). This release
+does not change the cryptographic format, identity format or CLI; it focuses on
+documentation, SBOM and a file-permission regression.
+
+### Documentation
+
+- English counterparts for all Turkish documents were added (`*.en.md`) and a language
+  switch was added to every document pair. Coverage includes README, security, threat
+  model, architecture, format, roadmap, release notes, Sable Lab, research and
+  verification notes.
+- Links in English documents now point to English counterparts; README (English) and
+  README.tr.md were already a pair.
+
+### Supply chain
+
+- `scripts/generate_sbom.py`: generates a CycloneDX 1.5 SBOM from Cargo metadata.
+- `sbom.cdx.json`: the SBOM snapshot generated for v0.4.
+- CI generates the SBOM and uploads it as an artifact; the test/audit steps remain.
+- `cargo deny`, signed releases and reproducible builds are still absent.
+
+### Tests
+
+- Added a test verifying that `.sdrk` stays `0600` on Unix
+  (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows ACL hardening is still absent.
+- Test count is **31 on Windows** and **32 on Unix** (one Unix-only permission test).
+
+## [0.3.0-alpha.1] — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.3.0-alpha.1.en.md](RELEASE_NOTES_v0.3.0-alpha.1.en.md). This release does not
+introduce a new user feature; it strengthens testing, verification, robustness, and CI
+infrastructure.
+
+### Verification
+
+- **NIST ACVP vector tests:** `tests/acvp.rs`, **115 cases** filtered from the official
+  `usnistgov/ACVP-Server` commit `c719d09ba78c58c8a2083f0967c23fafb2e088bc` internal
+  projection data: ML-KEM-768 keyGen/encapsulation/decapsulation (60) and ML-DSA-65
+  keyGen/deterministic sigGen/sigVer (55).
+- Vector files: `tests/vectors/ml_kem_768_acvp.json` and
+  `tests/vectors/ml_dsa_65_acvp.json`; source, filters, and SHA-256 digests are
+  in `tests/vectors/README.md`.
+- Added the `deterministic` feature for `ml-kem` (KAT API; runtime RNG behavior is
+  unchanged) and the `serde_json` dev dependency for testing purposes.
+
+### Robustness and fuzzing
+
+- `tests/robustness.rs`: no-panic tests with 1500 mutated signed containers, 600 random
+  byte inputs, and 2000 malformed public-key strings.
+- `fuzz/`: libFuzzer/cargo-fuzz targets `inspect`, `decrypt`, and `public_keys`; a manual
+  smoke workflow in `.github/workflows/fuzz.yml`.
+- Note: In this Windows GNU development environment, a long local fuzz campaign was not
+  run due to the `cargo-fuzz`/libfuzzer-sys linking limitation; deterministic robustness
+  tests and the target build/CI path were added.
+
+### Security / dependency
+
+- Due to RustSec `RUSTSEC-2026-0620` (curve25519-dalek AVX-512 backend scalar
+  multiplication bug), `ed25519-dalek 2.2.0 → 3.0.0`, `x25519-dalek 2.0.1 → 3.0.0`, and
+  `curve25519-dalek 4.1.3 → 5.1.0` were upgraded. Although the X25519 x-only
+  multiplication is not affected, the entire dependency tree was moved to the patched
+  version.
+
+### CI / supply chain
+
+- `.github/workflows/ci.yml`: fmt, clippy, production + lab tests, documentation tests,
+  release build, and RustSec `audit-check`.
+- `.github/workflows/fuzz.yml`: nightly + cargo-fuzz smoke workflow.
+- Test count **31**: 7 unit + 5 ACVP + 4 CLI + 2 robustness + 9 end-to-end +
+  3 signed container + 1 documentation.
+
+### Documentation
+
+- README (English/Turkish), ARCHITECTURE, ROADMAP, SECURITY, THREAT_MODEL, and the new
+  `RELEASE_NOTES_v0.3.0-alpha.1.en.md` were updated.
+- `fuzz/README.md`, `tests/vectors/README.md` added.
+
+## [0.2.0-alpha.1] — 2026-12-20
+
+**ALPHA — no independent audit, do not use in production.** Detailed release notes:
+[RELEASE_NOTES_v0.2.0-alpha.1.en.md](RELEASE_NOTES_v0.2.0-alpha.1.en.md). This release
+brings a hybrid sender signature to the production side and an SL-128 v0.2 round-constant
+fix to the lab side.
+
+### Security / cryptography
+
+- **v2 signed container:** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204) hybrid sender
+  signature. After the last chunk comes a 5365-byte signature footer (`SBSL`); the
+  SHA-512 transcript covers the header, all chunk frames, and the signature public keys.
+  Success is not returned until both signatures are verified (`Error::Signature`).
+- **v2 identity / `.sigpub`:** `keygen` now also generates Ed25519 + ML-DSA-65 keys.
+  The secret identity file is 2562 bytes in v2 (Ed25519 + ML-DSA seeds); the public
+  signature key `.sigpub` is 1984 bytes (`sable-sign-pub-v1:`). v1 identity files can be
+  read but contain no signature key; v1 containers remain readable.
+- **CLI:** `encrypt --sign <sdrk>` produces a signed v2 container; `decrypt --from <sigpub>`
+  requires the signature and the expected sender; `identity <sigpub>` shows the signature
+  fingerprint.
+- **Dependencies:** `ml-dsa 0.1.3` (RustCrypto; not independently audited), `ed25519-dalek
+  2.2.0`. The `ml-dsa` README states that there has been no audit.
+- **Tests:** 7 unit + 9 integration + 3 signed container + 4 CLI + 1 documentation =
+  **24 tests**. Signature, footer, partial/wrong key, truncation, and v1 compatibility are
+  covered.
+
+### Sable Lab — SL-128 v0.2
+
+- The **RC(4)=RC(39)=0x0747f649** round-constant repetition found in v0.1 was eliminated.
+  The new SplitMix64-based RC generator is unique and nonzero for all 68/68 constants;
+  other design elements (32 rounds, GFN, F, key_mix_pass) are unchanged.
+- New KAT file `lab/vectors/sl128_v0.2.txt` (9 vectors; Rust + independent Python 9/9).
+  The v0.1 KAT file remains in the archive; the v0.2 reference does not validate the old
+  values.
+- Re-measured in v0.2: survey (plaintext avalanche 64.232/128, effect matrix mean
+  0.4999), F probe, CASCADA 2-round candidate (weight estimate 7, empirical 705/100000),
+  linear (2–8 rounds |corr| ≤0.01296), integral (balanced only in rounds 1–4), RX, and
+  key-schedule probes. v0.2 note: `lab/docs/ANALYSIS_v0.2.md`; v0.1 `ANALYSIS.md` was
+  marked as a historical record. No 3+ round searches or other advanced analyses were
+  performed for v0.2.
+- Rust lab tests **14/14**; `cargo clippy -D warnings` and fmt clean.
+
+### Documentation
+
+- `docs/FORMAT.md` v1/v2, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `ROADMAP.md`,
+  `README.md`, `SECURITY.md`, `lab/docs/DESIGN.md`, and `lab/README.md` were updated.
+- New: `lab/docs/ANALYSIS_v0.2.md`, `RELEASE_NOTES_v0.2.0-alpha.1.en.md`,
+  `src/signing.rs`, `tests/signing.rs`, `lab/vectors/sl128_v0.2.txt`.
+- README was simplified and made bilingual: `README.md` (English) and
+  `README.tr.md` (Turkish). Meta-documents carrying naming, old plan, and process
+  details were removed.
+
+## [0.1.0-alpha.1] — 2026-12-20
+
+**First ALPHA release — no independent audit, do not use in production.** Detailed
+release notes: [RELEASE_NOTES_v0.1.0-alpha.1.en.md](RELEASE_NOTES_v0.1.0-alpha.1.en.md).
+This release contains the Sable core (hybrid PQC file-encryption MVP) and the Sable Lab
+research line (SL-128 v0.1) together.
+
+### Added
+
+- [lab/docs/LITERATURE.en.md](lab/docs/LITERATURE.en.md): sourced literature synthesis,
+  attack/defense table, and SL-128 evaluation.
+- [lab/docs/research/](lab/docs/research/): four focused sourced notes (GFN, ARX
+  cryptanalysis, key schedule/design, advanced attacks).
+- `sl128 survey`: multi-sample avalanche, round average, and 128×128-bit effect matrix.
+- `lab/analysis/`: `f_probe.py`, `verify_trail.py`, `rx_empirical.py`,
+  `cascada_sl128.py`, `cascada_targeted.py`, `cascada_rx_probe.py`, and setup notes.
+- New integration test: checks that the bit-effect matrix is balanced (13 tests total).
+
+### Findings (research; not a security claim)
+
+- Across 32 random keys/blocks, the mean plaintext avalanche is 63.893/128; the mean
+  bit-effect matrix is 0.5000 (consistent with random Binom(64, 0.5)).
+- For F, the `Δx=0x80000000 → 0x80c488c0` differential has p≈0.006–0.009 (the same for 9
+  keys); F is non-injective (collision examples were found).
+- CASCADA 2-round candidate with weight **estimate** 7:
+  `(80000000,0,0,0) → (0,0,80000000,80c488c0)`; confirmed with empirical p≈0.00777. It is
+  not an attack on 32 rounds.
+- Empirical RX scan (fixed key, α=0, rounds 1–3) showed no signal in this sample.
+- The 3-round candidate (weight estimate 26.313) later gave 0 matches in 2^32 samples →
+  could not be verified. Details are in the "Alpha preparation / second phase" section
+  below and in [lab/docs/ANALYSIS.en.md](lab/docs/ANALYSIS.en.md) §7–§8.
+- `scripts/build.ps1` puts TEMP/TMP under `target\tmp` for tests (an environment fix for
+  a D:\Temp access error on this machine).
+
+### Alpha preparation / second phase
+
+- Package version `0.1.0-alpha.1`; the CLI warning takes its version from `CARGO_PKG_VERSION`.
+- Lab second wave: `linear_probe.py`, `key_schedule_probe.py`,
+  `sl128/examples/integral_probe.rs`, `sl128/examples/trail_verify.rs`.
+- New research notes: `linear-cryptanalysis.md`, `integral-algebraic.md`,
+  `related-key-followup.md`, `independent-verification.md`.
+- Empirical linear scan: single-bit correlations at 2–8 rounds are at noise level in 100k
+  samples; 64 structural correlations at 1 round.
+- Empirical integral: with 16-bit/20-bit subspaces, non-constant balanced words only up to
+  4 rounds; none at 5–10 rounds.
+- Key schedule: `key_mix_pass` is invertible (2000/2000); the **RC(4)=RC(39)=0x0747f649**
+  constant repetition was found (v0.2 candidate fix; a known defect in this release).
+- The 3-round CASCADA candidate (weight estimate 26.313) gave 0 matches in 2^32 samples
+  with `trail_verify` → could not be verified. The 2-round candidate had been verified
+  with p≈0.00777.
+- The CASCADA "optimal" interpretation was corrected (model error ≈7.94>0): weights are
+  reported as a "found candidate"; full 8-hex-digit validation was added to the
+  input-difference decomposition.
+- Production: `Zeroizing` for plaintext buffers on encryption/decryption error paths;
+  documentation for `--force` output replacement and header error types was corrected;
+  `scripts/build.ps1` gained a `-DenyWarnings` switch.
+- Independent verification report: `lab/docs/research/independent-verification.md`.
+
+## [0.1.0] — 2026-12-19
+
+First MVP. **No independent audit; do not use in production.**
+
+### Added
+
+- The product name **Sable** and the v0.1.0 MVP scope were established.
+- Hybrid key encapsulation: X25519 + ML-KEM-768 (FIPS 203), HKDF-SHA-256 combiner.
+- 64 KiB chunked streaming encryption with AES-256-GCM; header, chunk counter, and
+  last-chunk flag in the AAD; reordering/replay/truncation/insertion are rejected.
+- Multi-recipient container: a fresh ephemeral X25519 key and ML-KEM encapsulation per
+  recipient; the CEK is 32 B random and wrapped for each recipient with AES-256-GCM.
+- Password-protected identity file `.sdrk`: Argon2id (default 19 MiB, t=2, p=1) +
+  AES-256-GCM; portable public-key string `.sdrpub` (`sable-pub-v1:<hex>`).
+- Rust library `sable` and CLI: `keygen`, `identity`, `encrypt`, `decrypt`, `inspect`.
+- Output via a temporary file; output is not published on a failed decryption; by default
+  an existing output is not overwritten (`--force` is required). On the `--force` path the
+  old output is removed first; this path is not fully atomic.
+- `zeroize` for secret material; `#![forbid(unsafe_code)]` in the library.
+- Documentation: README, ARCHITECTURE, FORMAT, THREAT_MODEL, ROADMAP, SECURITY, ADRs.
+- Tests: 18 tests (5 unit, 9 integration, 3 CLI, 1 documentation test).
+
+### Known limitations
+
+- There is no sender signature (ML-DSA).
+- No metadata privacy, forward secrecy, HSM/TPM, or Windows ACL hardening.
+- No official KAT/ACVP, fuzzing, side-channel measurement, or independent audit.
+- Format v1 is experimental.

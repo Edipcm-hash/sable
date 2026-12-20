@@ -1,5 +1,7 @@
 # GFN Literatürü ve SL-128 v0.1 İçin Uygulanabilirlik Notu
 
+> **Türkçe** | [English](gfn.en.md)
+
 ## 1. Kısa özet
 
 SL-128 v0.1, dört eşit dallı, döngüsel sola kaydırmalı Tip-2 GFN'dir. Kaynaklar bu sınıfın bilinen ve 4 dal için optimal difüzyona sahip olduğunu doğruluyor: tam kelime difüzyonu 4 tur, yani 32 turda 8 çevrimdir; bu bir güvenlik kanıtı değildir. Andığınız IACR duyurusu gerçektir, fakat **27 Temmuz 2026** tarihli **ePrint 2026/1519**'a aittir; 2025 değildir. Yalnız 2–3 turlu Tip-2 GFN'de kara kutu tur fonksiyonlarıyla tam plaintext recovery iddia eder; 32 turluk SL-128'e saldırı değildir. Daha önemli güncel uyarı, non-invertible F'leri hedefleyen jenerik doğrusal çerçevenin 4×32-bit parametrelerle 11 tura kadar ayırt etme ve 256-bit anahtar sınıfında 16 tura kadar anahtar kurtarma öngörmesidir. 32 tur bunların dışındadır; ancak CCA güvenlik kanıtı da zayıftır. Öncelik F'nin gerçek yapısı ve anahtar programıdır.

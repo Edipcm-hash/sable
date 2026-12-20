@@ -389,3 +389,21 @@ fn identity_files_roundtrip_and_wrong_passphrase_fails() {
         Err(Error::Authentication)
     ));
 }
+
+#[cfg(unix)]
+#[test]
+fn identity_file_permissions_are_private_on_unix() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let identity = Identity::generate().unwrap();
+    let path = dir.path().join("secret.sdrk");
+    let params = IdentityFileParams {
+        m_cost_kib: 8 * 1024,
+        t_cost: 1,
+        p_cost: 1,
+    };
+    write_identity_file(&path, &identity, "dogru-parola-123", params).unwrap();
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o600, "identity file must be owner read/write only");
+}

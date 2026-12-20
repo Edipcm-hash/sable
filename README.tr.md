@@ -6,7 +6,7 @@ Sable, hibrit kuantum sonrası primitifler üzerine kurulu, alpha aşamasında b
 şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
 konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 
-> **Durum: v0.3.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v0.4.0-alpha.1 — ALPHA.** Bağımsız denetim yok. Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -99,15 +99,21 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v0.3.0-alpha.1 ağacında **31 üretim testi** vardır: birim, uçtan uca, imzalı konteyner,
-CLI, doküman, deterministik sağlamlık ve resmi NIST ACVP vektör testleri
-(ML-KEM-768/ML-DSA-65 için 115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test
-vardır. Fuzz hedefleri [`fuzz/`](fuzz/README.md) altında, CI yapılandırması
+v0.4.0-alpha.1 ağacında **Windows'ta 31, Unix'te 32 üretim testi** vardır (bir Unix'e
+özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
+deterministik sağlamlık ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için
+115 vaka). Ayrı `lab/sl128` araştırma crate'inde 14 test vardır. Fuzz hedefleri
+[`fuzz/`](fuzz/README.tr.md) altında, CI yapılandırması
 [`.github/workflows/`](.github/workflows/ci.yml) altındadır.
 
 ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;
-kaynak ve özetler [`tests/vectors/README.md`](tests/vectors/README.md) dosyasındadır.
+kaynak ve özetler [`tests/vectors/README.tr.md`](tests/vectors/README.tr.md) dosyasındadır.
 Testlerin veya ACVP vektörlerinin geçmesi güvenlik kanıtı ya da FIPS sertifikası değildir.
+
+Cargo metadata'sından CycloneDX 1.5 SBOM'u üretilir:
+`python scripts/generate_sbom.py --output sbom.cdx.json`. Anlık görüntü
+[`sbom.cdx.json`](sbom.cdx.json) olarak depodadır; CI bunu yeniden üretip yapı
+çıktısı olarak yükler.
 
 ## Belgeler
 
@@ -116,11 +122,12 @@ Testlerin veya ACVP vektörlerinin geçmesi güvenlik kanıtı ya da FIPS sertif
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md)
 - [Sable Lab](lab/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 `lab/`, şifreleme ürününün parçası değildir. Güvenlik iddiası taşımayan deneysel
-SL-128 blok şifresini ve araştırma belgelerini içerir.
+SL-128 blok şifresini ve araştırma belgelerini içerir. Her belgenin İngilizce ve
+Türkçe karşılığı vardır; sayfa başındaki dil bağlantısını kullanın.
 
 ## Depo yapısı
 
@@ -130,7 +137,9 @@ src/main.rs           komut satırı arayüzü
 tests/                uçtan uca, imzalı konteyner ve CLI testleri
 docs/                 mimari, tel biçimi, tehdit modeli, yol haritası
 lab/                  Sable Lab: SL-128 araştırması ve analizleri (üretim kodu değildir)
-scripts/              Windows GNU derleme yardımcısı
+scripts/              Windows GNU derleme yardımcısı, SBOM üreticisi
+fuzz/                 güvenilmeyen girdiler için libFuzzer hedefleri
+sbom.cdx.json         CycloneDX 1.5 SBOM anlık görüntüsü
 ```
 
 ## Lisans

@@ -6,9 +6,9 @@ Sable is an alpha-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: v0.3.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
-> production data or real secrets. See [Security policy](SECURITY.md) and
-> [Threat model](docs/THREAT_MODEL.md).
+> **Status: v0.4.0-alpha.1 — ALPHA.** Not independently audited. Do not use it for
+> production data or real secrets. See [Security policy](SECURITY.en.md) and
+> [Threat model](docs/THREAT_MODEL.en.md).
 
 ## Features
 
@@ -72,7 +72,7 @@ Avoid passing passphrases as command-line arguments.
 - `--from` requires a signed container whose signer matches the expected `.sigpub`.
   Without `--from`, Sable verifies the signature and prints the signer fingerprint,
   but does not establish who owns that key.
-- The detailed wire format is in [docs/FORMAT.md](docs/FORMAT.md) (Turkish).
+- The detailed wire format is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
 
 ## Security notes
 
@@ -98,8 +98,9 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v0.3.0-alpha.1 tree has **31 production tests**: unit, round-trip, signed-container,
-CLI, documentation, deterministic robustness and official NIST ACVP vector tests
+The v0.4.0-alpha.1 tree has **31 production tests on Windows and 32 on Unix** (one
+Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
+documentation, deterministic robustness and official NIST ACVP vector tests
 (115 ML-KEM-768/ML-DSA-65 cases). The separate `lab/sl128` research crate has 14
 tests. Fuzz targets live in [`fuzz/`](fuzz/README.md) and CI is configured in
 [`.github/workflows/`](.github/workflows/ci.yml).
@@ -108,19 +109,23 @@ The ACVP vectors are filtered from the official NIST ACVP-Server internal projec
 provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).
 Passing tests and ACVP vectors are not a security proof or a FIPS certification.
 
+An attendant CycloneDX 1.5 SBOM is generated from Cargo metadata:
+`python scripts/generate_sbom.py --output sbom.cdx.json`. A snapshot is committed
+as [`sbom.cdx.json`](sbom.cdx.json); CI regenerates it and uploads it as a build artifact.
+
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) (Turkish)
-- [Wire format](docs/FORMAT.md) (Turkish)
-- [Threat model](docs/THREAT_MODEL.md) (Turkish)
-- [Roadmap](docs/ROADMAP.md) (Turkish)
-- [Security policy](SECURITY.md) (Turkish)
-- [Changelog](CHANGELOG.md) and release notes: [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.md) (Turkish)
-- [Sable Lab](lab/README.md) — experimental cryptography research, separate from production Sable and not used by it.
+- [Architecture](docs/ARCHITECTURE.en.md)
+- [Wire format](docs/FORMAT.en.md)
+- [Threat model](docs/THREAT_MODEL.en.md)
+- [Roadmap](docs/ROADMAP.en.md)
+- [Security policy](SECURITY.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v0.4.0-alpha.1](RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1](RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1](RELEASE_NOTES_v0.2.0-alpha.1.en.md)
+- [Sable Lab](lab/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 `lab/` is research and educational material, not part of the encryption product. It
-contains SL-128, an experimental block cipher with no security claim. Research and
-release-history documents are in Turkish.
+contains SL-128, an experimental block cipher with no security claim. Every document
+has an English and a Turkish counterpart; use the language switch at the top of a page.
 
 ## Repository layout
 
@@ -130,7 +135,9 @@ src/main.rs           command-line interface
 tests/                round-trip, signed-container and CLI tests
 docs/                 architecture, wire format, threat model, roadmap
 lab/                  Sable Lab: SL-128 research and analysis (not production code)
-scripts/              Windows GNU build helper
+scripts/              Windows GNU build helper, SBOM generator
+fuzz/                 libFuzzer targets for untrusted input
+sbom.cdx.json         CycloneDX 1.5 SBOM snapshot
 ```
 
 ## License

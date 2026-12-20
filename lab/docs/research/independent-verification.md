@@ -1,5 +1,7 @@
 # Sable ve Sable Lab — Bağımsız Doğrulama Notu
 
+> **Türkçe** | [English](independent-verification.en.md)
+
 - **Tarih:** 2026-12-20, 00:07–00:20 (+03:00)
 - **İncelenen commit:** `d2cac9be7db723b3723ab9c75d0faf70599e42cc` — `feat(lab): literature review, deeper analysis and 2-round SL-128 differential trail` (dal: `main`)
 - **Başlangıç durumu:** `git status --short --branch` yalnızca `## main` döndürdü; çalışma ağacı temizdi. Üst üste üç commit: `d2cac9b`, `8992e8c`, `ff9c275`.

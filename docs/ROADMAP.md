@@ -1,5 +1,7 @@
 # Sable Yol Haritası
 
+> **Türkçe** | [English](ROADMAP.en.md)
+
 > Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
 > Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 
@@ -10,6 +12,7 @@
 | v0.1.0 MVP | ✅ Hibrit KEM + AES-256-GCM dosya şifreleme, kimlik dosyası, CLI, testler, belgeler |
 | v0.2.0-alpha.1 | ✅ Hibrit gönderen imzası (Ed25519 + ML-DSA-65), v2 konteyner/kimlik, SL-128 v0.2 |
 | **v0.3.0-alpha.1** | ✅ **ACVP vektör testleri, sağlamlık testleri, fuzz hedefleri, CI — 31 test** |
+| **v0.4.0-alpha.1** | ✅ **İki dilli belgeler, CycloneDX SBOM, Unix izin regresyon testi** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -68,13 +71,25 @@
 - [x] **Test sayısı:** 7 birim + 5 ACVP + 4 CLI + 2 robustluk + 9 uçtan uca +
       3 imzalı konteyner + 1 doküman = **31 test**; clippy `-D warnings`, fmt temiz.
 
-## Devam eden v0.3 — güvenlik mühendisliği, doğrulama ve tedarik zinciri
+## Tamamlananlar (v0.4.0-alpha.1)
+
+- [x] **İki dilli belgeler:** Türkçe/İngilizce tüm belge çiftleri ve her sayfada dil
+      bağlantısı. Çeviri kapsamı README, güvenlik/tehdit/mimari/biçim/yol haritası,
+      sürüm notları, Lab ve araştırma/doğrulama notlarını içerir.
+- [x] **SBOM:** `scripts/generate_sbom.py` Cargo metadata'sından CycloneDX 1.5 SBOM
+      üretir; `sbom.cdx.json` depoda, CI artifact'ı olarak yüklenir.
+- [x] **Dosya izni regresyonu:** Unix'te `.sdrk` dosyasının `0600` kalmasını doğrulayan
+      teste (`tests/roundtrip.rs`) eklendi; Windows'ta ACL sertleştirmesi hâlâ yok.
+- [x] **Test sayısı:** Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi);
+      kriptografik biçim, CLI ve anahtar biçimi v0.3 ile aynı.
+
+## Devam eden v0.4 — yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
 1. [x] **Gönderen imzası (P0) — v0.2.0-alpha.1'de tamamlandı.** FIPS 204 ML-DSA-65 +
    Ed25519 hibrit imza; v2 başlık ve footer, `--sign`/`--from`. Kütüphane: RustCrypto
-   `ml-dsa 0.1.3` (bağımsız denetlenmedi) + `ed25519-dalek 2.2.0`. Kalan: bağımsız
+   `ml-dsa 0.1.3` (bağımsız denetlenmedi) + `ed25519-dalek 3.0.0`. Kalan: bağımsız
    inceleme ve kapsam/yan kanal testleri.
 2. [x] **Resmi test vektörleri (P0) — kısmi.** ML-KEM-768 ve ML-DSA-65 için NIST ACVP
    vektörleri (115 vaka) eklendi. Tam ACVP sertifikasyonu, kendi biçimimiz için
@@ -89,12 +104,12 @@
    anahtar koruma; Unix'te 0600 zaten uygulanıyor. Parola politikası ve parola dosyası
    için güvenli izinler.
 6. [x] **Tedarik zinciri ve CI (P1) — kısmi.** `.github/workflows/ci.yml` ve
-   `fuzz.yml`, RustSec audit-check eklendi. `cargo deny` yapılandırması, SBOM, imzalı
-   sürüm ve tekrarlanabilir derleme henüz yok.
+   `fuzz.yml`, RustSec audit-check, CycloneDX SBOM üretimi eklendi. `cargo deny`
+   yapılandırması, imzalı sürüm ve tekrarlanabilir derleme henüz yok.
 7. **Kullanılabilirlik (P2).** Anlaşılır hata mesajları, büyük dosya performansı,
    `inspect` için makine okunur seçenek (isterseniz), belge güncellemeleri.
 
-Kabul kriterleri: v0.3 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: v0.4 testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## Üretim öncesi: v1.0 kapısı
