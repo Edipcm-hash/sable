@@ -192,9 +192,9 @@ target\release\sable.exe decrypt belge.txt.sdr --key alice.sdrk
 target\release\sable.exe inspect belge.txt.sdr
 ```
 
-Kurulum, lisans notu, biçim ayrıntıları: [README.tr.md](README.tr.md),
-[docs/FORMAT.md](docs/FORMAT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/ROADMAP.md](docs/ROADMAP.md).
+Kurulum, lisans notu, biçim ayrıntıları: [README.tr.md](../README.tr.md),
+[docs/FORMAT.md](../docs/FORMAT.md), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md),
+[docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md), [docs/ROADMAP.md](../docs/ROADMAP.md).
 Kullanım yalnızca değerlendirme ve araştırmadır; üretim dağıtımı için bağımsız
 denetim, ML-DSA gönderen imzası, resmi KAT/ACVP, fuzzing/yan kanal ve sertifikasyon
 gibi kapıların tamamlanması gerekir.
@@ -221,4 +221,4 @@ notlara bakın. Ayrıntılı üretim belgeleri README ve `docs/` altındadır.
 
 Bağımsız güvenlik denetimi, akademik hakemlik veya herhangi bir sertifikasyon
 yoktur. Bu yazılım "olduğu gibi" sunulur; hiçbir açık ya da zımni garanti
-verilmez. Hataları özel kanaldan bildirmek için [SECURITY.md](SECURITY.md).
+verilmez. Hataları özel kanaldan bildirmek için [SECURITY.md](../SECURITY.md).

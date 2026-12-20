@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: vB-0.3 Beta (Darwin Watterson). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: vB-0.4 Beta (Benson). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (vB-0.3 Beta)
+## 6. Bilinçli olarak kapsam dışı (vB-0.4 Beta)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -222,6 +222,10 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   içi throughput ölçümü sağlar (yaklaşık sonuçlar sürüm notlarında; gürültülü smoke).
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` her zaman `false`'tur (inspect imza doğrulamaz).
+- Değerlendirme: `scripts/test_me.py` geçici klasörde sentetik veriyle black-box smoke
+  çalıştırır (43 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
+  haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`
+  klasöründe toplanır.
 - Otomasyon: `sable verify <dosya> --json` ve `sable identity <anahtar> --json` başarıda
   kararlı JSON yazar; hatalar stderr + sıfır dışı çıkış kodudur ve başarı JSON'u basılmaz.
 - İmza doğrulama: `sable verify <dosya> [--from <sigpub>]` v2 imzasını şifre çözmeden

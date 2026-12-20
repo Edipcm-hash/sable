@@ -74,7 +74,7 @@ protected by the existing round-trip/signature/ACVP tests; no new behavior is ad
 | `scripts/check_reproducible.py` | two release builds byte-identical (controlled environment) |
 | GitHub CI (Sable) | test, audit, deny, reproducible (Lab steps removed) |
 | GitHub CI (sable-lab) | fmt, clippy, tests, Python reference, link check |
-| Independent verification | [docs/research/independent-verification-vB-0.1.en.md](docs/research/independent-verification-vB-0.1.en.md) |
+| Independent verification | [docs/research/independent-verification-vB-0.1.en.md](../docs/research/independent-verification-vB-0.1.en.md) |
 
 ## 5. Compatibility and dependencies
 
@@ -107,14 +107,14 @@ protected by the existing round-trip/signature/ACVP tests; no new behavior is ad
 
 ## 7. References
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md) / [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
-- [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
-- [examples/transform_bench.rs](examples/transform_bench.rs)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
+- [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
+- [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
+- [examples/transform_bench.rs](../examples/transform_bench.rs)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab) / [Lab vB-0.1-beta release notes](https://github.com/Edipcm-hash/sable-lab/blob/main/RELEASE_NOTES_vB-0.1-beta.en.md)
-- [Core independent verification report](docs/research/independent-verification-vB-0.1.en.md)
+- [Core independent verification report](../docs/research/independent-verification-vB-0.1.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

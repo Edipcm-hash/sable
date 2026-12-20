@@ -13,7 +13,7 @@ ve Sable Lab'daki yeni **SL-128 throughput** örneğini getirir.
 
 ## 1. Deterministik konteyner bilinen-cevap (KAT) testleri
 
-- Yeni [`tests/known_answer.rs`](tests/known_answer.rs): test içinde tanımlı sabit
+- Yeni [`tests/known_answer.rs`](../tests/known_answer.rs): test içinde tanımlı sabit
   SplitMix64 akışıyla kimlik, dosya anahtarı, nonce ve KEM rastgeleliği bayt-bayt
   tekrarlanabilir yapılır; yeni bağımlılık eklenmez.
 - Üç altın SHA-256 özeti doğrulanır:
@@ -61,7 +61,7 @@ ve Sable Lab'daki yeni **SL-128 throughput** örneğini getirir.
 | `scripts/check_reproducible.py` | iki release derlemesi bayt-özdeş (kontrollü ortam) |
 | GitHub CI (Sable) | test, audit, deny, reproducible |
 | GitHub CI (sable-lab) | fmt, clippy, test, Python referansı, bağlantı kontrolü |
-| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.2.md](docs/research/independent-verification-vB-0.2.md) |
+| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.2.md](../docs/research/independent-verification-vB-0.2.md) |
 
 ## 5. Uyumluluk ve bağımlılıklar
 
@@ -90,14 +90,14 @@ ve Sable Lab'daki yeni **SL-128 throughput** örneğini getirir.
 
 ## 7. Kaynaklar
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.md](CHANGELOG.md) / [CHANGELOG.en.md](CHANGELOG.en.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md) / [docs/ROADMAP.en.md](docs/ROADMAP.en.md)
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
-- [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
-- [tests/known_answer.rs](tests/known_answer.rs)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
+- [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
+- [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
+- [tests/known_answer.rs](../tests/known_answer.rs)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [Sable Lab vB-0.2-beta](https://github.com/Edipcm-hash/sable-lab/releases/tag/vB-0.2-beta)
-- [Bağımsız doğrulama raporu](docs/research/independent-verification-vB-0.2.md)
+- [Bağımsız doğrulama raporu](../docs/research/independent-verification-vB-0.2.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

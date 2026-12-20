@@ -74,7 +74,7 @@ Doğruluk, mevcut roundtrip/imza/ACVP testleriyle korunur; yeni davranış eklen
 | `scripts/check_reproducible.py` | iki release derlemesi bayt-özdeş (kontrollü ortam) |
 | GitHub CI (Sable) | test, audit, deny, reproducible (Lab adımları çıkarıldı) |
 | GitHub CI (sable-lab) | fmt, clippy, test, Python referansı, bağlantı kontrolü |
-| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.1.md](docs/research/independent-verification-vB-0.1.md) |
+| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.1.md](../docs/research/independent-verification-vB-0.1.md) |
 
 ## 5. Uyumluluk ve bağımlılıklar
 
@@ -104,14 +104,14 @@ Doğruluk, mevcut roundtrip/imza/ACVP testleriyle korunur; yeni davranış eklen
 
 ## 7. Kaynaklar
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.md](CHANGELOG.md) / [CHANGELOG.en.md](CHANGELOG.en.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md) / [docs/ROADMAP.en.md](docs/ROADMAP.en.md)
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
-- [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
-- [examples/transform_bench.rs](examples/transform_bench.rs)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
+- [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
+- [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
+- [examples/transform_bench.rs](../examples/transform_bench.rs)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab) / [Lab vB-0.1-beta sürüm notları](https://github.com/Edipcm-hash/sable-lab/blob/main/RELEASE_NOTES_vB-0.1-beta.md)
-- [lab bağımsız doğrulama raporu](docs/research/independent-verification-vB-0.1.md)
+- [lab bağımsız doğrulama raporu](../docs/research/independent-verification-vB-0.1.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

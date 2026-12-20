@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: vB-0.3 Beta (Darwin Watterson). No independent audit. This document describes the design; it
+> Status: vB-0.4 Beta (Benson). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (vB-0.3 Beta)
+## 6. Deliberately out of scope (vB-0.4 Beta)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -231,6 +231,10 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   throughput probe (approximate numbers in the release notes; a noisy smoke test).
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
   fields; `signature_verified` is always `false` (inspect does not verify signatures).
+- Evaluation: `scripts/test_me.py` runs a black-box smoke in a temporary folder with
+  synthetic data (43 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
+  evaluators; CI also runs this smoke script. Release notes are collected in
+  `release-notes/`.
 - Automation: `sable verify <file> --json` and `sable identity <key> --json` write stable
   JSON on success; failures go to stderr with a non-zero exit and no success JSON.
 - Signature verification: `sable verify <file> [--from <sigpub>]` verifies a v2

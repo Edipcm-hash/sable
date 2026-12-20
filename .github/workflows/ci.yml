@@ -37,6 +37,9 @@ jobs:
       - name: Release build
         run: cargo build --release
 
+      - name: Test Me smoke
+        run: python3 scripts/test_me.py --binary target/release/sable
+
       - name: Generate CycloneDX SBOM
         run: python3 scripts/generate_sbom.py --output sbom.cdx.json
 

@@ -114,12 +114,12 @@ proof.
 
 ## 7. References
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md) / [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
-- [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
+- [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
+- [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [lab/docs/research/independent-verification-v0.8.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.8.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

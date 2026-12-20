@@ -13,7 +13,7 @@ known-answer tests** and a new **SL-128 throughput** example in Sable Lab.
 
 ## 1. Deterministic container known-answer (KAT) tests
 
-- New [`tests/known_answer.rs`](tests/known_answer.rs): a fixed SplitMix64 stream
+- New [`tests/known_answer.rs`](../tests/known_answer.rs): a fixed SplitMix64 stream
   defined in the test makes identity, file key, nonce and KEM randomness
   byte-for-byte reproducible; no new dependency is added.
 - Three golden SHA-256 digests are verified:
@@ -62,7 +62,7 @@ known-answer tests** and a new **SL-128 throughput** example in Sable Lab.
 | `scripts/check_reproducible.py` | two release builds byte-identical (controlled environment) |
 | GitHub CI (Sable) | test, audit, deny, reproducible |
 | GitHub CI (sable-lab) | fmt, clippy, tests, Python reference, link check |
-| Independent verification | [docs/research/independent-verification-vB-0.2.en.md](docs/research/independent-verification-vB-0.2.en.md) |
+| Independent verification | [docs/research/independent-verification-vB-0.2.en.md](../docs/research/independent-verification-vB-0.2.en.md) |
 
 ## 5. Compatibility and dependencies
 
@@ -93,14 +93,14 @@ known-answer tests** and a new **SL-128 throughput** example in Sable Lab.
 
 ## 7. References
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md) / [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
-- [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
-- [tests/known_answer.rs](tests/known_answer.rs)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
+- [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
+- [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
+- [tests/known_answer.rs](../tests/known_answer.rs)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [Sable Lab vB-0.2-beta](https://github.com/Edipcm-hash/sable-lab/releases/tag/vB-0.2-beta)
-- [Independent verification report](docs/research/independent-verification-vB-0.2.en.md)
+- [Independent verification report](../docs/research/independent-verification-vB-0.2.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

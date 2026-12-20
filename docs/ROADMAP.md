@@ -21,6 +21,7 @@
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta hattı; in-place AEAD + tampon yeniden kullanımı; Sable Lab ayrı deposu** |
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministik konteyner KAT'leri; Sable Lab throughput örneği** |
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey ile CEK/KEK bellek kilitleme; Lab planlı çözme API'si** |
+| **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 kontrol), v1.0 Stable Untested yol haritası, release-notes klasörü** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -202,7 +203,26 @@
 - [x] **Test sayısı:** Windows'ta **37**, Unix'te **38** (12 birim + 1 deterministik
   konteyner KAT testi).
 
-## Devam eden vB-0.3 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.4 Beta (Benson)
+
+- [x] **Test Me:** `docs/TEST_ME.md` / `.en.md` L0–L7 değerlendirme yol haritası;
+  `scripts/test_me.py` geçici klasörde sentetik veriyle 43 kontrollük black-box smoke
+  (imzalı v2, 64 KiB sınırı, JSON, negatif yollar, v1, çıktı koruması, kimlik).
+- [x] **v1.0 Stable Untested yol haritası:** `docs/ROADMAP_v1.0_STABLE_UNTESTED.md` /
+  `.en.md`; vB-0.9 Beta sonrası kapsam, giriş kapısı, sürüm günü kontrol listesi,
+  riskler ve durma koşulları. "Stable" biçim/API disiplini hedefidir; "Untested"
+  bağımsız dış test/denetim yapılmadığını belirtir; güvenlik iddiası değildir.
+- [x] **Sürüm notları tek klasörde:** tüm iki dilli notlar `release-notes/` altında,
+  indeks `release-notes/README(.en).md`; kök ve belge bağlantıları güncellendi.
+  Lab deposunda da aynı düzen (`release-notes/`) uygulandı.
+- [x] **Lab vB-0.4:** planlı çözme regresyon testi 256 rastgele blokta eşdeğerlik;
+  Lab test sayısı **15** (7 kütüphane + 8 entegrasyon); crate sürümü 0.2.1 ve SL-128
+  v0.2 tasarımı değişmez.
+- [x] **Sürüm adı:** vB-0.4 Beta → **Benson** (Regular Show). Eski adlar/etiketler korunur.
+- [x] **Test sayısı:** Sable Rust testleri Windows'ta **37**, Unix'te **38** (değişmedi;
+  12 birim + 1 KAT); Test Me smoke **43 kontrol**; Lab **15/15**.
+
+## Devam eden vB-0.4 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -231,10 +251,22 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.3 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.4 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
-## Üretim öncesi: v1.0 kapısı
+## vB-0.9 sonrası: v1.0 Stable Untested
+
+Ayrıntılı yol haritası: [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) /
+[English](ROADMAP_v1.0_STABLE_UNTESTED.en.md). Bu, vB-0.9 Beta'dan sonra hedeflenen
+`Sable v1.0 Stable Untested` sürüm adayıdır. "Stable" biçim, API ve sürüm disiplininin
+dondurulmasını hedefler; "Untested" dışarıdan bağımsız bir güvenlik denetimi veya
+kapsamlı dış değerlendirme yapılmadığını açıkça belirtir. Bir güvenlik veya üretim
+uygunluğu iddiası değildir.
+
+## Üretim öncesi: üretim uygunluğu kapısı (bağımsız denetim)
+
+`v1.0 Stable Untested` bu kapının geçildiği anlamına gelmez. Aşağıdaki bağımsız
+inceleme ve sertifikasyon adımları, üretim uygunluğu iddiası için ayrıca gereklidir.
 
 - [ ] **Bağımsız kriptografik inceleme.** Özellikle hibrit KEM birleştiricimiz, AAD
       düzeni, biçim ve tehdit modeli bir kriptografi uzmanı/denetim firması tarafından

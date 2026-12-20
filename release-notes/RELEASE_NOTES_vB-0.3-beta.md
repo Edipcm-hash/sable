@@ -72,7 +72,7 @@ resmi benchmark veya platformlar arası garanti değildir.
 | `scripts/check_reproducible.py` | iki release derlemesi bayt-özdeş (kontrollü ortam) |
 | GitHub CI (Sable) | test, audit, deny, reproducible |
 | GitHub CI (sable-lab) | fmt, clippy, test, Python referansı, bağlantı kontrolü |
-| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.3.md](docs/research/independent-verification-vB-0.3.md) |
+| Bağımsız doğrulama | [docs/research/independent-verification-vB-0.3.md](../docs/research/independent-verification-vB-0.3.md) |
 
 ## 5. Uyumluluk ve bağımlılıklar
 
@@ -105,14 +105,14 @@ resmi benchmark veya platformlar arası garanti değildir.
 
 ## 7. Kaynaklar
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.md](CHANGELOG.md) / [CHANGELOG.en.md](CHANGELOG.en.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md) / [docs/ROADMAP.en.md](docs/ROADMAP.en.md)
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
-- [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
-- [src/mem.rs](src/mem.rs) / [src/container.rs](src/container.rs)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
+- [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
+- [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
+- [src/mem.rs](../src/mem.rs) / [src/container.rs](../src/container.rs)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [Sable Lab vB-0.3-beta](https://github.com/Edipcm-hash/sable-lab/releases/tag/vB-0.3-beta)
-- [Bağımsız doğrulama raporu](docs/research/independent-verification-vB-0.3.md)
+- [Bağımsız doğrulama raporu](../docs/research/independent-verification-vB-0.3.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

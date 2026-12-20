@@ -95,12 +95,12 @@ veya SBOM'un varlığı güvenlik kanıtı değildir.
 
 ## 7. Kaynaklar
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md) / [docs/ROADMAP.en.md](docs/ROADMAP.en.md)
-- [CHANGELOG.md](CHANGELOG.md) / [CHANGELOG.en.md](CHANGELOG.en.md)
-- [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
-- [sbom.cdx.json](sbom.cdx.json)
-- [scripts/generate_sbom.py](scripts/generate_sbom.py)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
+- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
+- [sbom.cdx.json](../sbom.cdx.json)
+- [scripts/generate_sbom.py](../scripts/generate_sbom.py)
 - [lab/docs/research/independent-verification-v0.4.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.4.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

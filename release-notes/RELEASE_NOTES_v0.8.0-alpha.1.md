@@ -112,12 +112,12 @@ Testlerin, ACVP vektörlerinin veya `cargo deny` sonucunun geçmesi güvenlik ka
 
 ## 7. Kaynaklar
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.md](CHANGELOG.md) / [CHANGELOG.en.md](CHANGELOG.en.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md) / [docs/ROADMAP.en.md](docs/ROADMAP.en.md)
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
-- [SECURITY.md](SECURITY.md) / [SECURITY.en.md](SECURITY.en.md)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
+- [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
+- [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [lab/docs/research/independent-verification-v0.8.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.8.md)
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez.**

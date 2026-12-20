@@ -56,7 +56,7 @@ digest = SHA-512( "sable/v2/signature"
 konteyner reddedilir** (`Error::Signature`). v2 başlıkta `version=2` kalır; v2 parça
 AAD'si `sable/v2/chunk`, HKDF info'su `sable/v2/hkdf-hybrid-kem-to-kek` kullanır.
 v1 için eski alan adları ve biçim aynen korunur. Ayrıntılı tel biçimi:
-[docs/FORMAT.md](docs/FORMAT.md) §3.6.
+[docs/FORMAT.md](../docs/FORMAT.md) §3.6.
 
 Footer AEAD'in dışındadır; güvenilirliği imza doğrulamasından gelir. `decrypt` düz metni
 parça parça yazdıktan sonra imzayı doğrular; bu nedenle kütüphane çağıranı hata
@@ -240,10 +240,10 @@ Test ve lint komutları: `.\scripts\build.ps1 test --offline --quiet`,
 
 ## 5. Kaynaklar ve belgeler
 
-- [README.tr.md](README.tr.md), [docs/FORMAT.md](docs/FORMAT.md),
-  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md),
-  [docs/ROADMAP.md](docs/ROADMAP.md), [SECURITY.md](SECURITY.md),
-  [CHANGELOG.md](CHANGELOG.md).
+- [README.tr.md](../README.tr.md), [docs/FORMAT.md](../docs/FORMAT.md),
+  [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md),
+  [docs/ROADMAP.md](../docs/ROADMAP.md), [SECURITY.md](../SECURITY.md),
+  [CHANGELOG.md](../CHANGELOG.md).
 - [lab/docs/ANALYSIS_v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.md),
   [lab/docs/DESIGN.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.md), [lab/README.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md).
 - Bağımsız doğrulama: [lab/docs/research/independent-verification.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.md)
@@ -254,4 +254,4 @@ Test ve lint komutları: `.\scripts\build.ps1 test --offline --quiet`,
   (`ed25519-dalek` 2.2.0). Bu kütüphanelerin bağımsız denetimi yoktur.
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez. Hataları
-özel kanaldan bildirmek için [SECURITY.md](SECURITY.md).**
+özel kanaldan bildirmek için [SECURITY.md](../SECURITY.md).**

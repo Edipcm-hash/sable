@@ -36,7 +36,7 @@ is **implementation verification** of the libraries for the tested profile, not 
 independent audit, FIPS 140-3 certification, or ACVP compliance for all FIPS 203/204
 profiles.
 
-- Source, filters, and SHA-256 digests: [tests/vectors/README.md](tests/vectors/README.md)
+- Source, filters, and SHA-256 digests: [tests/vectors/README.md](../tests/vectors/README.md)
 - For `ml-kem`, the `deterministic` Cargo feature enables the KAT API; it does not change
   the normal random key generation and encapsulation path. `serde_json` is only a
   dev-dependency.
@@ -160,15 +160,15 @@ cargo +nightly fuzz run inspect
 
 ## 9. References and documentation
 
-- [README.md](README.md) (English), [README.tr.md](README.tr.md) (Turkish)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md), [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md),
-  [docs/FORMAT.en.md](docs/FORMAT.en.md), [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md)
-- [tests/vectors/README.md](tests/vectors/README.md) — ACVP source and filters
-- [fuzz/README.md](fuzz/README.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md), [SECURITY.en.md](SECURITY.en.md)
+- [README.md](../README.md) (English), [README.tr.md](../README.tr.md) (Turkish)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md), [docs/ARCHITECTURE.en.md](../docs/ARCHITECTURE.en.md),
+  [docs/FORMAT.en.md](../docs/FORMAT.en.md), [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
+- [tests/vectors/README.md](../tests/vectors/README.md) — ACVP source and filters
+- [fuzz/README.md](../fuzz/README.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md), [SECURITY.en.md](../SECURITY.en.md)
 - NIST ACVP-Server: <https://github.com/usnistgov/ACVP-Server>
 - FIPS 203: <https://csrc.nist.gov/pubs/fips/203/final>; FIPS 204:
   <https://csrc.nist.gov/pubs/fips/204/final>; RFC 8032: <https://www.rfc-editor.org/rfc/rfc8032>
 
 **This software is provided as is; no express or implied warranty is given. To report
-bugs privately, see [SECURITY.en.md](SECURITY.en.md).**
+bugs privately, see [SECURITY.en.md](../SECURITY.en.md).**

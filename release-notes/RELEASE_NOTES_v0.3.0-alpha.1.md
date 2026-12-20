@@ -35,7 +35,7 @@ bu, kütüphanelerin test edilen profil için **uygulama doğrulamasıdır**, ba
 denetim, FIPS 140-3 sertifikasyonu veya tüm FIPS 203/204 profillerinin ACVP uyumu
 değildir.
 
-- Kaynak, filtreler ve SHA-256 özetleri: [tests/vectors/README.tr.md](tests/vectors/README.tr.md)
+- Kaynak, filtreler ve SHA-256 özetleri: [tests/vectors/README.tr.md](../tests/vectors/README.tr.md)
 - `ml-kem` için `deterministic` Cargo özelliği KAT API'sini açar; normal rastgele
   anahtar üretimi ve encapsulation yolunu değiştirmez. `serde_json` yalnızca
   dev-dependency'dir.
@@ -156,15 +156,15 @@ cargo +nightly fuzz run inspect
 
 ## 9. Kaynaklar ve belgeler
 
-- [README.md](README.md) (İngilizce), [README.tr.md](README.tr.md) (Türkçe)
-- [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-  [docs/FORMAT.md](docs/FORMAT.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [tests/vectors/README.tr.md](tests/vectors/README.tr.md) — ACVP kaynağı ve filtreleri
-- [fuzz/README.tr.md](fuzz/README.tr.md)
-- [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md)
+- [README.md](../README.md) (İngilizce), [README.tr.md](../README.tr.md) (Türkçe)
+- [docs/ROADMAP.md](../docs/ROADMAP.md), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md),
+  [docs/FORMAT.md](../docs/FORMAT.md), [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
+- [tests/vectors/README.tr.md](../tests/vectors/README.tr.md) — ACVP kaynağı ve filtreleri
+- [fuzz/README.tr.md](../fuzz/README.tr.md)
+- [CHANGELOG.md](../CHANGELOG.md), [SECURITY.md](../SECURITY.md)
 - NIST ACVP-Server: <https://github.com/usnistgov/ACVP-Server>
 - FIPS 203: <https://csrc.nist.gov/pubs/fips/203/final>; FIPS 204:
   <https://csrc.nist.gov/pubs/fips/204/final>; RFC 8032: <https://www.rfc-editor.org/rfc/rfc8032>
 
 **Bu yazılım olduğu gibi sunulur; hiçbir açık veya zımni garanti verilmez. Hataları
-özel kanaldan bildirmek için [SECURITY.md](SECURITY.md).**
+özel kanaldan bildirmek için [SECURITY.md](../SECURITY.md).**

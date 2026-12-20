@@ -1,0 +1,24 @@
+# Sable Sürüm Notları
+
+> **Türkçe** | [English](README.en.md)
+
+Tüm Sable sürüm notları bu klasördedir. Yeni sürümler aynı düzende eklenir; böylece
+depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
+
+| Sürüm | Takma ad | Notlar |
+|---|---|---|
+| vB-0.4 Beta | Benson | [TR](RELEASE_NOTES_vB-0.4-beta.md) · [EN](RELEASE_NOTES_vB-0.4-beta.en.md) |
+| vB-0.3 Beta | Darwin Watterson | [TR](RELEASE_NOTES_vB-0.3-beta.md) · [EN](RELEASE_NOTES_vB-0.3-beta.en.md) |
+| vB-0.2 Beta | Rigby | [TR](RELEASE_NOTES_vB-0.2-beta.md) · [EN](RELEASE_NOTES_vB-0.2-beta.en.md) |
+| vB-0.1 Beta | Mordecai | [TR](RELEASE_NOTES_vB-0.1-beta.md) · [EN](RELEASE_NOTES_vB-0.1-beta.en.md) |
+| v0.9.0-alpha.1 | Bubbles | [TR](RELEASE_NOTES_v0.9.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.9.0-alpha.1.en.md) |
+| v0.8.0-alpha.1 | Jake the Dog | [TR](RELEASE_NOTES_v0.8.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.8.0-alpha.1.en.md) |
+| v0.7.0-alpha.1 | Steven Universe | [TR](RELEASE_NOTES_v0.7.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.7.0-alpha.1.en.md) |
+| v0.6.0-alpha.1 | Ben Tennyson | [TR](RELEASE_NOTES_v0.6.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.6.0-alpha.1.en.md) |
+| v0.5.0-alpha.1 | Garnet | [TR](RELEASE_NOTES_v0.5.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.5.0-alpha.1.en.md) |
+| v0.4.0-alpha.1 | Gumball Watterson | [TR](RELEASE_NOTES_v0.4.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.4.0-alpha.1.en.md) |
+| v0.3.0-alpha.1 | Dexter | [TR](RELEASE_NOTES_v0.3.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.3.0-alpha.1.en.md) |
+| v0.2.0-alpha.1 | Samurai Jack | [TR](RELEASE_NOTES_v0.2.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.2.0-alpha.1.en.md) |
+| v0.1.0-alpha.1 | Finn the Human | [TR](RELEASE_NOTES_v0.1.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.1.0-alpha.1.en.md) |
+
+Geri dön: [README.tr.md](../README.tr.md) · [Değişiklik günlüğü](../CHANGELOG.md) · [Sable Lab sürüm notları](https://github.com/Edipcm-hash/sable-lab/tree/main/release-notes)

@@ -4,7 +4,7 @@
 
 ## Desteklenen sürümler
 
-Sable **vB-0.3 Beta (Darwin Watterson) bir BETA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+Sable **vB-0.4 Beta (Benson) bir BETA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
 desteklenen bir sürüm yoktur. Yalnızca en son beta geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 

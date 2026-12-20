@@ -21,6 +21,7 @@
 | **vB-0.1 Beta (Mordecai)** | ✅ **Beta train; in-place AEAD + buffer reuse; separate Sable Lab repository** |
 | **vB-0.2 Beta (Rigby)** | ✅ **Deterministic container KATs; Sable Lab throughput example** |
 | **vB-0.3 Beta (Darwin Watterson)** | ✅ **LockedKey for CEK/KEK memory locking; Lab scheduled-decrypt API** |
+| **vB-0.4 Beta (Benson)** | ✅ **Test Me smoke (43 checks), v1.0 Stable Untested roadmap, release-notes folder** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -206,7 +207,28 @@
 - [x] **Test count:** **37 on Windows, 38 on Unix** (12 unit + 1 deterministic
   container KAT test).
 
-## Ongoing vB-0.3 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.4 Beta (Benson)
+
+- [x] **Test Me:** `docs/TEST_ME.en.md` / `.md` L0–L7 evaluation roadmap;
+  `scripts/test_me.py` a 43-check black-box smoke with synthetic data in a temporary
+  folder (signed v2, 64 KiB boundary, JSON, negative paths, v1, output protection,
+  identity).
+- [x] **v1.0 Stable Untested roadmap:** `docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md` /
+  `.md`; post-vB-0.9 scope, entry gate, release-day checklist, risks and stop
+  conditions. "Stable" is the format/API discipline goal; "Untested" states that no
+  independent external testing/audit has been done; not a security claim.
+- [x] **Release notes in one folder:** all bilingual notes under `release-notes/`,
+  index at `release-notes/README(.en).md`; root and documentation links updated. The
+  same layout was applied to the Lab repository.
+- [x] **Lab vB-0.4:** scheduled-decrypt regression test equivalence over 256 random
+  blocks; Lab test count **15** (7 library + 8 integration); crate version 0.2.1 and
+  SL-128 v0.2 design unchanged.
+- [x] **Release nickname:** vB-0.4 Beta → **Benson** (Regular Show). Previous
+  names/tags preserved.
+- [x] **Test counts:** Sable Rust tests **37 on Windows, 38 on Unix** (unchanged;
+  12 unit + 1 KAT); Test Me smoke **43 checks**; Lab **15/15**.
+
+## Ongoing vB-0.4 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -235,10 +257,23 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.3 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.4 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
-## Pre-production: v1.0 gate
+## After vB-0.9: v1.0 Stable Untested
+
+Detailed roadmap: [ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md) /
+[Turkish](ROADMAP_v1.0_STABLE_UNTESTED.md). This is the intended `Sable v1.0 Stable
+Untested` release candidate after vB-0.9 Beta. "Stable" targets frozen formats, APIs
+and release discipline; "Untested" explicitly states that no independent external
+security audit or comprehensive external evaluation has been done. It is not a
+security or production-suitability claim.
+
+## Pre-production: production-suitability gate (independent audit)
+
+`v1.0 Stable Untested` does not mean this gate has been passed. The independent review
+and certification steps below are additionally required for any production-suitability
+claim.
 
 - [ ] **Independent cryptographic review.** In particular, our hybrid KEM combiner, AAD
       layout, format and threat model should be reviewed by a cryptography expert/audit

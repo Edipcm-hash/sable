@@ -197,9 +197,9 @@ target\release\sable.exe decrypt belge.txt.sdr --key alice.sdrk
 target\release\sable.exe inspect belge.txt.sdr
 ```
 
-Installation, license note, format details: [README.md](README.md),
-[docs/FORMAT.en.md](docs/FORMAT.en.md), [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md),
-[docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md), [docs/ROADMAP.en.md](docs/ROADMAP.en.md).
+Installation, license note, format details: [README.md](../README.md),
+[docs/FORMAT.en.md](../docs/FORMAT.en.md), [docs/ARCHITECTURE.en.md](../docs/ARCHITECTURE.en.md),
+[docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md), [docs/ROADMAP.en.md](../docs/ROADMAP.en.md).
 Use is for evaluation and research only; for production distribution, gates such as an
 independent audit, ML-DSA sender signature, official KAT/ACVP, fuzzing/side-channel, and
 certification must be completed.
@@ -227,4 +227,4 @@ analysis scripts; documentation and tests. For literature citations see
 
 There is no independent security audit, academic peer review, or any certification. This
 software is provided "as is"; no express or implied warranty is given. To report bugs
-privately, see [SECURITY.en.md](SECURITY.en.md).
+privately, see [SECURITY.en.md](../SECURITY.en.md).

@@ -111,11 +111,11 @@ reproducibility check is not a security proof.
 
 ## 6. References
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md) / [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
-- [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
+- [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [lab/docs/research/independent-verification-v0.7.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.7.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Test Me: a small black-box smoke evaluation for a Sable release binary.
+
+The script creates disposable test keys/files, never uses real secrets, and
+checks the happy path plus a few negative cases. It is a starting point for
+evaluators, not a security audit or a substitute for the Rust test suite.
+
+Example (from the repository root):
+    cargo build --release --locked --offline
+    python scripts/test_me.py --binary target/release/sable.exe
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+
+class EvalError(RuntimeError):
+    pass
+
+
+def find_default_binary(root: pathlib.Path) -> pathlib.Path:
+    names = ("sable.exe", "sable") if os.name == "nt" else ("sable", "sable.exe")
+    for profile in ("release", "debug"):
+        for name in names:
+            candidate = root / "target" / profile / name
+            if candidate.is_file():
+                return candidate
+    raise EvalError("Sable binary not found; run `cargo build --release --locked --offline` or pass --binary")
+
+
+class Harness:
+    def __init__(self, binary: pathlib.Path, work: pathlib.Path, timeout: float) -> None:
+        self.binary = binary
+        self.work = work
+        self.timeout = timeout
+        self.checks = 0
+
+    def run(self, *args: str, expect: int = 0) -> subprocess.CompletedProcess[str]:
+        command = [str(self.binary), *args]
+        try:
+            result = subprocess.run(
+                command,
+                cwd=self.work,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.timeout,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise EvalError(f"timeout after {self.timeout}s: {' '.join(command)}") from exc
+        if result.returncode != expect:
+            raise EvalError(
+                "unexpected exit code for: "
+                + " ".join(command)
+                + f"\nexpected={expect} actual={result.returncode}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
+            )
+        self.checks += 1
+        return result
+
+    def check(self, condition: bool, label: str) -> None:
+        if not condition:
+            raise EvalError("check failed: " + label)
+        self.checks += 1
+
+
+def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harness:
+    h = Harness(binary, work, timeout)
+    passphrase = work / "passphrase.txt"
+    passphrase.write_text("test-me-only-not-a-real-secret\n", encoding="utf-8")
+    wrong_passphrase = work / "wrong-passphrase.txt"
+    wrong_passphrase.write_text("wrong-test-passphrase\n", encoding="utf-8")
+
+    h.run("--help")
+    for name in ("alice", "bob"):
+        h.run(
+            "keygen",
+            "--out",
+            f"{name}.sdrk",
+            "--passphrase-file",
+            str(passphrase),
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        )
+        for suffix in (".sdrk", ".sdrpub", ".sigpub"):
+            h.check((work / f"{name}{suffix}").is_file(), f"{name}{suffix} created")
+
+    plaintext = bytes((i * 37 + 11) % 251 for i in range(70_000))
+    (work / "plain.bin").write_bytes(plaintext)
+
+    # Signed v2 container, 70,000 B crosses the 64 KiB chunk boundary.
+    h.run(
+        "encrypt",
+        "plain.bin",
+        "--to",
+        "bob.sdrpub",
+        "--sign",
+        "alice.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "signed.sdr",
+    )
+    verified = h.run("verify", "signed.sdr", "--from", "alice.sigpub", "--json")
+    verdict = json.loads(verified.stdout)
+    h.check(verdict["signature_verified"] is True, "verify: signature_verified")
+    h.check(verdict["signer_pinned"] is True, "verify: signer_pinned")
+    h.check(verdict["format_version"] == 2, "verify: format_version 2")
+    h.check(verdict["signer_fingerprint_hex"], "verify: signer fingerprint present")
+
+    inspected = h.run("inspect", "signed.sdr", "--json")
+    header = json.loads(inspected.stdout)
+    h.check(header["version"] == 2, "inspect: version 2")
+    h.check(header["signature_present"] is True, "inspect: signature_present")
+    h.check(header["signature_verified"] is False, "inspect: never claims verification")
+    h.check(header["chunk_size"] == 65536, "inspect: chunk size")
+    h.check(len(header["recipients"]) == 1, "inspect: one recipient")
+
+    h.run(
+        "decrypt",
+        "signed.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--from",
+        "alice.sigpub",
+        "--output",
+        "recovered.bin",
+    )
+    h.check((work / "recovered.bin").read_bytes() == plaintext, "signed decrypt round-trip")
+
+    # Negative cases: wrong recipient, wrong password, wrong pinned signer.
+    h.run(
+        "decrypt",
+        "signed.sdr",
+        "--key",
+        "alice.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "wrong-recipient.bin",
+        expect=1,
+    )
+    h.check(not (work / "wrong-recipient.bin").exists(), "wrong recipient leaves no output")
+    h.run(
+        "decrypt",
+        "signed.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(wrong_passphrase),
+        "--output",
+        "wrong-password.bin",
+        expect=1,
+    )
+    h.check(not (work / "wrong-password.bin").exists(), "wrong password leaves no output")
+    h.run("verify", "signed.sdr", "--from", "bob.sigpub", expect=1)
+
+    # Tamper with one ciphertext/body byte; both verification and decryption fail.
+    tampered = bytearray((work / "signed.sdr").read_bytes())
+    tampered[len(tampered) // 2] ^= 0x01
+    (work / "tampered.sdr").write_bytes(tampered)
+    h.run("verify", "tampered.sdr", "--from", "alice.sigpub", expect=1)
+    h.run(
+        "decrypt",
+        "tampered.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "tampered-out.bin",
+        expect=1,
+    )
+    h.check(not (work / "tampered-out.bin").exists(), "tampered decrypt leaves no output")
+
+    # Unsigned v1 path: verify must reject it, decrypt must accept it.
+    h.run("encrypt", "plain.bin", "--to", "bob.sdrpub", "--output", "unsigned.sdr")
+    h.run("verify", "unsigned.sdr", expect=1)
+    h.run(
+        "decrypt",
+        "unsigned.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "unsigned-recovered.bin",
+    )
+    h.check((work / "unsigned-recovered.bin").read_bytes() == plaintext, "unsigned decrypt round-trip")
+
+    # Overwrite protection: an existing output needs --force.
+    existing = work / "existing.bin"
+    existing.write_bytes(b"do not overwrite")
+    h.run(
+        "decrypt",
+        "unsigned.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "existing.bin",
+        expect=1,
+    )
+    h.check(existing.read_bytes() == b"do not overwrite", "existing output preserved")
+
+    # Public identity metadata.
+    recipient = json.loads(h.run("identity", "alice.sdrpub", "--json").stdout)
+    h.check(recipient["kind"] == "recipient", "identity: recipient kind")
+    h.check(recipient["size_bytes"] == 1216, "identity: recipient size")
+    signer = json.loads(h.run("identity", "alice.sigpub", "--json").stdout)
+    h.check(signer["kind"] == "signer", "identity: signer kind")
+    h.check(signer["size_bytes"] == 1984, "identity: signer size")
+    return h
+
+
+def main() -> int:
+    root = pathlib.Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description="Sable Test Me black-box smoke evaluation")
+    parser.add_argument("--binary", type=pathlib.Path, help="path to a built sable executable")
+    parser.add_argument("--timeout", type=float, default=90.0, help="seconds per CLI command")
+    parser.add_argument("--work-dir", type=pathlib.Path, help="parent directory for the disposable test files")
+    parser.add_argument("--keep", action="store_true", help="keep the temporary test directory")
+    args = parser.parse_args()
+
+    binary = (args.binary or find_default_binary(root)).resolve()
+    if not binary.is_file():
+        print(f"ERROR: binary not found: {binary}", file=sys.stderr)
+        return 2
+    started = time.monotonic()
+    if args.work_dir:
+        parent_dir = args.work_dir.resolve()
+        parent_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        target_dir = root / "target"
+        parent_dir = target_dir if target_dir.is_dir() else pathlib.Path(tempfile.gettempdir())
+    work = pathlib.Path(tempfile.mkdtemp(prefix="sable-test-me-", dir=parent_dir))
+    cleanup = not args.keep
+    print(f"Sable Test Me smoke | binary: {binary}")
+    print(f"Temporary synthetic-data directory: {work}")
+    print("This is a functional smoke test, not an audit; never use real secrets here.")
+    result = 1
+    try:
+        try:
+            harness = evaluate(binary, work, args.timeout)
+        except EvalError as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        else:
+            elapsed = time.monotonic() - started
+            print(f"PASS: {harness.checks} checks in {elapsed:.1f}s")
+            result = 0
+    finally:
+        if cleanup:
+            shutil.rmtree(work, ignore_errors=True)
+        else:
+            print(f"Kept for inspection: {work}")
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

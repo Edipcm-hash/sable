@@ -59,7 +59,7 @@ The 64-byte `digest` is signed/verified with both algorithms; **if either is inv
 container is rejected** (`Error::Signature`). v2 keeps `version=2` in the header; the v2
 chunk AAD uses `sable/v2/chunk`, and the HKDF info uses `sable/v2/hkdf-hybrid-kem-to-kek`.
 For v1, the old domain names and format are preserved exactly. Detailed wire format:
-[docs/FORMAT.en.md](docs/FORMAT.en.md) §3.6.
+[docs/FORMAT.en.md](../docs/FORMAT.en.md) §3.6.
 
 The footer is outside AEAD; its trustworthiness comes from signature verification.
 `decrypt` verifies the signature after writing the plaintext chunk by chunk; therefore a
@@ -246,10 +246,10 @@ Test and lint commands: `.\scripts\build.ps1 test --offline --quiet`,
 
 ## 5. References and documentation
 
-- [README.md](README.md), [docs/FORMAT.en.md](docs/FORMAT.en.md),
-  [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md), [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md),
-  [docs/ROADMAP.en.md](docs/ROADMAP.en.md), [SECURITY.en.md](SECURITY.en.md),
-  [CHANGELOG.en.md](CHANGELOG.en.md).
+- [README.md](../README.md), [docs/FORMAT.en.md](../docs/FORMAT.en.md),
+  [docs/ARCHITECTURE.en.md](../docs/ARCHITECTURE.en.md), [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md),
+  [docs/ROADMAP.en.md](../docs/ROADMAP.en.md), [SECURITY.en.md](../SECURITY.en.md),
+  [CHANGELOG.en.md](../CHANGELOG.en.md).
 - [lab/docs/ANALYSIS_v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.en.md),
   [lab/docs/DESIGN.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.en.md), [lab/README.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md).
 - Independent verification: [lab/docs/research/independent-verification.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.en.md)
@@ -260,4 +260,4 @@ Test and lint commands: `.\scripts\build.ps1 test --offline --quiet`,
   (`ed25519-dalek` 2.2.0). These libraries have no independent audit.
 
 **This software is provided as is; no express or implied warranty is given. To report
-bugs privately, see [SECURITY.en.md](SECURITY.en.md).**
+bugs privately, see [SECURITY.en.md](../SECURITY.en.md).**

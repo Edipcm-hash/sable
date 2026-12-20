@@ -120,14 +120,14 @@ vectors, `cargo deny` or a DudeCT run is not a security proof.
 
 ## 7. References
 
-- [README.md](README.md) / [README.tr.md](README.tr.md)
-- [CHANGELOG.en.md](CHANGELOG.en.md) / [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP.en.md](docs/ROADMAP.en.md) / [docs/ROADMAP.md](docs/ROADMAP.md)
-- [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- [SECURITY.en.md](SECURITY.en.md) / [SECURITY.md](SECURITY.md)
-- [examples/timing_probe.rs](examples/timing_probe.rs)
-- [deny.toml](deny.toml)
-- [sbom.cdx.json](sbom.cdx.json)
+- [README.md](../README.md) / [README.tr.md](../README.tr.md)
+- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
+- [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
+- [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
+- [examples/timing_probe.rs](../examples/timing_probe.rs)
+- [deny.toml](../deny.toml)
+- [sbom.cdx.json](../sbom.cdx.json)
 - [lab/docs/research/independent-verification-v0.5.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification-v0.5.en.md)
 
 **This software is provided as-is; no express or implied warranty is given.**

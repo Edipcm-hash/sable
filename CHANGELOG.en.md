@@ -5,11 +5,43 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.4 Beta] (Benson) — 2026-12-20
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.4 Beta`; git tag `vB-0.4-beta`; Cargo version `0.4.0-beta.1`. Detailed notes:
+[release-notes/RELEASE_NOTES_vB-0.4-beta.en.md](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md).
+
+### Test Me and roadmaps
+
+- `docs/TEST_ME.en.md` / `.md`: an L0–L7 testing and evaluation roadmap for external
+  evaluators; `scripts/test_me.py`: a 43-check black-box smoke using only the standard
+  library.
+- `docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md` / `.md`: the **v1.0 Stable Untested**
+  roadmap after vB-0.9 Beta. "Stable" is the format/API discipline goal; "Untested"
+  states that there has been no independent external testing/audit; not a security claim.
+- Release notes were gathered under `release-notes/`; a bilingual index was added.
+  Root and documentation links were updated to the new location.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: a regression test verifying scheduled-decrypt API equivalence
+  to the one-shot API over 256 random blocks. Lab test count **15**; crate version
+  0.2.1 and SL-128 v0.2 design unchanged. Lab release notes also moved to `release-notes/`.
+
+### Release name
+
+- vB-0.4 Beta → **Benson** (Regular Show). Previous names and tags are preserved.
+
+### Tests
+
+- Sable Rust tests unchanged: **37 on Windows**, **38 on Unix** (12 unit + 1 KAT).
+  New Test Me smoke: **43 checks**. Lab: **15/15**.
+
 ## [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.3 Beta`; git tag `vB-0.3-beta`; Cargo version `0.3.0-beta.1`. Detailed notes:
-[RELEASE_NOTES_vB-0.3-beta.en.md](RELEASE_NOTES_vB-0.3-beta.en.md). Wire format and
+[RELEASE_NOTES_vB-0.3-beta.en.md](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md). Wire format and
 cryptographic construction are unchanged.
 
 ### Memory hardening
@@ -40,7 +72,7 @@ cryptographic construction are unchanged.
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.2 Beta`; git tag `vB-0.2-beta`; Cargo version `0.2.0-beta.1`. Detailed notes:
-[RELEASE_NOTES_vB-0.2-beta.en.md](RELEASE_NOTES_vB-0.2-beta.en.md). Wire format and
+[RELEASE_NOTES_vB-0.2-beta.en.md](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md). Wire format and
 cryptographic construction are unchanged.
 
 ### Verification
@@ -64,7 +96,7 @@ cryptographic construction are unchanged.
 
 **BETA — not independently audited, do not use in production.** The first beta release:
 visible name `vB-0.1 Beta`; git tag `vB-0.1-beta`; Cargo version `0.1.0-beta.1`.
-Detailed notes: [RELEASE_NOTES_vB-0.1-beta.en.md](RELEASE_NOTES_vB-0.1-beta.en.md).
+Detailed notes: [RELEASE_NOTES_vB-0.1-beta.en.md](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md).
 The wire format and cryptographic construction are unchanged.
 
 ### Performance
@@ -95,7 +127,7 @@ The wire format and cryptographic construction are unchanged.
 ## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.9.0-alpha.1.en.md](RELEASE_NOTES_v0.9.0-alpha.1.en.md). The wire
+[RELEASE_NOTES_v0.9.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md). The wire
 format and existing human-readable output are unchanged; automation JSON and fuzz
 coverage are added.
 
@@ -126,7 +158,7 @@ coverage are added.
 ## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.8.0-alpha.1.en.md](RELEASE_NOTES_v0.8.0-alpha.1.en.md). The wire
+[RELEASE_NOTES_v0.8.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md). The wire
 format and existing command behavior are unchanged; signature verification without
 decryption is added.
 
@@ -154,7 +186,7 @@ decryption is added.
 ## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.7.0-alpha.1.en.md](RELEASE_NOTES_v0.7.0-alpha.1.en.md). The wire
+[RELEASE_NOTES_v0.7.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md). The wire
 format, cryptographic construction and existing CLI commands are unchanged.
 
 ### CLI
@@ -180,7 +212,7 @@ format, cryptographic construction and existing CLI commands are unchanged.
 ## [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.6.0-alpha.1.en.md](RELEASE_NOTES_v0.6.0-alpha.1.en.md). This release
+[RELEASE_NOTES_v0.6.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md). This release
 does not change the wire format or CLI; it adds a controlled reproducible-build check
 and identity-header fuzz coverage.
 
@@ -207,7 +239,7 @@ and identity-header fuzz coverage.
 ## [0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.5.0-alpha.1.en.md](RELEASE_NOTES_v0.5.0-alpha.1.en.md). This release
+[RELEASE_NOTES_v0.5.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md). This release
 does not change the cryptographic format or CLI; it focuses on memory, supply chain and
 a starting point for side-channel measurement.
 
@@ -235,7 +267,7 @@ a starting point for side-channel measurement.
 ## [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.4.0-alpha.1.en.md](RELEASE_NOTES_v0.4.0-alpha.1.en.md). This release
+[RELEASE_NOTES_v0.4.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md). This release
 does not change the cryptographic format, identity format or CLI; it focuses on
 documentation, SBOM and a file-permission regression.
 
@@ -266,7 +298,7 @@ documentation, SBOM and a file-permission regression.
 ## [0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.3.0-alpha.1.en.md](RELEASE_NOTES_v0.3.0-alpha.1.en.md). This release does not
+[RELEASE_NOTES_v0.3.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md). This release does not
 introduce a new user feature; it strengthens testing, verification, robustness, and CI
 infrastructure.
 
@@ -317,7 +349,7 @@ infrastructure.
 ## [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
-[RELEASE_NOTES_v0.2.0-alpha.1.en.md](RELEASE_NOTES_v0.2.0-alpha.1.en.md). This release
+[RELEASE_NOTES_v0.2.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md). This release
 brings a hybrid sender signature to the production side and an SL-128 v0.2 round-constant
 fix to the lab side.
 
@@ -369,7 +401,7 @@ fix to the lab side.
 ## [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **First ALPHA release — no independent audit, do not use in production.** Detailed
-release notes: [RELEASE_NOTES_v0.1.0-alpha.1.en.md](RELEASE_NOTES_v0.1.0-alpha.1.en.md).
+release notes: [RELEASE_NOTES_v0.1.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md).
 This release contains the Sable core (hybrid PQC file-encryption MVP) and the Sable Lab
 research line (SL-128 v0.1) together.
 

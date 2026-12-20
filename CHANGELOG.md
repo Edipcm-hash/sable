@@ -5,11 +5,43 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.4 Beta] (Benson) — 2026-12-20
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.4 Beta`;
+git etiketi `vB-0.4-beta`; Cargo sürümü `0.4.0-beta.1`. Ayrıntılı notlar:
+[release-notes/RELEASE_NOTES_vB-0.4-beta.md](release-notes/RELEASE_NOTES_vB-0.4-beta.md).
+
+### Test Me ve yol haritaları
+
+- `docs/TEST_ME.md` / `.en.md`: dış değerlendiriciler için L0–L7 test ve değerlendirme
+  yol haritası; `scripts/test_me.py`: yalnız standart kütüphaneyle 43 kontrollük
+  black-box smoke.
+- `docs/ROADMAP_v1.0_STABLE_UNTESTED.md` / `.en.md`: vB-0.9 Beta sonrası için
+  **v1.0 Stable Untested** yol haritası. "Stable" biçim/API disiplini hedefi; "Untested"
+  dışarıdan bağımsız test/denetim olmadığını belirtir; güvenlik iddiası değildir.
+- Sürüm notları `release-notes/` klasöründe toplandı; iki dilli indeks eklendi. Kök ve
+  belgelerdeki bağlantılar yeni yola göre güncellendi.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: 256 rastgele blokta planlı çözme API'sinin tek-atışlık API
+  ile eşdeğerliğini doğrulayan regresyon testi. Lab test sayısı **15**; crate sürümü
+  0.2.1 ve SL-128 v0.2 tasarımı değişmez. Lab sürüm notları da `release-notes/`e taşındı.
+
+### Sürüm adı
+
+- vB-0.4 Beta → **Benson** (Regular Show). Eski adlar ve etiketler korunur.
+
+### Testler
+
+- Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38** (12 birim + 1 KAT).
+  Yeni Test Me smoke: **43 kontrol**. Lab: **15/15**.
+
 ## [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.3 Beta`;
 git etiketi `vB-0.3-beta`; Cargo sürümü `0.3.0-beta.1`. Ayrıntılı notlar:
-[RELEASE_NOTES_vB-0.3-beta.md](RELEASE_NOTES_vB-0.3-beta.md). Tel biçimi ve
+[RELEASE_NOTES_vB-0.3-beta.md](release-notes/RELEASE_NOTES_vB-0.3-beta.md). Tel biçimi ve
 kriptografik yapı değişmez.
 
 ### Bellek sertleştirmesi
@@ -40,7 +72,7 @@ kriptografik yapı değişmez.
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.2 Beta`;
 git etiketi `vB-0.2-beta`; Cargo sürümü `0.2.0-beta.1`. Ayrıntılı notlar:
-[RELEASE_NOTES_vB-0.2-beta.md](RELEASE_NOTES_vB-0.2-beta.md). Tel biçimi ve
+[RELEASE_NOTES_vB-0.2-beta.md](release-notes/RELEASE_NOTES_vB-0.2-beta.md). Tel biçimi ve
 kriptografik yapı değişmez.
 
 ### Doğrulama
@@ -63,7 +95,7 @@ kriptografik yapı değişmez.
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Beta serisinin ilk sürümü:
 görünen ad `vB-0.1 Beta`; git etiketi `vB-0.1-beta`; Cargo sürümü `0.1.0-beta.1`.
-Ayrıntılı notlar: [RELEASE_NOTES_vB-0.1-beta.md](RELEASE_NOTES_vB-0.1-beta.md).
+Ayrıntılı notlar: [RELEASE_NOTES_vB-0.1-beta.md](release-notes/RELEASE_NOTES_vB-0.1-beta.md).
 Tel biçimi ve kriptografik yapı değişmez.
 
 ### Performans
@@ -94,7 +126,7 @@ Tel biçimi ve kriptografik yapı değişmez.
 ## [0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.9.0-alpha.1.md](RELEASE_NOTES_v0.9.0-alpha.1.md). Tel biçimi ve
+[RELEASE_NOTES_v0.9.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md). Tel biçimi ve
 mevcut insan okunur çıktılar değişmez; otomasyon JSON'ları ve fuzz kapsamı eklenir.
 
 ### Otomasyon
@@ -125,7 +157,7 @@ mevcut insan okunur çıktılar değişmez; otomasyon JSON'ları ve fuzz kapsam�
 ## [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.8.0-alpha.1.md](RELEASE_NOTES_v0.8.0-alpha.1.md). Tel biçimi ve
+[RELEASE_NOTES_v0.8.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md). Tel biçimi ve
 mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama eklenir.
 
 ### CLI ve kütüphane
@@ -152,7 +184,7 @@ mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama ek
 ## [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.7.0-alpha.1.md](RELEASE_NOTES_v0.7.0-alpha.1.md). Tel biçimi,
+[RELEASE_NOTES_v0.7.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md). Tel biçimi,
 şifreleme yapısı ve mevcut CLI komutları değişmez.
 
 ### CLI
@@ -177,7 +209,7 @@ mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama ek
 ## [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.6.0-alpha.1.md](RELEASE_NOTES_v0.6.0-alpha.1.md). Bu sürüm tel
+[RELEASE_NOTES_v0.6.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md). Bu sürüm tel
 biçimini veya CLI'yi değiştirmez; kontrollü tekrarlanabilir derleme doğrulaması ve
 kimlik başlığı fuzz kapsamı ekler.
 
@@ -203,7 +235,7 @@ kimlik başlığı fuzz kapsamı ekler.
 ## [0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.5.0-alpha.1.md](RELEASE_NOTES_v0.5.0-alpha.1.md). Bu sürüm
+[RELEASE_NOTES_v0.5.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md). Bu sürüm
 kriptografik biçimi veya CLI'yi değiştirmez; bellek, tedarik zinciri ve yan kanal
 ölçümü başlangıcına odaklanır.
 
@@ -231,7 +263,7 @@ kriptografik biçimi veya CLI'yi değiştirmez; bellek, tedarik zinciri ve yan k
 ## [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.4.0-alpha.1.md](RELEASE_NOTES_v0.4.0-alpha.1.md). Bu sürüm
+[RELEASE_NOTES_v0.4.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md). Bu sürüm
 kriptografik biçimi, kimlik biçimini veya CLI'yi değiştirmez; belge, SBOM ve dosya izni
 regresyonuna odaklanır.
 
@@ -261,7 +293,7 @@ regresyonuna odaklanır.
 ## [0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.3.0-alpha.1.md](RELEASE_NOTES_v0.3.0-alpha.1.md). Bu sürüm yeni bir
+[RELEASE_NOTES_v0.3.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md). Bu sürüm yeni bir
 kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısını güçlendirir.
 
 ### Doğrulama
@@ -310,7 +342,7 @@ kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısı
 ## [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
-[RELEASE_NOTES_v0.2.0-alpha.1.md](RELEASE_NOTES_v0.2.0-alpha.1.md). Bu sürüm
+[RELEASE_NOTES_v0.2.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md). Bu sürüm
 üretim tarafına hibrit gönderen imzası, laboratuvar tarafına SL-128 v0.2 tur sabiti
 düzeltmesini getirir.
 
@@ -359,7 +391,7 @@ düzeltmesini getirir.
 ## [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **İlk ALPHA yayını — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm
-notları: [RELEASE_NOTES_v0.1.0-alpha.1.md](RELEASE_NOTES_v0.1.0-alpha.1.md).
+notları: [RELEASE_NOTES_v0.1.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md).
 Bu yayın Sable çekirdeğini (hibrit PQC dosya şifreleme MVP'si) ve Sable Lab
 araştırma hattını (SL-128 v0.1) birlikte içerir.
 
