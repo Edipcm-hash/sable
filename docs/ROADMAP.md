@@ -25,6 +25,7 @@
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz hedefi; deterministik ağda imza yolu; Lab indirgenmiş planlı çözme API'si** |
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM doğrulama, sürüm paketleme/checksum, GitHub artefaktları; Lab tur sınırı regresyonu** |
 | **vB-0.7 Beta (Ed)** | ✅ **Dört DudeCT probu + yan kanal notu; bellek kapsamı incelemesi; Lab bayt kodek regresyonu** |
+| **vB-0.8 Beta (Edd)** | ✅ **JSON sözleşmesi + uyumluluk matrisi dondurma adayı; Test Me v2; Lab anahtar programı testi** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -284,7 +285,30 @@
 - [x] **Sürüm artefaktları:** vB-0.7 GitHub yayınına Windows x86_64 GNU arşivi,
   SBOM, manifest ve `SHA256SUMS` eklenecek; kod imzası/SLSA yok.
 
-## Devam eden vB-0.7 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.8 Beta (Edd)
+
+- [x] **JSON sözleşmesi:** `docs/JSON_CONTRACT.md`/`.en.md`; `inspect --json`,
+  `verify --json`, `identity --json` için tam alan kümeleri, tipler, hex uzunlukları
+  ve hata davranışı.
+- [x] **Uyumluluk matrisi:** `docs/COMPATIBILITY.md`/`.en.md`; konteyner v1/v2,
+  kimlik v1/v2, açık anahtar metinleri, CLI JSON sözleşmesi ve sürümleme için
+  dondurma adayı.
+- [x] **Sözleşme testi:** `tests/json_contract.rs` (tam anahtar kümesi, tipler, hex
+  uzunlukları, hata çıktısında stdout boşluğu). Test sayısı Windows'ta **38**,
+  Unix'te **39**.
+- [x] **Test Me v2:** `scripts/test_me.py`; 43 kontrol aynı, JSON tam alan kümesi/tip/
+  hex ve başarısız komutlarda stdout boş/stderr dolu sözleşmesi eklendi.
+- [x] **Lab vB-0.8:** `key_schedule_is_deterministic_and_has_round_keys` testi;
+  test sayısı **19** (7 kütüphane + 12 entegrasyon); `sl128` sürümü 0.2.2 ve SL-128
+  v0.2 tasarımı değişmez.
+- [x] **Sürüm adı:** vB-0.8 Beta → **Edd** ("Double D", Ed, Edd n Eddy). Eski
+  adlar/etiketler korunur.
+- [x] **Test sayısı:** Sable Rust testleri Windows'ta **38**, Unix'te **39** (yeni
+  JSON sözleşme testi); Test Me v2 **43 kontrol**; Lab **19/19**.
+- [x] **Sürüm artefaktları:** vB-0.8 GitHub yayınına Windows x86_64 GNU arşivi,
+  SBOM, manifest ve `SHA256SUMS` eklenecek; kod imzası/SLSA yok.
+
+## Devam eden vB-0.8 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -313,7 +337,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.7 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.8 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested

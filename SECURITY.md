@@ -4,7 +4,7 @@
 
 ## Desteklenen sürümler
 
-Sable **vB-0.7 Beta (Ed) bir BETA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
+Sable **vB-0.8 Beta (Edd) bir BETA sürümüdür** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
 desteklenen bir sürüm yoktur. Yalnızca en son beta geliştirme sürümü için güvenlik
 düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 

@@ -5,6 +5,39 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.8 Beta] (Edd) — 2026-12-21
+
+**BETA — not independently audited, do not use in production.** Visible name
+`vB-0.8 Beta`; git tag `vB-0.8-beta`; Cargo version `0.8.0-beta.1`. Detailed notes:
+[release-notes/RELEASE_NOTES_vB-0.8-beta.en.md](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md).
+
+### API/format freeze candidate
+
+- New `docs/JSON_CONTRACT.en.md`/`.md`: exact field sets, types, hex lengths and failure
+  behavior for `inspect --json`, `verify --json`, `identity --json`.
+- New `docs/COMPATIBILITY.en.md`/`.md`: freeze-candidate matrix for container v1/v2,
+  identity v1/v2, public-key text, CLI JSON contract and versioning.
+- New `tests/json_contract.rs`: exact key set, type, hex length and empty-stdout-on-error
+  test. Test count is now **38 on Windows and 39 on Unix** (12 unit + 1 KAT + 1 JSON
+  contract + others).
+- `scripts/test_me.py` **Test Me v2**: 43 checks unchanged; exact JSON key sets, types,
+  hex lengths and failure stdout-empty/stderr-present contract added.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: `key_schedule_is_deterministic_and_has_round_keys` test.
+  Lab test count **19** (7 library + 12 integration); `sl128` version 0.2.2 and
+  SL-128 v0.2 design unchanged.
+
+### Release name
+
+- vB-0.8 Beta → **Edd** ("Double D", Ed, Edd n Eddy). Previous names and tags preserved.
+
+### Tests
+
+- Sable Rust tests: **38 on Windows, 39 on Unix**; Test Me v2 **43 checks**;
+  Lab **19/19**; ACVP **115 cases**. SBOM root `0.8.0-beta.1`.
+
 ## [vB-0.7 Beta] (Ed) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name

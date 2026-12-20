@@ -7,6 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| vB-0.8 Beta | Edd | [TR](RELEASE_NOTES_vB-0.8-beta.md) · [EN](RELEASE_NOTES_vB-0.8-beta.en.md) |
 | vB-0.7 Beta | Ed | [TR](RELEASE_NOTES_vB-0.7-beta.md) · [EN](RELEASE_NOTES_vB-0.7-beta.en.md) |
 | vB-0.6 Beta | Bloo | [TR](RELEASE_NOTES_vB-0.6-beta.md) · [EN](RELEASE_NOTES_vB-0.6-beta.en.md) |
 | vB-0.5 Beta | Courage | [TR](RELEASE_NOTES_vB-0.5-beta.md) · [EN](RELEASE_NOTES_vB-0.5-beta.en.md) |

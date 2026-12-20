@@ -12,7 +12,7 @@ audit.
 > lose. If you find a vulnerability, follow [SECURITY.en.md](../SECURITY.en.md) before
 > sharing details publicly.
 
-## 0. Quick start: Test Me smoke
+## 0. Quick start: Test Me v2 smoke
 
 From the repository root:
 
@@ -27,17 +27,17 @@ identities/files in a disposable directory. `--keep` keeps the directory for
 inspection; `--work-dir <dir>` selects another temporary parent; `--timeout` bounds
 each CLI command.
 
-The script currently runs about **43 checks**: two keygen calls, signed v2
+The script currently runs **43 checks**: two keygen calls, signed v2
 encryption/decryption of 70,000 bytes crossing the 64 KiB chunk boundary,
 `verify --json` and `inspect --json` fields, wrong recipient/password/pinned-signer
 rejection, signature/body tampering, unsigned v1 verification rejection and decrypt
-round-trip, existing-output protection, and `identity --json` fields. This is a
-**narrow smoke test**; it does not cover every API, fuzzing, side channels or the
-supply chain.
+round-trip, existing-output protection, and `identity --json` fields. v2 also verifies
+the **exact JSON field sets, types and hex lengths**, and that failed commands have
+empty stdout and non-empty stderr. This is a **narrow smoke test**; it does not cover
+every API, fuzzing, side channels or the supply chain.
 
-For negative cases it mainly checks the exit code and the absence of success output;
-details such as stderr wording, JSON error schemas and fingerprint length are outside
-the script's scope.
+For negative cases it checks the exit code, empty stdout and non-empty stderr; details
+such as stderr wording or JSON error schemas are outside the script's scope.
 
 ## 1. Roadmap: level-by-level evaluation
 

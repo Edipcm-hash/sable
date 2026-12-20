@@ -5,6 +5,40 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.8 Beta] (Edd) — 2026-12-21
+
+**BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.8 Beta`;
+git etiketi `vB-0.8-beta`; Cargo sürümü `0.8.0-beta.1`. Ayrıntılı notlar:
+[release-notes/RELEASE_NOTES_vB-0.8-beta.md](release-notes/RELEASE_NOTES_vB-0.8-beta.md).
+
+### API/biçim dondurma adayı
+
+- Yeni `docs/JSON_CONTRACT.md`/`.en.md`: `inspect --json`, `verify --json`,
+  `identity --json` için tam alan kümeleri, tipleri, hex uzunlukları ve hata davranışı.
+- Yeni `docs/COMPATIBILITY.md`/`.en.md`: konteyner v1/v2, kimlik v1/v2, açık anahtar
+  metinleri, CLI JSON sözleşmesi ve sürümleme için dondurma adayı matrisi.
+- Yeni `tests/json_contract.rs`: tam anahtar kümesi, tip, hex uzunluğu ve hata
+  çıktısında stdout boşluğu testi. Test sayısı **Windows'ta 38, Unix'te 39** oldu
+  (12 birim + 1 KAT + 1 JSON sözleşme + diğerleri).
+- `scripts/test_me.py` **Test Me v2**: 43 kontrol aynı kaldı; JSON tam anahtar
+  kümeleri, tipler, hex uzunlukları ve başarısız komutlarda stdout boş/stderr dolu
+  sözleşmesi eklendi.
+
+### Sable Lab
+
+- `sl128/tests/sl128.rs`: `key_schedule_is_deterministic_and_has_round_keys` testi.
+  Lab test sayısı **19** (7 kütüphane + 12 entegrasyon); `sl128` sürümü 0.2.2 ve
+  SL-128 v0.2 tasarımı değişmez.
+
+### Sürüm adı
+
+- vB-0.8 Beta → **Edd** ("Double D", Ed, Edd n Eddy). Eski adlar ve etiketler korunur.
+
+### Testler
+
+- Sable Rust testleri: Windows'ta **38**, Unix'te **39**; Test Me v2 **43 kontrol**;
+  Lab **19/19**; ACVP **115 vaka**. SBOM kökü `0.8.0-beta.1`.
+
 ## [vB-0.7 Beta] (Ed) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.7 Beta`;

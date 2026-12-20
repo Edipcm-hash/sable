@@ -27,6 +27,29 @@ class EvalError(RuntimeError):
     pass
 
 
+TEST_ME_VERSION = 2
+VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
+INSPECT_KEYS = {
+    "version",
+    "suite",
+    "chunk_size",
+    "file_id_hex",
+    "recipients",
+    "signature_present",
+    "signature_verified",
+}
+RECIPIENT_KEYS = {"kind", "recipient_id_hex", "fingerprint_hex", "size_bytes"}
+SIGNER_KEYS = {"kind", "fingerprint_hex", "size_bytes"}
+
+
+def is_hex(value: object, length: int) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == length
+        and all(char in "0123456789abcdef" for char in value)
+    )
+
+
 def find_default_binary(root: pathlib.Path) -> pathlib.Path:
     names = ("sable.exe", "sable") if os.name == "nt" else ("sable", "sable.exe")
     for profile in ("release", "debug"):
@@ -64,6 +87,10 @@ class Harness:
                 + " ".join(command)
                 + f"\nexpected={expect} actual={result.returncode}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
             )
+        if expect != 0 and result.stdout.strip():
+            raise EvalError(f"failed command wrote stdout: {' '.join(command)}\n{result.stdout}")
+        if expect != 0 and not result.stderr.strip():
+            raise EvalError(f"failed command wrote no stderr: {' '.join(command)}")
         self.checks += 1
         return result
 
@@ -116,18 +143,29 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     )
     verified = h.run("verify", "signed.sdr", "--from", "alice.sigpub", "--json")
     verdict = json.loads(verified.stdout)
-    h.check(verdict["signature_verified"] is True, "verify: signature_verified")
+    h.check(
+        set(verdict) == VERIFY_KEYS and verdict["signature_verified"] is True,
+        "verify: exact keys and signature_verified",
+    )
     h.check(verdict["signer_pinned"] is True, "verify: signer_pinned")
     h.check(verdict["format_version"] == 2, "verify: format_version 2")
-    h.check(verdict["signer_fingerprint_hex"], "verify: signer fingerprint present")
+    h.check(is_hex(verdict["signer_fingerprint_hex"], 64), "verify: signer fingerprint present")
 
     inspected = h.run("inspect", "signed.sdr", "--json")
     header = json.loads(inspected.stdout)
-    h.check(header["version"] == 2, "inspect: version 2")
+    h.check(set(header) == INSPECT_KEYS and header["version"] == 2, "inspect: exact keys and version 2")
     h.check(header["signature_present"] is True, "inspect: signature_present")
     h.check(header["signature_verified"] is False, "inspect: never claims verification")
-    h.check(header["chunk_size"] == 65536, "inspect: chunk size")
-    h.check(len(header["recipients"]) == 1, "inspect: one recipient")
+    h.check(
+        header["chunk_size"] == 65536 and is_hex(header["file_id_hex"], 32),
+        "inspect: chunk size and file id",
+    )
+    h.check(
+        len(header["recipients"]) == 1
+        and set(header["recipients"][0]) == {"recipient_id_hex"}
+        and is_hex(header["recipients"][0]["recipient_id_hex"], 32),
+        "inspect: one recipient",
+    )
 
     h.run(
         "decrypt",
@@ -221,10 +259,22 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
 
     # Public identity metadata.
     recipient = json.loads(h.run("identity", "alice.sdrpub", "--json").stdout)
-    h.check(recipient["kind"] == "recipient", "identity: recipient kind")
+    h.check(
+        set(recipient) == RECIPIENT_KEYS
+        and recipient["kind"] == "recipient"
+        and is_hex(recipient["recipient_id_hex"], 32)
+        and is_hex(recipient["fingerprint_hex"], 64),
+        "identity: recipient keys, kind and hex fields",
+    )
     h.check(recipient["size_bytes"] == 1216, "identity: recipient size")
     signer = json.loads(h.run("identity", "alice.sigpub", "--json").stdout)
-    h.check(signer["kind"] == "signer", "identity: signer kind")
+    h.check(
+        set(signer) == SIGNER_KEYS
+        and signer["kind"] == "signer"
+        and is_hex(signer["fingerprint_hex"], 64)
+        and "recipient_id_hex" not in signer,
+        "identity: signer keys, kind and hex fields",
+    )
     h.check(signer["size_bytes"] == 1984, "identity: signer size")
     return h
 
@@ -251,7 +301,7 @@ def main() -> int:
         parent_dir = target_dir if target_dir.is_dir() else pathlib.Path(tempfile.gettempdir())
     work = pathlib.Path(tempfile.mkdtemp(prefix="sable-test-me-", dir=parent_dir))
     cleanup = not args.keep
-    print(f"Sable Test Me smoke | binary: {binary}")
+    print(f"Sable Test Me v{TEST_ME_VERSION} smoke | binary: {binary}")
     print(f"Temporary synthetic-data directory: {work}")
     print("This is a functional smoke test, not an audit; never use real secrets here.")
     result = 1

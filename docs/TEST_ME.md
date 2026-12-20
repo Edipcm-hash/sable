@@ -11,7 +11,7 @@ ve yol haritasıdır**. Sable beta sürecindedir ve bağımsız denetimden geçm
 > kullanmayın. Bir açık bulursanız herkese açık ayrıntı paylaşmadan önce
 > [SECURITY.md](../SECURITY.md) sürecini izleyin.
 
-## 0. Hızlı başlangıç: Test Me smoke
+## 0. Hızlı başlangıç: Test Me v2 smoke
 
 Depo kökünden:
 
@@ -26,16 +26,18 @@ klasörde sentetik kimlikler/dosyalar üretir. `--keep` klasörü inceleme için
 `--work-dir <dizin>` başka bir geçici dizin seçer; `--timeout` her komutun süre
 sınırıdır.
 
-Betik şu anda yaklaşık **43 kontrol** yapar: iki kimlik üretimi, 64 KiB parça sınırını
+Betik şu anda **43 kontrol** yapar: iki kimlik üretimi, 64 KiB parça sınırını
 aşan 70.000 baytlık imzalı v2 şifreleme/çözme, `verify --json` ve `inspect --json`
 alanları, yanlış alıcı/parola/sabitlenmiş gönderen reddi, imza veya gövde bozulması,
 imzasız v1 doğrulama reddi/çözme roundtrip'i, mevcut çıktıyı koruma ve `identity --json`
-alanları. Bu **dar bir duman testidir**; tüm API'leri, fuzz'i, yan kanalı veya tedarik
+alanları. v2 ayrıca JSON nesnelerinin **tam alan kümelerini, tiplerini, hex
+uzunluklarını** ve başarısız komutlarda stdout'un boş / stderr'in dolu olmasını
+doğrular. Bu **dar bir duman testidir**; tüm API'leri, fuzz'i, yan kanalı veya tedarik
 zincirini kapsamaz.
 
-Negatif vakalarda ağırlıklı olarak çıkış kodu ve başarı çıktısının yokluğu kontrol
-edilir; stderr metni, JSON hata şemaları, parmak izi uzunluğu gibi ek ayrıntılar
-betiğin kapsamı dışındadır.
+Negatif vakalarda çıkış kodu, stdout'un boş olması ve stderr'in boş olmaması kontrol
+edilir; stderr metninin içeriği veya JSON hata şemaları gibi ek ayrıntılar betiğin
+kapsamı dışındadır.
 
 ## 1. Yol haritası: seviyeden seviyeye değerlendirme
 

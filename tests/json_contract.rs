@@ -1,0 +1,217 @@
+//! Freeze candidate for Sable's machine-readable CLI JSON contract (vB-0.8).
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output};
+
+fn sable() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_sable"))
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+fn assert_ok(output: &Output) {
+    assert!(
+        output.status.success(),
+        "command failed (exit {:?})\nstdout:\n{}\nstderr:\n{}",
+        output.status.code(),
+        text(&output.stdout),
+        text(&output.stderr)
+    );
+}
+
+fn object_with_exact_keys(
+    output: &Output,
+    expected: &[&str],
+) -> serde_json::Map<String, serde_json::Value> {
+    assert_ok(output);
+    let value: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("machine output must be valid JSON");
+    let object = value
+        .as_object()
+        .expect("machine output must be a JSON object");
+    let actual: BTreeSet<&str> = object.keys().map(String::as_str).collect();
+    let expected: BTreeSet<&str> = expected.iter().copied().collect();
+    assert_eq!(actual, expected, "JSON object keys changed");
+    object.clone()
+}
+
+fn assert_hex(value: &serde_json::Value, chars: usize, field: &str) {
+    let text = value
+        .as_str()
+        .unwrap_or_else(|| panic!("{field} must be a string"));
+    assert_eq!(text.len(), chars, "{field} length changed");
+    assert!(
+        text.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+        "{field} must be lowercase hex"
+    );
+}
+
+#[test]
+fn json_contract_fields_types_and_failure_shape_are_stable() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    fs::write(&pass, "json-contract-test-passphrase").unwrap();
+    let key = base.join("alice.sdrk");
+    let pubkey = base.join("alice.sdrpub");
+    let sigpub = base.join("alice.sigpub");
+
+    let out = sable()
+        .arg("keygen")
+        .arg("--out")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    fs::write(base.join("plain.bin"), b"json contract fixture").unwrap();
+    let signed = base.join("signed.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(base.join("plain.bin"))
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--sign")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    let recipient = object_with_exact_keys(
+        &sable()
+            .arg("identity")
+            .arg(&pubkey)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &["kind", "recipient_id_hex", "fingerprint_hex", "size_bytes"],
+    );
+    assert_eq!(recipient["kind"], "recipient");
+    assert!(recipient["kind"].is_string());
+    assert_hex(&recipient["recipient_id_hex"], 32, "recipient_id_hex");
+    assert_hex(&recipient["fingerprint_hex"], 64, "fingerprint_hex");
+    assert_eq!(recipient["size_bytes"], 1216);
+    assert!(recipient["size_bytes"].is_number());
+
+    let signer = object_with_exact_keys(
+        &sable()
+            .arg("identity")
+            .arg(&sigpub)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &["kind", "fingerprint_hex", "size_bytes"],
+    );
+    assert_eq!(signer["kind"], "signer");
+    assert!(signer["kind"].is_string());
+    assert_hex(&signer["fingerprint_hex"], 64, "signer fingerprint_hex");
+    assert_eq!(signer["size_bytes"], 1984);
+    assert!(signer["size_bytes"].is_number());
+    assert!(!signer.contains_key("recipient_id_hex"));
+
+    let inspect = object_with_exact_keys(
+        &sable()
+            .arg("inspect")
+            .arg(&signed)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &[
+            "version",
+            "suite",
+            "chunk_size",
+            "file_id_hex",
+            "recipients",
+            "signature_present",
+            "signature_verified",
+        ],
+    );
+    assert_eq!(inspect["version"], 2);
+    assert!(inspect["version"].is_number());
+    assert_eq!(inspect["suite"], 1);
+    assert!(inspect["suite"].is_number());
+    assert_eq!(inspect["chunk_size"], 65536);
+    assert!(inspect["chunk_size"].is_number());
+    assert_hex(&inspect["file_id_hex"], 32, "file_id_hex");
+    let recipients = inspect["recipients"].as_array().unwrap();
+    assert_eq!(recipients.len(), 1);
+    let recipient_entry = recipients[0].as_object().unwrap();
+    assert_eq!(recipient_entry.len(), 1);
+    assert_hex(
+        &recipient_entry["recipient_id_hex"],
+        32,
+        "recipients[0].recipient_id_hex",
+    );
+    assert!(inspect["signature_present"].is_boolean());
+    assert_eq!(inspect["signature_present"], true);
+    assert!(inspect["signature_verified"].is_boolean());
+    assert_eq!(inspect["signature_verified"], false);
+
+    let verify = object_with_exact_keys(
+        &sable()
+            .arg("verify")
+            .arg(&signed)
+            .arg("--from")
+            .arg(&sigpub)
+            .args(["--json"])
+            .output()
+            .unwrap(),
+        &[
+            "format_version",
+            "signature_verified",
+            "signer_fingerprint_hex",
+            "signer_pinned",
+        ],
+    );
+    assert_eq!(verify["format_version"], 2);
+    assert!(verify["format_version"].is_number());
+    assert_eq!(verify["signature_verified"], true);
+    assert!(verify["signature_verified"].is_boolean());
+    assert_hex(
+        &verify["signer_fingerprint_hex"],
+        64,
+        "signer_fingerprint_hex",
+    );
+    assert_eq!(verify["signer_pinned"], true);
+    assert!(verify["signer_pinned"].is_boolean());
+
+    // Failures keep stdout empty (no success JSON) and explain the failure on stderr.
+    let mut tampered = fs::read(&signed).unwrap();
+    let middle = tampered.len() / 2;
+    tampered[middle] ^= 0x01;
+    let bad = base.join("tampered.sdr");
+    fs::write(&bad, &tampered).unwrap();
+    let failed = sable()
+        .arg("verify")
+        .arg(&bad)
+        .args(["--json"])
+        .output()
+        .unwrap();
+    assert!(!failed.status.success(), "tampered verify must fail");
+    assert!(
+        failed.stdout.is_empty(),
+        "failure must not print success JSON"
+    );
+    assert!(
+        !failed.stderr.is_empty(),
+        "failure must explain itself on stderr"
+    );
+}

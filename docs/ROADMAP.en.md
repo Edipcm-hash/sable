@@ -25,6 +25,7 @@
 | **vB-0.5 Beta (Courage)** | ✅ **`valid_mutations` fuzz target; signature path in deterministic net; Lab reduced-round scheduled-decrypt API** |
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM validation, release packaging/checksums, GitHub artifacts; Lab round-limit regression** |
 | **vB-0.7 Beta (Ed)** | ✅ **Four DudeCT probes + side-channel note; memory-scope review; Lab byte-codec regression** |
+| **vB-0.8 Beta (Edd)** | ✅ **JSON contract + compatibility matrix freeze candidates; Test Me v2; Lab key-schedule test** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -291,7 +292,28 @@
 - [x] **Release artifacts:** the vB-0.7 GitHub release will include the Windows x86_64
   GNU archive, SBOM, manifest and `SHA256SUMS`; no code signing/SLSA.
 
-## Ongoing vB-0.7 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.8 Beta (Edd)
+
+- [x] **JSON contract:** `docs/JSON_CONTRACT.en.md`/`.md`; exact field sets, types, hex
+  lengths and failure behavior for `inspect --json`, `verify --json`,
+  `identity --json`.
+- [x] **Compatibility matrix:** `docs/COMPATIBILITY.en.md`/`.md`; freeze candidate for
+  container v1/v2, identity v1/v2, public-key text, CLI JSON contract and versioning.
+- [x] **Contract test:** `tests/json_contract.rs` (exact key set, types, hex lengths,
+  empty stdout on failure). Test count is now **38 on Windows, 39 on Unix**.
+- [x] **Test Me v2:** `scripts/test_me.py`; 43 checks unchanged, exact JSON field
+  sets/types/hex and failure stdout-empty/stderr-present contract added.
+- [x] **Lab vB-0.8:** `key_schedule_is_deterministic_and_has_round_keys` test; test
+  count **19** (7 library + 12 integration); `sl128` version 0.2.2 and SL-128 v0.2
+  design unchanged.
+- [x] **Release nickname:** vB-0.8 Beta → **Edd** ("Double D", Ed, Edd n Eddy).
+  Previous names/tags preserved.
+- [x] **Test counts:** Sable Rust tests **38 on Windows, 39 on Unix** (new JSON contract
+  test); Test Me v2 **43 checks**; Lab **19/19**.
+- [x] **Release artifacts:** the vB-0.8 GitHub release will include the Windows x86_64
+  GNU archive, SBOM, manifest and `SHA256SUMS`; no code signing/SLSA.
+
+## Ongoing vB-0.8 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -320,7 +342,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.7 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.8 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## After vB-0.9: v1.0 Stable Untested

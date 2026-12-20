@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: vB-0.7 Beta (Ed). No independent audit. This document describes the design; it
+> Status: vB-0.8 Beta (Edd). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (vB-0.7 Beta)
+## 6. Deliberately out of scope (vB-0.8 Beta)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -212,9 +212,9 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 ## 7. Current state
 
 - Build: `cargo build --offline` — successful (with `scripts/build.ps1` in this environment).
-- Tests: **37 tests on Windows and 38 on Unix** pass (12 unit, 5 ACVP vectors, 4 CLI, 2
-  robustness, 9 end-to-end, 3 signed container, 1 deterministic known-answer, 1
-  documentation; one Unix-only file permission test). `cargo clippy --all-targets -- -D warnings`
+- Tests: **38 tests on Windows and 39 on Unix** pass (12 unit, 5 ACVP vectors, 4 CLI, 2
+  robustness, 9 end-to-end, 3 signed container, 1 deterministic known-answer, 1 JSON
+  contract, 1 documentation; one Unix-only file permission test). `cargo clippy --all-targets -- -D warnings`
   and `cargo fmt --check` are clean.
 - Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
   ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
