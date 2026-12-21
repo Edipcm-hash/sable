@@ -1,9 +1,9 @@
-# CLI JSON contract — v1.1 Stable Untested (frozen)
+# CLI JSON contract — v1.1 Stable Untested (Blossom) (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
 This document defines the success output and failure behavior of `inspect --json`,
-`verify --json` and `identity --json`. In v1.1 Stable Untested this contract is
+`verify --json` and `identity --json`. In v1.1 Stable Untested (Blossom) this contract is
 **frozen**: field names, types and meanings do not change in 1.x; any change requires
 a new major version and a release note. This is not a security claim or format validation.
 

@@ -1,4 +1,4 @@
-# Yan kanal probları ve bellek kapsamı — v1.1 Stable Untested
+# Yan kanal probları ve bellek kapsamı — v1.1 Stable Untested (Blossom)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 

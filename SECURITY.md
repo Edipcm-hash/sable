@@ -54,7 +54,7 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
 - Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0'dan beri dondurulmuştur ve
-  v1.1 Stable Untested'da korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
+  v1.1 Stable Untested (Blossom)'da korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
   uygunluğu iddiası değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 
 ## Sorumlu açıklama

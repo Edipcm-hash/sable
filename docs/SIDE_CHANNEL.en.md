@@ -1,4 +1,4 @@
-# Side-channel probes and memory scope — v1.1 Stable Untested
+# Side-channel probes and memory scope — v1.1 Stable Untested (Blossom)
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 

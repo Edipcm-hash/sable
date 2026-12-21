@@ -54,7 +54,7 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
 - Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen since v1.0 and are
-  preserved in v1.1 Stable Untested; this is a compatibility target, not a security or
+  preserved in v1.1 Stable Untested (Blossom); this is a compatibility target, not a security or
   production-suitability claim. SL-128 is experimental research in the separate Sable Lab
   repository.
 

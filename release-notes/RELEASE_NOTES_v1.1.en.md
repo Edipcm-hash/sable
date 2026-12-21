@@ -1,4 +1,4 @@
-# Sable v1.1 Stable Untested — release notes
+# Sable v1.1 Stable Untested (Blossom) — release notes
 
 > [Türkçe](RELEASE_NOTES_v1.1.md) | **English**
 
@@ -11,6 +11,12 @@ A maintenance release that preserves the v1.0 format/API/JSON freeze. A license 
 selected; memory locking/zeroization coverage expanded; SMT framing checks, a multi-OS
 fuzz workflow, new side-channel probes and Test Me v3 were added. Wire v1/v2, identity
 v1/v2 and the CLI JSON contract are unchanged.
+
+## 0. Release name
+
+- Nickname of this release: **Blossom** (The Powerpuff Girls).
+- The nickname is fan-chosen; no affiliation with or endorsement by Cartoon Network or
+  Warner Bros. Discovery is implied. Previous release names and tags are preserved.
 
 ## 1. License
 

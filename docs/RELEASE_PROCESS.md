@@ -1,4 +1,4 @@
-# Sable sürüm süreci — v1.1 Stable Untested
+# Sable sürüm süreci — v1.1 Stable Untested (Blossom)
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
@@ -9,7 +9,7 @@ güvenlik onayı, dijital imza veya SLSA provenance değildir.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `v1.1 Stable Untested` (beta adları tarihsel notlarda kalır)
+- Görünen ad: `v1.1 Stable Untested (Blossom)` (beta adları tarihsel notlarda kalır)
 - Git etiketi ve branch: `v1.1.0` (main etiketlenir; istenirse eşleşen release branch'i)
 - Cargo sürümü: `1.0.0` · tag eşlemesi `package_release.py` tarafından kontrol edilir.
 - Sürüm notları: `release-notes/RELEASE_NOTES_v1.1.md` ve `.en.md`; indeks
@@ -109,6 +109,6 @@ sonra `python scripts/check_reproducible.py --offline --bundle-dir target/releas
 
 ## 6. v1.1 ile ilişki
 
-Bu süreç `v1.1 Stable Untested` ([ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md))
+Bu süreç `v1.1 Stable Untested (Blossom)` ([ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md))
 yol haritasındaki v1.1 tedarik zinciri adımlarını uygular. Dış denetim, kapsamlı dış
 test ve uzman incelemesi hâlâ yoktur; `Stable Untested` etiketi bunları kapsamaz.

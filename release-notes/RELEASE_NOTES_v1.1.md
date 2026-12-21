@@ -1,4 +1,4 @@
-# Sable v1.1 Stable Untested — sürüm notları
+# Sable v1.1 Stable Untested (Blossom) — sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v1.1.en.md)
 
@@ -11,6 +11,12 @@ v1.0'daki biçim/API/JSON dondurmasını koruyan bakım sürümü. Lisans seçil
 kilitleme/silme kapsamı genişletildi; SMT tabanlı çerçeveleme kontrolleri, çoklu-OS
 fuzz workflow'u, yeni yan kanal probları ve Test Me v3 eklendi. Tel biçimi v1/v2,
 kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
+
+## 0. Sürüm adı
+
+- Bu sürümün takma adı: **Blossom** (The Powerpuff Girls).
+- Takma ad hayran seçimidir; Cartoon Network/Warner Bros. Discovery ile ortaklık veya
+  onay ima etmez. Eski sürüm adları ve etiketleri korunur.
 
 ## 1. Lisans
 

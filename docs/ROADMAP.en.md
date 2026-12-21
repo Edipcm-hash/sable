@@ -28,7 +28,7 @@
 | **vB-0.8 Beta (Edd)** | ✅ **JSON contract + compatibility matrix freeze candidates; Test Me v2; Lab key-schedule test** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Final beta/release candidate: no new features; CI action SHA pins + cargo-fuzz 0.13.2; release-candidate checklist; all regressions** |
 | **v1.0 Stable Untested** | ✅ **Frozen formats/API/JSON; locked-buffer throughput optimization; `--force`/key-writer/memory/package/SBOM hardening; final gate evidence** |
-| **v1.1 Stable Untested** | ✅ **MIT/Apache-2.0 license; expanded locked memory/zeroize scope; SMT framing checks; multi-OS fuzz workflow; Test Me v3; new side-channel probes; no masking claim** |
+| **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 license; expanded locked memory/zeroize scope; SMT framing checks; multi-OS fuzz workflow; Test Me v3; new side-channel probes; no masking claim** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

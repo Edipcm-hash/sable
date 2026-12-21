@@ -1,4 +1,4 @@
-# Sable release process — v1.1 Stable Untested
+# Sable release process — v1.1 Stable Untested (Blossom)
 
 > [Türkçe](RELEASE_PROCESS.md) | **English**
 
@@ -9,7 +9,7 @@ security approval, digital signature or SLSA provenance.
 
 ## 1. Release identity and source state
 
-- Visible name: `v1.1 Stable Untested` (beta names remain in historical notes)
+- Visible name: `v1.1 Stable Untested (Blossom)` (beta names remain in historical notes)
 - Git tag and branch: `v1.1.0` (main is tagged; a matching release branch may be created)
 - Cargo version: `1.0.0`; the tag mapping is checked by `package_release.py`.
 - Release notes: `release-notes/RELEASE_NOTES_v1.1.md` and `.en.md`; index
@@ -111,6 +111,6 @@ and verify downloaded assets again.
 ## 6. Relation to v1.1
 
 This process implements the v1.1 supply-chain steps of the
-`v1.1 Stable Untested` roadmap ([ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md)).
+`v1.1 Stable Untested (Blossom)` roadmap ([ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md)).
 External audit, comprehensive external testing and expert review remain absent; the
 `Stable Untested` label does not cover them.

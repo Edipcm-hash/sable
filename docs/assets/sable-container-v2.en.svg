@@ -5,7 +5,7 @@
 <text x="40" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#102A43">Sable v2 signed container</text>
 <text x="40" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#486581">One file: header + wrapped keys + encrypted chunks + signature footer</text>
 <rect x="842" y="34" width="318" height="32" rx="16" fill="#102A43"/>
-<text x="1001" y="55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#FFFFFF">Current: v1.1 Stable Untested · 21 Dec 2026</text>
+<text x="1001" y="55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#FFFFFF">Current: v1.1 Stable Untested (Blossom) · 21 Dec 2026</text>
 <g>
 <rect x="40" y="112" width="265" height="330" rx="14" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2"/>
 <rect x="40" y="112" width="265" height="48" rx="14" fill="#1E88E5"/>
@@ -66,5 +66,5 @@
 <text x="62" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#334E68">Footer carries signer public keys; pin trust with --from &lt;alice.sigpub&gt; or a verified fingerprint.</text>
 <text x="62" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#334E68">v1 containers are unsigned: same header/chunk layout, no signature footer.</text>
 <line x1="40" y1="708" x2="1160" y2="708" stroke="#D9E2EC"/>
-<text x="40" y="736" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#627D98">Updated for v1.1 Stable Untested · 21 Dec 2026 · format v2 · specification: docs/FORMAT.en.md</text>
+<text x="40" y="736" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#627D98">Updated for v1.1 Stable Untested (Blossom) · 21 Dec 2026 · format v2 · specification: docs/FORMAT.en.md</text>
 </svg>

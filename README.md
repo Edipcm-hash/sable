@@ -4,9 +4,9 @@
 
 Sable is a file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
-container so recipients can verify the sender. v1.1 Stable Untested keeps the frozen v1.0 formats and APIs and adds license, SMT/formal checks, multi-OS fuzz and memory hardening; it has not been externally tested or audited.
+container so recipients can verify the sender. v1.1 Stable Untested (Blossom) keeps the frozen v1.0 formats and APIs and adds license, SMT/formal checks, multi-OS fuzz and memory hardening; it has not been externally tested or audited.
 
-> **Status: v1.1 Stable Untested — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
+> **Status: v1.1 Stable Untested (Blossom) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -50,7 +50,7 @@ container so recipients can verify the sender. v1.1 Stable Untested keeps the fr
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.1 Stable Untested; the v2 wire format itself is unchanged.
+The diagram is current for v1.1 Stable Untested (Blossom); the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -123,7 +123,7 @@ Avoid passing passphrases as command-line arguments.
 
 ## Security notes
 
-- This is **v1.1 Stable Untested**. There is no independent cryptographic or security audit or external testing;
+- This is **v1.1 Stable Untested (Blossom)**. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -148,7 +148,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.1 Stable Untested tree has **38 production tests on Windows and 39 on Unix** (one
+The v1.1 Stable Untested (Blossom) tree has **38 production tests on Windows and 39 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests) and official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases).
@@ -204,7 +204,7 @@ proof or a side-channel audit.
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v1.1 Stable Untested](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -230,11 +230,11 @@ describes the v1.0 entry gate and post-v1.0 path.
 
 ## Test snapshot
 
-![Sable v1.1 Stable Untested test snapshot: 38/39 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.1.en.png)
+![Sable v1.1 Stable Untested (Blossom) test snapshot: 38/39 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.1.en.png)
 
-![Sable v1.1 Stable Untested fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.1.en.png)
+![Sable v1.1 Stable Untested (Blossom) fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.1.en.png)
 
-These are snapshots of the v1.1 Stable Untested engineering checks; not a security proof or an
+These are snapshots of the v1.1 Stable Untested (Blossom) engineering checks; not a security proof or an
 independent audit. Sources: [verification report](docs/research/independent-verification-v1.1.en.md)
 and [release notes](release-notes/RELEASE_NOTES_v1.1.en.md).
 
@@ -261,7 +261,7 @@ and [release notes](release-notes/RELEASE_NOTES_v1.1.en.md).
 | vB-0.8 Beta | Edd |
 | vB-0.9 Beta | Johnny Bravo |
 | v1.0 Stable Untested | — |
-| v1.1 Stable Untested | — |
+| v1.1 Stable Untested | Blossom |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

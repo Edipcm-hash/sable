@@ -8,7 +8,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 ## [v1.1.0] Stable Untested — 2026-12-21
 
 **Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
-Görünen ad `v1.1 Stable Untested`; git etiketi `v1.1.0`; Cargo sürümü `1.1.0`. Ayrıntılı
+Görünen ad `v1.1 Stable Untested (Blossom)`; git etiketi `v1.1.0`; Cargo sürümü `1.1.0`. Ayrıntılı
 notlar: [release-notes/RELEASE_NOTES_v1.1.md](release-notes/RELEASE_NOTES_v1.1.md).
 
 - **Lisans:** MIT OR Apache-2.0 seçildi; `LICENSE-MIT` ve `LICENSE-APACHE` eklendi;

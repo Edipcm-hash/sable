@@ -1,9 +1,9 @@
-# CLI JSON sözleşmesi — v1.1 Stable Untested (dondurulmuş)
+# CLI JSON sözleşmesi — v1.1 Stable Untested (Blossom) (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
 Bu belge `inspect --json`, `verify --json` ve `identity --json` komutlarının başarı
-çıktısını ve hata davranışını tanımlar. v1.1 Stable Untested ile bu sözleşme
+çıktısını ve hata davranışını tanımlar. v1.1 Stable Untested (Blossom) ile bu sözleşme
 **dondurulmuştur**: alan adları, tipleri ve anlamları 1.x'te değişmez; değişiklik yeni
 bir major sürüm ve sürüm notu gerektirir. Bu bir güvenlik iddiası veya biçim doğrulaması
 değildir.
