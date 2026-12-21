@@ -76,7 +76,7 @@ bağımsız güvenlik denetimi veya kapsamlı dış değerlendirme olmadığın�
 | ACVP vektörleri | **115 vaka** |
 | Sable Lab | **19/19** test (7 kütüphane + 12 entegrasyon), Python 9/9 |
 | SBOM | CycloneDX 1.5, kök `sable@1.0.0`, 139 bileşen / 140 düğüm, yapısal + şema doğrulaması |
-| Tekrarlanabilir binary | `87cb06b3a5557e7d821ca4f143543a43fe83d51d7853113643e468d61d3cb57a` — 1.379.328 B; iki build bayt-özdeş (kontrollü ortam) |
+| Tekrarlanabilir binary | `a14bdafe0e8c91027d1d92439b012153971ab05b73c665408b04bf32dbb80485` — 1.379.840 B; iki build bayt-özdeş (kontrollü ortam) |
 | Paketleme | `sable-v1.0.0-windows-x86_64-gnu.zip`, `RELEASE_MANIFEST.json`, `SHA256SUMS`, `sbom.cdx.json` (yayınla birlikte) |
 | Clippy (`-D warnings`) / fmt / Linux check / `cargo deny` | temiz |
 | GitHub CI (Sable) | test, audit, deny, reproducible, windows-test; SBOM şema/paketleme smoke'u |

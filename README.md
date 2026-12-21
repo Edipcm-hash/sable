@@ -25,10 +25,10 @@ formats and APIs; it has not been externally tested or audited.
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
   success; existing output is protected unless `--force` is given.
 - **Memory hygiene:** `zeroize` for Sable-owned secrets and explicitly owned Argon2id
-working blocks; AES round keys are zeroized via dependency features (compile-time
-checked); `#![forbid(unsafe_code)]`, and best-effort page-aligned locked buffers
-(`mlock`/`VirtualLock`) for transient plaintext-chunk and identity-secret serialization
-buffers. GHASH/Polyval and HKDF/HMAC internal state are not guaranteed wiped.
+  working blocks; AES round keys are zeroized via dependency features (compile-time
+  checked); `#![forbid(unsafe_code)]`, and best-effort page-aligned locked buffers
+  (`mlock`/`VirtualLock`) for transient plaintext-chunk and identity-secret serialization
+  buffers. GHASH/Polyval and HKDF/HMAC internal state are not guaranteed wiped.
 - **Script-friendly inspection:** `sable inspect <file> --json` emits a stable JSON
   header summary; `signature_verified` is always `false` because inspect never verifies
   the signature.
@@ -122,7 +122,7 @@ Avoid passing passphrases as command-line arguments.
 
 ## Security notes
 
-- This is **beta software**. There is no independent cryptographic or security audit;
+- This is **v1.0 Stable Untested**. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -135,7 +135,9 @@ Avoid passing passphrases as command-line arguments.
   `x25519-dalek 3.0.0` are also used (both on the patched `curve25519-dalek 5.1.0`).
 - Metadata (file size, recipient count and recipient IDs) is not hidden. There is no
   forward secrecy, secure memory locking, HSM/TPM support or Windows ACL hardening.
-- Wire formats and APIs are experimental and may change before 1.0.
+- Wire formats, identity formats, CLI commands and the JSON contract are frozen in v1.0;
+  changes require a new major version. "Stable" is a compatibility target, not a
+  security or production-readiness claim.
 
 ## Tests
 
@@ -172,7 +174,7 @@ restrictions. CI runs this as a separate `deny` job.
 target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
 SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
 same-machine/same-toolchain check, not a cross-environment guarantee.
-The v1.0 controlled check produced `87cb06b3…` (1,379,328 bytes); see the release
+The v1.0 controlled check produced `a14bdafe…` (1,379,840 bytes); see the release
 notes for the full hash and scope.
 
 Four exploratory DudeCT timing probes live in

@@ -36,8 +36,8 @@ Bu belge vB-0.9 sonrası v1.0 giriş kapısının kanıtlarını ve son sürüm 
 - [x] SBOM: CycloneDX 1.5, kök `sable@1.0.0`, **139 bileşen / 140 düğüm**, yapısal +
   resmi şema doğrulaması; kök-yalnız/bozuk tip/ulaşılamayan graf reddi elle doğrulandı.
 - [x] Tekrarlanabilir derleme: iki build de
-  `87cb06b3a5557e7d821ca4f143543a43fe83d51d7853113643e468d61d3cb57a`,
-  **1.379.328 bayt** (kontrollü aynı makine/araç zinciri).
+  `a14bdafe0e8c91027d1d92439b012153971ab05b73c665408b04bf32dbb80485`,
+  **1.379.840 bayt** (kontrollü aynı makine/araç zinciri).
 - [x] v1.0 performans notu ve ham A/B kanıtı:
   [v1.0-performance-notes.md](research/v1.0-performance-notes.md) /
   [English](research/v1.0-performance-notes.en.md). 7 dönüşümlü proses çiftinde

@@ -59,14 +59,21 @@ def verify_bundle(bundle_dir: Path, digest: str, size: int) -> None:
             raise SystemExit(f"SHA256SUMS mismatch: {name}")
         sums[name] = expected
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for key in ("tag", "target", "cargo_version", "git_commit", "warning"):
+        if not isinstance(manifest.get(key), str) or not manifest[key]:
+            raise SystemExit(f"manifest field missing/invalid: {key}")
     if manifest.get("binary_sha256") != digest or manifest.get("binary_bytes") != size:
         raise SystemExit("bundle manifest binary hash/size does not match the reproducible build")
-    archives = sorted(bundle_dir.glob("sable-*.zip"))
-    if len(archives) != 1:
-        raise SystemExit(f"expected one release archive in {bundle_dir}, found {len(archives)}")
-    archive_path = archives[0]
-    if archive_path.name not in sums:
-        raise SystemExit("release archive is not covered by SHA256SUMS")
+    if manifest.get("sbom_sha256") != hashlib.sha256(sbom_path.read_bytes()).hexdigest():
+        raise SystemExit("bundle manifest SBOM hash does not match sbom.cdx.json")
+    archive_name = f"sable-{manifest['tag']}-{manifest['target']}.zip"
+    archive_path = bundle_dir / archive_name
+    if not archive_path.is_file():
+        raise SystemExit(f"release archive missing: {archive_name}")
+    required_sums = {archive_name, "sbom.cdx.json", "RELEASE_MANIFEST.json"}
+    missing_sums = required_sums - sums.keys()
+    if missing_sums:
+        raise SystemExit(f"SHA256SUMS is missing: {', '.join(sorted(missing_sums))}")
     with zipfile.ZipFile(archive_path) as archive:
         bad = archive.testzip()
         if bad is not None:

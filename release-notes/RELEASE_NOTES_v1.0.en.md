@@ -76,7 +76,7 @@ evaluation. **This is not a security approval or a production-readiness claim.**
 | ACVP vectors | **115 cases** |
 | Sable Lab | **19/19** tests (7 library + 12 integration), Python 9/9 |
 | SBOM | CycloneDX 1.5, root `sable@1.0.0`, 139 components / 140 nodes, structural + schema validation |
-| Reproducible binary | `87cb06b3a5557e7d821ca4f143543a43fe83d51d7853113643e468d61d3cb57a` — 1,379,328 B; two builds byte-identical (controlled environment) |
+| Reproducible binary | `a14bdafe0e8c91027d1d92439b012153971ab05b73c665408b04bf32dbb80485` — 1,379,840 B; two builds byte-identical (controlled environment) |
 | Packaging | `sable-v1.0.0-windows-x86_64-gnu.zip`, `RELEASE_MANIFEST.json`, `SHA256SUMS`, `sbom.cdx.json` (with the release) |
 | Clippy (`-D warnings`) / fmt / Linux check / `cargo deny` | clean |
 | GitHub CI (Sable) | test, audit, deny, reproducible, windows-test; SBOM schema/packaging smoke |

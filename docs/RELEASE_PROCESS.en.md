@@ -10,9 +10,9 @@ security approval, digital signature or SLSA provenance.
 ## 1. Release identity and source state
 
 - Visible name: `v1.0 Stable Untested` (beta names remain in historical notes)
-- Git tag and branch: `vB-<x.y>-beta`
-- Cargo version: `0.<x>.0-beta.1`; the tag mapping is checked by `package_release.py`.
-- Release notes: `release-notes/RELEASE_NOTES_vB-<x.y>-beta.md` and `.en.md`; index
+- Git tag and branch: `v1.0.0` (main is tagged; a matching release branch may be created)
+- Cargo version: `1.0.0`; the tag mapping is checked by `package_release.py`.
+- Release notes: `release-notes/RELEASE_NOTES_v1.0.md` and `.en.md`; index
   `release-notes/README(.en).md`.
 - The working tree must be clean; the release commit and tag must point to the same
   commit.
@@ -35,11 +35,14 @@ python scripts/test_me.py --binary target/release/sable.exe
 ```
 
 - SBOM: CycloneDX 1.5; `validate_sbom.py` checks structural consistency (root Cargo
-  version, unique `bom-ref`, a dependency node for every component, no unknown target).
+  version, unique `bom-ref`, a dependency node for every component, no unknown target,
+  valid JSON types, non-empty components and root reachability).
   Optional `--schema <bom-1.5.schema.json>` also applies the official JSON Schema
   (requires the `jsonschema` Python package); this passed in local validation.
 - `check_reproducible.py` compares two release builds on the same machine/toolchain; it
-  is not a cross-environment guarantee.
+  is not a cross-environment guarantee. With `--bundle-dir target/release-artifacts` it
+  also checks LF `SHA256SUMS`, the manifest binary hash/size and that the archive's
+  binary, SBOM and manifest are byte-identical to the checked build and files.
 - CI runs test, Test Me smoke, SBOM generation/diff, SBOM consistency validation,
   official CycloneDX 1.5 JSON-Schema validation, packaging smoke, `cargo deny`,
   audit and reproducible jobs on Linux. The Windows CI job runs tests on
@@ -51,8 +54,8 @@ python scripts/test_me.py --binary target/release/sable.exe
 The Windows x86_64 GNU artifact is produced in this development environment:
 
 ```powershell
-python scripts/package_release.py --tag vB-0.6-beta `
-  --binary target/release/sable.exe --target-label windows-x86_64-gnu
+python scripts/package_release.py --tag v1.0.0 `
+  --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
 Outputs under `target/release-artifacts/`:
@@ -62,12 +65,13 @@ working tree to be clean; the CI packaging smoke intentionally uses
 `--allow-untagged`. `--allow-dirty` is only for local trials and is recorded as
 `working_tree_dirty: true` in the manifest.
 
-- `sable-vB-0.6-beta-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
+- `sable-v1.0.0-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
   `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), and release notes if present.
 - `RELEASE_MANIFEST.json` — tag, Cargo version, commit, target, rustc version,
   binary/SBOM SHA-256 values and warning.
 - `sbom.cdx.json` — copy for the release.
-- `SHA256SUMS` — `sha256sum -c` compatible lines for the archive, SBOM and manifest.
+- `SHA256SUMS` — LF, ASCII, `sha256sum -c` compatible lines for the archive, SBOM and
+  manifest (all three are required).
 
 The ZIP is written with fixed timestamps (1980-01-01) and sorted entries; this makes
 reproduction easier but is not a cross-platform guarantee. `SHA256SUMS` is **not
@@ -75,19 +79,22 @@ signed**; obtain it from a trusted channel.
 
 ## 4. Adding to the GitHub release
 
-1. Push the commit and annotated tag: `vB-0.6-beta` / `refs/heads/vB-0.6-beta`.
+1. Push the commit and annotated tag: `v1.0.0` (and a matching branch if used).
 2. Do not publish before CI is green.
-3. Create the release with `--prerelease` and `release-notes/RELEASE_NOTES_vB-0.6-beta.md`.
+3. Create the normal (not prerelease) v1.0 release with
+   `release-notes/RELEASE_NOTES_v1.0.md`; title keeps `Stable Untested`.
 4. Attach artifacts: zip, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
 5. Verify the published assets:
 
 ```powershell
-gh release view vB-0.6-beta --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-vB-0.6-beta-windows-x86_64-gnu.zip
+gh release view v1.0.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.0.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
-On Linux: `cd <artifacts> && sha256sum -c SHA256SUMS`.
+On Linux: `cd <artifacts> && sha256sum -c SHA256SUMS`. After packaging, run
+`python scripts/check_reproducible.py --offline --bundle-dir target/release-artifacts`
+and verify downloaded assets again.
 
 ## 5. Scope and limits
 
@@ -102,7 +109,7 @@ On Linux: `cd <artifacts> && sha256sum -c SHA256SUMS`.
 
 ## 6. Relation to v1.0
 
-This process implements the vB-0.6 supply-chain step of the
+This process implements the v1.0 supply-chain steps of the
 `v1.0 Stable Untested` roadmap ([ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md)).
-v1.0 still needs external audit, comprehensive testing and human review; the
-`Stable` label does not cover them.
+External audit, comprehensive external testing and expert review remain absent; the
+`Stable Untested` label does not cover them.

@@ -332,6 +332,8 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
 
     let encrypt_dir = base.join("mevcut-encrypt-dizini");
     fs::create_dir(&encrypt_dir).unwrap();
+    let encrypt_sentinel = encrypt_dir.join("koru.txt");
+    fs::write(&encrypt_sentinel, b"keep encrypt").unwrap();
     let out = sable()
         .arg("encrypt")
         .arg(&input)
@@ -345,6 +347,55 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
     assert_failed(&out);
     assert!(text(&out.stderr).contains("normal dosya değil"));
     assert!(encrypt_dir.is_dir());
+    assert_eq!(fs::read(&encrypt_sentinel).unwrap(), b"keep encrypt");
+    let backups: Vec<String> = fs::read_dir(base)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".sable-backup-"))
+        .collect();
+    assert!(
+        backups.is_empty(),
+        "encrypt dizin yedeği bırakmamalı: {backups:?}"
+    );
+
+    // Symlink-to-file outputs must also be rejected without touching the target.
+    let link_target = base.join("symlink-target.txt");
+    fs::write(&link_target, b"symlink target").unwrap();
+    let link_path = base.join("symlink-output");
+    let mut linked = false;
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(&link_target, &link_path).unwrap();
+        linked = true;
+    }
+    #[cfg(windows)]
+    {
+        if std::os::windows::fs::symlink_file(&link_target, &link_path).is_ok() {
+            linked = true;
+        }
+    }
+    if linked {
+        let out = sable()
+            .arg("decrypt")
+            .arg(&container)
+            .arg("--key")
+            .arg(&alice_key)
+            .arg("--passphrase-file")
+            .arg(&alice_pass)
+            .arg("--output")
+            .arg(&link_path)
+            .arg("--force")
+            .output()
+            .unwrap();
+        assert_failed(&out);
+        assert!(text(&out.stderr).contains("normal dosya değil"));
+        assert_eq!(fs::read(&link_target).unwrap(), b"symlink target");
+        assert!(fs::symlink_metadata(&link_path)
+            .unwrap()
+            .file_type()
+            .is_symlink());
+    }
 }
 
 #[test]

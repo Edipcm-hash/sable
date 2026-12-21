@@ -40,8 +40,8 @@ a security certificate.
   + official schema validation; root-only/malformed-type/unreachable graph rejection was
   checked manually.
 - [x] Reproducible build: both builds are
-  `87cb06b3a5557e7d821ca4f143543a43fe83d51d7853113643e468d61d3cb57a`,
-  **1,379,328 bytes** (controlled same machine/toolchain).
+  `a14bdafe0e8c91027d1d92439b012153971ab05b73c665408b04bf32dbb80485`,
+  **1,379,840 bytes** (controlled same machine/toolchain).
 - [x] v1.0 performance note and raw A/B evidence:
   [v1.0-performance-notes.en.md](research/v1.0-performance-notes.en.md) /
   [Türkçe](research/v1.0-performance-notes.md). Across 7 alternating process pairs at

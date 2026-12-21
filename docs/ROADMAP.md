@@ -381,7 +381,7 @@ derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutar
   final-tag/sürüm kapısı; SBOM ulaşılabilirlik/tip denetimi; bundle repro doğrulaması.
 - [x] **Doğrulama:** Sable Rust testleri **Windows 38 / Unix 39** (sayı aynı, daha güçlü
   regresyonlar); Test Me v2 **43**; ACVP **115**; Lab **19/19**; SBOM 139/140 kök `1.0.0`;
-  tekrarlanabilir binary `87cb06b3…` / 1.379.328 B.
+  tekrarlanabilir binary `a14bdafe…` / 1.379.840 B.
 - [x] **Stable Untested:** dış bağımsız test/denetim yok; kod imzası/SLSA yok; lisans
   seçilmedi; yalnız Windows x86_64 GNU artefaktı; uzun fuzz/SMT/yan kanal/bellek sınırları
   açıkça belgeli.

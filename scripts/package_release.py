@@ -140,10 +140,16 @@ def main() -> int:
     manifest_path.write_bytes(manifest_data)
 
     note_entries = []
-    for suffix, archived in (("", "RELEASE_NOTES.tr.md"), (".en", "RELEASE_NOTES.en.md")):
-        candidate = ROOT / "release-notes" / f"RELEASE_NOTES_{args.tag}{suffix}.md"
-        if candidate.is_file():
-            note_entries.append((archived, candidate.read_bytes()))
+    note_bases = [args.tag]
+    if final_match and expected_version and expected_version.endswith(".0.0"):
+        note_bases.append("v" + expected_version.rsplit(".", 1)[0])
+    for note_base in note_bases:
+        for suffix, archived in (("", "RELEASE_NOTES.tr.md"), (".en", "RELEASE_NOTES.en.md")):
+            candidate = ROOT / "release-notes" / f"RELEASE_NOTES_{note_base}{suffix}.md"
+            if candidate.is_file() and all(name != archived for name, _ in note_entries):
+                note_entries.append((archived, candidate.read_bytes()))
+    if not note_entries and not args.allow_untagged:
+        raise SystemExit(f"release notes not found for tag {args.tag}")
 
     entries: list[tuple[str, bytes, int]] = [
         (binary.name, binary_data, 0o755),

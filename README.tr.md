@@ -24,10 +24,10 @@ dondurur; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
   mevcut çıktı `--force` verilmeden değiştirilmez.
 - **Bellek hijyeni:** Sable'a ait sırlar ve açıkça sahip olunan Argon2id çalışma blokları
-için `zeroize`; AES tur anahtarları bağımlılık özellikleriyle sıfırlanır (derleme
-zamanında kontrol); `#![forbid(unsafe_code)]` ve kısa ömürlü düz metin parçası / kimlik
-sırrı serileştirme tamponları için en iyi çaba düzeyinde sayfa hizalı kilitli tamponlar
-(`mlock`/`VirtualLock`). GHASH/Polyval ve HKDF/HMAC iç durumu için silinme garantisi yok.
+  için `zeroize`; AES tur anahtarları bağımlılık özellikleriyle sıfırlanır (derleme
+  zamanında kontrol); `#![forbid(unsafe_code)]` ve kısa ömürlü düz metin parçası / kimlik
+  sırrı serileştirme tamponları için en iyi çaba düzeyinde sayfa hizalı kilitli tamponlar
+  (`mlock`/`VirtualLock`). GHASH/Polyval ve HKDF/HMAC iç durumu için silinme garantisi yok.
 - **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
   özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
 - **Şifre çözmeden imza doğrulama:** `sable verify <dosya> [--from <sigpub>]` v2
@@ -120,7 +120,7 @@ argümanı olarak vermekten kaçının.
 
 ## Güvenlik notları
 
-- Bu **beta yazılımıdır**. Bağımsız kriptografik veya güvenlik denetimi yoktur; fuzz
+- Bu **v1.0 Stable Untested** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
   hedefleri ve keşifsel zamanlama probları vardır ancak kapsamlı fuzzing kampanyası,
   yan kanal denetimi ve resmi FIPS/ACVP doğrulaması yoktur.
 - **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
@@ -135,7 +135,9 @@ argümanı olarak vermekten kaçının.
 - Meta veriler (dosya boyutu, alıcı sayısı ve alıcı kimlikleri) gizlenmez. İleriye
   dönük gizlilik, güvenli bellek kilitleme, HSM/TPM desteği veya Windows ACL
   sertleştirmesi yoktur.
-- Tel biçimleri ve API'ler deneyseldir; 1.0 öncesinde değişebilir.
+- Tel/kimlik biçimleri, CLI komutları ve JSON sözleşmesi v1.0'da dondurulmuştur; değişiklik
+  yeni bir major sürüm gerektirir. "Stable" bir uyumluluk hedefidir; güvenlik veya
+  üretime hazırlık iddiası değildir.
 
 ## Testler
 
@@ -174,7 +176,7 @@ kısıtları. CI bunu ayrı bir `deny` işi olarak çalıştırır.
 `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0` ile iki kez derleyip SHA-256'yı
 karşılaştırır. CI bunu ayrı bir `reproducible` işi olarak çalıştırır. Bu, kontrollü
 aynı makine/araç zinciri kontrolüdür; ortamlar arası garanti değildir.
-v1.0 kontrollü kontrolü `87cb06b3…` (1.379.328 bayt) üretti; tam hash ve kapsam
+v1.0 kontrollü kontrolü `a14bdafe…` (1.379.840 bayt) üretti; tam hash ve kapsam
 için sürüm notlarına bakın.
 
 Dört keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)

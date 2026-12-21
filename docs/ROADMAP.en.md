@@ -385,7 +385,7 @@ CI green; documentation and security claims consistent with the threat model.
   SBOM reachability/type checks; reproducible bundle verification.
 - [x] **Verification:** Sable Rust tests **38 Windows / 39 Unix** (unchanged count,
   stronger regressions); Test Me v2 **43 checks**; ACVP **115**; Lab **19/19**; SBOM
-  139/140 root `1.0.0`; reproducible binary `87cb06b3…` / 1.379.328 B.
+  139/140 root `1.0.0`; reproducible binary `a14bdafe…` / 1.379.840 B.
 - [x] **Stable Untested:** no external independent test/audit; no code signing/SLSA;
   license not selected; only Windows x86_64 GNU artifact; long fuzz/SMT/side-channel/
   memory limits remain explicit.
