@@ -4,8 +4,8 @@
 
 This page is for people who want to try Sable in their own environment, attempt to
 break it, or evaluate it independently. It is not a security-audit report; it is an
-**invitation and a roadmap**. Sable is in beta and has not undergone an independent
-audit.
+**invitation and a roadmap**. Sable v1.0 Stable Untested has not undergone an
+independent external audit.
 
 > **Safety note:** Test only with synthetic or expendable data in an isolated
 > environment. Do not use real secrets, production keys, or files you cannot afford to
@@ -110,7 +110,7 @@ evaluation notes can be shared as a GitHub issue/PR.
 
 ## 3. Known limitations (summary)
 
-- **BETA; no independent audit.** Sable must not be used in production.
+- **Stable Untested; no independent external audit.** Sable must not be used in production.
 - Only partial NIST ACVP vectors (ML-KEM/ML-DSA) exist; there is no official
   certification. Container KATs are deterministic regression vectors.
 - No comprehensive fuzzing campaign, independent side-channel measurement, signed

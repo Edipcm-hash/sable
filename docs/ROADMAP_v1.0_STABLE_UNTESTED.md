@@ -4,7 +4,7 @@
 
 **Planlanan ad:** `Sable v1.0 Stable Untested`
 **Ön koşul:** `vB-0.9 Beta` tamamlanmış ve yayınlanmış olmalı.
-**Durum:** Bu bir taahhüt veya tarih değil, beta sonrası için hedeflenen yol haritasıdır.
+**Durum:** v1.0 Stable Untested yayınlandı; giriş kapısı kanıtları `docs/V1_RELEASE_CHECKLIST.md` belgesinde. Bu bir güvenlik onayı değildir.
 
 > **Dürüstlük çerçevesi:** Bu sürümün adı bilinçli olarak iddialıdır. **Stable**, biçim,
 > API ve sürüm disiplininin dondurulması hedefini; **Untested** ise sürümün dışarıdan
@@ -35,21 +35,21 @@ Her beta çıkışında: iki dilli belgeler, SBOM, bağımsız doğrulama raporu
 Aşağıdaki koşullardan biri bile eksikse sürüm **yayınlanmaz** veya etiket yeniden
 değerlendirilir:
 
-- [ ] vB-0.9 dahil tüm beta çıkış kriterleri tamamlandı; yeni özellik eklenmiyor.
-- [ ] Windows ve Unix test setleri yeşil; ACVP vektörleri geçiyor; deterministik KAT'ler
+- [x] vB-0.9 dahil tüm beta çıkış kriterleri tamamlandı; yeni özellik eklenmiyor.
+- [x] Windows ve Unix test setleri yeşil; ACVP vektörleri geçiyor; deterministik KAT'ler
       ve Test Me smoke geçiyor.
-- [ ] Biçim v1/v2, kimlik v1/v2 ve CLI/JSON sözleşmeleri için uyumluluk matrisi yazılı;
+- [x] Biçim v1/v2, kimlik v1/v2 ve CLI/JSON sözleşmeleri için uyumluluk matrisi yazılı;
       dondurma sonrası değişiklik yalnızca yeni sürümle.
-- [ ] Proje testlerinde bilinen kritik/yüksek önemli açık yok; kalan bilinen sorunlar
+- [x] Proje testlerinde bilinen kritik/yüksek önemli açık yok; kalan bilinen sorunlar
       sürüm notlarında önem derecesiyle listeli. (Bu, bağımsız denetim değildir.)
-- [ ] Bağımsız doğrulama raporu ve "dışarıdan denetlenmedi" uyarısı sürüm notlarında.
-- [ ] SBOM güncel ve şema doğrulamalı; `cargo deny` geçiyor; lockfile'lar güncel.
-- [ ] Kontrollü tekrarlanabilir derleme kontrolü geçiyor; üretilen artefaktların
+- [x] Bağımsız doğrulama raporu ve "dışarıdan denetlenmedi" uyarısı sürüm notlarında.
+- [x] SBOM güncel ve şema doğrulamalı; `cargo deny` geçiyor; lockfile'lar güncel.
+- [x] Kontrollü tekrarlanabilir derleme kontrolü geçiyor; üretilen artefaktların
       SHA-256 değerleri ve kaynağı belgeli.
-- [ ] `release-notes/` içinde tüm sürüm notları düzenli; Test Me, ROADMAP, THREAT_MODEL,
+- [x] `release-notes/` içinde tüm sürüm notları düzenli; Test Me, ROADMAP, THREAT_MODEL,
       SECURITY ve README güncel; tüm göreli bağlantılar 0 eksik.
-- [ ] Test Me v2 yayında; dış testçiler için davet ve geri bildirim kanalları açık.
-- [ ] Sürüm başlığı `Sable v1.0 Stable Untested`; gövdede "dışarıdan test edilmedi,
+- [x] Test Me v2 yayında; dış testçiler için davet ve geri bildirim kanalları açık.
+- [x] Sürüm başlığı `Sable v1.0 Stable Untested`; gövdede "dışarıdan test edilmedi,
       üretimde kullanmayın" uyarısı açıkça yer alıyor.
 
 ## 3. Sürüm günü kontrol listesi

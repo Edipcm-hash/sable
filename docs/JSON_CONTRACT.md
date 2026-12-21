@@ -1,12 +1,12 @@
-# CLI JSON sözleşmesi — vB-0.8 dondurma adayı
+# CLI JSON sözleşmesi — v1.0 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
 Bu belge `inspect --json`, `verify --json` ve `identity --json` komutlarının başarı
-çıktısını ve hata davranışını tanımlar. vB-0.8'de bu sözleşme **dondurma adayıdır**:
-alan adları, tipleri ve anlamları v1.0'a kadar değişmemelidir. Değişiklik gerekiyorsa
-sürüm notlarında açıkça duyurulur ve mümkünse yeni bir alan/sürüm eklenir. Bu bir
-güvenlik iddiası veya biçim doğrulaması değildir.
+çıktısını ve hata davranışını tanımlar. v1.0 Stable Untested ile bu sözleşme
+**dondurulmuştur**: alan adları, tipleri ve anlamları 1.0.x'te değişmez; değişiklik yeni
+bir major sürüm ve sürüm notu gerektirir. Bu bir güvenlik iddiası veya biçim doğrulaması
+değildir.
 
 ## 1. Genel kurallar
 

@@ -1,9 +1,9 @@
 [package]
 name = "sable"
-version = "0.9.0-beta.1"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.87"
-description = "Sable — hybrid X25519 + ML-KEM-768 and AES-256-GCM file encryption with optional Ed25519 + ML-DSA-65 sender signatures (beta)"
+description = "Sable — hybrid X25519 + ML-KEM-768 and AES-256-GCM file encryption with optional Ed25519 + ML-DSA-65 sender signatures (Stable Untested)"
 publish = false
 
 [lib]
@@ -15,8 +15,9 @@ name = "sable"
 path = "src/main.rs"
 
 [dependencies]
-aes-gcm = "0.10.3"
-argon2 = "0.5.3"
+aes = { version = "0.8.4", features = ["zeroize"] }
+aes-gcm = { version = "0.10.3", features = ["zeroize"] }
+argon2 = { version = "0.5.3", features = ["zeroize"] }
 clap = { version = "4.6.10", features = ["derive"] }
 ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
 hex = "0.4.3"

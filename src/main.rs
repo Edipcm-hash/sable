@@ -406,7 +406,23 @@ fn backup_path_for(out: &Path) -> PathBuf {
     parent.join(format!(".{name}.sable-backup-{}", std::process::id()))
 }
 
+fn ensure_output_replaceable(out: &Path) -> CliResult<()> {
+    if out.exists() {
+        let metadata = fs::symlink_metadata(out).map_err(|e| {
+            CliError::msg(format!("çıktı yolu incelenemedi ({}): {e}", out.display()))
+        })?;
+        if !metadata.file_type().is_file() {
+            return Err(CliError::msg(format!(
+                "çıktı yolu mevcut bir normal dosya değil; üzerine yazılmaz: {}",
+                out.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn commit_temp(tmp: tempfile::NamedTempFile, out: &Path, force: bool) -> CliResult<()> {
+    ensure_output_replaceable(out)?;
     if !out.exists() {
         return tmp
             .persist_noclobber(out)
@@ -489,6 +505,7 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
             "--passphrase-file yalnızca --sign ile kullanılabilir",
         ));
     }
+    ensure_output_replaceable(&output)?;
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
             "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
@@ -574,6 +591,7 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         &output,
         "çıktı dosyası gizli anahtar dosyasının üzerine yazamaz",
     )?;
+    ensure_output_replaceable(&output)?;
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
             "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",

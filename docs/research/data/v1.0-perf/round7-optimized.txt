@@ -1,0 +1,4 @@
+1 MiB | encrypt  1599.6 MiB/s | decrypt  1602.4 MiB/s | ciphertext 1050147 B
+4 MiB | encrypt  1849.6 MiB/s | decrypt  1849.8 MiB/s | ciphertext 4196883 B
+16 MiB | encrypt  1805.7 MiB/s | decrypt  1801.8 MiB/s | ciphertext 16783827 B
+32 MiB | encrypt  1825.0 MiB/s | decrypt  1812.4 MiB/s | ciphertext 33566419 B

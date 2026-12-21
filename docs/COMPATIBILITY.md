@@ -1,10 +1,11 @@
-# Uyumluluk matrisi — vB-0.8 dondurma adayı
+# Uyumluluk matrisi — v1.0 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge, v1.0 öncesi **biçim ve CLI uyumluluğu dondurma adayını** özetler. "Dondurma
-adayı" gelecekteki değişikliklerin sürüm notlarında açıkça duyurulacağı anlamına gelir;
-güvenlik, geriye uyumluluk garantisi veya üretim uygunluğu değildir.
+Bu belge **v1.0 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.0.x düzeltmeleri biçimleri ve CLI
+JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. Bu bir
+güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 1. Biçimler ve okuma/yazma desteği
 
@@ -40,10 +41,11 @@ güvenlik, geriye uyumluluk garantisi veya üretim uygunluğu değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `0.<x>.0-beta.1` (beta N); görünen ad `vB-0.N Beta (<karakter>)`.
-- 1.0 öncesi hiçbir API için geriye uyumluluk **garantisi verilmez**; bununla birlikte
-  vB-0.8'de mevcut biçim/CLI JSON sözleşmesi dondurma adayıdır.
-- v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.7 beta davranışları bu matriste tarihsel
+- Cargo sürümü: `1.0.0`; görünen ad `v1.0 Stable Untested`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurur. 1.0 öncesi hiçbir API için geriye
+  uyumluluk garantisi yoktu; v1.0'dan itibaren dondurulmuş biçim/CLI değişikliği yeni
+  bir major sürüm gerektirir.
+- v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
 - Kaldırma/yeniden adlandırma önerisi: yeni sürümde duyuru, mümkünse bir geçiş süresi
   ve önceki davranışı koruyan bir okuma yolu. Sessiz kırma yapılmamalıdır.

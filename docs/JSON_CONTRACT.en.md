@@ -1,12 +1,11 @@
-# CLI JSON contract — vB-0.8 freeze candidate
+# CLI JSON contract — v1.0 Stable Untested (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
 This document defines the success output and failure behavior of `inspect --json`,
-`verify --json` and `identity --json`. In vB-0.8 this contract is a **freeze candidate**:
-field names, types and meanings should not change before v1.0. Any change must be
-announced in release notes and preferably introduced as a new field/version. This is
-not a security claim or format validation.
+`verify --json` and `identity --json`. In v1.0 Stable Untested this contract is
+**frozen**: field names, types and meanings do not change in 1.0.x; any change requires
+a new major version and a release note. This is not a security claim or format validation.
 
 ## 1. General rules
 

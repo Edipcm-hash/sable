@@ -4,7 +4,7 @@
 
 Bu sayfa Sable'ı kendi ortamında denemek, kırmaya çalışmak veya bağımsız olarak
 değerlendirmek isteyenler içindir. Bir güvenlik denetimi raporu değildir; bir **davet
-ve yol haritasıdır**. Sable beta sürecindedir ve bağımsız denetimden geçmemiştir.
+ve yol haritasıdır**. Sable v1.0 Stable Untested, bağımsız bir dış denetimden geçmemiştir.
 
 > **Güvenlik notu:** Yalnızca sentetik/yedeklenmiş verilerle ve izole bir ortamda test
 > edin. Gerçek sırlarınızı, üretim anahtarlarınızı veya vazgeçemeyeceğiniz dosyaları
@@ -113,7 +113,7 @@ hassas olmayan değerlendirme notlarını GitHub issue/PR olarak paylaşabilirsi
 
 ## 3. Bilinen sınırlar (özet)
 
-- **BETA; bağımsız denetim yok.** Sable üretimde kullanılmamalıdır.
+- **Stable Untested; bağımsız dış denetim yok.** Sable üretimde kullanılmamalıdır.
 - Yalnızca kısmi NIST ACVP vektörleri (ML-KEM/ML-DSA) vardır; resmi sertifikasyon
   yoktur. Konteyner KAT'leri deterministik regresyon vektörleridir.
 - Kapsamlı fuzzing kampanyası, bağımsız yan kanal ölçümü, imzalı sürüm ve ortamlar

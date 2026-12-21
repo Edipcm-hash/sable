@@ -4,9 +4,9 @@
 
 ## Desteklenen sürümler
 
-Sable **vB-0.9 Beta (Johnny Bravo) bir BETA/sürüm adayıdır** ve bağımsız denetimden geçmemiştir. Üretim kullanımı için
-desteklenen bir sürüm yoktur. Yalnızca en son beta geliştirme sürümü için güvenlik
-düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
+Sable **v1.0 Stable Untested** biçim/API'leri dondurur; dışarıdan test edilmemiş ve
+bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm yoktur. Yalnızca
+en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
 
@@ -42,14 +42,18 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   serileştirme tamponlarında, en iyi çaba düzeyindedir; işletim sistemi kilidi
   reddederse tampon yine sıfırlanır ama kilitlenmez. Uzun ömürlü anahtar nesneleri,
   çekirdek dump'ları, hibernation ve soğuk bellek saldırıları kapsam dışıdır.
-  CEK/KEK, paylaşılan sırlar, geçici anahtarlar, parola tamponları ve Argon2id belleği
-  `zeroize` edilir ama kilitlenmez.
+  CEK/KEK, paylaşılan sırlar, geçici anahtarlar, parola tamponları ve açıkça sahip
+  olunan Argon2id çalışma blokları `zeroize` edilir ama kilitlenmez. Argon2id blokları
+  hem başarı hem hata yolunda temizlenir; AES tur anahtarı çizelgesi `aes`/`aes-gcm`
+  `zeroize` özellikleriyle sıfırlanır (derleme zamanında kontrol edilir). GHASH/Polyval,
+  HKDF/HMAC iç durumu ve bağımlılık kopyaları için silinme garantisi verilmez.
   `examples/timing_probe.rs` keşifsel bir DudeCT probudur; sabit zamanlılık kanıtı
   veya tam yan kanal ölçümü değildir.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
-- Biçim v1/v2 ve kimlik v1/v2 deneysel beta amaçlıdır; 1.0 öncesi kararlılık sözü
-  verilmez. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
+- Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0 Stable Untested için
+  dondurulmuştur; bu bir uyumluluk hedefidir, güvenlik veya üretim uygunluğu iddiası
+  değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 
 ## Sorumlu açıklama
 

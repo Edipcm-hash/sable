@@ -27,6 +27,7 @@
 | **vB-0.7 Beta (Ed)** | ✅ **Four DudeCT probes + side-channel note; memory-scope review; Lab byte-codec regression** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON contract + compatibility matrix freeze candidates; Test Me v2; Lab key-schedule test** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Final beta/release candidate: no new features; CI action SHA pins + cargo-fuzz 0.13.2; release-candidate checklist; all regressions** |
+| **v1.0 Stable Untested** | ✅ **Frozen formats/API/JSON; locked-buffer throughput optimization; `--force`/key-writer/memory/package/SBOM hardening; final gate evidence** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -369,6 +370,27 @@ Priority order:
 
 Acceptance criteria: vB-0.9 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
+
+## Completed — v1.0 Stable Untested
+
+- [x] **Freeze:** wire v1/v2, identity v1/v2, CLI commands and JSON contract frozen;
+  no new feature; `docs/V1_RELEASE_CHECKLIST.en.md`/`.md` records the entry gate and
+  remaining risks.
+- [x] **Performance:** in-place AEAD in reusable locked buffers, no plaintext/ciphertext
+  heap copies on the hot path, reused AAD and one-shot verify buffer. Controlled A/B
+  (7 alternating process pairs, 1–32 MiB): encrypt +3.5–10.1%, decrypt +33.3–135.3%.
+- [x] **Hardening:** `--force` rejects directory/symlink outputs; public key writers
+  no-clobber; Argon2id working blocks explicitly zeroized; AES round keys via `zeroize`
+  features; LF `SHA256SUMS` with single-read packaging; final-tag/version gate;
+  SBOM reachability/type checks; reproducible bundle verification.
+- [x] **Verification:** Sable Rust tests **38 Windows / 39 Unix** (unchanged count,
+  stronger regressions); Test Me v2 **43 checks**; ACVP **115**; Lab **19/19**; SBOM
+  139/140 root `1.0.0`; reproducible binary `87cb06b3…` / 1.379.328 B.
+- [x] **Stable Untested:** no external independent test/audit; no code signing/SLSA;
+  license not selected; only Windows x86_64 GNU artifact; long fuzz/SMT/side-channel/
+  memory limits remain explicit.
+- [ ] **Production-suitability gate:** independent cryptographic and software security
+  review, certification, key lifecycle etc. remain open; v1.0 is not a security approval.
 
 ## After vB-0.9: v1.0 Stable Untested
 

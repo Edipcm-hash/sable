@@ -303,7 +303,8 @@ pub fn read_signer_public_file(path: &std::path::Path) -> Result<SignerPublic> {
     SignerPublic::decode_text(&text)
 }
 
-/// Bir imza açık anahtarı dosyasını (`sable-sign-pub-v1:...`) atomik olarak yazar.
+/// Bir imza açık anahtarı dosyasını (`sable-sign-pub-v1:...`) atomik olarak,
+/// mevcut bir dosyanın üzerine yazmadan yazar.
 pub fn write_signer_public_file(path: &std::path::Path, public: &SignerPublic) -> Result<()> {
     use std::io::Write;
     let parent = path
@@ -318,7 +319,8 @@ pub fn write_signer_public_file(path: &std::path::Path, public: &SignerPublic) -
     text.push('\n');
     tmp.write_all(text.as_bytes()).map_err(Error::Io)?;
     tmp.as_file().sync_all().map_err(Error::Io)?;
-    tmp.persist(path).map_err(|e| Error::Io(e.error))?;
+    tmp.persist_noclobber(path)
+        .map_err(|e| Error::Io(e.error))?;
     Ok(())
 }
 

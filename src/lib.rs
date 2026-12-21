@@ -63,3 +63,10 @@ pub use signing::{
 pub const PRODUCT_NAME: &str = "Sable";
 /// Kütüphane sürümü.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+// Keep the AES round-key zeroization guarantee explicit: removing the `zeroize`
+// feature forwarding must fail the build rather than silently weaken memory hygiene.
+const _: fn() = || {
+    fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
+    assert_zeroize_on_drop::<aes::Aes256>();
+};

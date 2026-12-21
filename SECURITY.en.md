@@ -4,9 +4,9 @@
 
 ## Supported versions
 
-Sable **vB-0.9 Beta (Johnny Bravo) is a BETA/release candidate** and has not undergone an independent audit. There is no version
-supported for production use. Security fixes are made only for the latest beta development release;
-this is not a production SLA.
+Sable **v1.0 Stable Untested** freezes formats/APIs but has not undergone external testing
+or an independent audit. There is no version supported for production use. Security
+fixes are made only for the latest release; this is not a production SLA.
 
 ## Reporting a vulnerability
 
@@ -42,14 +42,18 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
   identity-secret serialization buffers; if the operating system refuses the lock,
   the buffer is still zeroized but remains unlocked. Long-lived key objects, core
   dumps, hibernation and cold-boot attacks are out of scope. CEK/KEK, shared secrets,
-  temporary keys, password buffers and Argon2id memory are `zeroize`d but not locked.
+  temporary keys, password buffers and explicitly owned Argon2id working blocks are
+  `zeroize`d but not locked. Argon2id blocks are cleared on success and error paths;
+  AES round-key schedules are zeroized via the `aes`/`aes-gcm` `zeroize` features
+  (compile-time checked). GHASH/Polyval, HKDF/HMAC internal state and dependency
+  copies are not guaranteed to be wiped.
   The `examples/timing_probe.rs` exploratory DudeCT probe is not a constant-time proof or
   a full side-channel measurement.
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
-- Format v1/v2 and identity v1/v2 are for experimental beta purposes; stability
-  is not promised before 1.0. SL-128 is experimental research in the separate Sable
-  Lab repository.
+- Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen for v1.0 Stable
+  Untested; this is a compatibility target, not a security or production-suitability
+  claim. SL-128 is experimental research in the separate Sable Lab repository.
 
 ## Responsible disclosure
 

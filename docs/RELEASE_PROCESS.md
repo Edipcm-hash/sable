@@ -1,15 +1,15 @@
-# Sable sürüm süreci — vB-0.6 Beta
+# Sable sürüm süreci — v1.0 Stable Untested
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
-Bu belge, bir beta sürümünü yeniden üretilebilir biçimde doğrulamak, paketlemek ve
-yayınlamak için izlenen adımları anlatır. **BETA — bağımsız denetim yok; üretimde
+Bu belge, bir Sable sürümünü yeniden üretilebilir biçimde doğrulamak, paketlemek ve
+yayınlamak için izlenen adımları anlatır. **Stable Untested — bağımsız dış denetim yok; üretimde
 kullanmayın.** Artefakt ve checksum'lar bütünlük kontrolüne yardımcı olur; bağımsız bir
 güvenlik onayı, dijital imza veya SLSA provenance değildir.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `vB-<x.y> Beta (<takma ad>)`
+- Görünen ad: `v1.0 Stable Untested` (beta adları tarihsel notlarda kalır)
 - Git etiketi ve branch: `vB-<x.y>-beta`
 - Cargo sürümü: `0.<x>.0-beta.1` · tag eşlemesi `package_release.py` tarafından kontrol edilir.
 - Sürüm notları: `release-notes/RELEASE_NOTES_vB-<x.y>-beta.md` ve `.en.md`; indeks

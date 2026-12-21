@@ -5,6 +5,59 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.0.0] Stable Untested — 2026-12-21
+
+**Stable Untested — not externally tested or independently audited; do not use in production.**
+Visible name `v1.0 Stable Untested`; git tag `v1.0.0`; Cargo version `1.0.0`. Detailed
+notes: [release-notes/RELEASE_NOTES_v1.0.en.md](release-notes/RELEASE_NOTES_v1.0.en.md).
+
+### Freeze
+
+- Wire v1/v2, identity v1/v2, CLI commands and the `inspect/verify/identity --json`
+  field sets are frozen in v1.0; no new command, format, primitive or JSON field added.
+- `docs/COMPATIBILITY.en.md`/`.md` and `docs/JSON_CONTRACT.en.md`/`.md` updated from
+  freeze candidate to frozen contract.
+- New `docs/V1_RELEASE_CHECKLIST.en.md`/`.md`: entry-gate evidence, remaining risks and
+  release-day steps.
+
+### Performance and memory
+
+- Reworked locked-buffer use in encrypt/decrypt: one `LockedBuffer` reused; AES-256-GCM
+  chunks processed in place in the locked buffer; ciphertext/plaintext copies and
+  per-chunk locked-buffer allocations removed; AAD buffer reused; `verify_signature`
+  receive buffer allocated once.
+- Controlled A/B (Windows 11, Intel Core Ultra 7 265F, rustc 1.100.0, in-memory, 7
+  alternating process pairs, 1–32 MiB): encrypt **+3.5–10.1%**, decrypt **+33.3–135.3%**.
+  Details/raw data: `docs/research/v1.0-performance-notes.en.md`/`.md`.
+- Argon2id working blocks are zeroized under caller ownership; `aes`/`aes-gcm`
+  `zeroize` features enabled and a compile-time AES `ZeroizeOnDrop` assertion exists.
+  GHASH/Polyval, HKDF/HMAC internal state and dependency copies remain out of scope.
+
+### Hardening/fixes
+
+- `--force` now rejects an existing directory/symlink output (at start and commit);
+  directory contents preserved.
+- `write_identity_file`, `write_public_key_file`, `write_signer_public_file` no longer
+  overwrite existing files (`persist_noclobber`).
+- `package_release.py`: binary read once for archive/manifest/checksum; archive built
+  in memory; `SHA256SUMS` LF; final `v1.0.0` tag/version mapping; manifest warning
+  Stable Untested.
+- `check_reproducible.py --bundle-dir`: verifies LF checksums, manifest binary hash/size
+  and archive binary/SBOM/manifest equality.
+- `validate_sbom.py`: controlled errors for type mismatches; empty component list and
+  unreachable components rejected.
+- Tests: security/performance regressions were added inside existing tests; test count
+  **38 on Windows, 39 on Unix** (unchanged). Test Me v2 **43 checks**; ACVP 115; Lab
+  **19/19**. SBOM 139/140, root `1.0.0`.
+
+### Limits
+
+- No license selected (`publish = false`, no `LICENSE`); all rights reserved.
+- No external independent test/audit, code signing/SLSA, Windows-only x86_64 GNU
+  artifact, no long fuzz/SMT, comprehensive side channel/masking, Windows ACL/DPAPI/
+  TPM/HSM.
+- v1.0 Stable Untested is not a security approval or production-readiness claim.
+
 ## [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
 
 **BETA / release candidate — not independently audited, do not use in production.**

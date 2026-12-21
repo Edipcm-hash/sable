@@ -5,6 +5,57 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.0.0] Stable Untested — 2026-12-21
+
+**Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.0 Stable Untested`; git etiketi `v1.0.0`; Cargo sürümü `1.0.0`. Ayrıntılı
+notlar: [release-notes/RELEASE_NOTES_v1.0.md](release-notes/RELEASE_NOTES_v1.0.md).
+
+### Dondurma
+
+- Tel v1/v2, kimlik v1/v2, CLI komutları ve `inspect/verify/identity --json` alan
+  kümeleri v1.0'da donduruldu; yeni komut, biçim, primitif veya JSON alanı eklenmedi.
+- `docs/COMPATIBILITY.md`/`.en.md` ve `docs/JSON_CONTRACT.md`/`.en.md` dondurma
+  adayından dondurulmuş sözleşmeye güncellendi.
+- Yeni `docs/V1_RELEASE_CHECKLIST.md`/`.en.md`: giriş kapısı kanıtları, kalan riskler
+  ve sürüm günü adımları.
+
+### Performans ve bellek
+
+- Encrypt/decrypt kilitli tampon kullanımını yeniden düzenlendi: tek `LockedBuffer`
+  yeniden kullanılıyor; AES-256-GCM parçaları kilitli tamponda yerinde işleniyor;
+  şifreli/düz metin kopyası ve parça başına kilitli tampon ayırma kaldırıldı; AAD
+  tamponu yeniden kullanılıyor; `verify_signature` alım tamponu bir kez ayrılıyor.
+- Kontrollü A/B (Windows 11, Intel Core Ultra 7 265F, rustc 1.100.0, in-memory, 7
+  dönüşümlü proses çifti, 1–32 MiB): encrypt **+3,5–10,1%**, decrypt **+33,3–135,3%**.
+  Ayrıntı/ham veri: `docs/research/v1.0-performance-notes.md`/`.en.md`.
+- Argon2id çalışma blokları çağıranın sahipliğinde sıfırlanıyor; `aes`/`aes-gcm`
+  `zeroize` özellikleri etkin ve AES `ZeroizeOnDrop` derleme zamanı assert'i var.
+  GHASH/Polyval, HKDF/HMAC iç durumu ve bağımlılık kopyaları garanti dışı.
+
+### Sağlamlaştırma/düzeltmeler
+
+- `--force` mevcut dizin/bağlantı çıktısını artık reddediyor (baştan + commit'te);
+  dizin içeriği korunuyor.
+- `write_identity_file`, `write_public_key_file`, `write_signer_public_file` artık
+  mevcut dosyanın üzerine yazmıyor (`persist_noclobber`).
+- `package_release.py`: binary tek okumadan arşiv/manifest/checksum; arşiv bellekte;
+  `SHA256SUMS` LF; `v1.0.0` final tag/version eşlemesi; manifest uyarısı Stable Untested.
+- `check_reproducible.py --bundle-dir`: LF checksum, manifest binary hash/boyut ve arşiv
+  içi binary/SBOM/manifest eşitliğini doğrular.
+- `validate_sbom.py`: tip hataları kontrollü hata; boş bileşen listesi ve kökten
+  ulaşılamayan bileşen reddi.
+- Testler: güvenlik/performans regresyonları mevcut testlerin içine eklendi; test sayısı
+  Windows'ta **38**, Unix'te **39** (değişmedi). Test Me v2 **43 kontrol**; ACVP 115;
+  Lab **19/19**. SBOM 139/140, kök `1.0.0`.
+
+### Sınırlar
+
+- Lisans seçilmedi (`publish = false`, `LICENSE` yok); tüm haklar saklıdır.
+- Dış bağımsız test/denetim, kod imzası/SLSA, yalnız Windows x86_64 GNU artefaktı,
+  uzun fuzz/SMT, kapsamlı yan kanal/maskeleme, Windows ACL/DPAPI/TPM/HSM yok.
+- v1.0 Stable Untested bir güvenlik onayı veya üretime hazırlık iddiası değildir.
+
 ## [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
 
 **BETA / sürüm adayı — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad

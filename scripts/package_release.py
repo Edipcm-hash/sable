@@ -3,7 +3,7 @@
 
 Usage (Windows GNU example after a clean release commit/tag):
     cargo build --release --locked --offline
-    python scripts/package_release.py --tag vB-0.6-beta \
+    python scripts/package_release.py --tag vB-0.9-beta \
         --binary target/release/sable.exe --target-label windows-x86_64-gnu
 
 Outputs under --output-dir:
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -82,9 +83,18 @@ def main() -> int:
     if tag_commit and tag_commit != commit:
         raise SystemExit(f"tag {args.tag} points to {tag_commit}, not HEAD {commit}")
     version = cargo_version()
-    match = re.fullmatch(r"vB-0\.(\d+)-beta", args.tag)
-    if match and version != f"0.{match.group(1)}.0-beta.1":
-        raise SystemExit(f"tag/version mismatch: {args.tag} expects 0.{match.group(1)}.0-beta.1, Cargo.toml has {version}")
+    beta_match = re.fullmatch(r"vB-0\.(\d+)-beta", args.tag)
+    final_match = re.fullmatch(r"v(\d+\.\d+\.\d+)", args.tag)
+    if beta_match:
+        expected_version = f"0.{beta_match.group(1)}.0-beta.1"
+    elif final_match:
+        expected_version = final_match.group(1)
+    elif not args.allow_untagged:
+        raise SystemExit(f"unsupported release tag format: {args.tag} (expected vB-0.N-beta or vM.m.p)")
+    else:
+        expected_version = None
+    if expected_version is not None and version != expected_version:
+        raise SystemExit(f"tag/version mismatch: {args.tag} expects {expected_version}, Cargo.toml has {version}")
 
     sbom = ROOT / "sbom.cdx.json"
     if not sbom.is_file():
@@ -93,6 +103,13 @@ def main() -> int:
     sbom_json = json.loads(sbom_data)
     if sbom_json.get("metadata", {}).get("component", {}).get("version") != version:
         raise SystemExit("SBOM root version does not match Cargo.toml")
+    binary_data = binary.read_bytes()
+    if not binary_data:
+        raise SystemExit("binary is empty")
+    if version.startswith("0."):
+        warning = "BETA - unaudited; not for production use"
+    else:
+        warning = "Stable Untested - not independently audited; not for production use"
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     archive_name = f"sable-{args.tag}-{args.target_label}.zip"
@@ -111,11 +128,11 @@ def main() -> int:
         "tag_commit_verified": bool(tag_commit),
         "working_tree_dirty": dirty,
         "binary_name": binary.name,
-        "binary_sha256": sha256(binary),
-        "binary_bytes": binary.stat().st_size,
+        "binary_sha256": hashlib.sha256(binary_data).hexdigest(),
+        "binary_bytes": len(binary_data),
         "sbom_sha256": hashlib.sha256(sbom_data).hexdigest(),
         "rustc": run("rustc", "--version"),
-        "warning": "BETA - unaudited; not for production use",
+        "warning": warning,
         "reproducibility": "Controlled same-environment check only; not a cross-environment guarantee.",
         "notes": "Checksums cover the archive, SBOM and this manifest; verify with SHA256SUMS.",
     }
@@ -129,7 +146,7 @@ def main() -> int:
             note_entries.append((archived, candidate.read_bytes()))
 
     entries: list[tuple[str, bytes, int]] = [
-        (binary.name, binary.read_bytes(), 0o755),
+        (binary.name, binary_data, 0o755),
         ("sbom.cdx.json", sbom_data, 0o644),
         ("RELEASE_MANIFEST.json", manifest_data, 0o644),
         ("README.md", (ROOT / "README.md").read_bytes(), 0o644),
@@ -138,16 +155,20 @@ def main() -> int:
         ("SECURITY.en.md", (ROOT / "SECURITY.en.md").read_bytes(), 0o644),
     ]
     entries.extend((name, data, 0o644) for name, data in note_entries)
-    with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+    archive_buffer = io.BytesIO()
+    with zipfile.ZipFile(archive_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, data, mode in sorted(entries, key=lambda item: item[0]):
             add_bytes(archive, name, data, mode)
+    archive_data = archive_buffer.getvalue()
+    archive_path.write_bytes(archive_data)
 
     lines = [
-        f"{sha256(archive_path)}  {archive_path.name}",
-        f"{sha256(sbom_out_path)}  sbom.cdx.json",
-        f"{sha256(manifest_path)}  RELEASE_MANIFEST.json",
+        f"{hashlib.sha256(archive_data).hexdigest()}  {archive_path.name}",
+        f"{hashlib.sha256(sbom_data).hexdigest()}  sbom.cdx.json",
+        f"{hashlib.sha256(manifest_data).hexdigest()}  RELEASE_MANIFEST.json",
     ]
-    sums_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Fixed LF bytes: sha256sum -c on Unix must not see a Windows CR before the name.
+    sums_path.write_bytes(("\n".join(lines) + "\n").encode("ascii"))
 
     print(f"wrote {archive_path}")
     print(f"wrote {manifest_path}")

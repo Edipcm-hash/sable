@@ -216,19 +216,27 @@ fn tampered_ciphertext_frame_and_truncation_are_rejected() {
     // İlk parçanın şifreli metninde tek bit değişikliği.
     let mut tampered = ciphertext.clone();
     tampered[hlen + 5] ^= 0x80;
+    let mut out = Vec::new();
     assert!(matches!(
-        try_decrypt_vec(&tampered, &alice),
+        decrypt(&mut &tampered[..], &mut out, &alice),
         Err(Error::Authentication)
     ));
+    assert!(out.is_empty(), "bozuk ilk parça hiç yazılmamalı");
 
     // Son parçanın etiketinde tek bit değişikliği.
     let mut tampered = ciphertext.clone();
     let last = tampered.len() - 1;
     tampered[last] ^= 0x01;
+    let mut out = Vec::new();
     assert!(matches!(
-        try_decrypt_vec(&tampered, &alice),
+        decrypt(&mut &tampered[..], &mut out, &alice),
         Err(Error::Authentication)
     ));
+    assert_eq!(out.len(), 2 * chunk, "bozuk son parça yazılmamalı");
+    assert_eq!(out, plaintext[..2 * chunk]);
+
+    // A failed decrypt must not poison later calls.
+    assert_eq!(try_decrypt_vec(&ciphertext, &alice).unwrap(), plaintext);
 
     // İlk parçanın "son parça" bayrağını değiştirmek: bayrak AAD'de olduğu için
     // ya kimlik doğrulama ya da uzunluk kuralı hatası.
@@ -380,6 +388,21 @@ fn identity_files_roundtrip_and_wrong_passphrase_fails() {
     let ciphertext = encrypt_vec(plaintext, std::slice::from_ref(&read_public));
     let decrypted = try_decrypt_vec(&ciphertext, &reopened).unwrap();
     assert_eq!(decrypted, plaintext);
+
+    // Public writers must not silently replace an existing key file (also closes
+    // the keygen check-then-write race).
+    let secret_before = std::fs::read(&secret_path).unwrap();
+    assert!(matches!(
+        write_identity_file(&secret_path, &alice, "dogru-parola-123", params),
+        Err(Error::Io(_))
+    ));
+    assert_eq!(std::fs::read(&secret_path).unwrap(), secret_before);
+    let public_before = std::fs::read(&public_path).unwrap();
+    assert!(matches!(
+        write_public_key_file(&public_path, &alice.recipient_public()),
+        Err(Error::Io(_))
+    ));
+    assert_eq!(std::fs::read(&public_path).unwrap(), public_before);
 
     // Kimlik dosyasının herhangi bir baytı bozulursa açılmamalı.
     let mut sealed = std::fs::read(&secret_path).unwrap();

@@ -45,7 +45,7 @@ use std::path::Path;
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
-use argon2::{Algorithm, Argon2, Params, Version};
+use argon2::{Algorithm, Argon2, Block, Params, Version};
 use ml_kem::kem::Decapsulate;
 use ml_kem::{EncodedSizeUser, KemCore, MlKem768};
 use rand::rngs::OsRng;
@@ -460,6 +460,7 @@ fn derive_identity_key(
         Some(SYMMETRIC_KEY_LEN),
     )
     .map_err(|_| Error::Format("Argon2id parametreleri geçersiz"))?;
+    let block_count = argon_params.block_count();
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, argon_params);
 
     let mut key = Zeroizing::new([0u8; SYMMETRIC_KEY_LEN]);
@@ -468,9 +469,15 @@ fn derive_identity_key(
     ));
     input.extend_from_slice(IDENTITY_KDF_DOMAIN);
     input.extend_from_slice(passphrase.as_bytes());
-    argon
-        .hash_password_into(&input, salt, &mut key[..])
-        .map_err(|_| Error::Passphrase("Argon2id anahtar türetme başarısız oldu"))?;
+    // `hash_password_into` allocates its working blocks locally and does not
+    // zeroize them even with the dependency's `zeroize` feature. Own the blocks
+    // so every pass (including an error return) clears the full Argon2id memory.
+    let mut blocks = vec![Block::default(); block_count];
+    let result = argon.hash_password_into_with_memory(&input, salt, &mut key[..], &mut blocks);
+    for block in &mut blocks {
+        block.zeroize();
+    }
+    result.map_err(|_| Error::Passphrase("Argon2id anahtar türetme başarısız oldu"))?;
     Ok(key)
 }
 
@@ -612,7 +619,8 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
     Identity::from_secret_bytes(plaintext.as_slice()).map_err(|_| Error::Authentication)
 }
 
-/// Kimliği atomik olarak (geçici dosya + yeniden adlandırma) diske yazar.
+/// Kimliği atomik olarak (geçici dosya + yeniden adlandırma) ve mevcut bir
+/// dosyanın üzerine yazmadan diske yazar.
 /// Unix'te dosya izinleri `0600` yapılır. Windows'ta ACL sıkılaştırması bu
 /// beta'da henüz uygulanmamaktadır; kullanıcı klasörünü korumalıdır.
 pub fn write_identity_file(
@@ -639,7 +647,8 @@ pub fn write_identity_file(
     }
     tmp.write_all(&bytes).map_err(Error::Io)?;
     tmp.as_file().sync_all().map_err(Error::Io)?;
-    tmp.persist(path).map_err(|e| Error::Io(e.error))?;
+    tmp.persist_noclobber(path)
+        .map_err(|e| Error::Io(e.error))?;
     Ok(())
 }
 
@@ -663,7 +672,8 @@ pub fn read_public_key_file(path: &Path) -> Result<RecipientPublic> {
     RecipientPublic::decode_text(&text)
 }
 
-/// Bir açık anahtar dosyasını (`sable-pub-v1:...`) atomik olarak yazar.
+/// Bir açık anahtar dosyasını (`sable-pub-v1:...`) atomik olarak, mevcut bir
+/// dosyanın üzerine yazmadan yazar.
 pub fn write_public_key_file(path: &Path, public: &RecipientPublic) -> Result<()> {
     let parent = path
         .parent()
@@ -677,7 +687,8 @@ pub fn write_public_key_file(path: &Path, public: &RecipientPublic) -> Result<()
     text.push('\n');
     tmp.write_all(text.as_bytes()).map_err(Error::Io)?;
     tmp.as_file().sync_all().map_err(Error::Io)?;
-    tmp.persist(path).map_err(|e| Error::Io(e.error))?;
+    tmp.persist_noclobber(path)
+        .map_err(|e| Error::Io(e.error))?;
     Ok(())
 }
 

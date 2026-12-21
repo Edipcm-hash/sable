@@ -480,18 +480,24 @@ fn chunk_nonce(prefix: &[u8; NONCE_PREFIX_LEN], counter: u32) -> [u8; 12] {
     nonce
 }
 
-fn chunk_aad(version: u16, header_raw: &[u8], counter: u32, is_final: bool) -> Vec<u8> {
+fn fill_chunk_aad(
+    version: u16,
+    header_raw: &[u8],
+    counter: u32,
+    is_final: bool,
+    aad: &mut Vec<u8>,
+) {
     let domain = if version == SIGNED_FORMAT_VERSION {
         CHUNK_AAD_DOMAIN_V2
     } else {
         CHUNK_AAD_DOMAIN_V1
     };
-    let mut aad = Vec::with_capacity(header_raw.len() + domain.len() + 5);
+    aad.clear();
+    debug_assert!(aad.capacity() >= header_raw.len() + domain.len() + 5);
     aad.extend_from_slice(header_raw);
     aad.extend_from_slice(domain);
     aad.extend_from_slice(&counter.to_be_bytes());
     aad.push(u8::from(is_final));
-    aad
 }
 
 /// İmza footer'ının imzalanan açık kısmı: sihir, sürüm, suite ve açık anahtarlar.
@@ -640,7 +646,9 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
     let chunk_len = CHUNK_SIZE as usize;
     // Zeroizing: hata ile erken dönüşte de düz metin tamponu sıfırlanır.
     let mut buffer = LockedBuffer::zeroed(chunk_len);
-    let mut ciphertext = Vec::with_capacity(chunk_len + TAG_LEN);
+    let mut aad = Vec::with_capacity(
+        header_raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5,
+    );
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
 
@@ -676,25 +684,25 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
         }
 
         let nonce = chunk_nonce(&nonce_prefix, counter);
-        let aad = chunk_aad(version, &header_raw, counter, is_final);
-        ciphertext.clear();
-        ciphertext.extend_from_slice(&buffer[..n]);
+        fill_chunk_aad(version, &header_raw, counter, is_final, &mut aad);
+        // Encrypt in place in the locked chunk buffer. The tag is kept in a
+        // small stack array; no plaintext-to-ciphertext heap copy is needed.
         let tag = cipher
-            .encrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, &mut ciphertext)
+            .encrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, &mut buffer[..n])
             .map_err(|_| Error::Crypto("AES-256-GCM parça şifreleme başarısız"))?;
-        ciphertext.extend_from_slice(tag.as_slice());
 
-        let ct_len = u32::try_from(ciphertext.len())
+        let ct_len = u32::try_from(n + TAG_LEN)
             .map_err(|_| Error::Crypto("parça şifreli metni u32 sınırını aşıyor"))?;
-        let ct_len_bytes = ct_len.to_le_bytes();
-        let final_byte = [u8::from(is_final)];
-        output.write_all(&ct_len_bytes)?;
-        output.write_all(&final_byte)?;
-        output.write_all(&ciphertext)?;
+        let mut frame = [0u8; 5];
+        frame[..4].copy_from_slice(&ct_len.to_le_bytes());
+        frame[4] = u8::from(is_final);
+        output.write_all(&frame)?;
+        output.write_all(&buffer[..n])?;
+        output.write_all(tag.as_slice())?;
         if let Some(hasher) = sign_hasher.as_mut() {
-            hasher.update(ct_len_bytes);
-            hasher.update(final_byte);
-            hasher.update(&ciphertext);
+            hasher.update(frame);
+            hasher.update(&buffer[..n]);
+            hasher.update(tag.as_slice());
         }
 
         if is_final {
@@ -860,7 +868,14 @@ pub fn decrypt_with_info<R: Read, W: Write>(
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
-    let mut ciphertext = Vec::with_capacity(max_ct_len);
+    let mut aad = Vec::with_capacity(
+        header.raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5,
+    );
+    // Reuse one locked plaintext buffer for every chunk. Allocating, zeroing and
+    // page-locking a fresh 64 KiB buffer per chunk dominated decryption time and
+    // provided no extra protection: each chunk is authenticated and written
+    // before the buffer is reused, and the final Drop still zeroizes it.
+    let mut plaintext = LockedBuffer::zeroed(CHUNK_SIZE as usize);
     let mut counter: u32 = 0;
     let mut signer: Option<SignerPublic> = None;
     let mut sign_hasher = if header.version == SIGNED_FORMAT_VERSION {
@@ -893,9 +908,19 @@ pub fn decrypt_with_info<R: Read, W: Write>(
             return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
         }
 
-        ciphertext.clear();
-        ciphertext.resize(ct_len, 0);
-        if let Err(e) = input.read_exact(&mut ciphertext) {
+        // Decrypt directly in the reused locked buffer: plaintext never lives
+        // in an ordinary heap Vec, and there is no extra copy on success.
+        let message = &mut plaintext.as_mut_slice()[..plaintext_len];
+        if let Err(e) = input.read_exact(message) {
+            return Err(match e.kind() {
+                io::ErrorKind::UnexpectedEof => {
+                    Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
+                }
+                _ => Error::Io(e),
+            });
+        }
+        let mut tag_storage = [0u8; TAG_LEN];
+        if let Err(e) = input.read_exact(&mut tag_storage) {
             return Err(match e.kind() {
                 io::ErrorKind::UnexpectedEof => {
                     Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
@@ -905,26 +930,20 @@ pub fn decrypt_with_info<R: Read, W: Write>(
         }
         if let Some(hasher) = sign_hasher.as_mut() {
             hasher.update(frame);
-            hasher.update(&ciphertext);
+            hasher.update(&message[..]);
+            hasher.update(tag_storage);
         }
 
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
-        let aad = chunk_aad(header.version, &header.raw, counter, is_final);
-        let tag_start = ct_len - TAG_LEN;
-        let (message, tag_bytes) = ciphertext.split_at_mut(tag_start);
-        let tag = Tag::from_slice(tag_bytes);
+        fill_chunk_aad(header.version, &header.raw, counter, is_final, &mut aad);
+        let tag = Tag::from_slice(&tag_storage);
         if cipher
             .decrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, message, tag)
             .is_err()
         {
-            message.zeroize();
             return Err(Error::Authentication);
         }
-        // Zeroizing: yazma hatası dahil her çıkış yolunda düz metin sıfırlanır.
-        let plaintext = LockedBuffer::copy_from_slice(message);
-        message.zeroize();
-
-        output.write_all(plaintext.as_slice())?;
+        output.write_all(message)?;
 
         if is_final {
             if header.version == SIGNED_FORMAT_VERSION {
@@ -968,7 +987,7 @@ pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
     }
 
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
-    let mut ciphertext = Vec::with_capacity(max_ct_len);
+    let mut ciphertext = vec![0u8; max_ct_len];
     let mut counter: u32 = 0;
     let mut hasher = new_signature_hasher(&header.raw);
 
@@ -996,9 +1015,8 @@ pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
             return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
         }
 
-        ciphertext.clear();
-        ciphertext.resize(ct_len, 0);
-        if let Err(e) = input.read_exact(&mut ciphertext) {
+        let current = &mut ciphertext[..ct_len];
+        if let Err(e) = input.read_exact(current) {
             return Err(match e.kind() {
                 io::ErrorKind::UnexpectedEof => {
                     Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
@@ -1007,7 +1025,7 @@ pub fn verify_signature<R: Read>(input: &mut R) -> Result<SignerPublic> {
             });
         }
         hasher.update(frame);
-        hasher.update(&ciphertext);
+        hasher.update(current);
 
         if is_final {
             let (public, signatures, footer_prefix) = read_signature_footer(input)?;

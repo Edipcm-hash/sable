@@ -4,7 +4,7 @@
 
 **Planned name:** `Sable v1.0 Stable Untested`
 **Prerequisite:** `vB-0.9 Beta` must be complete and released.
-**Status:** This is a post-beta roadmap, not a commitment or a date.
+**Status:** v1.0 Stable Untested released; entry-gate evidence is recorded in `docs/V1_RELEASE_CHECKLIST.en.md`. This is not a security approval.
 
 > **Honesty framework:** The name of this release is deliberately ambitious. **Stable**
 > means the goal of freezing formats, APIs and release discipline; **Untested** means
@@ -35,23 +35,23 @@ simultaneous tags/releases for both repositories (Sable + Sable Lab) are mandato
 If any of the following is missing, the release is **not published** or its label is
 re-evaluated:
 
-- [ ] All beta exit criteria through vB-0.9 are complete; no new features are added.
-- [ ] Windows and Unix test suites are green; ACVP vectors pass; deterministic KATs
+- [x] All beta exit criteria through vB-0.9 are complete; no new features are added.
+- [x] Windows and Unix test suites are green; ACVP vectors pass; deterministic KATs
       and the Test Me smoke pass.
-- [ ] Compatibility matrix for wire v1/v2, identity v1/v2 and CLI/JSON contracts is
+- [x] Compatibility matrix for wire v1/v2, identity v1/v2 and CLI/JSON contracts is
       written; after the freeze, changes only in a new version.
-- [ ] No known critical/high-severity open issues in the project's own tests; remaining
+- [x] No known critical/high-severity open issues in the project's own tests; remaining
       known issues are listed by severity in the release notes. (This is not an
       independent audit.)
-- [ ] Independent verification report and the "not externally audited" warning are in
+- [x] Independent verification report and the "not externally audited" warning are in
       the release notes.
-- [ ] SBOM current and schema-validated; `cargo deny` passes; lockfiles current.
-- [ ] Controlled reproducible-build check passes; SHA-256 values and provenance of
+- [x] SBOM current and schema-validated; `cargo deny` passes; lockfiles current.
+- [x] Controlled reproducible-build check passes; SHA-256 values and provenance of
       produced artifacts are documented.
-- [ ] All release notes orderly under `release-notes/`; Test Me, ROADMAP, THREAT_MODEL,
+- [x] All release notes orderly under `release-notes/`; Test Me, ROADMAP, THREAT_MODEL,
       SECURITY and README current; zero broken relative links.
-- [ ] Test Me v2 published; invitation and feedback channels for external testers open.
-- [ ] Release title is `Sable v1.0 Stable Untested`; body explicitly states "not
+- [x] Test Me v2 published; invitation and feedback channels for external testers open.
+- [x] Release title is `Sable v1.0 Stable Untested`; body explicitly states "not
       externally tested; do not use in production".
 
 ## 3. Release-day checklist

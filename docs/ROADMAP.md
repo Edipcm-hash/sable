@@ -27,6 +27,7 @@
 | **vB-0.7 Beta (Ed)** | ✅ **Dört DudeCT probu + yan kanal notu; bellek kapsamı incelemesi; Lab bayt kodek regresyonu** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON sözleşmesi + uyumluluk matrisi dondurma adayı; Test Me v2; Lab anahtar programı testi** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Son beta/sürüm adayı: yeni özellik yok; CI action SHA pinleme + cargo-fuzz 0.13.2; sürüm adayı kontrol listesi; tüm regresyonlar** |
+| **v1.0 Stable Untested** | ✅ **Dondurulmuş biçim/API/JSON; kilitli tampon verimlilik optimizasyonu; `--force`/anahtar-yazıcı/bellek/paket/SBOM sağlamlaştırması; final kapı kanıtları** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -364,6 +365,28 @@
 
 Kabul kriterleri: vB-0.9 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
+
+## Tamamlananlar — v1.0 Stable Untested
+
+- [x] **Dondurma:** tel v1/v2, kimlik v1/v2, CLI komutları ve JSON sözleşmesi
+  donduruldu; yeni özellik yok; `docs/V1_RELEASE_CHECKLIST.md`/`.en.md` giriş kapısı ve
+  kalan riskleri kaydeder.
+- [x] **Performans:** yeniden kullanılan kilitli tamponlarda yerinde AEAD, hot-path'te
+  düz/şifreli metin heap kopyası yok, AAD tek tampon ve verify alımı tek allocate.
+  Kontrollü A/B (7 dönüşümlü proses çifti, 1–32 MiB): encrypt +3,5–10,1%, decrypt
+  +33,3–135,3%.
+- [x] **Sağlamlaştırma:** `--force` dizin/bağlantı çıktısını reddeder; açık anahtar
+  yazıcıları üzerine yazmaz; Argon2id çalışma blokları açıkça sıfırlanır; AES tur
+  anahtarları `zeroize` özellikleriyle temizlenir; LF `SHA256SUMS` ve tek-okuma paketleme;
+  final-tag/sürüm kapısı; SBOM ulaşılabilirlik/tip denetimi; bundle repro doğrulaması.
+- [x] **Doğrulama:** Sable Rust testleri **Windows 38 / Unix 39** (sayı aynı, daha güçlü
+  regresyonlar); Test Me v2 **43**; ACVP **115**; Lab **19/19**; SBOM 139/140 kök `1.0.0`;
+  tekrarlanabilir binary `87cb06b3…` / 1.379.328 B.
+- [x] **Stable Untested:** dış bağımsız test/denetim yok; kod imzası/SLSA yok; lisans
+  seçilmedi; yalnız Windows x86_64 GNU artefaktı; uzun fuzz/SMT/yan kanal/bellek sınırları
+  açıkça belgeli.
+- [ ] **Üretim uygunluğu kapısı:** bağımsız kriptografik/yazılım güvenliği incelemesi,
+  sertifikasyon, anahtar yaşam döngüsü vb. açık; v1.0 güvenlik onayı değildir.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested
 

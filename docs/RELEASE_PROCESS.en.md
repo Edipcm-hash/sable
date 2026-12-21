@@ -1,15 +1,15 @@
-# Sable release process — vB-0.6 Beta
+# Sable release process — v1.0 Stable Untested
 
 > [Türkçe](RELEASE_PROCESS.md) | **English**
 
-This document describes the steps for validating, packaging and publishing a beta
-release in a reproducible way. **BETA — no independent audit; do not use in production.**
+This document describes the steps for validating, packaging and publishing a Sable
+release in a reproducible way. **Stable Untested — no independent external audit; do not use in production.**
 Artifacts and checksums help with integrity checking; they are not an independent
 security approval, digital signature or SLSA provenance.
 
 ## 1. Release identity and source state
 
-- Visible name: `vB-<x.y> Beta (<nickname>)`
+- Visible name: `v1.0 Stable Untested` (beta names remain in historical notes)
 - Git tag and branch: `vB-<x.y>-beta`
 - Cargo version: `0.<x>.0-beta.1`; the tag mapping is checked by `package_release.py`.
 - Release notes: `release-notes/RELEASE_NOTES_vB-<x.y>-beta.md` and `.en.md`; index

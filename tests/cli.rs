@@ -297,6 +297,54 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
         .unwrap();
     assert_ok(&out);
     assert_eq!(fs::read(&alice_out).unwrap(), plaintext);
+
+    // --- --force normal olmayan çıktıyı (dizin/bağlantı) yedekleyip değiştirmemeli ---
+    let existing_dir = base.join("mevcut-dizin");
+    fs::create_dir(&existing_dir).unwrap();
+    let sentinel = existing_dir.join("koru.txt");
+    fs::write(&sentinel, b"keep").unwrap();
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&alice_key)
+        .arg("--passphrase-file")
+        .arg(&alice_pass)
+        .arg("--output")
+        .arg(&existing_dir)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("normal dosya değil"));
+    assert!(existing_dir.is_dir());
+    assert_eq!(fs::read(&sentinel).unwrap(), b"keep");
+    let backups: Vec<String> = fs::read_dir(base)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".sable-backup-"))
+        .collect();
+    assert!(
+        backups.is_empty(),
+        "dizin yedeği oluşturulmamalı: {backups:?}"
+    );
+
+    let encrypt_dir = base.join("mevcut-encrypt-dizini");
+    fs::create_dir(&encrypt_dir).unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&alice_pub)
+        .arg("--output")
+        .arg(&encrypt_dir)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("normal dosya değil"));
+    assert!(encrypt_dir.is_dir());
 }
 
 #[test]

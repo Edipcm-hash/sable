@@ -2,11 +2,12 @@
 
 [English](README.md) | **[Türkçe](README.tr.md)**
 
-Sable, hibrit kuantum sonrası primitifler üzerine kurulu, beta aşamasında bir dosya
-şifreleme aracı ve Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse
-konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
+Sable, hibrit kuantum sonrası primitifler üzerine kurulu bir dosya şifreleme aracı ve
+Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse konteyneri imzalayarak
+alıcıların göndereni doğrulamasını sağlar. v1.0 Stable Untested biçim ve API'leri
+dondurur; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
 
-> **Durum: vB-0.9 Beta (Johnny Bravo) — BETA (sürüm adayı).** Bağımsız denetim yok. Üretim verileri veya gerçek
+> **Durum: v1.0 Stable Untested — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -22,9 +23,11 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
   (`.sdrpub`) ve imza açık anahtarı (`.sigpub`) ayrı dosyalardır.
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
   mevcut çıktı `--force` verilmeden değiştirilmez.
-- **Bellek hijyeni:** sırlar için `zeroize`; `#![forbid(unsafe_code)]` ve kısa ömürlü
-  düz metin parçası / kimlik sırrı serileştirme tamponları için en iyi çaba düzeyinde
-  sayfa hizalı kilitli tamponlar (`mlock`/`VirtualLock`).
+- **Bellek hijyeni:** Sable'a ait sırlar ve açıkça sahip olunan Argon2id çalışma blokları
+için `zeroize`; AES tur anahtarları bağımlılık özellikleriyle sıfırlanır (derleme
+zamanında kontrol); `#![forbid(unsafe_code)]` ve kısa ömürlü düz metin parçası / kimlik
+sırrı serileştirme tamponları için en iyi çaba düzeyinde sayfa hizalı kilitli tamponlar
+(`mlock`/`VirtualLock`). GHASH/Polyval ve HKDF/HMAC iç durumu için silinme garantisi yok.
 - **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
   özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
 - **Şifre çözmeden imza doğrulama:** `sable verify <dosya> [--from <sigpub>]` v2
@@ -44,7 +47,7 @@ konteyneri imzalayarak alıcıların göndereni doğrulamasını sağlar.
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
-Görsel vB-0.9 Beta için günceldir; v2 tel biçimi değişmemiştir.
+Görsel v1.0 Stable Untested için günceldir; v2 tel biçimi değişmemiştir.
 
 `sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
@@ -142,7 +145,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-vB-0.9 Beta ağacında **Windows'ta 38, Unix'te 39 üretim testi** vardır (bir Unix'e
+v1.0 Stable Untested ağacında **Windows'ta 38, Unix'te 39 üretim testi** vardır (bir Unix'e
 özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet)
 ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka). Test Me
@@ -171,7 +174,7 @@ kısıtları. CI bunu ayrı bir `deny` işi olarak çalıştırır.
 `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0` ile iki kez derleyip SHA-256'yı
 karşılaştırır. CI bunu ayrı bir `reproducible` işi olarak çalıştırır. Bu, kontrollü
 aynı makine/araç zinciri kontrolüdür; ortamlar arası garanti değildir.
-vB-0.9 kontrollü kontrolü `cbfbd61e…` (1.375.744 bayt) üretti; tam hash ve kapsam
+v1.0 kontrollü kontrolü `87cb06b3…` (1.379.328 bayt) üretti; tam hash ve kapsam
 için sürüm notlarına bakın.
 
 Dört keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
@@ -190,11 +193,13 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
 - [Sürüm süreci ve checksum'lar](docs/RELEASE_PROCESS.md)
 - [vB-0.9 sürüm adayı kontrol listesi](docs/RELEASE_CHECKLIST.md)
+- [v1.0 sürüm kontrol listesi ve giriş kapısı](docs/V1_RELEASE_CHECKLIST.md)
+- [v1.0 performans ve bellek notları](docs/research/v1.0-performance-notes.md)
 - [Yan kanal probları](docs/SIDE_CHANNEL.md)
 - [CLI JSON sözleşmesi](docs/JSON_CONTRACT.md)
 - [Uyumluluk matrisi](docs/COMPATIBILITY.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
@@ -212,21 +217,21 @@ cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
 ```
 
-Görselleri vB-0.9 Beta (Johnny Bravo) için günceldir. Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v2** smoke ile 43 kontrol
+Görselleri v1.0 Stable Untested için günceldir. Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v2** smoke ile 43 kontrol
 yapar (tam JSON alan kümeleri ve hata çıktısı biçimi dahil). Bu bir
 duman testidir, denetim değildir; yalnızca sentetik veya vazgeçilebilir veri kullanın,
 gerçek sırlar asla. [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
-vB-0.9 Beta sonrası planlanan yolu anlatır.
+v1.0 giriş kapısını ve v1.0 sonrası yolu anlatır.
 
 ## Test özeti
 
-![Sable vB-0.9 Beta test özeti: 38/39 Rust testi, 43 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-vB-0.9.tr.png)
+![Sable v1.0 Stable Untested test özeti: 38/39 Rust testi, 43 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.0.tr.png)
 
-![Sable vB-0.9 Beta fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-vB-0.9.tr.png)
+![Sable v1.0 Stable Untested fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-v1.0.tr.png)
 
-Bu görseller vB-0.9 Beta mühendislik kontrollerinin anlık özetidir; güvenlik kanıtı
-veya bağımsız denetim değildir. Kaynaklar: [doğrulama raporu](docs/research/independent-verification-vB-0.9.md)
-ve [sürüm notları](release-notes/RELEASE_NOTES_vB-0.9-beta.md).
+Bu görseller v1.0 Stable Untested mühendislik kontrollerinin anlık özetidir; güvenlik kanıtı
+veya bağımsız denetim değildir. Kaynaklar: [doğrulama raporu](docs/research/independent-verification-v1.0.md)
+ve [sürüm notları](release-notes/RELEASE_NOTES_v1.0.md).
 
 ## Sürüm adları
 
@@ -250,6 +255,7 @@ ve [sürüm notları](release-notes/RELEASE_NOTES_vB-0.9-beta.md).
 | vB-0.7 Beta | Ed |
 | vB-0.8 Beta | Edd |
 | vB-0.9 Beta | Johnny Bravo |
+| v1.0 Stable Untested | — |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.
