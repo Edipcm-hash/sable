@@ -41,14 +41,15 @@ kriptografik yapı, CLI davranışı ve JSON sözleşmesi vB-0.8 ile aynıdır.
 - [x] Tekrarlanabilir derleme — iki release build bayt-özdeş; hash ve boyut
   `RELEASE_MANIFEST.json`/sürüm notlarında; kontrollü aynı ortam sınırı geçerli.
 - [x] Fuzz hedefleri — altı `[[bin]]` derlenir; uzun libFuzzer kampanyası yoktur.
-- [x] Bağımsız doğrulama — [vB-0.9 raporu](research/independent-verification-vB-0.9.md).
-- [x] Göreli bağlantılar — tüm belgelerde 0 eksik.
+- **Bağımsız doğrulama:** [vB-0.9 raporu](research/independent-verification-vB-0.9.md);
+  TR/EN rapor ve son link taraması yayın adımında doğrulanır.
+- **Göreli bağlantılar:** yayın adımında tüm belgelerde 0 eksik olmalıdır.
 
 ## 3. Sable Lab eşleşmesi
 
-- [x] Lab vB-0.9 Beta (Johnny Bravo) aynı gün/aynı etiketle eşzamanlı yayınlanır;
-  yeni özellik yok, 19 test (7 kütüphane + 12 entegrasyon), Python referansı 9/9.
-- [x] `sl128` sürümü 0.2.2 ve SL-128 v0.2 tasarımı değişmez.
+- **Lab eşleşmesi:** vB-0.9 Beta (Johnny Bravo) aynı gün/aynı etiketle yayın adımında
+  yayınlanır; yeni özellik yok, 19 test (7 kütüphane + 12 entegrasyon), Python
+  referansı 9/9, `sl128` sürümü 0.2.2 ve SL-128 v0.2 tasarımı değişmez.
 
 ## 4. Yayın günü adımları (vB-0.9 etiketiyle yürütülür)
 

@@ -169,6 +169,8 @@ restrictions. CI runs this as a separate `deny` job.
 target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
 SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
 same-machine/same-toolchain check, not a cross-environment guarantee.
+The vB-0.9 controlled check produced `cbfbd61e…` (1,375,744 bytes); see the release
+notes for the full hash and scope.
 
 Four exploratory DudeCT timing probes live in
 [`examples/timing_probe.rs`](examples/timing_probe.rs); vB-0.7 added an AES-256-GCM

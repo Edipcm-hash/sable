@@ -42,14 +42,15 @@ same as vB-0.8.
 - [x] Reproducible build — two release builds byte-identical; hash and size in
   `RELEASE_MANIFEST.json`/release notes; controlled same-environment scope applies.
 - [x] Fuzz targets — six `[[bin]]` targets compile; no long libFuzzer campaign.
-- [x] Independent verification — [vB-0.9 report](research/independent-verification-vB-0.9.en.md).
-- [x] Relative links — zero missing across all documents.
+- **Independent verification:** [vB-0.9 report](research/independent-verification-vB-0.9.en.md);
+  the TR/EN report and final link scan are checked on release day.
+- **Relative links:** must be zero missing across all documents on release day.
 
 ## 3. Sable Lab alignment
 
-- [x] Lab vB-0.9 Beta (Johnny Bravo) is released on the same day with the same tag; no
-  new feature, 19 tests (7 library + 12 integration), Python reference 9/9.
-- [x] `sl128` version 0.2.2 and SL-128 v0.2 design unchanged.
+- **Lab alignment:** Lab vB-0.9 Beta (Johnny Bravo) is released on the same day with
+  the same tag on release day; no new feature, 19 tests (7 library + 12 integration),
+  Python reference 9/9, `sl128` version 0.2.2 and SL-128 v0.2 design unchanged.
 
 ## 4. Release-day steps (executed with the vB-0.9 tag)
 
