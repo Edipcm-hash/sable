@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v1.2 Stable Untested (Buttercup — Security Update). No independent audit. This document describes the design; it
+> Status: v1.2 Format-Frozen, Unaudited. No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v1.2 Stable Untested (Buttercup — Security Update))
+## 6. Deliberately out of scope (v1.2 Format-Frozen, Unaudited)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -234,7 +234,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   per-chunk ciphertext buffer; `examples/transform_bench.rs` provides an in-memory
   throughput probe (approximate numbers in the release notes; a noisy smoke test).
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
-  fields; `signature_verified` is always `false` (inspect does not verify signatures).
+  fields; `signature_verified` is `null` because inspect does not verify signatures
+  (use `verify --json` / `decrypt --json` for a verified result).
 - Evaluation: `scripts/test_me.py` runs a black-box smoke in a temporary folder with
   synthetic data (55 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
   evaluators; CI also runs this smoke script. Release notes are collected in

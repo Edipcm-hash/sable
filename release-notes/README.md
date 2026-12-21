@@ -7,7 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
-| v1.2 Stable Untested | Buttercup — Güvenlik Güncellemesi | [TR](RELEASE_NOTES_v1.2.md) · [EN](RELEASE_NOTES_v1.2.en.md) |
+| v1.2 Format-Frozen, Unaudited | — | [TR](RELEASE_NOTES_v1.2.md) · [EN](RELEASE_NOTES_v1.2.en.md) |
 | v1.1 Stable Untested | Blossom | [TR](RELEASE_NOTES_v1.1.md) · [EN](RELEASE_NOTES_v1.1.en.md) |
 | v1.0 Stable Untested | — | [TR](RELEASE_NOTES_v1.0.md) · [EN](RELEASE_NOTES_v1.0.en.md) |
 | vB-0.9 Beta | Johnny Bravo | [TR](RELEASE_NOTES_vB-0.9-beta.md) · [EN](RELEASE_NOTES_vB-0.9-beta.en.md) |

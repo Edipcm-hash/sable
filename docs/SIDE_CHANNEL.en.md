@@ -1,4 +1,4 @@
-# Side-channel probes and memory scope — v1.2 Stable Untested (Buttercup — Security Update)
+# Side-channel probes and memory scope — v1.2 Format-Frozen, Unaudited
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
@@ -19,7 +19,8 @@ proof, a complete side-channel evaluation or a masking claim.
 
 Six probes exist in total. **v1.2 note:** the password-confirmation comparison
 (`keygen`/decrypt) and the `decrypt --from` fingerprint comparison are now
-constant-time (`subtle`). This reduces timing-difference vectors but is not a full
+constant-time (`subtle`), and ML-DSA-65 signing is now hedged (randomized), the
+FIPS 204 default. This reduces timing-difference vectors but is not a full
 side-channel evaluation.
 
 Run:
@@ -82,8 +83,11 @@ Interpretation:
 
 - Results are limited to one machine, one compiler, release profile and short probe
   durations; noise and CPU frequency affect run-to-run variation.
-- These probes do not run in CI; they are optional under `examples/`. Test Me level L4
-  describes how to report them.
+- The probes now also run in an indicative `timing-probes` CI job (six dudect probes,
+  ubuntu, 300 s each, continue-on-error). That job runs in a noisy shared environment;
+  its numbers are indicative only and are not evidence of constant-time behavior.
+  Locally the probes remain optional under `examples/`. Test Me level L4 describes
+  how to report them.
 - A stronger evaluation needs fixed hardware with longer/multiple measurements, the
   distribution of t-values, constant-time code review, masking-requirement analysis,
   masked implementations and independent expert assessment. Those are not present in

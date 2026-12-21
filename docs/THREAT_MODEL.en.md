@@ -1,4 +1,4 @@
-# Sable Threat Model — v1.2 Stable Untested (Buttercup — Security Update)
+# Sable Threat Model — v1.2 Format-Frozen, Unaudited
 
 > [Türkçe](THREAT_MODEL.md) | **English**
 
@@ -81,10 +81,10 @@ the container, and decrypting it with the recipient's secret key.
 | T12 | Version/suite downgrade | Version 1 (unsigned) / 2 (signed) and suite 1 are in the header; unknown values are rejected. If `--from` is given, unsigned v1 is rejected. | If the user does not use `--from`, unsigned v1 is accepted; the CLI states this explicitly. Turning a v2 header into v1 breaks AEAD; but against an attacker who can produce a new unsigned v1 file for a recipient public key they know (T16), `--from` or a trusted signing key is essential. |
 | T13 | Memory/CPU consumption via a malicious header | Recipient count ≤ 1024; chunk length ≤ 65552; Argon2id parameters bounded (m ≤ 256 MiB). | A header with up to 1024 recipients is ~1.2 MB; acceptable. A very large file body is processed naturally. Denial of service (DoS) is out of scope. |
 | T14 | Using the wrong public key (key substitution) | Recipient identity and full SHA-256 fingerprint are displayed; the user is asked to verify them. | If verification is not done, an attacker can present their own public key as the recipient's. Wholesale replacement of `.sdrk`/`.sdrpub`/`.sigpub` files is detected only by out-of-band fingerprint verification; automated pipelines using `--passphrase-file` without pinning are exposed. Sable provides no PKI. |
-| T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit or signed release; reproducibility is verified only in a controlled environment, not guaranteed across environments. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
+| T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit; v1.2 release artifacts are SSH-signed (`release-keys/sable-release.pub`), which is integrity evidence, not code signing/SLSA. Reproducibility is verified only in a controlled environment, not guaranteed across environments. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
 | T16 | Forged sender / unsigned container / signature replay | In v2, header+recipient entries+all chunks+public keys are signed with a SHA-512 transcript; Ed25519 **and** ML-DSA-65 are mandatory. The CLI prints the fingerprint of the verified signature; `--from` makes a signature and the expected key mandatory. `sable verify` performs the same check without decryption or a passphrase and pins the key with `--from`. | Signing is optional: if `--sign` is not used, the container remains unsigned v1. A signature does not prove a real sender; it only says "this signing key signed this file." The same signed file can be replayed (there is no freshness/nonce protocol). The signature is bound to the key at the time of signing; there is no key revocation/rotation. |
 
-## 5. Out of scope (not protected in v1.2 Stable Untested (Buttercup — Security Update))
+## 5. Out of scope (not protected in v1.2 Format-Frozen, Unaudited)
 
 - **Sender authentication is only conditional.** In v0.2, a v2 signed container can be
   produced with `--sign`; Ed25519 + ML-DSA-65 signatures are verified. However, signing is
@@ -144,7 +144,7 @@ FIPS 140-3/ACVP compliance, key management solution.
 2. Comprehensive constant-time/side-channel measurements; the existing six `dudect`
    probes (v1.1+) are exploratory local runs, not a constant-time proof.
 3. Best-effort memory locking for short-lived buffers was added; long-lived key
-   objects, Windows ACL/DPAPI/TPM and Unix permissions still need review.
+   objects, DPAPI/TPM/HSM and deeper Windows ACL coverage still need review.
 4. Formal security analysis and comprehensive fuzzing of the AAD/header format;
    `inspect`, `decrypt`, `public_keys`, `identity` targets exist, but no comprehensive
    campaign yet.
@@ -152,8 +152,12 @@ FIPS 140-3/ACVP compliance, key management solution.
    construction, the signature format, and a usability review of `--from` usage.
 6. Version and agility plan aligned with the 2030/2035 NIST transition timeline (IR 8547).
 7. **v1.2 hardening note:** password-confirmation and `--from` comparisons are now
-   constant-time, `--passphrase-file` permissions are checked on Unix (no Windows ACL
-   check), `--force` backup names are random, `decrypt --json`/`--require-signature`
-   exist, unsigned `encrypt` prints a warning and `keygen` warns on sub-OWASP Argon2
+   constant-time, `--passphrase-file` permissions are checked on Unix and the Windows
+   DACL is checked (Everyone/Authenticated Users/Users/Guests access is rejected),
+   `.sdrk` writes and encrypt/decrypt temporary files are restricted to owner+SYSTEM
+   on Windows (best-effort), ML-DSA-65 signing is hedged (FIPS 204 default), the
+   `decrypt_checked` library API verifies the signature before writing plaintext,
+   `--force` backup names are random, `decrypt --json`/`--require-signature` exist,
+   unsigned `encrypt` prints a warning and `keygen` warns on sub-OWASP Argon2
    parameters. These reduce specific leak vectors; they are not a side-channel audit
    or a completeness claim.

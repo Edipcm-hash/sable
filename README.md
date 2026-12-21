@@ -4,9 +4,9 @@
 
 Sable is a file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
-container so recipients can verify the sender. v1.2 Stable Untested (Buttercup — Security Update) keeps the frozen v1.0 formats and APIs and adds CLI hardening, independent primitive vectors, dependency-policy hardening and documentation fixes; it has not been externally tested or audited.
+container so recipients can verify the sender. v1.2 Format-Frozen, Unaudited keeps the frozen v1.0 formats and APIs and adds CLI hardening, independent primitive vectors, dependency-policy hardening and documentation fixes; it has not been externally tested or audited.
 
-> **Status: v1.2 Stable Untested (Buttercup — Security Update) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
+> **Status: v1.2 Format-Frozen, Unaudited — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -31,12 +31,13 @@ container so recipients can verify the sender. v1.2 Stable Untested (Buttercup �
   `LockedBuffer`/`LockedKey` for transient plaintext, identity serialization, CEK/KEK,
   shared_x/shared_ml and IKM. The decrypt CLI writes plaintext straight to the
   temporary output file without an intermediate `BufWriter` copy.
+  ML-DSA-65 signing uses hedged (randomized) signing, the FIPS 204 default.
   OS/allocator/compiler/dependency copies and long-lived keys are not guaranteed
   wiped; upstream aarch64 PMULL GHASH/Polyval zeroize is not yet implemented. No
   masking/DPA resistance.
 - **Script-friendly inspection:** `sable inspect <file> --json` emits a stable JSON
-  header summary; `signature_verified` is always `false` because inspect never verifies
-  the signature.
+  header summary; `signature_verified` is `null` because inspect never verifies the
+  signature; use `verify --json` or `decrypt --json` for a verified result.
 - **Signature verification without decryption:** `sable verify <file> [--from <sigpub>]`
   checks a v2 container's Ed25519 + ML-DSA-65 signature without a passphrase or
   recipient key. It validates header, chunk framing and footer, prints the signer
@@ -47,6 +48,8 @@ container so recipients can verify the sender. v1.2 Stable Untested (Buttercup �
   `{"format_version":1|2, "signature_verified":true|false,
   "signer_fingerprint_hex":"hex"|null, "signer_pinned":true|false}` on stdout only on
   success; failures remain on stderr with a non-zero exit and no success JSON.
+  In `inspect --json`, `signature_verified` is `null` (not checked); a boolean `true`
+  only appears in `verify --json` / `decrypt --json` success output.
   Human-readable output is preserved.
 - **In-place AEAD path:** chunk encryption/decryption use in-place AES-256-GCM with
   reusable ciphertext buffers. `examples/transform_bench.rs` is an in-memory throughput
@@ -57,11 +60,11 @@ container so recipients can verify the sender. v1.2 Stable Untested (Buttercup �
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.2 Stable Untested (Buttercup — Security Update); the v2 wire format itself is unchanged.
+The diagram is current for v1.2 Format-Frozen, Unaudited; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
-`signature_verified` (always `false`; inspect does not verify signatures). `signature_present`
+`signature_verified` (`null`; inspect does not verify signatures). `signature_present`
 reflects only the header version: it is `true` for a v2 header even when the footer is
 truncated or invalid. Human-readable inspect output is unchanged.
 
@@ -117,8 +120,9 @@ target\release\sable.exe inspect document.signed.sdr
 For automation, `--passphrase-file <FILE>` reads the passphrase from a file in
 `keygen`, `decrypt` and `encrypt --sign` (on the encryption side it is only used for
 `--sign`). Trailing line endings and a UTF-8 BOM are trimmed. On Unix the file's
-permissions are checked and group/other access is rejected; there is no Windows ACL
-check. Avoid passing passphrases as command-line arguments.
+permissions are checked and group/other access is rejected; on Windows a DACL check
+rejects access by Everyone/Authenticated Users/Users/Guests. Avoid passing passphrases
+as command-line arguments.
 
 ## Compatibility and formats
 
@@ -134,7 +138,7 @@ check. Avoid passing passphrases as command-line arguments.
 
 ## Security notes
 
-- This is **v1.2 Stable Untested (Buttercup — Security Update)**. There is no independent cryptographic or security audit or external testing;
+- This is **v1.2 Format-Frozen, Unaudited**. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -147,9 +151,11 @@ check. Avoid passing passphrases as command-line arguments.
   `x25519-dalek 3.0.0` are also used (both on the patched `curve25519-dalek 5.1.0`).
 - Metadata (file size, recipient count and recipient IDs) is not hidden. There is no
   forward secrecy, no *guaranteed* memory locking (only best-effort
-  `LockedBuffer`/`LockedKey`), and no HSM/TPM support or Windows ACL hardening.
+  `LockedBuffer`/`LockedKey`), and no HSM/TPM support. Windows ACL hardening is
+  partial: `--passphrase-file` DACL checks and `.sdrk`/temporary-file restrictions
+  exist, but full HSM/TPM/key-hiding-level hardening is still absent.
 - Wire formats, identity formats, CLI commands and the JSON contract are frozen in v1.0;
-  changes require a new major version. "Stable" is a compatibility target, not a
+  changes require a new major version. "Format-Frozen" is a compatibility target, not a
   security or production-readiness claim.
 
 ## Tests
@@ -160,7 +166,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.2 Stable Untested (Buttercup — Security Update) tree has **57 production tests on Windows and 59 on Unix** (two
+The v1.2 Format-Frozen, Unaudited tree has **62 production tests on Windows and 64 on Unix** (two
 Unix-only permission tests): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests), official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases),
@@ -170,11 +176,16 @@ a truncation matrix ([`tests/truncation_matrix.rs`](tests/truncation_matrix.rs))
 parameter/guard limits ([`tests/guards.rs`](tests/guards.rs)).
 The Test Me v3 smoke adds **55 checks**. The separate
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 19
-tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`) live in
+tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`,
+`valid_structural`) live in
 [`fuzz/`](fuzz/README.md); general CI is in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml), and the multi-OS fuzz workflow
-(Ubuntu/macOS/Windows, six targets, 180 s/target weekly default) is in
-[`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml).
+(Ubuntu/macOS/Windows, seven targets seeded from the committed corpus in
+`fuzz/corpus_seed/`, 180 s/target weekly default) is in
+[`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml). CI also runs the indicative
+`timing-probes` job (six dudect probes, 300 s each, continue-on-error), the
+`reproducible-windows` job (windows-latest, GNU target, msys2 binutils dlltool) and the
+`osv-scan` job (google/osv-scanner-action, repository-root scan).
 
 The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
 provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).
@@ -221,7 +232,7 @@ proof or a side-channel audit.
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v1.2 Stable Untested (Buttercup — Security Update)](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v1.2 Format-Frozen, Unaudited](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -247,11 +258,11 @@ describes the v1.0 entry gate and post-v1.0 path.
 
 ## Test snapshot
 
-![Sable v1.2 Stable Untested (Buttercup — Security Update) test snapshot: 57/59 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.2.en.png)
+![Sable v1.2 Format-Frozen, Unaudited test snapshot: 57/59 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.2.en.png)
 
-![Sable v1.2 Stable Untested (Buttercup — Security Update) fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.2.en.png)
+![Sable v1.2 Format-Frozen, Unaudited fuzz map: five direct targets plus valid_mutations and valid_structural](docs/assets/fuzz-targets-v1.2.en.png)
 
-These are snapshots of the v1.2 Stable Untested (Buttercup — Security Update) engineering
+These are snapshots of the v1.2 Format-Frozen, Unaudited engineering
 checks; not a security proof or an independent audit. Sources: [release notes](release-notes/RELEASE_NOTES_v1.2.en.md)
 and [Test Me roadmap](docs/TEST_ME.en.md).
 
@@ -279,7 +290,7 @@ and [Test Me roadmap](docs/TEST_ME.en.md).
 | vB-0.9 Beta | Johnny Bravo |
 | v1.0 Stable Untested | — |
 | v1.1 Stable Untested | Blossom |
-| v1.2 Stable Untested | Buttercup — Security Update |
+| v1.2 Format-Frozen, Unaudited | — |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

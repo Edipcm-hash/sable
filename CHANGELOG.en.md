@@ -5,28 +5,39 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
-## [v1.2.0] Stable Untested — security hardening — 2026-12-22
+## [v1.2.0] Format-Frozen, Unaudited — security hardening — 2026-12-22
 
-**Stable Untested — not externally tested or independently audited; do not use in production.**
-Visible name `v1.2 Stable Untested (Buttercup — Security Update)`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed
+**Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+Visible name `v1.2 Format-Frozen, Unaudited`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed
 notes: [release-notes/RELEASE_NOTES_v1.2.en.md](release-notes/RELEASE_NOTES_v1.2.en.md).
 
 ### CLI
 
 - `--passphrase-file` accepted by `keygen`, `decrypt` and `encrypt --sign`; trailing
   line endings and a UTF-8 BOM are trimmed. On Unix file permissions are checked and
-  group/other access is rejected; there is still no Windows ACL check (documented
-  limitation).
+  group/other access is rejected; on Windows a DACL check rejects access by
+  Everyone/Authenticated Users/Users/Guests. `.sdrk` writes and encrypt/decrypt
+  temporary files are restricted to owner+SYSTEM on Windows (best-effort; failures
+  warn). `windows-acl 0.3.0` dependency added.
 - `encrypt` without `--sign` prints an "unsigned container" warning to stderr.
 - `decrypt --json`: success-only stdout JSON (`format_version`, `signature_verified`,
   `signer_fingerprint_hex` (nullable), `signer_pinned`); `decrypt --require-signature`
   rejects unsigned v1 containers.
+- `inspect --json` now reports `signature_verified` as `null` (not checked) instead of
+  `false`; the field set is unchanged and a boolean `true` only appears in
+  `verify --json` / `decrypt --json` success output.
 - Constant-time comparisons: passphrase confirmation and `decrypt --from`
   (`subtle`); a `--from` mismatch error no longer prints the fingerprint.
 - `--force` backup file names are now random (`OsRng`, not PID-based); existing
   output is moved to the backup name and restored if publish fails.
 - `decrypt` no longer copies plaintext through an intermediate `BufWriter`.
 - `keygen` warns when Argon2id parameters are below the OWASP minimum.
+
+### Library
+
+- New `decrypt_checked` API: for v2 containers the signature is verified before any
+  plaintext is written; it requires a seekable input. The decrypt CLI now uses it.
+- ML-DSA-65 signing is now hedged (randomized), the FIPS 204 default.
 
 ### Tests
 
@@ -35,6 +46,9 @@ notes: [release-notes/RELEASE_NOTES_v1.2.en.md](release-notes/RELEASE_NOTES_v1.2
   and `tests/guards.rs` (Argon2 parameter bounds and `MAX_RECIPIENTS` guards);
   `tests/cli.rs` and `tests/json_contract.rs` extended. Test counts are recorded in
   the release notes.
+- New fuzz target `valid_structural` (length-changing structural mutations) with a
+  committed seed corpus (`fuzz/corpus_seed/`); fuzz CI now runs seven targets and
+  seeds from the corpus.
 
 ### Supply chain
 
@@ -43,6 +57,13 @@ notes: [release-notes/RELEASE_NOTES_v1.2.en.md](release-notes/RELEASE_NOTES_v1.2
   target added.
 - SBOM components now carry SHA-256 hashes (`scripts/generate_sbom.py`).
 - CI build/test steps use `--locked`; new `fuzz/deny.toml` for the fuzz workspace.
+- New CI jobs: `timing-probes` (six dudect probes, ubuntu, 300 s each,
+  continue-on-error — indicative only), `reproducible-windows` (windows-latest, GNU
+  target, msys2 binutils dlltool) and `osv-scan` (google/osv-scanner-action,
+  repository-root scan).
+- Release artifacts are now signed with an SSH key; the public key is committed as
+  `release-keys/sable-release.pub` and `SHA256SUMS.sig` + `<zip>.sig` are uploaded
+  with each release.
 - `ml-kem` upgraded to 0.3.8 (stable `kem` 0.3.0; pre-release dependency removed); the
   advisories did not affect the locked version; there is still no independent audit.
 - Release profile: `overflow-checks = true`.

@@ -171,8 +171,9 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
     );
     assert!(inspect["signature_present"].is_boolean());
     assert_eq!(inspect["signature_present"], true);
-    assert!(inspect["signature_verified"].is_boolean());
-    assert_eq!(inspect["signature_verified"], false);
+    // v1.2: inspect never verifies signatures, so this value is null ("not checked").
+    // A boolean `true` only appears in verify --json / decrypt --json success output.
+    assert!(inspect["signature_verified"].is_null());
 
     let verify = object_with_exact_keys(
         &sable()
@@ -252,7 +253,8 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
     assert!(unsigned_inspect["version"].is_number());
     assert_eq!(unsigned_inspect["signature_present"], false);
     assert!(unsigned_inspect["signature_present"].is_boolean());
-    assert_eq!(unsigned_inspect["signature_verified"], false);
+    // Same rule as the signed case: inspect does not verify, so the value is null.
+    assert!(unsigned_inspect["signature_verified"].is_null());
     let v1_verify = sable()
         .arg("verify")
         .arg(&unsigned)

@@ -5,28 +5,39 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [v1.2.0] Stable Untested — güvenlik sertleştirmesi — 2026-12-22
+## [v1.2.0] Format-Frozen, Unaudited — güvenlik sertleştirmesi — 2026-12-22
 
-**Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
-Görünen ad `v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
+**Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.2 Format-Frozen, Unaudited`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
 notlar: [release-notes/RELEASE_NOTES_v1.2.md](release-notes/RELEASE_NOTES_v1.2.md).
 
 ### CLI
 
 - `--passphrase-file` `keygen`, `decrypt` ve `encrypt --sign` komutlarında kabul
   edilir; sondaki satır sonları ve UTF-8 BOM kırpılır. Unix'te dosya izinleri
-  denetlenir ve grup/diğer erişimi reddedilir; Windows ACL denetimi hâlâ yoktur
-  (belgelenmiş sınır).
+  denetlenir ve grup/diğer erişimi reddedilir; Windows'ta DACL denetimi
+  Everyone/Authenticated Users/Users/Guests erişimini reddeder. `.sdrk` yazımı ve
+  encrypt/decrypt geçici dosyaları Windows'ta owner+SYSTEM'e kısıtlanır (en iyi çaba;
+  hatalarda uyarı). `windows-acl 0.3.0` bağımlılığı eklendi.
 - `--sign`'sız `encrypt` stderr'e "imzasız konteyner" uyarısı yazar.
 - `decrypt --json`: yalnızca başarıda stdout'a JSON (`format_version`,
   `signature_verified`, `signer_fingerprint_hex` (null olabilir), `signer_pinned`);
   `decrypt --require-signature` imzasız v1 konteynerleri reddeder.
+- `inspect --json` artık `signature_verified`'ı `false` yerine `null` (kontrol
+  edilmedi) raporlar; alan kümesi değişmedi ve boolean `true` yalnızca
+  `verify --json` / `decrypt --json` başarı çıktısında görünür.
 - Sabit zamanlı karşılaştırmalar: parola teyidi ve `decrypt --from` (`subtle`);
   `--from` uyuşmazlık hatası artık parmak izi basmıyor.
 - `--force` yedek dosya adları artık rastgele (`OsRng`, PID tabanlı değil); mevcut
   çıktı yedek ada taşınır ve yayın başarısız olursa geri yüklenir.
 - `decrypt` artık düz metni ara `BufWriter` üzerinden kopyalamıyor.
 - `keygen` Argon2id parametreleri OWASP asgarisinin altındaysa uyarı veriyor.
+
+### Kütüphane
+
+- Yeni `decrypt_checked` API'si: v2 konteynerlerde düz metin yazılmadan önce imza
+  doğrulanır; seekable girdi ister. Decrypt CLI artık bunu kullanıyor.
+- ML-DSA-65 imzalama artık hedged (rastgeleleştirilmiş) — FIPS 204 varsayılanı.
 
 ### Testler
 
@@ -35,6 +46,9 @@ notlar: [release-notes/RELEASE_NOTES_v1.2.md](release-notes/RELEASE_NOTES_v1.2.m
   ve `tests/guards.rs` (Argon2 parametre sınırları ve `MAX_RECIPIENTS` guard'ları);
   `tests/cli.rs` ve `tests/json_contract.rs` genişletildi. Test sayıları sürüm
   notlarında kayıtlıdır.
+- Yeni fuzz hedefi `valid_structural` (uzunluk değiştiren yapısal mutasyonlar) ve
+  commit'li seed corpus (`fuzz/corpus_seed/`); fuzz CI artık yedi hedef çalıştırıyor
+  ve corpus'tan besleniyor.
 
 ### Tedarik zinciri
 
@@ -44,6 +58,13 @@ notlar: [release-notes/RELEASE_NOTES_v1.2.md](release-notes/RELEASE_NOTES_v1.2.m
 - SBOM bileşenlerine SHA-256 hash'leri eklendi (`scripts/generate_sbom.py`).
 - CI build/test adımları `--locked` kullanıyor; fuzz workspace'i için yeni
   `fuzz/deny.toml`.
+- Yeni CI işleri: `timing-probes` (altı dudect probu, ubuntu, her biri 300 sn,
+  continue-on-error — yalnızca göstergesel), `reproducible-windows` (windows-latest,
+  GNU hedefi, msys2 binutils dlltool) ve `osv-scan` (google/osv-scanner-action, depo
+  kökü taraması).
+- Release artefaktları artık SSH anahtarıyla imzalanıyor; açık anahtar
+  `release-keys/sable-release.pub` olarak depoda ve `SHA256SUMS.sig` + `<zip>.sig`
+  her sürümle birlikte yükleniyor.
 - `ml-kem` 0.3.8'e yükseltildi (stable `kem` 0.3.0; pre-release bağımlılık kaldırıldı);
   advisory'ler kilitli sürümü etkilemiyordu; bağımsız denetim hâlâ yok.
 - Release profili: `overflow-checks = true`.

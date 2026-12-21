@@ -1,4 +1,4 @@
-# Yan kanal probları ve bellek kapsamı — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)
+# Yan kanal probları ve bellek kapsamı — v1.2 Format-Frozen, Unaudited
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
@@ -19,7 +19,8 @@ kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 Toplamda altı prob vardır. **v1.2 notu:** parola teyit karşılaştırması (`keygen`/
 decrypt) ve `decrypt --from` parmak izi karşılaştırması artık sabit zamanlıdır
-(`subtle`). Bu, zamanlama farkı vektörlerini azaltır; tam bir yan kanal
+(`subtle`); ML-DSA-65 imzalama artık hedged (rastgeleleştirilmiş) — FIPS 204
+varsayılanı. Bu, zamanlama farkı vektörlerini azaltır; tam bir yan kanal
 değerlendirmesi değildir.
 
 Çalıştırma:
@@ -83,8 +84,11 @@ Yorum:
 
 - Sonuçlar tek makine, tek derleyici, release profili ve kısa prob süreleriyle sınırlıdır;
   gürültü ve CPU frekansı çalıştırmalar arası farkı etkiler.
-- Bu problar CI'da koşmaz; `examples/` altında isteğe bağlıdır. Test Me L4 seviyesi nasıl
-  raporlanacağını anlatır.
+- Problar artık göstergesel bir `timing-probes` CI işinde de koşuyor (altı dudect
+  probu, ubuntu, her biri 300 sn, continue-on-error). Bu iş gürültülü paylaşımlı bir
+  ortamda çalışır; sayıları yalnızca göstergeseldir ve sabit zamanlılık kanıtı
+  değildir. Yerelde problar `examples/` altında isteğe bağlı kalır. Test Me L4 seviyesi
+  nasıl raporlanacağını anlatır.
 - Daha güçlü bir değerlendirme sabit donanımda daha uzun/çoklu ölçüm, t dağılımı, sabit
   zamanlı kod incelemesi, maskeleme gereksinimi analizi, maskeli uygulamalar ve bağımsız
   uzman değerlendirmesi gerektirir. v1.2'de bunlar yoktur.

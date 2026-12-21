@@ -10,6 +10,7 @@
 use sable::container::{
     decrypt, decrypt_with_info, encrypt, encrypt_signed, CHUNK_SIZE, SIGNATURE_FOOTER_LEN,
 };
+use sable::decrypt_checked;
 use sable::identity::Identity;
 
 const HEADER_FIXED_LEN: usize = 39;
@@ -151,4 +152,50 @@ fn truncated_v2_footer_is_rejected_even_when_body_is_intact() {
             "footer'ın {cut} baytı kesildiğinde çözme Err dönmeli"
         );
     }
+}
+
+#[test]
+fn corrupted_signature_region_decrypt_checked_rejects_before_plaintext() {
+    // İmza bölgesinde (footer'ın imza kısmında) tek bayt bozulmuş v2
+    // konteynerde `decrypt_checked` önce imzayı doğruladığı için Err döner ve
+    // hiç düz metin yayınlamaz. Buna karşın `decrypt_with_info` parçaları
+    // AEAD ile tek tek doğrulayıp yazdıktan sonra imzayı en sonda gördüğünden
+    // düz metin yayınlamış olabilir — bu, akış API'sinin belgelenmiş mevcut
+    // davranışıdır ve korunur.
+    let alice = Identity::generate().unwrap();
+    let signer = alice.signing_identity().unwrap();
+    let data = plaintext(200_000);
+    let mut container = Vec::new();
+    encrypt_signed(
+        &mut &data[..],
+        &mut container,
+        std::slice::from_ref(&alice.recipient_public()),
+        signer,
+    )
+    .unwrap();
+
+    // Footer: 1992 bayt önek + 64 bayt Ed25519 imzası + 3309 bayt ML-DSA-65.
+    // Ed25519 imza baytlarından birini boz.
+    let footer_start = container.len() - SIGNATURE_FOOTER_LEN;
+    let mut bad = container.clone();
+    bad[footer_start + 1992] ^= 1;
+
+    let mut out = Vec::new();
+    assert!(
+        decrypt_checked(&mut std::io::Cursor::new(bad.as_slice()), &mut out, &alice).is_err(),
+        "bozuk imza decrypt_checked tarafından reddedilmeli"
+    );
+    assert!(
+        out.is_empty(),
+        "decrypt_checked imza doğrulanmadan düz metin yayınlamamalı"
+    );
+
+    // decrypt_with_info mevcut akış davranışını korur: parçalar yazılır, imza
+    // en sonda reddedilir.
+    let mut out = Vec::new();
+    assert!(
+        decrypt_with_info(&mut &bad[..], &mut out, &alice).is_err(),
+        "decrypt_with_info bozuk imzayı reddetmeli"
+    );
+    assert_eq!(out, data, "decrypt_with_info parçaları yazmış olabilir");
 }

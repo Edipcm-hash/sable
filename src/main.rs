@@ -27,18 +27,19 @@ use zeroize::Zeroizing;
 const WARNING: &str = concat!(
     "UYARI: Sable v",
     env!("CARGO_PKG_VERSION"),
-    " Stable Untested'dır; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir; üretimde kullanmayın."
+    " Format-Frozen, Unaudited'tır; biçimler donuk ancak bağımsız denetim ve dış test yok; üretimde kullanmayın."
 );
 
 #[derive(Parser)]
 #[command(
     name = "sable",
-    version,
-    about = "Sable — hibrit kuantum sonrası dosya şifreleme (Stable Untested)",
+    version = "1.2.0 (Format-Frozen, Unaudited)",
+    about = "Sable — hibrit kuantum sonrası dosya şifreleme (Format-Frozen, Unaudited)",
     long_about = "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, \
                   AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler \
                   ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n\
-                  UYARI: Bu Stable Untested'dır; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir; üretimde kullanmayın."
+                  UYARI: Sable v1.2 Format-Frozen, Unaudited: biçimler donuk ancak \
+                  bağımsız denetim yok; üretimde kullanmayın."
 )]
 #[command(
     after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
@@ -257,7 +258,9 @@ fn prompt_passphrase(confirm: bool) -> CliResult<Zeroizing<String>> {
 }
 
 fn read_passphrase_file(path: &Path) -> CliResult<Zeroizing<String>> {
-    // Windows ACL denetimi bilinçli olarak eklenmedi (belgelenmiş sınır, bkz. README "no Windows ACL hardening").
+    // Unix: izinler 0600 olmalı. Windows: DACL'de geniş SID'lere (Everyone,
+    // Authenticated Users, Users, Guests) okuma/yürütme veren Allow ACE
+    // bulunmamalı (B-001).
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -265,6 +268,14 @@ fn read_passphrase_file(path: &Path) -> CliResult<Zeroizing<String>> {
         if mode & 0o077 != 0 {
             return Err(CliError::msg(
                 "parola dosyası başkaları tarafından okunabilir; izinleri sıkılaştırın (chmod 600)",
+            ));
+        }
+    }
+    #[cfg(windows)]
+    {
+        if !sable::winacl::is_private_file(path) {
+            return Err(CliError::msg(
+                "parola dosyası başkaları tarafından okunabilir; erişimi yalnızca kendinize kısıtlayın (ör. icacls <dosya> /inheritance:r /grant:r %USERNAME%:R)",
             ));
         }
     }
@@ -572,6 +583,10 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
         .prefix(".sable-out-")
         .tempfile_in(parent)
         .map_err(|e| CliError::msg(format!("çıktı klasörüne geçici dosya yazılamadı: {e}")))?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: geçici dosya ACL'si sıkılaştırılamadı: {e}");
+    }
 
     {
         let input_file = File::open(&args.input)?;
@@ -671,6 +686,10 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         .prefix(".sable-out-")
         .tempfile_in(parent)
         .map_err(|e| CliError::msg(format!("çıktı klasörüne geçici dosya yazılamadı: {e}")))?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: geçici dosya ACL'si sıkılaştırılamadı: {e}");
+    }
 
     let info = {
         let input_file = File::open(&args.input)?;
@@ -759,7 +778,8 @@ fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
             "  \"signature_present\": {},",
             info.version == SIGNED_FORMAT_VERSION
         );
-        println!("  \"signature_verified\": false");
+        // inspect imza doğrulaması yapmaz; null = kontrol edilmedi (otomasyon verify --json kullanmalı)
+        println!("  \"signature_verified\": null");
         println!("}}");
         return Ok(());
     }

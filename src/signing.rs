@@ -33,6 +33,7 @@ use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{Error, Result};
+use crate::rng_bridge::Rng010;
 
 /// ML-DSA-65 açık anahtar uzunluğu (bayt).
 pub const ML_DSA_65_PUBLIC_KEY_LEN: usize = 1952;
@@ -283,11 +284,32 @@ impl SigningIdentity {
     }
 
     /// Verilen 64 baytlık transcript özetini iki algoritmayla da imzalar.
+    ///
+    /// ML-DSA-65, FIPS 204 varsayılanı olan hedged (rastgeleleştirilmiş)
+    /// varyantla imzalanır; Ed25519 ise RFC 8032 gereği deterministiktir.
     pub fn sign_digest(&self, digest: &[u8; SIGNING_DIGEST_LEN]) -> Result<Signatures> {
+        let mut os_rng = OsRng;
+        self.sign_digest_with_rng(digest, &mut os_rng)
+    }
+
+    /// [`sign_digest`] gibi çalışır ancak ML-DSA rastgeleliğini çağıranın
+    /// kriptografik RNG'sinden alır; seeded RNG ile deterministik (KAT/üretilebilir)
+    /// konteynerler, OsRng ile hedged konteynerler üretir.
+    pub(crate) fn sign_digest_with_rng(
+        &self,
+        digest: &[u8; SIGNING_DIGEST_LEN],
+        rng: &mut (impl rand::RngCore + rand::CryptoRng),
+    ) -> Result<Signatures> {
         let ed_sig = ed25519_dalek::Signer::try_sign(&self.ed25519, digest)
             .map_err(|_| Error::Signature("Ed25519 imzalama başarısız"))?;
-        let ml_sig = ml_dsa::Signer::try_sign(&self.ml_dsa, digest)
-            .map_err(|_| Error::Signature("ML-DSA-65 imzalama başarısız"))?;
+        // FIPS 204 varsayılanı hedged imzalamadır; fault-injection dayanıklılığı
+        // için rastgeleleştirilmiş varyant kullanılır. Deterministik varyant
+        // yalnızca ACVP test vektörleri için tests/acvp.rs'de kullanılır.
+        let expanded = self.ml_dsa.expanded_key();
+        let mut bridge = Rng010(rng);
+        let ml_sig =
+            ml_dsa::signature::RandomizedSigner::try_sign_with_rng(expanded, &mut bridge, digest)
+                .map_err(|_| Error::Signature("ML-DSA-65 imzalama başarısız"))?;
         let ml_encoded = ml_sig.encode();
         let mut ml_dsa = [0u8; ML_DSA_65_SIGNATURE_LEN];
         if ml_encoded.len() != ML_DSA_65_SIGNATURE_LEN {

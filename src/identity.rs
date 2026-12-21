@@ -629,8 +629,9 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
 
 /// Kimliği atomik olarak (geçici dosya + yeniden adlandırma) ve mevcut bir
 /// dosyanın üzerine yazmadan diske yazar.
-/// Unix'te dosya izinleri `0600` yapılır. Windows'ta ACL sıkılaştırması bu
-/// beta'da henüz uygulanmamaktadır; kullanıcı klasörünü korumalıdır.
+/// Unix'te dosya izinleri `0600` yapılır. Windows'ta DACL, sahip + SYSTEM
+/// dışındaki erişimler kaldırılıp kalıtım kapatılarak sıkılaştırılır
+/// (best-effort; başarısızlıkta uyarı basılır).
 pub fn write_identity_file(
     path: &Path,
     identity: &Identity,
@@ -655,6 +656,12 @@ pub fn write_identity_file(
     }
     tmp.write_all(&bytes).map_err(Error::Io)?;
     tmp.as_file().sync_all().map_err(Error::Io)?;
+    #[cfg(windows)]
+    {
+        if let Err(e) = crate::winacl::restrict_to_owner(tmp.path()) {
+            eprintln!("UYARI: anahtar dosyası ACL'si sıkılaştırılamadı: {e}");
+        }
+    }
     tmp.persist_noclobber(path)
         .map_err(|e| Error::Io(e.error))?;
     Ok(())

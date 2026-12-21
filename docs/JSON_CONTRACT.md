@@ -1,4 +1,4 @@
-# CLI JSON sözleşmesi — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) (dondurulmuş)
+# CLI JSON sözleşmesi — v1.2 Format-Frozen, Unaudited (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
@@ -7,7 +7,9 @@ komutlarının başarı çıktısını ve hata davranışını tanımlar. `inspe
 `identity` alan kümeleri v1.0'da dondurulmuştur ve 1.x'te korunur; `decrypt --json`
 v1.2'de ayrı, yeni bir alan kümesi olarak eklenir. Alan adları, tipleri ve anlamları
 1.x'te değişmez; değişiklik yeni bir major sürüm ve sürüm notu gerektirir. Bu bir
-güvenlik iddiası veya biçim doğrulaması değildir.
+güvenlik iddiası veya biçim doğrulaması değildir. v1.2'deki tek bilinçli değişiklik
+`inspect --json` içindeki `signature_verified` alanının değeridir: artık `false`
+yerine `null`'dur (bkz. §2); alan kümesinin kendisi değişmemiştir.
 
 ## 1. Genel kurallar
 
@@ -32,7 +34,12 @@ güvenlik iddiası veya biçim doğrulaması değildir.
 | `file_id_hex` | string (32 hex) | Dosya kimliği |
 | `recipients` | dizi | Her öğe tam olarak `{ "recipient_id_hex": string(32 hex) }` |
 | `signature_present` | boolean | Yalnız başlık sürümü 2 ise `true`; footer doğrulanmış değildir |
-| `signature_verified` | boolean | Her zaman `false`; inspect imzayı doğrulamaz |
+| `signature_verified` | null | Her zaman `null` ("kontrol edilmedi"); inspect imzayı doğrulamaz |
+
+`null` "kontrol edilmedi" anlamına gelir: inspect imzayı hiç doğrulamaz; bu yüzden bu
+değer başarısız bir doğrulamayla karıştırılmamalıdır. Boolean `true` yalnızca
+`verify --json` / `decrypt --json` başarı çıktısında görünür. v1.0/v1.1'de bu alan
+`false`'tu; v1.2 alan kümesini değiştirmeden değeri `null` yaptı.
 
 ## 3. `sable verify <dosya> [--from <sigpub>] --json`
 
@@ -94,7 +101,8 @@ Alıcı anahtarı:
 
 - `tests/cli.rs` doğrudan alanları; `tests/json_contract.rs` ise **tam anahtar
   kümesini, tipleri, hex uzunluklarını ve hata çıktısı boşluğunu** dondurma testi
-  olarak doğrular (v1.2'de `decrypt --json` alan kümesiyle genişletildi).
+  olarak doğrular (v1.2'de `decrypt --json` alan kümesiyle genişletildi; v1.2'den
+  beri inspect `signature_verified` tipi JSON `null` olarak assert edilir).
 - `scripts/test_me.py` (Test Me v3) aynı sözleşmeyi bağımsız dış değerlendirme
   smoke'unda da kontrol eder: 55 kontrol.
 - İnsan okunur çıktılar bilgilendirme amaçlıdır; otomasyon JSON kullanmalıdır.

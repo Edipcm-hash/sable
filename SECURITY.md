@@ -6,10 +6,10 @@
 
 | Sürüm | Durum |
 |---|---|
-| v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v1.2 Format-Frozen, Unaudited | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
-Sable **v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)** v1.0'da dondurulan biçim/API'leri korur; dışarıdan test
+Sable **v1.2 Format-Frozen, Unaudited** v1.0'da dondurulan biçim/API'leri korur; dışarıdan test
 edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
@@ -60,8 +60,11 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
 - Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0'dan beri dondurulmuştur ve
-  v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)'de korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
+  v1.2 Format-Frozen, Unaudited'de korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
   uygunluğu iddiası değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
+- Windows ACL sertleştirmesi kısmidir: `--passphrase-file` DACL denetimi ve `.sdrk`/
+  geçici dosya kısıtlaması Windows'ta uygulanır (en iyi çaba); tam HSM/TPM/
+  anahtar-gizleme düzeyinde sertleştirme hâlâ yoktur.
 
 ## Sorumlu açıklama
 

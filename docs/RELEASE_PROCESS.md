@@ -4,8 +4,9 @@
 
 Bu belge, bir Sable sürümünü yeniden üretilebilir biçimde doğrulamak, paketlemek ve
 yayınlamak için izlenen adımları anlatır. **Stable Untested — bağımsız dış denetim yok; üretimde
-kullanmayın.** Artefakt ve checksum'lar bütünlük kontrolüne yardımcı olur; bağımsız bir
-güvenlik onayı, dijital imza veya SLSA provenance değildir.
+kullanmayın.** Artefakt ve checksum'lar bütünlük kontrolüne yardımcı olur; v1.2'den
+beri checksum'lar ve arşiv SSH imzası da taşır (bkz. §3 ve §4), ancak bunlar bağımsız
+bir güvenlik onayı veya SLSA provenance değildir.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
@@ -75,7 +76,14 @@ ağacının temiz olduğunu doğrular; CI paketleme smoke'u bilinçli olarak
 
 ZIP sabit zaman damgası (1980-01-01) ve sıralı girdilerle yazılır; bu, arşivin
 tekrar üretilebilirliğini kolaylaştırır, fakat farklı platformlar arası garanti
-değildir. `SHA256SUMS` **imzalı değildir**; güvenilir bir kanaldan alınmalıdır.
+değildir. v1.2'den beri `SHA256SUMS` ve ZIP SSH ile imzalanır: imzalayıcı
+`ssh-keygen -Y sign -f <özel-anahtar> -n file <dosya>` ile `SHA256SUMS.sig` ve
+`<zip>.sig` üretir; `.sig` dosyaları GitHub sürümüne yüklenir. Açık anahtar
+`release-keys/sable-release.pub` olarak depodadır. Doğrulamak için `allowed_signers`
+dosyasına `* <release-keys/sable-release.pub içeriği>` satırını koyun ve
+`ssh-keygen -Y verify -f allowed_signers -I <kimlik> -n file -s <dosya>.sig < <dosya>`
+çalıştırın (kimlik = anahtar yorumu, örn. `sable-release-signing`). Bu bütünlük
+kanıtıdır; kod imzası veya SLSA provenance değildir.
 
 ## 4. GitHub sürümüne ekleme
 
@@ -84,7 +92,11 @@ değildir. `SHA256SUMS` **imzalı değildir**; güvenilir bir kanaldan alınmal�
 3. Normal (prerelease olmayan) v1.1 release'ini
    `release-notes/RELEASE_NOTES_v1.1.md` ile oluştur; başlık `Stable Untested` kalır.
 4. Artefaktları ekle: zip, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
-5. Yayınlanan varlıkları doğrula:
+5. Artefaktları release SSH anahtarıyla imzala ve imzaları ekle: `SHA256SUMS` ve zip
+   için `ssh-keygen -Y sign -f <özel-anahtar> -n file <dosya>`
+   (`release-keys/sable-release.pub` depodadır), ardından `SHA256SUMS.sig` ve
+   `<zip>.sig` dosyalarını sürüme yükle.
+6. Yayınlanan varlıkları doğrula:
 
 ```powershell
 gh release view v1.1.0 --json assets --jq '.assets[].name'
@@ -100,8 +112,9 @@ sonra `python scripts/check_reproducible.py --offline --bundle-dir target/releas
 
 - Arşiv yalnızca **Windows x86_64 GNU** binary'sini içerir; başka platformlar için ayrı
   build/artifact gerekir.
-- Kod imzalama, imzalı checksum, SLSA/build provenance, bağımsız yeniden derleme veya
-  dış denetim **yoktur**. Bunlar v1.0 yolu haritasında değerlendirilmeye devam eder.
+- Kod imzalama, SLSA/build provenance, bağımsız yeniden derleme veya dış denetim
+  **yoktur**. SSH ile imzalanan checksum/arşivler bütünlük kanıtıdır, kod imzası
+  değildir. Bunlar v1.0 yolu haritasında değerlendirilmeye devam eder.
 - `RELEASE_MANIFEST.json` çalışma ortamını ve hash'leri kaydeder; artefaktın güvenilir
   kaynaktan geldiğini tek başına kanıtlamaz.
 - Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder; kötü niyetli bir

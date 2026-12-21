@@ -20,8 +20,11 @@ const UNSIGNED_SMALL_SHA256: &str =
     "1a2354eb35b1bf0ed586a4906ebfcd8d76da8e993fb7cb4f6b73d8cb4c9b3159";
 const UNSIGNED_BOUNDARY_SHA256: &str =
     "55a86069390223fa1382e76450eeb32981882e87fe0b97e1c118c6b2c2ce64b6";
+// v1.2: ML-DSA imzaları hedged (rastgeleleştirilmiş) varyantla üretilir; seeded
+// RNG sayesinde determinizm korunur ancak imza baytları v1.1'dekinden farklıdır.
+// İmzasız KAT'lar değişmedi — tel biçimi aynıdır.
 const SIGNED_SMALL_SHA256: &str =
-    "efbe30716b4ec224906d716a96836210c8ab91baa128b7fbdb918e3933be80b9";
+    "4c799f3a4d8040bc532498a94de17d5a6fda285bd6b4e071129545f9a42320fa";
 
 struct SplitMix64 {
     state: u64,

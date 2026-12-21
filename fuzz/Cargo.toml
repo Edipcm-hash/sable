@@ -54,3 +54,10 @@ path = "fuzz_targets/valid_mutations.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "valid_structural"
+path = "fuzz_targets/valid_structural.rs"
+test = false
+doc = false
+bench = false

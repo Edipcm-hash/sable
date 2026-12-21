@@ -4,8 +4,9 @@
 
 This document describes the steps for validating, packaging and publishing a Sable
 release in a reproducible way. **Stable Untested — no independent external audit; do not use in production.**
-Artifacts and checksums help with integrity checking; they are not an independent
-security approval, digital signature or SLSA provenance.
+Artifacts and checksums help with integrity checking; since v1.2 the checksums and
+the archive also carry SSH signatures (see §3 and §4), but these are not an
+independent security approval or SLSA provenance.
 
 ## 1. Release identity and source state
 
@@ -75,8 +76,15 @@ working tree to be clean; the CI packaging smoke intentionally uses
   manifest (all three are required).
 
 The ZIP is written with fixed timestamps (1980-01-01) and sorted entries; this makes
-reproduction easier but is not a cross-platform guarantee. `SHA256SUMS` is **not
-signed**; obtain it from a trusted channel.
+reproduction easier but is not a cross-platform guarantee. Since v1.2, `SHA256SUMS`
+and the ZIP are SSH-signed: the signer runs
+`ssh-keygen -Y sign -f <private-key> -n file <file>` to produce `SHA256SUMS.sig` and
+`<zip>.sig`, and the `.sig` files are uploaded to the GitHub release. The public key
+is committed as `release-keys/sable-release.pub`. To verify, put the line
+`* <content of release-keys/sable-release.pub>` into an `allowed_signers` file and run
+`ssh-keygen -Y verify -f allowed_signers -I <identity> -n file -s <file>.sig < <file>`
+(the identity is the key comment, e.g. `sable-release-signing`). This is integrity
+evidence, not code signing or SLSA provenance.
 
 ## 4. Adding to the GitHub release
 
@@ -85,7 +93,11 @@ signed**; obtain it from a trusted channel.
 3. Create the normal (not prerelease) v1.1 release with
    `release-notes/RELEASE_NOTES_v1.1.md`; title keeps `Stable Untested`.
 4. Attach artifacts: zip, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
-5. Verify the published assets:
+5. Sign the artifacts with the release SSH key and attach the signatures:
+   `ssh-keygen -Y sign -f <private-key> -n file <file>` for `SHA256SUMS` and the zip
+   (`release-keys/sable-release.pub` is committed in the repository), then upload
+   `SHA256SUMS.sig` and `<zip>.sig` to the release.
+6. Verify the published assets:
 
 ```powershell
 gh release view v1.1.0 --json assets --jq '.assets[].name'
@@ -101,8 +113,9 @@ and verify downloaded assets again.
 
 - The archive contains only the **Windows x86_64 GNU** binary; other platforms need
   separate builds/artifacts.
-- Code signing, signed checksums, SLSA/build provenance, independent rebuilds and
-  external audit are **not** present. These remain under evaluation in the v1.0 roadmap.
+- Code signing, SLSA/build provenance, independent rebuilds and external audit are
+  **not** present. SSH-signed checksums/archives are integrity evidence, not code
+  signing. These remain under evaluation in the v1.0 roadmap.
 - `RELEASE_MANIFEST.json` records the environment and hashes; it does not by itself
   prove that the artifact came from a trusted source.
 - Checksum verification only checks download integrity; it does not protect against a

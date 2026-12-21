@@ -1,12 +1,14 @@
-# Compatibility matrix — v1.2 Stable Untested (Buttercup — Security Update) (frozen)
+# Compatibility matrix — v1.2 Format-Frozen, Unaudited (frozen)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **frozen format and CLI compatibility contract** for
-v1.2 Stable Untested (Buttercup — Security Update). "Frozen" is a release-discipline target: 1.x fixes must
+v1.2 Format-Frozen, Unaudited. "Frozen" is a release-discipline target: 1.x fixes must
 preserve formats and CLI JSON, and any change to them requires a new major version.
-v1.2 changes none of the wire formats, identity formats or JSON field sets listed
-here; it only adds the new `decrypt --json` field set
+v1.2 changes none of the wire formats or identity formats listed here. `decrypt --json`
+is added in v1.2 as a new, separate field set; the only deliberate JSON contract
+change in v1.2 is the **value** of `inspect --json`'s `signature_verified`, which now
+reports `null` (not checked) instead of `false` — the field set itself is unchanged
 (see [JSON_CONTRACT.en.md](JSON_CONTRACT.en.md)).
 It is not a security or production-suitability claim.
 
@@ -36,7 +38,7 @@ It is not a security or production-suitability claim.
 - Successful machine output is a single JSON object on stdout; on error the exit code
   is non-zero, explanation goes to stderr and stdout is empty.
 - `inspect` reads only the header and does not verify signatures (`signature_verified`
-  is always `false`); `verify` verifies only the signature transcript; `decrypt`
+  is `null`, not checked); `verify` verifies only the signature transcript; `decrypt`
   performs password/key and AEAD verification.
 - Human-readable output is not an automation contract; automation must use JSON.
 - Existing output is refused without `--force`; if `--force` fails, the previous output
@@ -44,9 +46,10 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `1.2.0`; visible name `v1.2 Stable Untested (Buttercup — Security Update)`.
+- Cargo version: `1.2.0`; visible name `v1.2 Format-Frozen, Unaudited`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1 and v1.2 keep it frozen. v1.2
-  changes no wire format, identity format or existing JSON field set. Before 1.0 no
+  changes no wire format, identity format or existing JSON field set; the only JSON
+  change is the inspect `signature_verified` value semantics (`false` → `null`). Before 1.0 no
   backward-compatibility guarantee existed; changes to frozen formats/CLI require a new major version.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this
   matrix; old release tags are not modified.
@@ -57,8 +60,9 @@ It is not a security or production-suitability claim.
 
 - Cryptographic primitive/parameter security, constant-time behavior and side-channel
   evaluation are outside this matrix.
-- There is no independent audit, official ACVP/FIPS certification, signed release or
-  SLSA provenance.
+- There is no independent audit, official ACVP/FIPS certification or SLSA provenance.
+  v1.2 release artifacts are SSH-signed (`release-keys/sable-release.pub`); this is
+  integrity evidence, not code signing or SLSA.
 - This document is not a warranty or legal commitment; see
   [ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md) and
   [THREAT_MODEL.en.md](THREAT_MODEL.en.md).

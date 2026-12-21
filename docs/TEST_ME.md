@@ -60,7 +60,8 @@ kapsamı dışındadır.
   olarak reddet.
 - İmzalı v2 ve imzasız v1 konteynerlerde `inspect --json`, `verify --json` ve hata
   çıkış kodlarını karşılaştır. `inspect` imza doğrulamaz; `signature_verified`
-  her zaman `false`'tur.
+  `null`'dır (kontrol edilmedi); doğrulanmış sonuç için `verify --json` /
+  `decrypt --json` kullanın.
 - 64 KiB parça sınırının hemen altı/üstü ve en az bir büyük dosyayla (ör. 1 GiB)
   bellek ve süre davranışını gözle; çıktıyı byte-byte karşılaştır.
 - Mevcut çıktı üzerine yazma çağrısının `--force` olmadan reddedildiğini doğrula.

@@ -61,7 +61,7 @@ such as stderr wording or JSON error schemas are outside the script's scope.
   as the wrong recipient.
 - Compare `inspect --json`, `verify --json` and failure exit codes for signed v2 and
   unsigned v1 containers. `inspect` does not verify signatures; `signature_verified`
-  is always `false`.
+  is `null` (not checked); use `verify --json` / `decrypt --json` for a verified result.
 - Check behavior just below/above the 64 KiB chunk boundary and with at least one large
   file (e.g. 1 GiB); observe memory/time and compare output byte-for-byte.
 - Verify that writing over an existing output is refused without `--force`.

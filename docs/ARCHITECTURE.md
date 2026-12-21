@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v1.2 Format-Frozen, Unaudited. Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi))
+## 6. Bilinçli olarak kapsam dışı (v1.2 Format-Frozen, Unaudited)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -226,7 +226,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   başına ciphertext tamponu yeniden kullanılır; `examples/transform_bench.rs` bellek
   içi throughput ölçümü sağlar (yaklaşık sonuçlar sürüm notlarında; gürültülü smoke).
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
-  alanlarıyla yazar; `signature_verified` her zaman `false`'tur (inspect imza doğrulamaz).
+  alanlarıyla yazar; `signature_verified` `null`'dır çünkü inspect imza doğrulamaz
+  (doğrulanmış sonuç için `verify --json` / `decrypt --json` kullanın).
 - Değerlendirme: `scripts/test_me.py` geçici klasörde sentetik veriyle black-box smoke
   çalıştırır (55 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
   haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`

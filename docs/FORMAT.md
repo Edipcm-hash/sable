@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
+> Durum: v1.2 Format-Frozen, Unaudited — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
 > değişiklik yeni bir major sürüm gerektirir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
@@ -11,7 +11,7 @@ Biçimler: konteyner (`.sdr`; v1 imzasız, v2 imzalı), gizli kimlik dosyası (`
 v1 şifreleme, v2 şifreleme+imza), şifreleme açık anahtarı (`.sdrpub`) ve gönderen imza
 açık anahtarı (`.sigpub`).
 
-v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
+v1.2 Format-Frozen, Unaudited konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
 v1/v2 ve bu belgedeki tüm offset/boyutlar v1.0/v1.1 ile bayt bayt aynıdır.
 
 ## 1. Açık anahtar metni (`.sdrpub`)
@@ -329,5 +329,7 @@ Kayıtlı deterministik konteyner KAT'ları vardır (`tests/known_answer.rs`, 3 
 özet). NIST ACVP internal-projection vektörleri 115 ML-KEM-768/ML-DSA-65 vakasını
 kapsar (`tests/acvp.rs`, `tests/vectors/`). v1.2'den beri bağımsız primitif vektörleri
 de test edilir (`tests/primitive_vectors.rs`): RFC 5869 HKDF-SHA-256, RFC 7748 X25519,
-RFC 8032 Ed25519, RFC 9106 Argon2id ve NIST AES-256-GCM. Resmi ACVP doğrulaması /
-FIPS sertifikasyonu kapsam dışıdır.
+RFC 8032 Ed25519, RFC 9106 Argon2id ve NIST AES-256-GCM. v1.2'den beri fuzz paketi
+ayrıca `valid_structural` hedefini (uzunluk değiştiren yapısal mutasyonlar) ve
+commit'li bir seed corpus'u (`fuzz/corpus_seed/`) içerir; konteyner biçiminin kendisi
+değişmemiştir. Resmi ACVP doğrulaması / FIPS sertifikasyonu kapsam dışıdır.

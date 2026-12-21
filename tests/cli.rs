@@ -265,7 +265,8 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
     assert_eq!(inspect_json["chunk_size"], 65536);
     assert_eq!(inspect_json["recipients"].as_array().unwrap().len(), 2);
     assert_eq!(inspect_json["signature_present"], false);
-    assert_eq!(inspect_json["signature_verified"], false);
+    // v1.2: inspect imza doğrulaması yapmaz; değer null'dır (kontrol edilmedi).
+    assert_eq!(inspect_json["signature_verified"], serde_json::Value::Null);
     let file_id_hex = inspect_json["file_id_hex"].as_str().unwrap();
     assert_eq!(file_id_hex.len(), 32);
     assert!(file_id_hex
@@ -743,7 +744,8 @@ fn cli_signed_container_verify_from_and_tamper() {
         .bytes()
         .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
     assert_eq!(signed_json["signature_present"], true);
-    assert_eq!(signed_json["signature_verified"], false);
+    // v1.2: inspect imza doğrulaması yapmaz; değer null'dır (kontrol edilmedi).
+    assert_eq!(signed_json["signature_verified"], serde_json::Value::Null);
 
     // verify, şifre çözmeden imzayı doğrular; parmak izi gösterir ve --from ile sabitlenir.
     let out = sable().arg("verify").arg(&signed).output().unwrap();

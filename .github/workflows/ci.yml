@@ -147,3 +147,60 @@ jobs:
 
       - name: Check chunk-framing SMT invariants
         run: python3 scripts/check_formal.py
+
+  # Indicative only; shared CI runners are noisy, |t|>10 is not a proof.
+  timing-probes:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Timing probes (dudect)
+        run: |
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter x25519_scalar_bit3
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter mlkem_decapsulation_valid_vs_invalid
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter aes256gcm_tag_valid_vs_invalid
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter ed25519_verify_valid_vs_invalid
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter aes256gcm_key_bit
+          timeout 300 cargo run --release --locked --example timing_probe -- --filter hkdf_sha256_ikm_bit
+
+  # Windows reproducibility check: provides dlltool for scripts/build.ps1 and
+  # verifies that two release builds are byte-identical.
+  reproducible-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rust (with GNU target)
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - name: Set up MSYS2 (binutils dlltool)
+        uses: msys2/setup-msys2@14a59e80559fe2189346b3f70216aa641f9bb10a # msys2/setup-msys2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-binutils
+
+      - name: Provide dlltool for build.ps1
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools\bin
+          Copy-Item C:\msys64\mingw64\bin\dlltool.exe .tools\bin\dlltool.exe -Force
+
+      - name: Check reproducible release build (Windows)
+        run: python scripts/check_reproducible.py
+
+  # Dependency vulnerability scan over the whole repository (Cargo.lock and
+  # fuzz/Cargo.lock included); osv-scanner exits non-zero when it finds issues.
+  osv-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0

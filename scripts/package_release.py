@@ -109,7 +109,7 @@ def main() -> int:
     if version.startswith("0."):
         warning = "BETA - unaudited; not for production use"
     else:
-        warning = "Stable Untested - not independently audited; not for production use"
+        warning = "Format-Frozen, Unaudited - not independently audited; not for production use"
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     archive_name = f"sable-{args.tag}-{args.target_label}.zip"

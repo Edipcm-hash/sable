@@ -2,3 +2,9 @@ target
 corpus
 artifacts
 coverage
+
+# The committed seed corpus is tracked: re-include it against the repository-root
+# `*.sdr` / `*.sdrk` / `*.sdrpub` ignore patterns. Fuzzing-produced corpus/,
+# artifacts/, coverage/ and target/ stay ignored.
+!corpus_seed/
+!corpus_seed/**

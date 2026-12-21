@@ -29,6 +29,7 @@ class EvalError(RuntimeError):
 
 TEST_ME_VERSION = 3
 EXPECTED_VERSION = "1.2.0"
+EXPECTED_VERSION_STATUS = "Format-Frozen, Unaudited"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
     "version",
@@ -112,11 +113,14 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
         os.chmod(wrong_passphrase, 0o600)
 
     help_result = h.run("--help")
-    h.check("Stable Untested" in help_result.stdout, "help: Stable Untested status warning")
+    h.check(
+        "Format-Frozen, Unaudited" in help_result.stdout,
+        "help: Format-Frozen, Unaudited status warning",
+    )
     version_result = h.run("--version")
     h.check(
-        version_result.stdout.strip() == f"sable {EXPECTED_VERSION}",
-        f"version: sable {EXPECTED_VERSION}",
+        version_result.stdout.strip() == f"sable {EXPECTED_VERSION} ({EXPECTED_VERSION_STATUS})",
+        f"version: sable {EXPECTED_VERSION} ({EXPECTED_VERSION_STATUS})",
     )
     for name in ("alice", "bob"):
         h.run(
@@ -173,7 +177,10 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     header = json.loads(inspected.stdout)
     h.check(set(header) == INSPECT_KEYS and header["version"] == 2, "inspect: exact keys and version 2")
     h.check(header["signature_present"] is True, "inspect: signature_present")
-    h.check(header["signature_verified"] is False, "inspect: never claims verification")
+    h.check(
+        header["signature_verified"] is None,
+        "inspect: never claims verification (signature_verified is null)",
+    )
     h.check(
         header["chunk_size"] == 65536 and is_hex(header["file_id_hex"], 32),
         "inspect: chunk size and file id",
@@ -264,7 +271,7 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
         set(v1_header) == INSPECT_KEYS
         and v1_header["version"] == 1
         and v1_header["signature_present"] is False
-        and v1_header["signature_verified"] is False
+        and v1_header["signature_verified"] is None
         and is_hex(v1_header["file_id_hex"], 32),
         "inspect v1: version 1 and no signature",
     )

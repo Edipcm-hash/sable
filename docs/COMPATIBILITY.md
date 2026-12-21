@@ -1,14 +1,16 @@
-# Uyumluluk matrisi — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) (dondurulmuş)
+# Uyumluluk matrisi — v1.2 Format-Frozen, Unaudited (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v1.2 Format-Frozen, Unaudited için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
-listelenen tel biçimlerinin, kimlik biçimlerinin veya JSON alan kümelerinin hiçbirini
-değiştirmez; yalnızca yeni `decrypt --json` alan kümesini ekler (bkz.
-[JSON_CONTRACT.md](JSON_CONTRACT.md)). Bu bir güvenlik veya üretim uygunluğu iddiası
-değildir.
+listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
+`decrypt --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklenir; v1.2'deki tek
+bilinçli JSON sözleşmesi değişikliği `inspect --json`'daki `signature_verified`
+değerinin anlamıdır: artık `false` yerine `null` (kontrol edilmedi) raporlar; alan
+kümesinin kendisi değişmemiştir (bkz. [JSON_CONTRACT.md](JSON_CONTRACT.md)). Bu bir
+güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 1. Biçimler ve okuma/yazma desteği
 
@@ -36,7 +38,7 @@ değildir.
 - Başarılı makine çıktısı stdout'a tek JSON nesnesi yazar; hata çıkış kodu sıfır dışı,
   açıklama stderr'de ve stdout boştur.
 - `inspect` yalnız başlığı okur ve imza doğrulamaz (`signature_verified` her zaman
-  `false`); `verify` yalnız imza transcript'ini doğrular; `decrypt` parola/anahtar ve
+  `null`'dur — kontrol edilmedi); `verify` yalnız imza transcript'ini doğrular; `decrypt` parola/anahtar ve
   AEAD doğrulaması yapar.
 - İnsan okunur çıktı biçimi otomasyon sözleşmesi değildir; otomasyon JSON'u kullanmalıdır.
 - `--force` olmadan mevcut çıktı reddedilir; `--force` başarısız olursa eski çıktı geri
@@ -44,9 +46,10 @@ değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.2.0`; görünen ad `v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)`.
+- Cargo sürümü: `1.2.0`; görünen ad `v1.2 Format-Frozen, Unaudited`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 ve v1.2 bunu korur. v1.2 hiçbir tel
-  biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez. 1.0 öncesi hiçbir API için geriye
+  biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez; tek JSON değişikliği
+  inspect `signature_verified` değer anlamıdır (`false` → `null`). 1.0 öncesi hiçbir API için geriye
   uyumluluk garantisi yoktu; dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
@@ -57,8 +60,9 @@ değildir.
 
 - Kriptografik primitiflerin/parametrelerin güvenliği, sabit zamanlılık ve yan kanal
   değerlendirmesi bu matrisin kapsamında değildir.
-- Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu, imzalı sürüm veya SLSA provenance
-  yoktur.
+- Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA provenance yoktur. v1.2
+  release artefaktları SSH anahtarıyla imzalanır (`release-keys/sable-release.pub`);
+  bu bütünlük kanıtıdır, kod imzası veya SLSA değildir.
 - Bu belge bir garanti veya hukuki taahhüt değildir; ayrıntılar
   [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) ve
   [THREAT_MODEL.md](THREAT_MODEL.md) içindedir.

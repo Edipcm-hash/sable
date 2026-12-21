@@ -1,4 +1,4 @@
-# CLI JSON contract — v1.2 Stable Untested (Buttercup — Security Update) (frozen)
+# CLI JSON contract — v1.2 Format-Frozen, Unaudited (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
@@ -7,7 +7,9 @@ This document defines the success output and failure behavior of `inspect --json
 `identity` field sets were frozen in v1.0 and remain frozen in 1.x; `decrypt --json`
 is added in v1.2 as a new, separate field set. Field names, types and meanings do not
 change in 1.x; any change requires a new major version and a release note. This is not
-a security claim or format validation.
+a security claim or format validation. The only deliberate change in v1.2 is the
+value of `signature_verified` in `inspect --json`: it is now `null` instead of
+`false` (see §2); the field set itself is unchanged.
 
 ## 1. General rules
 
@@ -33,7 +35,12 @@ a security claim or format validation.
 | `file_id_hex` | string (32 hex) | File identifier |
 | `recipients` | array | Each item is exactly `{ "recipient_id_hex": string(32 hex) }` |
 | `signature_present` | boolean | `true` only if the header version is 2; footer is not verified |
-| `signature_verified` | boolean | Always `false`; inspect does not verify signatures |
+| `signature_verified` | null | Always `null` ("not checked"); inspect does not verify signatures |
+
+`null` means "not checked": inspect never verifies the signature, so it must not be
+mistaken for a failed verification. A boolean `true` only appears in `verify --json` /
+`decrypt --json` success output. In v1.0/v1.1 this field was `false`; v1.2 changed the
+value to `null` while keeping the field set unchanged.
 
 ## 3. `sable verify <file> [--from <sigpub>] --json`
 
@@ -95,7 +102,8 @@ The signer JSON has **no** `recipient_id_hex`.
 
 - `tests/cli.rs` checks individual fields; `tests/json_contract.rs` freezes the
   **exact key set, types, hex lengths and empty stdout on failure** (extended in v1.2
-  with the `decrypt --json` field set).
+  with the `decrypt --json` field set; since v1.2 the inspect `signature_verified`
+  type is asserted as JSON `null`).
 - `scripts/test_me.py` (Test Me v3) checks the same contract independently in the
   external-evaluator smoke: 55 checks.
 - Human-readable output is informational; automation should use JSON.

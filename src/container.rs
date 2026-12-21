@@ -63,7 +63,7 @@
 //! > **UYARI:** Bu biçim ve uygulama bağımsız denetimden geçmemiştir.
 
 use std::collections::HashSet;
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 
 use aes_gcm::aead::{Aead, AeadInPlace, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce, Tag};
@@ -735,7 +735,7 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
         let mut hasher = sign_hasher.take().expect("imzalı modda hash vardır");
         hasher.update(&footer_prefix);
         let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
-        let signatures = signer.sign_digest(&digest)?;
+        let signatures = signer.sign_digest_with_rng(&digest, rng)?;
 
         let mut footer = Vec::with_capacity(SIGNATURE_FOOTER_LEN);
         footer.extend_from_slice(&footer_prefix);
@@ -990,6 +990,54 @@ pub fn decrypt_with_info<R: Read, W: Write>(
         format_version: header.version,
         signer,
     })
+}
+
+/// İmza doğrulanmadan düz metin yayınlanmayan, seekable akış çözme.
+///
+/// [`decrypt_with_info`]'nun kısmi çıktı uyarısı burada da geçerlidir: her
+/// parça yazılmadan önce tek tek kimlik doğrulansa da, sonraki bir parça
+/// başarısız olursa öncekiler `output`'a çoktan yazılmış olur. Çağıranlar
+/// çıktıyı geçici bir tampona/dosyaya yazmalı ve yalnızca `Ok(..)` döndüğünde
+/// kalıcı hâle getirmelidir.
+///
+/// Buna ek olarak, `Read + Seek` özellikli girdide bu fonksiyon şu garantiyi
+/// verir:
+///
+/// * v2 (imzalı) konteynerlerde önce [`verify_signature`] ile tüm imza ve
+///   kapsam doğrulanır; bu aşamada `output`'a hiçbir bayt yazılmaz. İmza
+///   geçersizse hiç düz metin yayınlanmadan [`Error::Signature`] döner
+///   ("önce imza, sonra düz metin"). Doğrulama başarılıysa akış başa sarılıp
+///   [`decrypt_with_info`] çalıştırılır.
+/// * v1 (imzasız) konteynerlerde doğrudan [`decrypt_with_info`] çalışır;
+///   imza doğrulaması olmadığından kısmi çıktı uyarısı aynen geçerlidir.
+///
+/// `Seek` gerektirdiği için boru (pipe) gibi seek edilemeyen akışlarda
+/// kullanılamaz; böyle akışlar için [`decrypt_with_info`] kullanın.
+pub fn decrypt_checked<R: Read + Seek, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    identity: &Identity,
+) -> Result<DecryptionInfo> {
+    input.seek(SeekFrom::Start(4)).map_err(Error::Io)?;
+    let mut version_bytes = [0u8; 2];
+    if let Err(e) = input.read_exact(&mut version_bytes) {
+        return Err(match e.kind() {
+            io::ErrorKind::UnexpectedEof => {
+                Error::Format("başlık eksik; dosya bir Sable konteyneri değil veya kesilmiş")
+            }
+            _ => Error::Io(e),
+        });
+    }
+    let version = u16::from_le_bytes(version_bytes);
+    input.seek(SeekFrom::Start(0)).map_err(Error::Io)?;
+
+    if version == SIGNED_FORMAT_VERSION {
+        // Önce imza doğrulanır: çıktıya hiçbir bayt yazılmadan tüm imza ve
+        // kapsam kontrol edilir; başarısızlıkta düz metin yayınlanmaz (B-007).
+        verify_signature(input)?;
+        input.seek(SeekFrom::Start(0)).map_err(Error::Io)?;
+    }
+    decrypt_with_info(input, output, identity)
 }
 
 /// Bir v2 konteynerin gönderen imzasını şifre çözmeden ve parola olmadan doğrular.

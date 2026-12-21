@@ -29,7 +29,7 @@
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Son beta/sürüm adayı: yeni özellik yok; CI action SHA pinleme + cargo-fuzz 0.13.2; sürüm adayı kontrol listesi; tüm regresyonlar** |
 | **v1.0 Stable Untested** | ✅ **Dondurulmuş biçim/API/JSON; kilitli tampon verimlilik optimizasyonu; `--force`/anahtar-yazıcı/bellek/paket/SBOM sağlamlaştırması; final kapı kanıtları** |
 | **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 lisansı; genişletilmiş kilitli bellek/zeroize kapsamı; SMT çerçeveleme kontrolleri; çoklu-OS fuzz workflow'u; Test Me v3; yeni yan kanal probları; maskeleme iddiası yok** |
-| **v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)** | ✅ **Güvenlik sağlamlaştırması: passphrase-file izin denetimi + UTF-8 BOM, imzasız-encrypt uyarısı, `decrypt --json`/`--require-signature`, sabit zamanlı karşılaştırmalar, rastgele yedek adları, ml-kem 0.3.8, bağımsız ilkel vektörleri, deny.toml sertleştirmesi, SBOM hash'leri** |
+| **v1.2 Format-Frozen, Unaudited** | ✅ **Güvenlik sağlamlaştırması: passphrase-file izin denetimi + UTF-8 BOM, imzasız-encrypt uyarısı, `decrypt --json`/`--require-signature`, sabit zamanlı karşılaştırmalar, rastgele yedek adları, ml-kem 0.3.8, bağımsız ilkel vektörleri, deny.toml sertleştirmesi, SBOM hash'leri; Windows DACL denetimleri; decrypt_checked; hedged ML-DSA** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -134,8 +134,8 @@
 
 - [x] **`inspect --json`:** parola gerektirmeyen başlık özetini kararlı JSON olarak
       yazdırır (`version`, `suite`, `chunk_size`, `file_id_hex`, `recipients`,
-      `signature_present`, `signature_verified: false`). İnsan çıktısı korunur; yeni
-      çalışma zamanı bağımlılığı yoktur. `signature_verified` her zaman `false`'tur:
+      `signature_present`, `signature_verified: null`). İnsan çıktısı korunur; yeni
+      çalışma zamanı bağımlılığı yoktur. `signature_verified` `null`'dır çünkü
       `inspect` imzayı doğrulamaz.
 - [x] **Sürüm adları:** v0.1'den v0.7'ye her sürüme parantez içinde popüler bir
       Cartoon Network karakteri verildi (gerçek karakterler; resmi ortaklık değil).

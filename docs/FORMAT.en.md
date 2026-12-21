@@ -2,7 +2,7 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: v1.2 Stable Untested (Buttercup — Security Update) — wire v1/v2 and identity v1/v2 are frozen; any change
+> Status: v1.2 Format-Frozen, Unaudited — wire v1/v2 and identity v1/v2 are frozen; any change
 > requires a new major version (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
 > Sizes are in bytes. In this document, "MUST" means requirement and "SHOULD" means
@@ -12,7 +12,7 @@ Formats: container (`.sdr`; v1 unsigned, v2 signed), secret identity file (`.sdr
 v1 encryption, v2 encryption+signature), encryption public key (`.sdrpub`) and sender
 signing public key (`.sigpub`).
 
-v1.2 Stable Untested (Buttercup — Security Update) changes nothing in the container format: wire v1/v2, identity
+v1.2 Format-Frozen, Unaudited changes nothing in the container format: wire v1/v2, identity
 v1/v2 and every offset/size in this document are byte-for-byte identical to
 v1.0/v1.1.
 
@@ -336,5 +336,7 @@ Committed deterministic container KATs exist (`tests/known_answer.rs`, 3 golden
 digests). NIST ACVP internal-projection vectors cover 115 ML-KEM-768/ML-DSA-65 cases
 (`tests/acvp.rs`, `tests/vectors/`). Since v1.2, independent primitive vectors are
 also tested (`tests/primitive_vectors.rs`): RFC 5869 HKDF-SHA-256, RFC 7748 X25519,
-RFC 8032 Ed25519, RFC 9106 Argon2id and NIST AES-256-GCM. Official ACVP validation /
-FIPS certification remains out of scope.
+RFC 8032 Ed25519, RFC 9106 Argon2id and NIST AES-256-GCM. Since v1.2 the fuzz suite
+also includes a `valid_structural` target (length-changing structural mutations) with
+a committed seed corpus (`fuzz/corpus_seed/`); the container format itself is
+unchanged. Official ACVP validation / FIPS certification remains out of scope.
