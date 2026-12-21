@@ -8,7 +8,7 @@ kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar
 
-| Proba | Sınıf Left | Sınıf Right | Girdi havuzu |
+| Prob | Sınıf Left | Sınıf Right | Girdi havuzu |
 |---|---|---|---:|
 | `x25519_scalar_bit3` | bit 3 kapalı rastgele skaler | bit 3 açık rastgele skaler | 50.000 |
 | `mlkem_decapsulation_valid_vs_invalid` | geçerli ML-KEM-768 ciphertext | ilk biti değiştirilmiş ciphertext | 20.000 |
@@ -39,7 +39,7 @@ Aynı Windows x64 GNU makinesi, release profili. İlk dört prob önceki sürüm
 gözlendi; yeni iki v1.1 probu üçer kez çalıştırıldı (`n` etkin örnek, `t` max t, `tau`
 etki büyüklüğü):
 
-| Proba | max t (3 çalıştırma) | tau (yaklaşık) | n |
+| Prob | max t (3 çalıştırma) | tau (yaklaşık) | n |
 |---|---|---|---:|
 | AES-256-GCM etiketi (vB-0.7) | +1,48 · +11,77 · +12,83 | 0,010 · 0,083 · 0,091 | ~0,020M |
 | Ed25519 doğrulama (vB-0.7) | +72,45 · −74,90 · −62,18 | ≈0,68–0,90 | ~0,007–0,008M |

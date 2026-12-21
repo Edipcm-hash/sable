@@ -81,7 +81,7 @@ kapsamı dışındadır.
 
 ### L3–L6 — derinlemesine inceleme
 
-- **Biçim:** [docs/FORMAT.md](FORMAT.md) (±32 KiB chunk, AAD alanları, v1/v2
+- **Biçim:** [docs/FORMAT.md](FORMAT.md) (64 KiB chunk, AAD alanları, v1/v2
   başlık, imza transcript'i). `src/container.rs` ile karşılaştır.
 - **Yapı:** [docs/ARCHITECTURE.md](ARCHITECTURE.md) — hibrit KEM
   birleştiricisi, HKDF-SHA-256, AES-256-GCM ve bellek kapsamı.

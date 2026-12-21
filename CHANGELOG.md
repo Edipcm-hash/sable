@@ -71,7 +71,7 @@ Görünen ad `v1.1 Stable Untested (Blossom)`; git etiketi `v1.1.0`; Cargo sür�
 notlar: [release-notes/RELEASE_NOTES_v1.1.md](release-notes/RELEASE_NOTES_v1.1.md).
 
 - **Lisans:** MIT OR Apache-2.0 seçildi; `LICENSE-MIT` ve `LICENSE-APACHE` eklendi;
-  `Cargo.toml` `license = "MIT OR Apache-2.0"` (yayın için `publish = false` kalır).
+  `Cargo.toml` `license = "MIT OR Apache-2.0"` (`publish = false` kalmaya devam ediyor).
 - **Genişletilmiş bellek kilidi:** `shared_x`, `shared_ml`, HKDF IKM artık `LockedKey`;
   Argon2id blokları çağıran sahipliğinde sıfırlanır.
 - **Zeroize kapsamı:** `aes`/`aes-gcm`/`argon2`/`ghash`/`polyval` zeroize özellikleri;

@@ -133,7 +133,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
    alıcı sayısı doğrulanır. Desteklenmeyen sürüm/suite açıkça reddedilir.
 2. Kimliğin `recipient_id` değeriyle eşleşen her alıcı girdisi için sarma açılır.
    Eşleşme yoksa veya hiçbiri açılmazsa genel `Authentication` hatası döner.
-3. Parçalar sırayla okunur: bayrak/longluk doğrulanır, nonce ve AAD yeniden kurulur,
+3. Parçalar sırayla okunur: bayrak/uzunluk doğrulanır, nonce ve AAD yeniden kurulur,
    AES-GCM ile açılır. Son olmayan parçaların tam 64 KiB olması zorunludur.
 4. Son parça bayrağından sonra v1'de EOF beklenir. v2'de 5365 baytlık imza footer'ı
    okunur; sihir/sürüm/suite doğrulanır, Ed25519 ve ML-DSA-65 imzalarının ikisi de

@@ -240,7 +240,7 @@ cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
 ```
 
-Görselleri v1.1 Stable Untested (Blossom) için günceldir. Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v3** smoke ile 55 kontrol
+Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v3** smoke ile 55 kontrol
 yapar (tam JSON alan kümeleri ve hata çıktısı biçimi dahil). Bu bir
 duman testidir, denetim değildir; yalnızca sentetik veya vazgeçilebilir veri kullanın,
 gerçek sırlar asla. [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)

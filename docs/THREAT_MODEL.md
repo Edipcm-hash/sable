@@ -147,6 +147,6 @@ FIPS 140-3/ACVP uyumu, anahtar yönetimi çözümü.
 7. **v1.2 sertleştirme notu:** parola teyit ve `--from` karşılaştırmaları artık sabit
    zamanlı, `--passphrase-file` izinleri Unix'te denetleniyor (Windows ACL denetimi
    yok), `--force` yedek adları rastgele, `decrypt --json`/`--require-signature`
-   mevcut, imzasız `encrypt` uyarı veriyor ve `keygen` OWASP altı Argon2 parametreleri
-   için uyarıyor. Bunlar belirli sızıntı vektörlerini azaltır; bir yan kanal denetimi
+   mevcut, imzasız `encrypt` uyarı veriyor ve `keygen`, OWASP eşiğinin altındaki
+   Argon2 parametreleri için uyarıyor. Bunlar belirli sızıntı vektörlerini azaltır; bir yan kanal denetimi
    veya eksiksizlik iddiası değildir.

@@ -3,7 +3,7 @@
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
 Bu belge **v1.2 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
-özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.0.x düzeltmeleri biçimleri ve CLI
+özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
 listelenen tel biçimlerinin, kimlik biçimlerinin veya JSON alan kümelerinin hiçbirini
 değiştirmez; yalnızca yeni `decrypt --json` alan kümesini ekler (bkz.

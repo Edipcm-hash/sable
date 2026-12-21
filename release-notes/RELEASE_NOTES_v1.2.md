@@ -18,7 +18,8 @@ sertleştirmesi yapıldı.
 - **CLI sertleştirmesi:** Unix'te passphrase-file izin denetimi ve UTF-8 BOM kırpma,
   imzasız `encrypt` uyarısı, `decrypt --json` + `--require-signature`, sabit zamanlı
   parola teyidi ve `--from` karşılaştırmaları, rastgele `--force` yedek adları,
-  decrypt `BufWriter` kopyasının kaldırılması, OWASP altı Argon2 uyarıları.
+  decrypt `BufWriter` kopyasının kaldırılması, OWASP eşiğinin altındaki Argon2
+  parametreleri için uyarılar.
 - **Bağımsız primitif vektörleri:** RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
   Ed25519, RFC 9106 Argon2id ve NIST AES-256-GCM vektörleri; ayrıca truncation
   matrisi ve guard testleri.
@@ -59,7 +60,7 @@ Aşağıdaki bulgular v1.2'de ele alındı:
 - **B-019 (kısmi)** — `inspect --json` sözleşmesi donuk kaldı (değişmedi); otomasyon
   için bunun yerine yeni `decrypt --json` alan kümesi eklendi.
 - **B-020** — `encrypt` `--sign`'sız çalıştığında stderr uyarısı.
-- **B-021** — `keygen` OWASP altı Argon2id parametrelerinde uyarıyor.
+- **B-021** — `keygen`, OWASP eşiğinin altındaki Argon2id parametrelerinde uyarıyor.
 - **B-025** — `decrypt` artık düz metni ara `BufWriter` üzerinden kopyalamıyor.
 - **B-028** — Release profilinde `overflow-checks = true`.
 - **B-030** — `--force` yedek dosya adı artık rastgele (`OsRng`).
