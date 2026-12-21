@@ -363,18 +363,15 @@ fn cli_keygen_encrypt_decrypt_inspect_workflow() {
     let link_target = base.join("symlink-target.txt");
     fs::write(&link_target, b"symlink target").unwrap();
     let link_path = base.join("symlink-output");
-    let mut linked = false;
     #[cfg(unix)]
-    {
+    let linked = {
         std::os::unix::fs::symlink(&link_target, &link_path).unwrap();
-        linked = true;
-    }
+        true
+    };
     #[cfg(windows)]
-    {
-        if std::os::windows::fs::symlink_file(&link_target, &link_path).is_ok() {
-            linked = true;
-        }
-    }
+    let linked = std::os::windows::fs::symlink_file(&link_target, &link_path).is_ok();
+    #[cfg(not(any(unix, windows)))]
+    let linked = false;
     if linked {
         let out = sable()
             .arg("decrypt")
