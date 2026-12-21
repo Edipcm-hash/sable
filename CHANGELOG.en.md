@@ -5,6 +5,31 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.1.0] Stable Untested — 2026-12-21
+
+**Stable Untested — not externally tested or independently audited; do not use in production.**
+Visible name `v1.1 Stable Untested`; git tag `v1.1.0`; Cargo version `1.1.0`. Detailed
+notes: [release-notes/RELEASE_NOTES_v1.1.en.md](release-notes/RELEASE_NOTES_v1.1.en.md).
+
+- **License:** MIT OR Apache-2.0 selected; `LICENSE-MIT` and `LICENSE-APACHE` added;
+  `Cargo.toml` `license = "MIT OR Apache-2.0"` (`publish = false` remains).
+- **Expanded memory locking:** `shared_x`, `shared_ml`, HKDF IKM now use `LockedKey`;
+  Argon2id blocks are caller-owned and cleared.
+- **Zeroize scope:** `aes`/`aes-gcm`/`argon2`/`ghash`/`polyval` zeroize features;
+  `sha2` 0.11.3, `hmac` 0.13, `hkdf` 0.13 upgrades; compile-time `ZeroizeOnDrop`
+  assertions for AES/SHA-2. x86/x86_64 GHASH/Polyval zeroizes on drop; upstream aarch64
+  PMULL gap and OS/allocator/compiler/dependency copies are explicit non-guarantees.
+  **No masking/DPA resistance.**
+- **SMT/formal:** `scripts/check_formal.py` proves eight framing obligations with Z3;
+  `formal/README(.tr).md`, CI `formal` job.
+- **Fuzz:** `fuzz.yml` Ubuntu/macOS/Windows matrix; six targets, 180 s/target weekly
+  default; a 60 s/target verification run dispatched; corpus/artifact upload.
+- **Side channel:** new AES key-bit and HKDF IKM-bit DudeCT probes (six total);
+  `docs/SIDE_CHANNEL(.en).md` updated; no masking, no comprehensive claim.
+- **Test Me v3:** 55 checks; help/version, unpinned verify, v1 inspect, missing-input
+  error shape, `--force` directory-output rejection. Tests 38/39; ACVP 115; Lab 19/19;
+  SBOM 138/139, root `1.1.0`; reproducible binary `002f5404…` / 1,371,648 B.
+
 ## [v1.0.0] Stable Untested — 2026-12-21
 
 **Stable Untested — not externally tested or independently audited; do not use in production.**

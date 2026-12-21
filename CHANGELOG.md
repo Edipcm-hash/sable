@@ -5,6 +5,31 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.1.0] Stable Untested — 2026-12-21
+
+**Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.1 Stable Untested`; git etiketi `v1.1.0`; Cargo sürümü `1.1.0`. Ayrıntılı
+notlar: [release-notes/RELEASE_NOTES_v1.1.md](release-notes/RELEASE_NOTES_v1.1.md).
+
+- **Lisans:** MIT OR Apache-2.0 seçildi; `LICENSE-MIT` ve `LICENSE-APACHE` eklendi;
+  `Cargo.toml` `license = "MIT OR Apache-2.0"` (yayın için `publish = false` kalır).
+- **Genişletilmiş bellek kilidi:** `shared_x`, `shared_ml`, HKDF IKM artık `LockedKey`;
+  Argon2id blokları çağıran sahipliğinde sıfırlanır.
+- **Zeroize kapsamı:** `aes`/`aes-gcm`/`argon2`/`ghash`/`polyval` zeroize özellikleri;
+  `sha2` 0.11.3, `hmac` 0.13, `hkdf` 0.13'e yükseltme; AES/SHA-2 için derleme zamanı
+  `ZeroizeOnDrop` assert'leri. x86/x86_64 GHASH/Polyval drop'ta sıfırlanır; upstream
+  aarch64 PMULL eksikliği ve OS/allocator/derleyici/bağımlılık kopyaları açıkça garanti
+  dışı. **Maskeleme/DPA dayanıklılığı yoktur.**
+- **SMT/biçimsel kontroller:** `scripts/check_formal.py` Z3 ile sekiz çerçeveleme
+  yükümlülüğünü doğrular; `formal/README(.tr).md`, CI `formal` işi.
+- **Fuzz:** `fuzz.yml` Ubuntu/macOS/Windows matrisi; altı hedef, varsayılan 180 s/hedef
+  haftalık; 60 s/hedef doğrulama koşusu tetiklendi; corpus/artefakt yükleme.
+- **Yan kanal:** yeni AES anahtar-biti ve HKDF IKM-biti DudeCT probları (toplam 6);
+  `docs/SIDE_CHANNEL(.en).md` güncel; maskeleme yok, kapsamlı iddia yok.
+- **Test Me v3:** 55 kontrol; yardım/sürüm, pinsiz verify, v1 inspect, eksik girdi hata
+  biçimi, `--force` dizin çıktısı reddi. Testler 38/39; ACVP 115; Lab 19/19; SBOM 138/139,
+  kök `1.1.0`; tekrarlanabilir binary `002f5404…` / 1.371.648 B.
+
 ## [v1.0.0] Stable Untested — 2026-12-21
 
 **Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**

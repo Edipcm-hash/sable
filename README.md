@@ -195,6 +195,8 @@ proof or a side-channel audit.
 - [vB-0.9 release-candidate checklist](docs/RELEASE_CHECKLIST.en.md)
 - [v1.0 release checklist and entry gate](docs/V1_RELEASE_CHECKLIST.en.md)
 - [v1.0 performance and memory notes](docs/research/v1.0-performance-notes.en.md)
+- [SMT / formal framing checks](formal/README.md)
+- [Fuzz targets](fuzz/README.md)
 - [Side-channel probes](docs/SIDE_CHANNEL.en.md)
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
@@ -227,7 +229,7 @@ describes the v1.0 entry gate and post-v1.0 path.
 
 ![Sable v1.1 Stable Untested test snapshot: 38/39 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.1.en.png)
 
-![Sable v1.0 Stable Untested fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.1.en.png)
+![Sable v1.1 Stable Untested fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.1.en.png)
 
 These are snapshots of the v1.1 Stable Untested engineering checks; not a security proof or an
 independent audit. Sources: [verification report](docs/research/independent-verification-v1.1.en.md)

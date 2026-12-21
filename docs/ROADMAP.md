@@ -28,6 +28,7 @@
 | **vB-0.8 Beta (Edd)** | ✅ **JSON sözleşmesi + uyumluluk matrisi dondurma adayı; Test Me v2; Lab anahtar programı testi** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Son beta/sürüm adayı: yeni özellik yok; CI action SHA pinleme + cargo-fuzz 0.13.2; sürüm adayı kontrol listesi; tüm regresyonlar** |
 | **v1.0 Stable Untested** | ✅ **Dondurulmuş biçim/API/JSON; kilitli tampon verimlilik optimizasyonu; `--force`/anahtar-yazıcı/bellek/paket/SBOM sağlamlaştırması; final kapı kanıtları** |
+| **v1.1 Stable Untested** | ✅ **MIT/Apache-2.0 lisansı; genişletilmiş kilitli bellek/zeroize kapsamı; SMT çerçeveleme kontrolleri; çoklu-OS fuzz workflow'u; Test Me v3; yeni yan kanal probları; maskeleme iddiası yok** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

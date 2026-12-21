@@ -196,6 +196,8 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [vB-0.9 sürüm adayı kontrol listesi](docs/RELEASE_CHECKLIST.md)
 - [v1.0 sürüm kontrol listesi ve giriş kapısı](docs/V1_RELEASE_CHECKLIST.md)
 - [v1.0 performans ve bellek notları](docs/research/v1.0-performance-notes.md)
+- [SMT / biçimsel çerçeveleme kontrolleri](formal/README.tr.md)
+- [Fuzz hedefleri](fuzz/README.tr.md)
 - [Yan kanal probları](docs/SIDE_CHANNEL.md)
 - [CLI JSON sözleşmesi](docs/JSON_CONTRACT.md)
 - [Uyumluluk matrisi](docs/COMPATIBILITY.md)
@@ -218,7 +220,7 @@ cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
 ```
 
-Görselleri v1.0 Stable Untested için günceldir. Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v3** smoke ile 55 kontrol
+Görselleri v1.1 Stable Untested için günceldir. Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v3** smoke ile 55 kontrol
 yapar (tam JSON alan kümeleri ve hata çıktısı biçimi dahil). Bu bir
 duman testidir, denetim değildir; yalnızca sentetik veya vazgeçilebilir veri kullanın,
 gerçek sırlar asla. [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
@@ -228,7 +230,7 @@ v1.0 giriş kapısını ve v1.0 sonrası yolu anlatır.
 
 ![Sable v1.1 Stable Untested test özeti: 38/39 Rust testi, 55 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.1.tr.png)
 
-![Sable v1.0 Stable Untested fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-v1.1.tr.png)
+![Sable v1.1 Stable Untested fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-v1.1.tr.png)
 
 Bu görseller v1.1 Stable Untested mühendislik kontrollerinin anlık özetidir; güvenlik kanıtı
 veya bağımsız denetim değildir. Kaynaklar: [doğrulama raporu](docs/research/independent-verification-v1.1.md)
