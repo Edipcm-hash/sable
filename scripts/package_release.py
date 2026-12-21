@@ -141,8 +141,9 @@ def main() -> int:
 
     note_entries = []
     note_bases = [args.tag]
-    if final_match and expected_version and expected_version.endswith(".0.0"):
-        note_bases.append("v" + expected_version.rsplit(".", 1)[0])
+    if final_match and expected_version:
+        # Final release notes are named by major.minor (v1.1.0 -> RELEASE_NOTES_v1.1.md).
+        note_bases.insert(0, "v" + expected_version.rsplit(".", 1)[0])
     for note_base in note_bases:
         for suffix, archived in (("", "RELEASE_NOTES.tr.md"), (".en", "RELEASE_NOTES.en.md")):
             candidate = ROOT / "release-notes" / f"RELEASE_NOTES_{note_base}{suffix}.md"
