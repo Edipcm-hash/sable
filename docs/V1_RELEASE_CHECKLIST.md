@@ -61,8 +61,8 @@ Bu belge vB-0.9 sonrası v1.0 giriş kapısının kanıtlarını ve son sürüm 
 - **Bağımsız doğrulama raporu ve "dışarıdan denetlenmedi" uyarısı:** yayın notuna ve
   README'ye işlenir; TR/EN rapor yayın adımında doğrulanır.
 - [x] SBOM güncel ve şema doğrulamalı; `cargo deny` geçiyor; lockfile'lar güncel.
-- [x] Kontrollü tekrarlanabilir derleme geçiyor; binary/arşiv/SBOM/manifest SHA-256
-  değerleri `RELEASE_MANIFEST.json` ve `SHA256SUMS` ile belgeli.
+- **SHA-256 kaydı:** kontrollü tekrarlanabilir derleme geçti; arşiv/SBOM/manifest
+  SHA-256 değerleri yayın günü `RELEASE_MANIFEST.json` ve `SHA256SUMS` ile belgelenir.
 - [x] Sürüm notları `release-notes/` altında; README, TEST_ME, ROADMAP, THREAT_MODEL,
   SECURITY ve changelog güncel.
 - [x] Test Me v2 yayında; geri bildirim için GitHub issue/PR kanalı açık.

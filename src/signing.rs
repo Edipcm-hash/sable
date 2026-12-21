@@ -372,6 +372,17 @@ mod tests {
             SignerPublic::from_bytes(&weak),
             Err(Error::Key(_))
         ));
+
+        // Signer public-key writer must not overwrite an existing file.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("signer.sigpub");
+        write_signer_public_file(&path, &public).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        assert!(matches!(
+            write_signer_public_file(&path, &public),
+            Err(Error::Io(_))
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
     }
 
     #[test]

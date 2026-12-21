@@ -66,8 +66,9 @@ a security certificate.
 - **Independent verification report and "not externally audited" warning:** recorded in
   the release note and README; TR/EN report is checked on release day.
 - [x] SBOM current and schema-validated; `cargo deny` passes; lockfiles current.
-- [x] Controlled reproducible-build check passes; binary/archive/SBOM/manifest SHA-256
-  values are documented in `RELEASE_MANIFEST.json` and `SHA256SUMS`.
+- **SHA-256 record:** the controlled reproducible-build check passed; archive/SBOM/
+  manifest SHA-256 values are documented by `RELEASE_MANIFEST.json` and `SHA256SUMS`
+  on release day.
 - [x] Release notes are under `release-notes/`; README, TEST_ME, ROADMAP, THREAT_MODEL,
   SECURITY and changelog are current.
 - [x] Test Me v2 is published; GitHub issue/PR feedback channel is open.
