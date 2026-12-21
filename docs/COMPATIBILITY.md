@@ -1,8 +1,8 @@
-# Uyumluluk matrisi — v1.2 Stable Untested (dondurulmuş)
+# Uyumluluk matrisi — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.2 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
 listelenen tel biçimlerinin, kimlik biçimlerinin veya JSON alan kümelerinin hiçbirini
@@ -44,7 +44,7 @@ değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.2.0`; görünen ad `v1.2 Stable Untested`.
+- Cargo sürümü: `1.2.0`; görünen ad `v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 ve v1.2 bunu korur. v1.2 hiçbir tel
   biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez. 1.0 öncesi hiçbir API için geriye
   uyumluluk garantisi yoktu; dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.

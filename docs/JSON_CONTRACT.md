@@ -1,4 +1,4 @@
-# CLI JSON sözleşmesi — v1.2 Stable Untested (dondurulmuş)
+# CLI JSON sözleşmesi — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 

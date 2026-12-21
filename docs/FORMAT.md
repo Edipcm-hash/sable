@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: v1.2 Stable Untested — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
+> Durum: v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
 > değişiklik yeni bir major sürüm gerektirir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
@@ -11,7 +11,7 @@ Biçimler: konteyner (`.sdr`; v1 imzasız, v2 imzalı), gizli kimlik dosyası (`
 v1 şifreleme, v2 şifreleme+imza), şifreleme açık anahtarı (`.sdrpub`) ve gönderen imza
 açık anahtarı (`.sigpub`).
 
-v1.2 Stable Untested konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
+v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
 v1/v2 ve bu belgedeki tüm offset/boyutlar v1.0/v1.1 ile bayt bayt aynıdır.
 
 ## 1. Açık anahtar metni (`.sdrpub`)

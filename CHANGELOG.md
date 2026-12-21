@@ -8,7 +8,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 ## [v1.2.0] Stable Untested — güvenlik sertleştirmesi — 2026-12-22
 
 **Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
-Görünen ad `v1.2 Stable Untested`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
+Görünen ad `v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
 notlar: [release-notes/RELEASE_NOTES_v1.2.md](release-notes/RELEASE_NOTES_v1.2.md).
 
 ### CLI

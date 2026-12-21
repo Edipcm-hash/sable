@@ -1,4 +1,4 @@
-# CLI JSON contract — v1.2 Stable Untested (frozen)
+# CLI JSON contract — v1.2 Stable Untested (Buttercup — Security Update) (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 

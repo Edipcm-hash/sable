@@ -2,7 +2,7 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: v1.2 Stable Untested — wire v1/v2 and identity v1/v2 are frozen; any change
+> Status: v1.2 Stable Untested (Buttercup — Security Update) — wire v1/v2 and identity v1/v2 are frozen; any change
 > requires a new major version (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
 > Sizes are in bytes. In this document, "MUST" means requirement and "SHOULD" means
@@ -12,7 +12,7 @@ Formats: container (`.sdr`; v1 unsigned, v2 signed), secret identity file (`.sdr
 v1 encryption, v2 encryption+signature), encryption public key (`.sdrpub`) and sender
 signing public key (`.sigpub`).
 
-v1.2 Stable Untested changes nothing in the container format: wire v1/v2, identity
+v1.2 Stable Untested (Buttercup — Security Update) changes nothing in the container format: wire v1/v2, identity
 v1/v2 and every offset/size in this document are byte-for-byte identical to
 v1.0/v1.1.
 

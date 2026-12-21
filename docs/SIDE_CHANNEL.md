@@ -1,4 +1,4 @@
-# Yan kanal probları ve bellek kapsamı — v1.2 Stable Untested
+# Yan kanal probları ve bellek kapsamı — v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 

@@ -1,4 +1,4 @@
-# Side-channel probes and memory scope — v1.2 Stable Untested
+# Side-channel probes and memory scope — v1.2 Stable Untested (Buttercup — Security Update)
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 

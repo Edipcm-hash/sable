@@ -1,9 +1,9 @@
-# Compatibility matrix — v1.2 Stable Untested (frozen)
+# Compatibility matrix — v1.2 Stable Untested (Buttercup — Security Update) (frozen)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **frozen format and CLI compatibility contract** for
-v1.2 Stable Untested. "Frozen" is a release-discipline target: 1.x fixes must
+v1.2 Stable Untested (Buttercup — Security Update). "Frozen" is a release-discipline target: 1.x fixes must
 preserve formats and CLI JSON, and any change to them requires a new major version.
 v1.2 changes none of the wire formats, identity formats or JSON field sets listed
 here; it only adds the new `decrypt --json` field set
@@ -44,7 +44,7 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `1.2.0`; visible name `v1.2 Stable Untested`.
+- Cargo version: `1.2.0`; visible name `v1.2 Stable Untested (Buttercup — Security Update)`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1 and v1.2 keep it frozen. v1.2
   changes no wire format, identity format or existing JSON field set. Before 1.0 no
   backward-compatibility guarantee existed; changes to frozen formats/CLI require a new major version.

@@ -1,4 +1,4 @@
-# Sable v1.2 Stable Untested — sürüm notları
+# Sable v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) — sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v1.2.en.md)
 
@@ -12,6 +12,10 @@ v1/v2, kimlik v1/v2 ve konteyner biçimi değişmedi. CLI'a `decrypt --json` /
 `--require-signature`, sabit zamanlı karşılaştırmalar, passphrase-file sertleştirmesi
 ve uyarılar eklendi; bağımsız primitif vektörleri ve bağımlılık politikası
 sertleştirmesi yapıldı.
+
+**Takma ad:** **Buttercup** (The Powerpuff Girls) — **Güvenlik Güncellemesi**. Takma ad
+hayran seçimidir; Cartoon Network/Warner Bros. Discovery ile ortaklık veya onay ima
+etmez. Önceki sürüm adları ve etiketleri korunur.
 
 ## 0. Genel bakış
 

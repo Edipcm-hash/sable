@@ -1,4 +1,4 @@
-# Sable v1.2 Stable Untested — release notes
+# Sable v1.2 Stable Untested (Buttercup — Security Update) — release notes
 
 > [Türkçe](RELEASE_NOTES_v1.2.md) | **English**
 
@@ -12,6 +12,10 @@ v1/v2, identity v1/v2 and the container format are unchanged. The CLI gained
 `decrypt --json` / `--require-signature`, constant-time comparisons, passphrase-file
 hardening and warnings; independent primitive vectors and dependency-policy hardening
 were added.
+
+**Nickname:** **Buttercup** (The Powerpuff Girls) — **Security Update**. The nickname is
+fan-chosen; no affiliation with or endorsement by Cartoon Network or Warner Bros.
+Discovery is implied. Previous release names and tags are preserved.
 
 ## 0. Overview
 

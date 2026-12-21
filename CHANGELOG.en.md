@@ -8,7 +8,7 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 ## [v1.2.0] Stable Untested — security hardening — 2026-12-22
 
 **Stable Untested — not externally tested or independently audited; do not use in production.**
-Visible name `v1.2 Stable Untested`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed
+Visible name `v1.2 Stable Untested (Buttercup — Security Update)`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed
 notes: [release-notes/RELEASE_NOTES_v1.2.en.md](release-notes/RELEASE_NOTES_v1.2.en.md).
 
 ### CLI
