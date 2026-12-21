@@ -5,6 +5,40 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
+
+**BETA / sürüm adayı — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad
+`vB-0.9 Beta`; git etiketi `vB-0.9-beta`; Cargo sürümü `0.9.0-beta.1`. Ayrıntılı
+notlar: [release-notes/RELEASE_NOTES_vB-0.9-beta.md](release-notes/RELEASE_NOTES_vB-0.9-beta.md).
+
+### Son beta / sürüm adayı
+
+- **Yeni özellik yok:** tel biçimi, kimlik biçimi, kriptografik yapı, CLI davranışı,
+  JSON sözleşmesi ve Test Me v2 (43 kontrol) vB-0.8 ile aynıdır.
+- **Tedarik zinciri sağlamlaştırması:** tüm GitHub Actions `uses:` satırları 40
+  karakterli commit SHA'sına sabitlendi (v4/v2.1.5 vb. sürümler yorumda);
+  `fuzz.yml` `cargo-fuzz 0.13.2` sürümüne pinlendi (`--locked`).
+- **Sürüm adayı kontrol listesi:** yeni `docs/RELEASE_CHECKLIST.md`/`.en.md`; dondurma
+  kapsamı, yerel doğrulamalar, yayın günü adımları, dondurulan bilinen sınırlar ve
+  v1.0'a kalan açık kapılar.
+- **v1.0 otomatik değil:** vB-0.9 son betadır; `v1.0 Stable Untested` ayrı sürüm ve
+  giriş kapısı hâlâ açıktır (lisans, dış değerlendirme/denetim, uzun fuzz/yan kanal vb.).
+
+### Sable Lab
+
+- vB-0.9 Beta (Johnny Bravo); yeni özellik yok. Lab test sayısı **19** (7 kütüphane +
+  12 entegrasyon), Python referansı 9/9; `sl128` sürümü 0.2.2 ve SL-128 v0.2 tasarımı
+  değişmez.
+
+### Sürüm adı
+
+- vB-0.9 Beta → **Johnny Bravo**. Eski adlar ve etiketler korunur.
+
+### Testler
+
+- Sable Rust testleri değişmedi: Windows'ta **38**, Unix'te **39**; Test Me v2
+  **43 kontrol**; Lab **19/19**; ACVP **115 vaka**. SBOM kökü `0.9.0-beta.1`.
+
 ## [vB-0.8 Beta] (Edd) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.8 Beta`;

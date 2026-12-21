@@ -6,7 +6,7 @@ Sable is a beta-stage file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
 container so recipients can verify the sender.
 
-> **Status: vB-0.8 Beta (Edd) — BETA.** Not independently audited. Do not use it for
+> **Status: vB-0.9 Beta (Johnny Bravo) — BETA (release candidate).** Not independently audited. Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -46,7 +46,7 @@ container so recipients can verify the sender.
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for vB-0.8 Beta; the v2 wire format itself is unchanged.
+The diagram is current for vB-0.9 Beta; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -142,7 +142,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The vB-0.8 Beta tree has **38 production tests on Windows and 39 on Unix** (one
+The vB-0.9 Beta tree has **38 production tests on Windows and 39 on Unix** (one
 Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests) and official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases).
@@ -186,11 +186,12 @@ proof or a side-channel audit.
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)
 - [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 - [Release process and checksums](docs/RELEASE_PROCESS.en.md)
+- [vB-0.9 release-candidate checklist](docs/RELEASE_CHECKLIST.en.md)
 - [Side-channel probes](docs/SIDE_CHANNEL.en.md)
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -216,13 +217,13 @@ describes the planned path after vB-0.9 Beta.
 
 ## Test snapshot
 
-![Sable vB-0.8 Beta test snapshot: 38/39 Rust tests, 43 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-vB-0.8.en.png)
+![Sable vB-0.9 Beta test snapshot: 38/39 Rust tests, 43 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-vB-0.9.en.png)
 
-![Sable vB-0.8 Beta fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-vB-0.8.en.png)
+![Sable vB-0.9 Beta fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-vB-0.9.en.png)
 
-These are snapshots of the vB-0.8 Beta engineering checks; not a security proof or an
-independent audit. Sources: [verification report](docs/research/independent-verification-vB-0.8.en.md)
-and [release notes](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md).
+These are snapshots of the vB-0.9 Beta engineering checks; not a security proof or an
+independent audit. Sources: [verification report](docs/research/independent-verification-vB-0.9.en.md)
+and [release notes](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md).
 
 ## Release names
 
@@ -245,6 +246,7 @@ and [release notes](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md).
 | vB-0.6 Beta | Bloo |
 | vB-0.7 Beta | Ed |
 | vB-0.8 Beta | Edd |
+| vB-0.9 Beta | Johnny Bravo |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

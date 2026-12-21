@@ -5,6 +5,40 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
+
+**BETA / release candidate — not independently audited, do not use in production.**
+Visible name `vB-0.9 Beta`; git tag `vB-0.9-beta`; Cargo version `0.9.0-beta.1`.
+Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md).
+
+### Final beta / release candidate
+
+- **No new features:** wire format, identity format, cryptographic construction, CLI
+  behavior, JSON contract and Test Me v2 (43 checks) are the same as vB-0.8.
+- **Supply-chain hardening:** every GitHub Actions `uses:` line is pinned to a
+  40-character commit SHA (versions such as v4/v2.1.5 in comments); `fuzz.yml` pins
+  `cargo-fuzz 0.13.2` (`--locked`).
+- **Release-candidate checklist:** new `docs/RELEASE_CHECKLIST.en.md`/`.md`; freeze
+  scope, local verification, release-day steps, frozen known limits and open v1.0 gates.
+- **v1.0 not automatic:** vB-0.9 is the final beta; `v1.0 Stable Untested` is a
+  separate release and its entry gate remains open (license, external evaluation/audit,
+  long fuzz/side channels, etc.).
+
+### Sable Lab
+
+- vB-0.9 Beta (Johnny Bravo); no new features. Lab test count **19** (7 library + 12
+  integration), Python reference 9/9; `sl128` version 0.2.2 and SL-128 v0.2 design
+  unchanged.
+
+### Release name
+
+- vB-0.9 Beta → **Johnny Bravo**. Previous names and tags preserved.
+
+### Tests
+
+- Sable Rust tests unchanged: **38 on Windows, 39 on Unix**; Test Me v2 **43 checks**;
+  Lab **19/19**; ACVP **115 cases**. SBOM root `0.9.0-beta.1`.
+
 ## [vB-0.8 Beta] (Edd) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name

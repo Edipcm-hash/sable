@@ -26,6 +26,7 @@
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM validation, release packaging/checksums, GitHub artifacts; Lab round-limit regression** |
 | **vB-0.7 Beta (Ed)** | ✅ **Four DudeCT probes + side-channel note; memory-scope review; Lab byte-codec regression** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON contract + compatibility matrix freeze candidates; Test Me v2; Lab key-schedule test** |
+| **vB-0.9 Beta (Johnny Bravo)** | ✅ **Final beta/release candidate: no new features; CI action SHA pins + cargo-fuzz 0.13.2; release-candidate checklist; all regressions** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |
@@ -107,7 +108,7 @@
       key objects, Argon2id memory, core dumps and hibernation are out of scope.
 - [x] **Supply-chain policy:** `deny.toml`; `cargo deny check` (RustSec advisories,
       license allow-list, bans, sources); a separate CI `deny` job
-      (`EmbarkStudios/cargo-deny-action@v2.1.5`).
+(`EmbarkStudios/cargo-deny-action` commit SHA pinned, v2.1.5; all actions were pinned to SHAs in vB-0.9).
 - [x] **Side-channel starting point:** `examples/timing_probe.rs` exploratory DudeCT
       probes; X25519 scalar-bit and ML-KEM-768 valid/invalid ciphertext classes. One
       local run with limited samples; not a constant-time proof.
@@ -313,7 +314,31 @@
 - [x] **Release artifacts:** the vB-0.8 GitHub release will include the Windows x86_64
   GNU archive, SBOM, manifest and `SHA256SUMS`; no code signing/SLSA.
 
-## Ongoing vB-0.8 Beta — performance, side channels, memory and supply chain
+## Completed — vB-0.9 Beta (Johnny Bravo) — final beta / release candidate
+
+- [x] **No new features:** wire format, identity format, cryptographic construction,
+  CLI JSON contract and Test Me v2 (43 checks) are the same as vB-0.8.
+- [x] **Supply-chain hardening:** every GitHub Actions `uses:` line is pinned to a
+  40-character commit SHA; `cargo-fuzz` is version-pinned to 0.13.2 (`--locked`). This
+  closes the open action-pinning/cargo-fuzz-version risk.
+- [x] **Release-candidate checklist:** new `docs/RELEASE_CHECKLIST.en.md`/`.md`;
+  freeze scope, local verification, release-day steps, known limits and open v1.0 gates.
+- [x] **Regressions:** Sable Rust tests **38 on Windows, 39 on Unix** (unchanged);
+  Test Me v2 **43 checks**; ACVP **115 cases**; Lab **19/19** (7 library + 12
+  integration), Python 9/9.
+- [x] **Lab vB-0.9:** no new feature; `sl128` 0.2.2 and SL-128 v0.2 design unchanged;
+  README/release notes updated for Johnny Bravo.
+- [x] **Release nickname:** vB-0.9 Beta → **Johnny Bravo**. Previous names/tags preserved.
+- [x] **Known limits frozen:** BETA/no independent audit; license not selected; no code
+  signing/SLSA; only Windows x86_64 GNU artifact; no long fuzz, SMT, full side-channel/
+  masking or external evaluation.
+- [x] **Release artifacts:** the vB-0.9 GitHub release will include the Windows x86_64
+  GNU archive, SBOM, manifest and `SHA256SUMS`; no code signing/SLSA.
+- [ ] **v1.0 Stable Untested:** a separate release; it is not automatically published
+  with this beta. Entry gate and open items are in
+  `ROADMAP_v1.0_STABLE_UNTESTED.en.md`/`.md`.
+
+## Ongoing vB-0.9 Beta — performance, side channels, memory and supply chain
 
 Priority order:
 
@@ -342,7 +367,7 @@ Priority order:
    `identity --json` and `sable verify` added; clearer error messages, large-file
    performance and other usability work may remain open.
 
-Acceptance criteria: vB-0.8 Beta tests green; ACVP vector tests pass; fuzz targets compile;
+Acceptance criteria: vB-0.9 Beta tests green; ACVP vector tests pass; fuzz targets compile;
 CI green; documentation and security claims consistent with the threat model.
 
 ## After vB-0.9: v1.0 Stable Untested

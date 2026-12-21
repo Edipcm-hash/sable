@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| vB-0.9 Beta | Johnny Bravo | [EN](RELEASE_NOTES_vB-0.9-beta.en.md) · [TR](RELEASE_NOTES_vB-0.9-beta.md) |
 | vB-0.8 Beta | Edd | [EN](RELEASE_NOTES_vB-0.8-beta.en.md) · [TR](RELEASE_NOTES_vB-0.8-beta.md) |
 | vB-0.7 Beta | Ed | [EN](RELEASE_NOTES_vB-0.7-beta.en.md) · [TR](RELEASE_NOTES_vB-0.7-beta.md) |
 | vB-0.6 Beta | Bloo | [EN](RELEASE_NOTES_vB-0.6-beta.en.md) · [TR](RELEASE_NOTES_vB-0.6-beta.md) |

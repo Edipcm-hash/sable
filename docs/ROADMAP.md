@@ -26,6 +26,7 @@
 | **vB-0.6 Beta (Bloo)** | ✅ **SBOM doğrulama, sürüm paketleme/checksum, GitHub artefaktları; Lab tur sınırı regresyonu** |
 | **vB-0.7 Beta (Ed)** | ✅ **Dört DudeCT probu + yan kanal notu; bellek kapsamı incelemesi; Lab bayt kodek regresyonu** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON sözleşmesi + uyumluluk matrisi dondurma adayı; Test Me v2; Lab anahtar programı testi** |
+| **vB-0.9 Beta (Johnny Bravo)** | ✅ **Son beta/sürüm adayı: yeni özellik yok; CI action SHA pinleme + cargo-fuzz 0.13.2; sürüm adayı kontrol listesi; tüm regresyonlar** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |
@@ -105,7 +106,7 @@
       kapsam dışıdır.
 - [x] **Tedarik zinciri politikası:** `deny.toml`; `cargo deny check` (RustSec
       advisory'leri, lisans izin listesi, banlar, kaynaklar); CI ayrı `deny` işi
-      (`EmbarkStudios/cargo-deny-action@v2.1.5`).
+(`EmbarkStudios/cargo-deny-action` commit SHA pinli, v2.1.5; vB-0.9'da tüm action'lar SHA'ya sabitlendi).
 - [x] **Yan kanal başlangıcı:** `examples/timing_probe.rs` keşifsel DudeCT probu;
       X25519 skaler biti ve ML-KEM-768 geçerli/geçersiz şifreli metin sınıfları.
       Tek yerel çalıştırma ve sınırlı örneklem; sabit zamanlılık kanıtı değildir.
@@ -308,7 +309,31 @@
 - [x] **Sürüm artefaktları:** vB-0.8 GitHub yayınına Windows x86_64 GNU arşivi,
   SBOM, manifest ve `SHA256SUMS` eklenecek; kod imzası/SLSA yok.
 
-## Devam eden vB-0.8 Beta — performans, yan kanal, bellek ve tedarik zinciri
+## Tamamlananlar — vB-0.9 Beta (Johnny Bravo) — son beta / sürüm adayı
+
+- [x] **Yeni özellik yok:** tel biçimi, kimlik biçimi, kriptografik yapı, CLI JSON
+  sözleşmesi ve Test Me v2 (43 kontrol) vB-0.8 ile aynı.
+- [x] **Tedarik zinciri sağlamlaştırması:** tüm GitHub Actions `uses:` satırları 40
+  karakterli commit SHA'sına sabitlendi; `cargo-fuzz` 0.13.2'ye tam sürüm pinlendi
+  (`--locked`). Bu, açık action-pinleme/cargo-fuzz sürümü riskini kapatır.
+- [x] **Sürüm adayı kontrol listesi:** yeni `docs/RELEASE_CHECKLIST.md`/`.en.md`;
+  dondurma kapsamı, yerel doğrulamalar, yayın günü adımları, bilinen sınırlar ve
+  v1.0'a kalan açık kapılar.
+- [x] **Regresyonlar:** Sable Rust testleri Windows'ta **38**, Unix'te **39**
+  (değişmedi); Test Me v2 **43 kontrol**; ACVP **115 vaka**; Lab **19/19** (7
+  kütüphane + 12 entegrasyon), Python 9/9.
+- [x] **Lab vB-0.9:** yeni özellik yok; `sl128` 0.2.2 ve SL-128 v0.2 tasarımı
+  değişmez; README/sürüm notları Johnny Bravo ile güncel.
+- [x] **Sürüm adı:** vB-0.9 Beta → **Johnny Bravo**. Eski adlar/etiketler korunur.
+- [x] **Bilinen sınırlar donduruldu:** BETA/bağımsız denetim yok; lisans seçilmedi;
+  kod imzası/SLSA yok; yalnız Windows x86_64 GNU artefaktı; uzun fuzz, SMT, tam yan
+  kanal/maskeleme, dış değerlendirme yok.
+- [x] **Sürüm artefaktları:** vB-0.9 GitHub yayınına Windows x86_64 GNU arşivi,
+  SBOM, manifest ve `SHA256SUMS` eklenecek; kod imzası/SLSA yok.
+- [ ] **v1.0 Stable Untested:** ayrı sürüm; bu beta yayınıyla otomatik gelmez.
+  Giriş kapısı ve açık maddeler `ROADMAP_v1.0_STABLE_UNTESTED.md`/`.en.md` belgesinde.
+
+## Devam eden vB-0.9 Beta — performans, yan kanal, bellek ve tedarik zinciri
 
 Öncelik sırası:
 
@@ -337,7 +362,7 @@
    `identity --json` ve `sable verify` eklendi; anlaşılır hata mesajları, büyük dosya
    performansı ve diğer kullanılabilirlik işleri açık kalabilir.
 
-Kabul kriterleri: vB-0.8 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
+Kabul kriterleri: vB-0.9 Beta testleri yeşil; ACVP vektör testleri geçer; fuzz hedefleri
 derlenebilir; CI yeşil; belgeler ve güvenlik iddiaları tehdit modeliyle tutarlı.
 
 ## vB-0.9 sonrası: v1.0 Stable Untested
