@@ -61,6 +61,11 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
     let base: &Path = dir.path();
     let pass = base.join("pass.txt");
     fs::write(&pass, "json-contract-test-passphrase").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&pass, fs::Permissions::from_mode(0o600)).unwrap();
+    }
     let key = base.join("alice.sdrk");
     let pubkey = base.join("alice.sdrpub");
     let sigpub = base.join("alice.sigpub");

@@ -107,6 +107,9 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     passphrase.write_text("test-me-only-not-a-real-secret\n", encoding="utf-8")
     wrong_passphrase = work / "wrong-passphrase.txt"
     wrong_passphrase.write_text("wrong-test-passphrase\n", encoding="utf-8")
+    if os.name != "nt":
+        os.chmod(passphrase, 0o600)
+        os.chmod(wrong_passphrase, 0o600)
 
     help_result = h.run("--help")
     h.check("Stable Untested" in help_result.stdout, "help: Stable Untested status warning")
