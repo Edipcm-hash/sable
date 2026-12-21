@@ -1,10 +1,10 @@
-# CLI JSON sözleşmesi — v1.0 Stable Untested (dondurulmuş)
+# CLI JSON sözleşmesi — v1.1 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
 Bu belge `inspect --json`, `verify --json` ve `identity --json` komutlarının başarı
-çıktısını ve hata davranışını tanımlar. v1.0 Stable Untested ile bu sözleşme
-**dondurulmuştur**: alan adları, tipleri ve anlamları 1.0.x'te değişmez; değişiklik yeni
+çıktısını ve hata davranışını tanımlar. v1.1 Stable Untested ile bu sözleşme
+**dondurulmuştur**: alan adları, tipleri ve anlamları 1.x'te değişmez; değişiklik yeni
 bir major sürüm ve sürüm notu gerektirir. Bu bir güvenlik iddiası veya biçim doğrulaması
 değildir.
 

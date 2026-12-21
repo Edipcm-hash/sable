@@ -1,8 +1,8 @@
-# Uyumluluk matrisi — v1.0 Stable Untested (dondurulmuş)
+# Uyumluluk matrisi — v1.1 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.0 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v1.1 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.0.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. Bu bir
 güvenlik veya üretim uygunluğu iddiası değildir.
@@ -41,10 +41,9 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.0.0`; görünen ad `v1.0 Stable Untested`.
-- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurur. 1.0 öncesi hiçbir API için geriye
-  uyumluluk garantisi yoktu; v1.0'dan itibaren dondurulmuş biçim/CLI değişikliği yeni
-  bir major sürüm gerektirir.
+- Cargo sürümü: `1.1.0`; görünen ad `v1.1 Stable Untested`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 bunu korur. 1.0 öncesi hiçbir API için geriye
+  uyumluluk garantisi yoktu; dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
 - Kaldırma/yeniden adlandırma önerisi: yeni sürümde duyuru, mümkünse bir geçiş süresi

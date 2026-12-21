@@ -69,4 +69,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const _: fn() = || {
     fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
     assert_zeroize_on_drop::<aes::Aes256>();
+    assert_zeroize_on_drop::<sha2::Sha256>();
+    assert_zeroize_on_drop::<sha2::Sha512>();
 };

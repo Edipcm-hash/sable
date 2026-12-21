@@ -1,10 +1,10 @@
-# Yan kanal probları — vB-0.7 Beta
+# Yan kanal probları ve bellek kapsamı — v1.1 Stable Untested
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
-Bu not, Sable'ın kullandığı kriptografik yapı taşları için `examples/timing_probe.rs`
-içindeki **keşifsel DudeCT problarını** açıklar. Bir güvenlik denetimi, sabit zamanlılık
-kanıtı veya yan kanal değerlendirmesi değildir.
+Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
+v1.1'in bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar
 
@@ -12,8 +12,10 @@ kanıtı veya yan kanal değerlendirmesi değildir.
 |---|---|---|---:|
 | `x25519_scalar_bit3` | bit 3 açık rastgele skaler | bit 3 kapalı rastgele skaler | 50.000 |
 | `mlkem_decapsulation_valid_vs_invalid` | geçerli ML-KEM-768 ciphertext | ilk biti değiştirilmiş ciphertext | 20.000 |
-| `aes256gcm_tag_valid_vs_invalid` (vB-0.7) | geçerli AES-256-GCM etiketi | ilk biti değiştirilmiş etiket | 20.000 |
-| `ed25519_verify_valid_vs_invalid` (vB-0.7) | geçerli Ed25519 imzası | ilk biti değiştirilmiş imza | 20.000 |
+| `aes256gcm_tag_valid_vs_invalid` | geçerli AES-256-GCM etiketi | ilk biti değiştirilmiş etiket | 20.000 |
+| `ed25519_verify_valid_vs_invalid` | geçerli Ed25519 imzası | ilk biti değiştirilmiş imza | 20.000 |
+| `aes256gcm_key_bit` (v1.1) | ilk biti kapalı sabit AES-256 anahtarı | aynı anahtar, ilk bit açık | 20.000 |
+| `hkdf_sha256_ikm_bit` (v1.1) | ilk biti kapalı sabit HKDF IKM | aynı IKM, ilk bit açık | 20.000 |
 
 Çalıştırma:
 
@@ -22,52 +24,60 @@ cargo run --release --offline --example timing_probe -- --filter x25519
 cargo run --release --offline --example timing_probe -- --filter mlkem
 cargo run --release --offline --example timing_probe -- --filter aes256gcm
 cargo run --release --offline --example timing_probe -- --filter ed25519
+cargo run --release --offline --example timing_probe -- --filter aes256gcm_key
+cargo run --release --offline --example timing_probe -- --filter hkdf
 ```
 
-## 2. vB-0.7 yerel gözlemi (kanıt değil)
+## 2. Yerel gözlemler (kanıt değil)
 
-Aynı Windows x64 GNU makinesinde, release profiliyle, yeni iki prob üç kez çalıştırıldı
-(`n` probun örnek sayısı, `t` max t değeri, `tau` etki büyüklüğü):
+Aynı Windows x64 GNU makinesi, release profili. İlk dört prob önceki sürümlerde
+gözlendi; yeni iki v1.1 probu üçer kez çalıştırıldı (`n` etkin örnek, `t` max t, `tau`
+etki büyüklüğü):
 
 | Proba | max t (3 çalıştırma) | tau (yaklaşık) | n |
 |---|---|---|---:|
-| AES-256-GCM etiketi | +1,48 · +11,77 · +12,83 | 0,010 · 0,083 · 0,091 | ~0,020M |
-| Ed25519 doğrulama | +72,45 · −74,90 · −62,18 | ≈0,68–0,90 | ~0,007–0,008M |
+| AES-256-GCM etiketi (vB-0.7) | +1,48 · +11,77 · +12,83 | 0,010 · 0,083 · 0,091 | ~0,020M |
+| Ed25519 doğrulama (vB-0.7) | +72,45 · −74,90 · −62,18 | ≈0,68–0,90 | ~0,007–0,008M |
+| AES-256-GCM anahtar biti (v1.1) | −0,78 · +0,28 · −0,29 | ≈0,002–0,006 | ~0,020M |
+| HKDF-SHA-256 IKM biti (v1.1) | +1,18 · +0,07 · +1,45 | ≈0,0005–0,010 | ~0,020M |
 
-Bu sayılar yalnızca bu makinenin bu derlemesi içindir. Yorum:
+Yorum:
 
-- **Ed25519 probu** geçerli/geçersiz imzayı karşılaştırır; imza ve mesaj **açık
-  veridir**, gizli anahtar değildir. Gözlenen fark, doğrulama sonucunun hata yoluna
-  girmesinden veya geçersiz imza kod çözümünden kaynaklanabilir; tek başına gizli
-  anahtar sızıntısı değildir. Yine de doğrulama gecikmesinin tehdit modeline girmesi
-  hâlinde incelenmesi gerekir.
-- **AES-GCM probu** da geçerli/geçersiz **açık** etiketi karşılaştırır; sonuç
-  çalıştırmalar arasında değişti (ilk çalıştırmada küçük, sonraki ikisinde daha yüksek
-  t). Bu, tek bir ölçümün sabit zamanlılık kanıtı olmadığını gösterir; doğrulama
-  yolunun ve sonuç dalının incelenmesi gerekir, ancak sır taşıyan bir girdi farkı
-  değildir.
-- Daha büyük |t| değeri **tek başına** bir güvenlik açığı veya sızıntı kanıtı değildir.
-  Küçük t değeri de güvenli olduğunu kanıtlamaz. DudeCT, ölçülen ortamda istatistiksel
-  fark arar; güç/EM kanalları, önbellek, spekülatif yürütme ve işletim sistemi
-  etkileri bu probun kapsamı dışındadır.
-- Bu problar **sabit zamanlılık iddiası için kullanılmamalıdır**. Bağımsız ölçüm,
-  farklı donanım/yazılım ve uzman incelemesi yoktur.
+- **Ed25519** ve **AES-GCM etiketi** probları açık imza/etiket geçerliliğini
+  karşılaştırır, gizli anahtar farkı değildir; büyük veya çalıştırmalar arasında değişen
+  t değerleri tek başına gizli sızıntısı değildir. Doğrulama gecikmesi tehdit modelinde
+  olsa yine incelenmelidir.
+- Yeni **AES anahtar biti** ve **HKDF IKM biti** probları gizli bağımlı anahtarları
+  diğer tüm girdiler sabitken karşılaştırır. Bu üç yerel çalıştırmada |t| 1,5 altında
+  kaldı; bu **sabit zamanlılık kanıtı değildir**. DudeCT makineye, zamanlayıcıya, CPU
+  frekansına ve örnek sayısına bağlıdır.
+- Hiçbir probun istatistiksel güç garantisi yoktur; küçük t güvenlik kanıtı, büyük t
+  güvenlik açığı kanıtı değildir.
 
-## 3. Bellek kapsamı
+## 3. v1.1 bellek kapsamı
 
-vB-0.7'de yeni bir bellek iddiası eklenmedi: kısa ömürlü parça düz metni/kimlik
-serileştirmesi `LockedBuffer`, geçici CEK/KEK `LockedKey` ile kilitlenir; kilit en iyi
-çaba düzeyindedir. Uzun ömürlü `Identity`/imza anahtarları, Argon2id çalışma belleği,
-`shared_x`/`shared_ml`/`ikm` ara tamponları ve bağımlılık kopyaları kilitli değildir.
-Sabit zamanlılık ve bellek sıfırlama kapsamı ayrı kavramlardır; bu not ikisini de
-kanıtlamaz.
+- **Kilitli, en iyi çaba:** geçici parça düz metni ve kimlik sırrı serileştirmesi
+  `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` ve HKDF IKM tamponu `LockedKey`
+  kullanır. Kilitleme en iyi çabadır (`VirtualLock`/`mlock`); OS reddederse sıfırlama
+  yine uygulanır.
+- **Açıkça sıfırlanan:** Argon2id çalışma blokları çağıranın `Vec<Block>`'u olup başarı/
+  hata yolunda temizlenir. AES tur anahtarları, SHA-256/SHA-512 çekirdekleri, HMAC/HKDF
+  durumu ve GHASH/Polyval durumu crate'lerin `zeroize` özelliklerine bağlıdır. x86/x86_64
+  GHASH/Polyval arka uçları drop'ta sıfırlar; upstream aarch64 PMULL arka ucu bunu henüz
+  uygulamaz, bu nedenle taşınabilir aarch64 garantisi verilmez.
+- **Kilitli/sıfırlanmış değil:** uzun ömürlü `Identity`/imza anahtarları, Argon2id
+  blokları, OS kopyaları (swap, hibernation, dump, sayfa kopyaları), allocator/derleyici
+  kopyaları ve Sable dışında yapılan kopyalar. "Bağımlılık kopyaları" güvenli Rust
+  kütüphanesiyle mutlak garanti edilemez.
+- **Maskeleme:** v1.1, AES-GCM, GHASH, HKDF/HMAC, X25519, ML-KEM veya ML-DSA için yan
+  kanal maskesi **uygulamaz**. Maskeleme veya DPA dayanıklılığı iddiası yoktur.
 
 ## 4. Sınırlar ve sonraki adımlar
 
 - Sonuçlar tek makine, tek derleyici, release profili ve kısa prob süreleriyle sınırlıdır;
   gürültü ve CPU frekansı çalıştırmalar arası farkı etkiler.
-- Bu problar CI'da koşmaz; yalnızca `examples/` altında isteğe bağlıdır. Test Me
-  seviyesi L4 bunların nasıl raporlanacağını anlatır.
-- Daha güçlü bir değerlendirme: sabit donanımda daha uzun/çoklu ölçüm, t değerlerinin
-  dağılımı, kodun sabit zamanlılık incelemesi, maskeleme gereksinimi analizi ve
-  bağımsız uzman değerlendirmesidir. Bunlar yapılmamıştır.
+- Bu problar CI'da koşmaz; `examples/` altında isteğe bağlıdır. Test Me L4 seviyesi nasıl
+  raporlanacağını anlatır.
+- Daha güçlü bir değerlendirme sabit donanımda daha uzun/çoklu ölçüm, t dağılımı, sabit
+  zamanlı kod incelemesi, maskeleme gereksinimi analizi, maskeli uygulamalar ve bağımsız
+  uzman değerlendirmesi gerektirir. v1.1'de bunlar yoktur.

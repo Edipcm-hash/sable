@@ -1,4 +1,4 @@
-name: Fuzz smoke
+name: Multi-OS fuzz
 
 on:
   workflow_dispatch:
@@ -6,14 +6,23 @@ on:
       max_total_time:
         description: Seconds per fuzz target
         required: false
-        default: "30"
+        default: "180"
+  schedule:
+    # Weekly longer campaign; manual dispatch can request a longer run.
+    - cron: "17 3 * * 0"
 
 permissions:
   contents: read
 
 jobs:
   fuzz:
-    runs-on: ubuntu-latest
+    name: fuzz (${{ matrix.os }})
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -25,14 +34,30 @@ jobs:
         with:
           workspaces: "fuzz -> target"
 
-      - name: Install cargo-fuzz
+      - name: Install pinned cargo-fuzz
         run: cargo install cargo-fuzz --version 0.13.2 --locked
 
-      - name: Fuzz inspect, decrypt, public_keys, identity, verify and valid_mutations
+      - name: Fuzz all six targets
+        shell: bash
         run: |
+          set -euo pipefail
           for target in inspect decrypt public_keys identity verify valid_mutations; do
+            echo "::group::fuzz $target"
             cargo +nightly fuzz run "$target" -- \
-              -max_total_time="${{ inputs.max_total_time }}" \
+              -max_total_time="${{ inputs.max_total_time || '180' }}" \
               -max_len=1048576 \
-              -rss_limit_mb=4096
+              -rss_limit_mb=4096 \
+              -print_final_stats=1
+            echo "::endgroup::"
           done
+
+      - name: Upload fuzz corpus and crash artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fuzz-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            fuzz/artifacts
+            fuzz/corpus
+          if-no-files-found: ignore
+          retention-days: 14

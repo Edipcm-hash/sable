@@ -36,24 +36,27 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
   key is not proven; there is no PKI, revocation/rotation or signature freshness.
 - Metadata privacy, forward secrecy and endpoint security are out of scope.
 - There is no independent cryptographic/code review. Partial NIST ACVP vector tests
-  (`tests/acvp.rs`), deterministic robustness tests and fuzz targets exist; there is no official
-  full ACVP validation, comprehensive fuzzing campaign or comprehensive side-channel measurement.
-- Memory locking is best-effort and limited to short-lived plaintext-chunk and
-  identity-secret serialization buffers; if the operating system refuses the lock,
-  the buffer is still zeroized but remains unlocked. Long-lived key objects, core
-  dumps, hibernation and cold-boot attacks are out of scope. CEK/KEK, shared secrets,
-  temporary keys, password buffers and explicitly owned Argon2id working blocks are
-  `zeroize`d but not locked. Argon2id blocks are cleared on success and error paths;
-  AES round-key schedules are zeroized via the `aes`/`aes-gcm` `zeroize` features
-  (compile-time checked). GHASH/Polyval, HKDF/HMAC internal state and dependency
-  copies are not guaranteed to be wiped.
-  The `examples/timing_probe.rs` exploratory DudeCT probe is not a constant-time proof or
-  a full side-channel measurement.
+  (`tests/acvp.rs`), deterministic robustness tests, SMT framing checks and fuzz targets
+  exist; there is no official full ACVP validation, comprehensive coverage proof or
+  comprehensive side-channel measurement/masking.
+- Memory locking is best-effort: `LockedBuffer` covers short-lived plaintext-chunk and
+  identity-secret serialization; `LockedKey` covers CEK/KEK, `shared_x`, `shared_ml` and
+  the HKDF IKM buffer. If the OS refuses the lock, the buffer is still zeroized. Long-lived
+  key objects, core dumps, hibernation and cold-boot attacks are out of scope. Argon2id
+  working blocks are caller-owned and cleared on success and error paths; AES round keys,
+  SHA-256/SHA-512 cores, HMAC/HKDF state and GHASH/Polyval state are zeroized via the
+  dependencies' `zeroize` features. The x86/x86_64 GHASH/Polyval backends zeroize on drop;
+  the upstream aarch64 PMULL backend does not yet implement this, so no portable aarch64
+  guarantee is made. OS, allocator, compiler and dependency copies outside these owned
+  objects are not guaranteed to be wiped.
+  The `examples/timing_probe.rs` exploratory DudeCT probes are not a constant-time proof
+  or a full side-channel measurement; no masking/DPA-resistance is implemented.
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
-- Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen for v1.0 Stable
-  Untested; this is a compatibility target, not a security or production-suitability
-  claim. SL-128 is experimental research in the separate Sable Lab repository.
+- Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen since v1.0 and are
+  preserved in v1.1 Stable Untested; this is a compatibility target, not a security or
+  production-suitability claim. SL-128 is experimental research in the separate Sable Lab
+  repository.
 
 ## Responsible disclosure
 

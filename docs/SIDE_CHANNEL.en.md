@@ -1,10 +1,10 @@
-# Side-channel probes — vB-0.7 Beta
+# Side-channel probes and memory scope — v1.1 Stable Untested
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
-This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` for
-the cryptographic building blocks Sable uses. It is not a security audit, a
-constant-time proof or a side-channel evaluation.
+This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` and
+the memory-hygiene scope of Sable v1.1. It is not a security audit, a constant-time
+proof, a complete side-channel evaluation or a masking claim.
 
 ## 1. Probes
 
@@ -12,8 +12,10 @@ constant-time proof or a side-channel evaluation.
 |---|---|---|---:|
 | `x25519_scalar_bit3` | random scalar with bit 3 set | random scalar with bit 3 clear | 50,000 |
 | `mlkem_decapsulation_valid_vs_invalid` | valid ML-KEM-768 ciphertext | ciphertext with first bit flipped | 20,000 |
-| `aes256gcm_tag_valid_vs_invalid` (vB-0.7) | valid AES-256-GCM tag | tag with first bit flipped | 20,000 |
-| `ed25519_verify_valid_vs_invalid` (vB-0.7) | valid Ed25519 signature | signature with first bit flipped | 20,000 |
+| `aes256gcm_tag_valid_vs_invalid` | valid AES-256-GCM tag | tag with first bit flipped | 20,000 |
+| `ed25519_verify_valid_vs_invalid` | valid Ed25519 signature | signature with first bit flipped | 20,000 |
+| `aes256gcm_key_bit` (v1.1) | fixed AES-256 key with first bit clear | same key with first bit set | 20,000 |
+| `hkdf_sha256_ikm_bit` (v1.1) | fixed HKDF IKM with first bit clear | same IKM with first bit set | 20,000 |
 
 Run:
 
@@ -22,44 +24,52 @@ cargo run --release --offline --example timing_probe -- --filter x25519
 cargo run --release --offline --example timing_probe -- --filter mlkem
 cargo run --release --offline --example timing_probe -- --filter aes256gcm
 cargo run --release --offline --example timing_probe -- --filter ed25519
+cargo run --release --offline --example timing_probe -- --filter aes256gcm_key
+cargo run --release --offline --example timing_probe -- --filter hkdf
 ```
 
-## 2. vB-0.7 local observation (not proof)
+## 2. Local observations (not proof)
 
-On the same Windows x64 GNU machine, release profile, the two new probes were run three
-times (`n` samples, `t` max t-value, `tau` effect size):
+Same Windows x64 GNU machine, release profile. The first four probes were observed in
+earlier releases; the two new v1.1 probes were each run three times (`n` effective
+samples, `t` max t-value, `tau` effect size):
 
 | Probe | max t (3 runs) | tau (approx.) | n |
 |---|---|---|---:|
-| AES-256-GCM tag | +1.48 · +11.77 · +12.83 | 0.010 · 0.083 · 0.091 | ~0.020M |
-| Ed25519 verify | +72.45 · −74.90 · −62.18 | ≈0.68–0.90 | ~0.007–0.008M |
+| AES-256-GCM tag (vB-0.7) | +1.48 · +11.77 · +12.83 | 0.010 · 0.083 · 0.091 | ~0.020M |
+| Ed25519 verify (vB-0.7) | +72.45 · −74.90 · −62.18 | ≈0.68–0.90 | ~0.007–0.008M |
+| AES-256-GCM key bit (v1.1) | −0.78 · +0.28 · −0.29 | ≈0.002–0.006 | ~0.020M |
+| HKDF-SHA-256 IKM bit (v1.1) | +1.18 · +0.07 · +1.45 | ≈0.0005–0.010 | ~0.020M |
 
-These numbers apply only to this machine and build. Interpretation:
+Interpretation:
 
-- The **Ed25519 probe** compares a valid/invalid signature; the signature and message
-  are **public data**, not secret keys. The observed difference may come from the
-  validity-result error path or invalid-signature decoding; it is not by itself a
-  secret-key leak. It would still need review if verification latency is in the threat
-  model.
-- The **AES-GCM probe** also compares a valid/invalid **public** tag; results varied
-  between runs (small on the first run, higher t on the next two). This shows that a
-  single measurement is not a constant-time proof; the verification path and result
-  branch merit review, but this is not a secret-bearing input difference.
-- A larger |t| is **not by itself** a security vulnerability or leak proof. A small t
-  does not prove safety either. DudeCT looks for a statistical difference in the
-  measured environment; power/EM channels, cache, speculative execution and OS effects
-  are outside its scope.
-- These probes **must not be used for constant-time claims**. There is no independent
-  measurement, other hardware/software or expert review.
+- The **Ed25519** and **AES-GCM tag** probes compare public signature/tag validity, not
+  secret-key differences; their larger or run-varying t-values are not by themselves a
+  secret leak. They still merit review if verification latency is in the threat model.
+- The new **AES key-bit** and **HKDF IKM-bit** probes compare secret-dependent keys with
+  all other inputs fixed. In these three local runs their |t| stayed below 1.5; this is
+  **not** a constant-time proof. DudeCT depends on machine, scheduler, frequency and
+  sample count.
+- No probe has a statistical power guarantee; a small t is not safety proof and a large
+  t is not vulnerability proof.
 
-## 3. Memory scope
+## 3. Memory scope in v1.1
 
-No new memory claim was added in vB-0.7: short-lived chunk plaintext/identity
-serialization uses `LockedBuffer`, transient CEK/KEK uses `LockedKey`; locking is
-best-effort. Long-lived `Identity`/signing keys, Argon2id working memory,
-`shared_x`/`shared_ml`/`ikm` intermediates and dependency copies are not locked.
-Constant-time behavior and memory zeroization are separate concepts; this note proves
-neither.
+- **Locked best-effort memory:** transient chunk plaintext and identity-secret
+  serialization use `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` and the HKDF IKM
+  buffer use `LockedKey`. Locking is best-effort (`VirtualLock`/`mlock`) and zeroization
+  still applies if the OS refuses it.
+- **Explicitly zeroized:** Argon2id working blocks are caller-owned `Vec<Block>` and
+  cleared on success/error. AES round keys, SHA-256/SHA-512 cores, HMAC/HKDF state and
+  GHASH/Polyval state are wired to `zeroize` features of their crates. The x86/x86_64
+  GHASH/Polyval backends zeroize on drop; the upstream aarch64 PMULL backend does not
+  yet implement this, so no portable aarch64 guarantee is made.
+- **Not locked / not guaranteed:** long-lived `Identity`/signing keys, Argon2id blocks,
+  OS copies (swap, hibernation, dumps, page copies), allocator/compiler copies, and
+  copies made outside Sable. "Dependency copies" cannot be absolutely guaranteed by a
+  safe-Rust library.
+- **Masking:** v1.1 does **not** implement side-channel masking of AES-GCM, GHASH,
+  HKDF/HMAC, X25519, ML-KEM or ML-DSA. No masking or DPA resistance claim is made.
 
 ## 4. Limits and next steps
 
@@ -68,5 +78,6 @@ neither.
 - These probes do not run in CI; they are optional under `examples/`. Test Me level L4
   describes how to report them.
 - A stronger evaluation needs fixed hardware with longer/multiple measurements, the
-  distribution of t-values, constant-time code review, masking-requirement analysis
-  and independent expert assessment. None of these has been done.
+  distribution of t-values, constant-time code review, masking-requirement analysis,
+  masked implementations and independent expert assessment. Those are not present in
+  v1.1.

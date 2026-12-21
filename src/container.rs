@@ -73,7 +73,7 @@ use rand::rngs::OsRng;
 use rand::{CryptoRng, RngCore};
 use sha2::{Digest, Sha256, Sha512};
 use x25519_dalek::{PublicKey, StaticSecret};
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroize;
 
 use crate::error::{Error, Result};
 use crate::identity::{
@@ -359,26 +359,34 @@ fn wrap_aad(
 fn derive_kek(
     version: u16,
     file_id: &[u8; FILE_ID_LEN],
-    shared_x25519: &[u8; 32],
-    shared_mlkem: &[u8; 32],
+    shared_x25519: &[u8],
+    shared_mlkem: &[u8],
     eph_x25519_pub: &[u8; EPHEMERAL_PUBLIC_LEN],
     mlkem_ct: &[u8; MLKEM768_CT_LEN],
     recipient: &RecipientPublic,
 ) -> Result<LockedKey> {
-    let mut ikm = Zeroizing::new(Vec::with_capacity(
-        shared_x25519.len()
-            + shared_mlkem.len()
-            + EPHEMERAL_PUBLIC_LEN
-            + MLKEM768_CT_LEN
-            + X25519_PUBLIC_LEN
-            + recipient.mlkem_ek.len(),
-    ));
-    ikm.extend_from_slice(shared_x25519);
-    ikm.extend_from_slice(shared_mlkem);
-    ikm.extend_from_slice(eph_x25519_pub);
-    ikm.extend_from_slice(mlkem_ct);
-    ikm.extend_from_slice(&recipient.x25519);
-    ikm.extend_from_slice(&recipient.mlkem_ek);
+    let ikm_len = shared_x25519.len()
+        + shared_mlkem.len()
+        + EPHEMERAL_PUBLIC_LEN
+        + MLKEM768_CT_LEN
+        + X25519_PUBLIC_LEN
+        + recipient.mlkem_ek.len();
+    // IKM contains the hybrid shared secrets. Keep it in a page-aligned locked
+    // buffer and clear it on Drop instead of an ordinary heap Vec.
+    let mut ikm = LockedKey::zeroed(ikm_len);
+    let mut offset = 0usize;
+    for part in [
+        shared_x25519,
+        shared_mlkem,
+        eph_x25519_pub.as_slice(),
+        mlkem_ct.as_slice(),
+        recipient.x25519.as_slice(),
+        recipient.mlkem_ek.as_slice(),
+    ] {
+        ikm.as_mut_slice()[offset..offset + part.len()].copy_from_slice(part);
+        offset += part.len();
+    }
+    debug_assert_eq!(offset, ikm_len);
 
     let hkdf = Hkdf::<Sha256>::new(Some(file_id), ikm.as_slice());
     let mut kek = LockedKey::zeroed(32);
@@ -416,7 +424,10 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
             "alıcının X25519 açık anahtarı düşük mertebeli; paylaşılan sır katkısız",
         ));
     }
-    let shared_x = Zeroizing::new(x_shared.to_bytes());
+    let mut shared_x_raw = x_shared.to_bytes();
+    let mut shared_x = LockedKey::zeroed(32);
+    shared_x.copy_from_slice(&shared_x_raw);
+    shared_x_raw.zeroize();
 
     let encapsulation_key = recipient.mlkem_key()?;
     let (ct_array, mut shared_ml_array) = encapsulation_key
@@ -430,7 +441,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
     }
     mlkem_ct.copy_from_slice(ct_array.as_slice());
 
-    let mut shared_ml = Zeroizing::new([0u8; 32]);
+    let mut shared_ml = LockedKey::zeroed(32);
     if shared_ml_array.len() != 32 {
         return Err(Error::Crypto(
             "ML-KEM-768 paylaşılan sır uzunluğu beklenmedik",
@@ -440,7 +451,13 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
     shared_ml_array.zeroize();
 
     let kek = derive_kek(
-        version, file_id, &shared_x, &shared_ml, &eph_pub, &mlkem_ct, recipient,
+        version,
+        file_id,
+        shared_x.as_slice(),
+        shared_ml.as_slice(),
+        &eph_pub,
+        &mlkem_ct,
+        recipient,
     )?;
 
     let mut wrap_nonce = [0u8; WRAP_NONCE_LEN];
@@ -770,14 +787,19 @@ fn try_unwrap_cek(
     if !x_shared.was_contributory() {
         return Ok(None);
     }
-    let shared_x = Zeroizing::new(x_shared.to_bytes());
-    let shared_ml = identity.decapsulate(&entry.mlkem_ct)?;
+    let mut shared_x_raw = x_shared.to_bytes();
+    let mut shared_x = LockedKey::zeroed(32);
+    shared_x.copy_from_slice(&shared_x_raw);
+    shared_x_raw.zeroize();
+    let shared_ml_source = identity.decapsulate(&entry.mlkem_ct)?;
+    let mut shared_ml = LockedKey::zeroed(32);
+    shared_ml.copy_from_slice(shared_ml_source.as_slice());
     let fixed = &header.raw[..FIXED_HEADER_LEN];
     let kek = derive_kek(
         header.version,
         &header.file_id,
-        &shared_x,
-        &shared_ml,
+        shared_x.as_slice(),
+        shared_ml.as_slice(),
         &entry.eph_x25519,
         &entry.mlkem_ct,
         recipient_public,

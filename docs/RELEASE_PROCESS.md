@@ -1,4 +1,4 @@
-# Sable sürüm süreci — v1.0 Stable Untested
+# Sable sürüm süreci — v1.1 Stable Untested
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
@@ -9,10 +9,10 @@ güvenlik onayı, dijital imza veya SLSA provenance değildir.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `v1.0 Stable Untested` (beta adları tarihsel notlarda kalır)
-- Git etiketi ve branch: `v1.0.0` (main etiketlenir; istenirse eşleşen release branch'i)
+- Görünen ad: `v1.1 Stable Untested` (beta adları tarihsel notlarda kalır)
+- Git etiketi ve branch: `v1.1.0` (main etiketlenir; istenirse eşleşen release branch'i)
 - Cargo sürümü: `1.0.0` · tag eşlemesi `package_release.py` tarafından kontrol edilir.
-- Sürüm notları: `release-notes/RELEASE_NOTES_v1.0.md` ve `.en.md`; indeks
+- Sürüm notları: `release-notes/RELEASE_NOTES_v1.1.md` ve `.en.md`; indeks
   `release-notes/README(.en).md`.
 - Çalışma ağacı temiz olmalı; sürüm commit'i ve tag aynı commit'i göstermeli.
 
@@ -53,7 +53,7 @@ python scripts/test_me.py --binary target/release/sable.exe
 Windows x86_64 GNU artifact'ı bu geliştirme ortamında üretilir:
 
 ```powershell
-python scripts/package_release.py --tag v1.0.0 `
+python scripts/package_release.py --tag v1.1.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
@@ -64,7 +64,7 @@ ağacının temiz olduğunu doğrular; CI paketleme smoke'u bilinçli olarak
 `--allow-untagged` kullanır. `--allow-dirty` yalnızca yerel deneme içindir ve manifestte
 `working_tree_dirty: true` olarak görünür.
 
-- `sable-v1.0.0-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
+- `sable-v1.1.0-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
   `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), varsa sürüm notları.
 - `RELEASE_MANIFEST.json` — tag, Cargo sürümü, commit, hedef, rustc sürümü, binary/
   SBOM SHA-256 değerleri ve uyarı.
@@ -78,16 +78,16 @@ değildir. `SHA256SUMS` **imzalı değildir**; güvenilir bir kanaldan alınmal�
 
 ## 4. GitHub sürümüne ekleme
 
-1. Commit'i ve annotated tag'i push et: `v1.0.0` (ve kullanılıyorsa eşleşen branch).
+1. Commit'i ve annotated tag'i push et: `v1.1.0` (ve kullanılıyorsa eşleşen branch).
 2. CI yeşil olmadan yayınlama.
-3. Normal (prerelease olmayan) v1.0 release'ini
-   `release-notes/RELEASE_NOTES_v1.0.md` ile oluştur; başlık `Stable Untested` kalır.
+3. Normal (prerelease olmayan) v1.1 release'ini
+   `release-notes/RELEASE_NOTES_v1.1.md` ile oluştur; başlık `Stable Untested` kalır.
 4. Artefaktları ekle: zip, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
 5. Yayınlanan varlıkları doğrula:
 
 ```powershell
-gh release view v1.0.0 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.0.0-windows-x86_64-gnu.zip
+gh release view v1.1.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.1.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
@@ -106,8 +106,8 @@ sonra `python scripts/check_reproducible.py --offline --bundle-dir target/releas
 - Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder; kötü niyetli bir
   yayıncıya karşı korumaz.
 
-## 6. v1.0 ile ilişki
+## 6. v1.1 ile ilişki
 
-Bu süreç `v1.0 Stable Untested` ([ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md))
-yol haritasındaki v1.0 tedarik zinciri adımlarını uygular. Dış denetim, kapsamlı dış
+Bu süreç `v1.1 Stable Untested` ([ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md))
+yol haritasındaki v1.1 tedarik zinciri adımlarını uygular. Dış denetim, kapsamlı dış
 test ve uzman incelemesi hâlâ yoktur; `Stable Untested` etiketi bunları kapsamaz.

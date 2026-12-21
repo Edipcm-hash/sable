@@ -136,3 +136,14 @@ jobs:
 
       - name: Check reproducible release build
         run: python3 scripts/check_reproducible.py
+
+  formal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install pinned Z3 Python bindings
+        run: python3 -m pip install --disable-pip-version-check z3-solver==5.5.0.0
+
+      - name: Check chunk-framing SMT invariants
+        run: python3 scripts/check_formal.py

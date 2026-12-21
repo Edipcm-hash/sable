@@ -27,7 +27,8 @@ class EvalError(RuntimeError):
     pass
 
 
-TEST_ME_VERSION = 2
+TEST_ME_VERSION = 3
+EXPECTED_VERSION = "1.1.0"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
     "version",
@@ -107,7 +108,13 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     wrong_passphrase = work / "wrong-passphrase.txt"
     wrong_passphrase.write_text("wrong-test-passphrase\n", encoding="utf-8")
 
-    h.run("--help")
+    help_result = h.run("--help")
+    h.check("Stable Untested" in help_result.stdout, "help: Stable Untested status warning")
+    version_result = h.run("--version")
+    h.check(
+        version_result.stdout.strip() == f"sable {EXPECTED_VERSION}",
+        f"version: sable {EXPECTED_VERSION}",
+    )
     for name in ("alice", "bob"):
         h.run(
             "keygen",
@@ -150,6 +157,14 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     h.check(verdict["signer_pinned"] is True, "verify: signer_pinned")
     h.check(verdict["format_version"] == 2, "verify: format_version 2")
     h.check(is_hex(verdict["signer_fingerprint_hex"], 64), "verify: signer fingerprint present")
+    unpinned = json.loads(h.run("verify", "signed.sdr", "--json").stdout)
+    h.check(
+        set(unpinned) == VERIFY_KEYS
+        and unpinned["signature_verified"] is True
+        and unpinned["signer_pinned"] is False
+        and is_hex(unpinned["signer_fingerprint_hex"], 64),
+        "verify: unpinned JSON (signer_pinned false)",
+    )
 
     inspected = h.run("inspect", "signed.sdr", "--json")
     header = json.loads(inspected.stdout)
@@ -229,6 +244,7 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     # Unsigned v1 path: verify must reject it, decrypt must accept it.
     h.run("encrypt", "plain.bin", "--to", "bob.sdrpub", "--output", "unsigned.sdr")
     h.run("verify", "unsigned.sdr", expect=1)
+    h.run("verify", "unsigned.sdr", "--json", expect=1)
     h.run(
         "decrypt",
         "unsigned.sdr",
@@ -240,6 +256,15 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
         "unsigned-recovered.bin",
     )
     h.check((work / "unsigned-recovered.bin").read_bytes() == plaintext, "unsigned decrypt round-trip")
+    v1_header = json.loads(h.run("inspect", "unsigned.sdr", "--json").stdout)
+    h.check(
+        set(v1_header) == INSPECT_KEYS
+        and v1_header["version"] == 1
+        and v1_header["signature_present"] is False
+        and v1_header["signature_verified"] is False
+        and is_hex(v1_header["file_id_hex"], 32),
+        "inspect v1: version 1 and no signature",
+    )
 
     # Overwrite protection: an existing output needs --force.
     existing = work / "existing.bin"
@@ -256,6 +281,31 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
         expect=1,
     )
     h.check(existing.read_bytes() == b"do not overwrite", "existing output preserved")
+    existing_dir = work / "existing-dir"
+    existing_dir.mkdir()
+    sentinel = existing_dir / "keep.txt"
+    sentinel.write_bytes(b"keep directory")
+    h.run(
+        "decrypt",
+        "signed.sdr",
+        "--key",
+        "bob.sdrk",
+        "--passphrase-file",
+        str(passphrase),
+        "--output",
+        "existing-dir",
+        "--force",
+        expect=1,
+    )
+    backups = [p.name for p in work.iterdir() if ".sable-backup-" in p.name]
+    h.check(
+        existing_dir.is_dir() and sentinel.read_bytes() == b"keep directory" and not backups,
+        "existing directory preserved even with --force",
+    )
+
+    # Missing input paths and JSON failures keep empty stdout / non-empty stderr.
+    h.run("inspect", "missing.sdr", "--json", expect=1)
+    h.run("identity", "missing.sdrpub", "--json", expect=1)
 
     # Public identity metadata.
     recipient = json.loads(h.run("identity", "alice.sdrpub", "--json").stdout)

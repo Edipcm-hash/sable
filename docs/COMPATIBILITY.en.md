@@ -1,9 +1,9 @@
-# Compatibility matrix — v1.0 Stable Untested (frozen)
+# Compatibility matrix — v1.1 Stable Untested (frozen)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **frozen format and CLI compatibility contract** for
-v1.0 Stable Untested. "Frozen" is a release-discipline target: 1.0.x fixes must
+v1.1 Stable Untested. "Frozen" is a release-discipline target: 1.x fixes must
 preserve formats and CLI JSON, and any change to them requires a new major version.
 It is not a security or production-suitability claim.
 
@@ -40,9 +40,9 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `1.0.0`; visible name `v1.0 Stable Untested`.
-- v1.0 freezes the existing format/CLI JSON contract. Before 1.0 no backward-compatibility
-  guarantee existed; from v1.0 changes to frozen formats/CLI require a new major version.
+- Cargo version: `1.1.0`; visible name `v1.1 Stable Untested`.
+- v1.0 froze the existing format/CLI JSON contract and v1.1 keeps it frozen. Before 1.0 no
+  backward-compatibility guarantee existed; changes to frozen formats/CLI require a new major version.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this
   matrix; old release tags are not modified.
 - Removal/renaming should be announced in a new version, preferably with a transition

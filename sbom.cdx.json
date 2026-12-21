@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:eb62c96e-8591-5b84-8d18-93e1417a0853",
+  "serialNumber": "urn:uuid:e3afe58b-5323-5474-a6cc-2cbce935fd06",
   "version": 1,
   "metadata": {
     "tools": {
@@ -15,10 +15,15 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:cargo/sable@1.0.0",
+      "bom-ref": "pkg:cargo/sable@1.1.0",
       "name": "sable",
-      "version": "1.0.0",
-      "purl": "pkg:cargo/sable@1.0.0"
+      "version": "1.1.0",
+      "purl": "pkg:cargo/sable@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
     },
     "properties": [
       {
@@ -718,10 +723,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/hkdf@0.12.4",
+      "bom-ref": "pkg:cargo/hkdf@0.13.0",
       "name": "hkdf",
-      "version": "0.12.4",
-      "purl": "pkg:cargo/hkdf@0.12.4",
+      "version": "0.13.0",
+      "purl": "pkg:cargo/hkdf@0.13.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -730,10 +735,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/hmac@0.12.1",
+      "bom-ref": "pkg:cargo/hmac@0.13.0",
       "name": "hmac",
-      "version": "0.12.1",
-      "purl": "pkg:cargo/hmac@0.12.1",
+      "version": "0.13.0",
+      "purl": "pkg:cargo/hmac@0.13.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -1274,18 +1279,6 @@
       "name": "serde_json",
       "version": "1.0.157",
       "purl": "pkg:cargo/serde_json@1.0.157",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/sha2@0.10.9",
-      "name": "sha2",
-      "version": "0.10.9",
-      "purl": "pkg:cargo/sha2@0.10.9",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -1995,7 +1988,9 @@
       "ref": "pkg:cargo/digest@0.11.3",
       "dependsOn": [
         "pkg:cargo/block-buffer@0.12.3",
+        "pkg:cargo/const-oid@0.10.3",
         "pkg:cargo/crypto-common@0.2.2",
+        "pkg:cargo/ctutils@0.4.9",
         "pkg:cargo/zeroize@1.9.2"
       ]
     },
@@ -2076,7 +2071,8 @@
       "ref": "pkg:cargo/ghash@0.5.1",
       "dependsOn": [
         "pkg:cargo/opaque-debug@0.3.1",
-        "pkg:cargo/polyval@0.6.2"
+        "pkg:cargo/polyval@0.6.2",
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
@@ -2094,15 +2090,15 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/hkdf@0.12.4",
+      "ref": "pkg:cargo/hkdf@0.13.0",
       "dependsOn": [
-        "pkg:cargo/hmac@0.12.1"
+        "pkg:cargo/hmac@0.13.0"
       ]
     },
     {
-      "ref": "pkg:cargo/hmac@0.12.1",
+      "ref": "pkg:cargo/hmac@0.13.0",
       "dependsOn": [
-        "pkg:cargo/digest@0.10.7"
+        "pkg:cargo/digest@0.11.3"
       ]
     },
     {
@@ -2259,7 +2255,8 @@
         "pkg:cargo/cfg-if@1.0.5",
         "pkg:cargo/cpufeatures@0.2.17",
         "pkg:cargo/opaque-debug@0.3.1",
-        "pkg:cargo/universal-hash@0.5.1"
+        "pkg:cargo/universal-hash@0.5.1",
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
@@ -2365,7 +2362,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sable@1.0.0",
+      "ref": "pkg:cargo/sable@1.1.0",
       "dependsOn": [
         "pkg:cargo/aes-gcm@0.10.3",
         "pkg:cargo/aes@0.8.4",
@@ -2373,15 +2370,18 @@
         "pkg:cargo/clap@4.6.10",
         "pkg:cargo/dudect-bencher@0.7.0",
         "pkg:cargo/ed25519-dalek@3.0.0",
+        "pkg:cargo/ghash@0.5.1",
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/hkdf@0.12.4",
+        "pkg:cargo/hkdf@0.13.0",
+        "pkg:cargo/hmac@0.13.0",
         "pkg:cargo/ml-dsa@0.1.3",
         "pkg:cargo/ml-kem@0.2.3",
+        "pkg:cargo/polyval@0.6.2",
         "pkg:cargo/rand@0.8.8",
         "pkg:cargo/region@4.0.2",
         "pkg:cargo/rpassword@7.5.5",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/sha2@0.10.9",
+        "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/x25519-dalek@3.0.0",
         "pkg:cargo/zeroize@1.9.2"
@@ -2419,14 +2419,6 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_core@1.0.230",
         "pkg:cargo/zmij@1.0.23"
-      ]
-    },
-    {
-      "ref": "pkg:cargo/sha2@0.10.9",
-      "dependsOn": [
-        "pkg:cargo/cfg-if@1.0.5",
-        "pkg:cargo/cpufeatures@0.2.17",
-        "pkg:cargo/digest@0.10.7"
       ]
     },
     {

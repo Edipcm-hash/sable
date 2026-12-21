@@ -36,24 +36,26 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   anahtarının sahibi kanıtlanmaz; PKI, iptal/rotasyon ve imza tazeliği yoktur.
 - Meta veri gizliliği, ileriye dönük gizlilik ve uç nokta güvenliği kapsam dışıdır.
 - Bağımsız kriptografik/kod incelemesi yoktur. NIST ACVP kısmi vektör testleri
-  (`tests/acvp.rs`), deterministik sağlamlık testleri ve fuzz hedefleri vardır; resmi
-  tam ACVP doğrulaması, kapsamlı fuzzing kampanyası ve kapsamlı yan kanal ölçümü yoktur.
-- Bellek kilitleme yalnızca kısa ömürlü düz metin parçası ve kimlik sırrı
-  serileştirme tamponlarında, en iyi çaba düzeyindedir; işletim sistemi kilidi
-  reddederse tampon yine sıfırlanır ama kilitlenmez. Uzun ömürlü anahtar nesneleri,
-  çekirdek dump'ları, hibernation ve soğuk bellek saldırıları kapsam dışıdır.
-  CEK/KEK, paylaşılan sırlar, geçici anahtarlar, parola tamponları ve açıkça sahip
-  olunan Argon2id çalışma blokları `zeroize` edilir ama kilitlenmez. Argon2id blokları
-  hem başarı hem hata yolunda temizlenir; AES tur anahtarı çizelgesi `aes`/`aes-gcm`
-  `zeroize` özellikleriyle sıfırlanır (derleme zamanında kontrol edilir). GHASH/Polyval,
-  HKDF/HMAC iç durumu ve bağımlılık kopyaları için silinme garantisi verilmez.
-  `examples/timing_probe.rs` keşifsel bir DudeCT probudur; sabit zamanlılık kanıtı
-  veya tam yan kanal ölçümü değildir.
+  (`tests/acvp.rs`), deterministik sağlamlık testleri, SMT çerçeveleme kontrolleri ve fuzz
+  hedefleri vardır; resmi tam ACVP doğrulaması, kapsam kanıtı veya kapsamlı yan kanal
+  ölçümü/maskeleme yoktur.
+- Bellek kilitleme en iyi çaba düzeyindedir: `LockedBuffer` kısa ömürlü düz metin parçası
+  ve kimlik sırrı serileştirmesini; `LockedKey` CEK/KEK, `shared_x`, `shared_ml` ve HKDF
+  IKM tamponunu kapsar. OS kilidi reddederse tampon yine sıfırlanır. Uzun ömürlü anahtar
+  nesneleri, çekirdek dump'ları, hibernation ve soğuk bellek saldırıları kapsam dışıdır.
+  Argon2id çalışma blokları çağıranın sahipliğindedir ve başarı/hata yolunda temizlenir;
+  AES tur anahtarları, SHA-256/SHA-512 çekirdekleri, HMAC/HKDF durumu ve GHASH/Polyval
+  durumu bağımlılıkların `zeroize` özellikleriyle sıfırlanır. x86/x86_64 GHASH/Polyval
+  arka uçları drop'ta sıfırlar; upstream aarch64 PMULL arka ucu bunu henüz uygulamaz, bu
+  nedenle taşınabilir aarch64 garantisi verilmez. Bu sahiplenilen nesneler dışındaki OS,
+  allocator, derleyici ve bağımlılık kopyaları için silinme garantisi verilmez.
+  `examples/timing_probe.rs` keşifsel DudeCT problarıdır; sabit zamanlılık kanıtı veya
+  tam yan kanal ölçümü değildir; maskeleme/DPA dayanıklılığı uygulanmamıştır.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
-- Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0 Stable Untested için
-  dondurulmuştur; bu bir uyumluluk hedefidir, güvenlik veya üretim uygunluğu iddiası
-  değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
+- Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0'dan beri dondurulmuştur ve
+  v1.1 Stable Untested'da korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
+  uygunluğu iddiası değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 
 ## Sorumlu açıklama
 

@@ -17,8 +17,10 @@ use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
 use dudect_bencher::rand::{Rng, RngExt};
 use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
 use ed25519_dalek::{Signature as EdSignature, Signer, SigningKey as EdSigningKey};
+use hkdf::Hkdf;
 use ml_kem::kem::{Decapsulate, Encapsulate};
 use ml_kem::{Ciphertext, KemCore, MlKem768};
+use sha2::Sha256;
 use x25519_dalek::{x25519, X25519_BASEPOINT_BYTES};
 
 /// Time X25519 for random scalars whose bit 3 is either clear (Left) or set (Right).
@@ -148,9 +150,57 @@ fn ed25519_verify_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
     }
 }
 
+/// Time AES-256-GCM encryption with two fixed keys whose first bit differs
+/// (Left: bit clear, Right: bit set). The plaintext is fixed and public.
+fn aes256gcm_key_bit(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let plaintext = [0x5Au8; 64];
+    let nonce = [0x11u8; 12];
+    let aad = b"sable/timing-probe/key-bit";
+    let mut key_left = [0x42u8; 32];
+    let mut key_right = key_left;
+    key_left[0] &= !1;
+    key_right[0] |= 1;
+    let left = Aes256Gcm::new_from_slice(&key_left).expect("AES-256 key");
+    let right = Aes256Gcm::new_from_slice(&key_right).expect("AES-256 key");
+    for _ in 0..20_000 {
+        let use_left = rng.random::<bool>();
+        let class = if use_left { Class::Left } else { Class::Right };
+        runner.run_one(class, || {
+            let cipher = if use_left { &left } else { &right };
+            let mut buffer = plaintext;
+            let tag = cipher.encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut buffer);
+            black_box(tag.is_ok());
+        });
+    }
+}
+
+/// Time HKDF-SHA-256 extraction+expansion with two fixed 32-byte IKM values
+/// whose first bit differs (Left: bit clear, Right: bit set).
+fn hkdf_sha256_ikm_bit(runner: &mut CtRunner, rng: &mut BenchRng) {
+    let salt = [0x11u8; 32];
+    let info = b"sable/timing-probe/hkdf";
+    let mut ikm_left = [0x42u8; 32];
+    let mut ikm_right = ikm_left;
+    ikm_left[0] &= !1;
+    ikm_right[0] |= 1;
+    for _ in 0..20_000 {
+        let use_left = rng.random::<bool>();
+        let class = if use_left { Class::Left } else { Class::Right };
+        runner.run_one(class, || {
+            let ikm = if use_left { &ikm_left } else { &ikm_right };
+            let hkdf = Hkdf::<Sha256>::new(Some(&salt), ikm);
+            let mut okm = [0u8; 32];
+            let result = hkdf.expand(info, &mut okm);
+            black_box((result.is_ok(), okm[0]));
+        });
+    }
+}
+
 ctbench_main!(
     x25519_scalar_bit3,
     mlkem_decapsulation_valid_vs_invalid,
     aes256gcm_tag_valid_vs_invalid,
-    ed25519_verify_valid_vs_invalid
+    ed25519_verify_valid_vs_invalid,
+    aes256gcm_key_bit,
+    hkdf_sha256_ikm_bit
 );
