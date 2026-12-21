@@ -247,13 +247,13 @@ describes the v1.0 entry gate and post-v1.0 path.
 
 ## Test snapshot
 
-![Sable v1.1 Stable Untested (Blossom) test snapshot: 38/39 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.1.en.png)
+![Sable v1.2 Stable Untested (Buttercup — Security Update) test snapshot: 57/59 Rust tests, 55 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.2.en.png)
 
-![Sable v1.1 Stable Untested (Blossom) fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.1.en.png)
+![Sable v1.2 Stable Untested (Buttercup — Security Update) fuzz map: five direct targets plus valid_mutations](docs/assets/fuzz-targets-v1.2.en.png)
 
-These are snapshots of the v1.1 Stable Untested (Blossom) engineering checks; not a security proof or an
-independent audit. Sources: [verification report](docs/research/independent-verification-v1.1.en.md)
-and [release notes](release-notes/RELEASE_NOTES_v1.1.en.md).
+These are snapshots of the v1.2 Stable Untested (Buttercup — Security Update) engineering
+checks; not a security proof or an independent audit. Sources: [release notes](release-notes/RELEASE_NOTES_v1.2.en.md)
+and [Test Me roadmap](docs/TEST_ME.en.md).
 
 ## Release names
 

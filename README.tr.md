@@ -248,13 +248,13 @@ v1.0 giriş kapısını ve v1.0 sonrası yolu anlatır.
 
 ## Test özeti
 
-![Sable v1.1 Stable Untested (Blossom) test özeti: 38/39 Rust testi, 55 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.1.tr.png)
+![Sable v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) test özeti: 57/59 Rust testi, 55 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.2.tr.png)
 
-![Sable v1.1 Stable Untested (Blossom) fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-v1.1.tr.png)
+![Sable v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) fuzz haritası: beş doğrudan hedef ve valid_mutations](docs/assets/fuzz-targets-v1.2.tr.png)
 
-Bu görseller v1.1 Stable Untested (Blossom) mühendislik kontrollerinin anlık özetidir; güvenlik kanıtı
-veya bağımsız denetim değildir. Kaynaklar: [doğrulama raporu](docs/research/independent-verification-v1.1.md)
-ve [sürüm notları](release-notes/RELEASE_NOTES_v1.1.md).
+Bu görseller v1.2 Stable Untested (Buttercup — Güvenlik Güncellemesi) mühendislik
+kontrollerinin anlık özetidir; güvenlik kanıtı veya bağımsız denetim değildir.
+Kaynaklar: [sürüm notları](release-notes/RELEASE_NOTES_v1.2.md) ve [Test Me yol haritası](docs/TEST_ME.md).
 
 ## Sürüm adları
 
