@@ -66,7 +66,8 @@ working tree to be clean; the CI packaging smoke intentionally uses
 `working_tree_dirty: true` in the manifest.
 
 - `sable-v1.1.0-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
-  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), and release notes if present.
+  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), `LICENSE-MIT`,
+  `LICENSE-APACHE`, and release notes if present.
 - `RELEASE_MANIFEST.json` — tag, Cargo version, commit, target, rustc version,
   binary/SBOM SHA-256 values and warning.
 - `sbom.cdx.json` — copy for the release.

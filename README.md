@@ -23,11 +23,13 @@ container so recipients can verify the sender. v1.1 Stable Untested keeps the fr
   (`.sdrpub`) and public signing key (`.sigpub`) are separate files.
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
   success; existing output is protected unless `--force` is given.
-- **Memory hygiene:** `zeroize` for Sable-owned secrets and explicitly owned Argon2id
-  working blocks; AES round keys are zeroized via dependency features (compile-time
-  checked); `#![forbid(unsafe_code)]`, and best-effort page-aligned locked buffers
-  (`mlock`/`VirtualLock`) for transient plaintext-chunk and identity-secret serialization
-  buffers. GHASH/Polyval and HKDF/HMAC internal state are not guaranteed wiped.
+- **Memory hygiene:** `zeroize` for Sable-owned secrets, explicitly owned Argon2id
+  working blocks, AES/HMAC/HKDF/SHA-2 state and x86/x86_64 GHASH/Polyval state (feature-
+  and compile-time-checked where the type exposes it); `#![forbid(unsafe_code)]`;
+  best-effort page-aligned `LockedBuffer`/`LockedKey` for transient plaintext, identity
+  serialization, CEK/KEK, shared_x/shared_ml and IKM. OS/allocator/compiler/dependency
+  copies and long-lived keys are not guaranteed wiped; upstream aarch64 PMULL
+  GHASH/Polyval zeroize is not yet implemented. No masking/DPA resistance.
 - **Script-friendly inspection:** `sable inspect <file> --json` emits a stable JSON
   header summary; `signature_verified` is always `false` because inspect never verifies
   the signature.
@@ -154,8 +156,9 @@ The Test Me v3 smoke adds **55 checks**. The separate
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 19
 tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`) live in
 [`fuzz/`](fuzz/README.md); general CI is in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml), and the manual fuzz smoke is
-in [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml).
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), and the multi-OS fuzz workflow
+(Ubuntu/macOS/Windows, six targets, 180 s/target weekly default) is in
+[`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml).
 
 The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
 provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).

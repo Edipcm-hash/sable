@@ -71,4 +71,6 @@ const _: fn() = || {
     assert_zeroize_on_drop::<aes::Aes256>();
     assert_zeroize_on_drop::<sha2::Sha256>();
     assert_zeroize_on_drop::<sha2::Sha512>();
+    assert_zeroize_on_drop::<sha2::block_api::Sha256VarCore>();
+    assert_zeroize_on_drop::<sha2::block_api::Sha512VarCore>();
 };

@@ -65,7 +65,8 @@ ağacının temiz olduğunu doğrular; CI paketleme smoke'u bilinçli olarak
 `working_tree_dirty: true` olarak görünür.
 
 - `sable-v1.1.0-windows-x86_64-gnu.zip` — `sable.exe`, `sbom.cdx.json`,
-  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), varsa sürüm notları.
+  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), `LICENSE-MIT`,
+  `LICENSE-APACHE`, varsa sürüm notları.
 - `RELEASE_MANIFEST.json` — tag, Cargo sürümü, commit, hedef, rustc sürümü, binary/
   SBOM SHA-256 değerleri ve uyarı.
 - `sbom.cdx.json` — sürümün kopyası.

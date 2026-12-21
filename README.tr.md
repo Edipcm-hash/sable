@@ -22,11 +22,13 @@ alıcıların göndereni doğrulamasını sağlar. v1.1 Stable Untested v1.0'da 
   (`.sdrpub`) ve imza açık anahtarı (`.sigpub`) ayrı dosyalardır.
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
   mevcut çıktı `--force` verilmeden değiştirilmez.
-- **Bellek hijyeni:** Sable'a ait sırlar ve açıkça sahip olunan Argon2id çalışma blokları
-  için `zeroize`; AES tur anahtarları bağımlılık özellikleriyle sıfırlanır (derleme
-  zamanında kontrol); `#![forbid(unsafe_code)]` ve kısa ömürlü düz metin parçası / kimlik
-  sırrı serileştirme tamponları için en iyi çaba düzeyinde sayfa hizalı kilitli tamponlar
-  (`mlock`/`VirtualLock`). GHASH/Polyval ve HKDF/HMAC iç durumu için silinme garantisi yok.
+- **Bellek hijyeni:** Sable'a ait sırlar, açıkça sahip olunan Argon2id çalışma blokları,
+  AES/HMAC/HKDF/SHA-2 durumu ve x86/x86_64 GHASH/Polyval durumu için `zeroize` (tip
+  elverdiğince özellik ve derleme zamanı kontrolü); `#![forbid(unsafe_code)]`; geçici
+  düz metin, kimlik serileştirmesi, CEK/KEK, shared_x/shared_ml ve IKM için en iyi çaba
+  düzeyinde `LockedBuffer`/`LockedKey`. OS/allocator/derleyici/bağımlılık kopyaları ve
+  uzun ömürlü anahtarlar için silinme garantisi yok; upstream aarch64 PMULL GHASH/Polyval
+  zeroize henüz yok. Maskeleme/DPA dayanıklılığı yok.
 - **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
   özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
 - **Şifre çözmeden imza doğrulama:** `sable verify <dosya> [--from <sigpub>]` v2
@@ -155,7 +157,8 @@ smoke **55 kontrol** ekler. Ayrı
 araştırma crate'inde 19 test vardır ve kendi CI'ı vardır. Fuzz hedefleri
 `inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`; [`fuzz/`](fuzz/README.tr.md) altında,
 genel CI yapılandırması
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml), manuel fuzz smoke ise
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), çoklu-OS fuzz workflow'u
+(Ubuntu/macOS/Windows, altı hedef, haftalık varsayılan 180 s/hedef)
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml) altındadır.
 
 ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;

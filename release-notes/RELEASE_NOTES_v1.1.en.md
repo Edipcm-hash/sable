@@ -24,10 +24,11 @@ v1/v2 and the CLI JSON contract are unchanged.
 - `LockedKey` now also covers **`shared_x`, `shared_ml` and the HKDF IKM** in addition to
   CEK/KEK; these hybrid shared secrets no longer live in ordinary heap `Vec`s.
 - Argon2id working blocks are caller-owned `Vec<Block>` and cleared on success/error.
-- `aes`/`aes-gcm`, `argon2`, `ghash`/`polyval`, `sha2` 0.11.3, `hmac` 0.13 and `hkdf` 0.13
-  are used with `zeroize` features. AES and SHA-256/SHA-512 cores have compile-time
-  `ZeroizeOnDrop` assertions. HMAC/HKDF state relies on drop-zeroization of their inner
-  SHA-2 cores; GHASH/Polyval state zeroizes on drop in the x86/x86_64 backends.
+- `aes`/`aes-gcm`, `argon2`, `ghash`/`polyval`, `sha2` 0.11.3 and `hmac` 0.13 are used
+  with `zeroize` features; `hkdf` 0.13 has no separate `zeroize` feature and its HMAC
+  state is zeroized through the hmac→digest→sha2/block-buffer drop chain. AES,
+  SHA-256/SHA-512 and their state cores have compile-time `ZeroizeOnDrop` assertions.
+  GHASH/Polyval state zeroizes on drop in the x86/x86_64 backends.
 - **Honest limit:** the upstream aarch64 PMULL GHASH/Polyval backend does not yet
   implement zeroize; no guarantee is made for that platform. No absolute wipe guarantee
   exists for long-lived `Identity`/signing keys, Argon2id blocks, OS/allocator/compiler/
@@ -50,8 +51,9 @@ v1/v2 and the CLI JSON contract are unchanged.
 - `fuzz.yml` now runs an **Ubuntu + macOS + Windows** matrix; each of the six targets gets
   180 s by default (weekly scheduled), with a longer manual dispatch option.
   `cargo-fuzz 0.13.2` is pinned; corpus and crash artifacts are uploaded.
-- An initial multi-OS 60 s/target verification run was dispatched on GitHub Actions; its
-  result is tracked in the Actions run record. This is not a long-duration coverage proof.
+- An initial multi-OS 60 s/target verification run passed on all three runners
+  (Actions run 50811206486; an earlier Windows-only ASan DLL failure was fixed by
+  adding the MSVC runtime directory to PATH). This is not a long-duration coverage proof.
 
 ## 5. Side-channel measurements — not masking
 
@@ -81,7 +83,7 @@ v1/v2 and the CLI JSON contract are unchanged.
 | SBOM | CycloneDX 1.5, root `sable@1.1.0`, **138 components / 139 nodes**, structural + schema validation |
 | Reproducible binary | `002f54043620c194334da1340b07450f67ebf8f4abe62ae426e5ca63185a2d0b` — **1,371,648 B** |
 | Formal | 7 SMT obligations UNSAT with Z3 5.5.0 (model-level) |
-| Fuzz | 3 OS × 6 target workflow; initial 60 s/target run dispatched; longer campaign scheduled |
+| Fuzz | 3 OS × 6 target workflow; initial 60 s/target run 50811206486 passed on all three; longer campaign scheduled |
 | Side channel | 6 exploratory DudeCT probes; new two run three times locally; no masking |
 | CI | test, windows-test, audit, deny, reproducible, formal; multi-OS fuzz is separate |
 | Independent verification | [docs/research/independent-verification-v1.1.en.md](../docs/research/independent-verification-v1.1.en.md) |
@@ -94,7 +96,8 @@ v1/v2 and the CLI JSON contract are unchanged.
   platforms need separate builds/tests.
 - **Formal SMT limit:** model-level only; not proof of Rust code/crypto primitives/protocol.
 - **Fuzz limit:** multi-OS workflow and schedule exist; no long/proven coverage guarantee.
-  Windows-runner fuzz success must be tracked separately.
+  The Windows runner passed this 60 s smoke after the ASan PATH fix; long campaigns are
+  still unproven.
 - **No side-channel masking:** exploratory measurements only; no DPA/masking/comprehensive
   side-channel evaluation.
 - **Memory:** best-effort locks; no absolute wipe guarantee for OS/allocator/compiler/

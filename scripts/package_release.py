@@ -159,6 +159,8 @@ def main() -> int:
         ("README.tr.md", (ROOT / "README.tr.md").read_bytes(), 0o644),
         ("SECURITY.md", (ROOT / "SECURITY.md").read_bytes(), 0o644),
         ("SECURITY.en.md", (ROOT / "SECURITY.en.md").read_bytes(), 0o644),
+        ("LICENSE-MIT", (ROOT / "LICENSE-MIT").read_bytes(), 0o644),
+        ("LICENSE-APACHE", (ROOT / "LICENSE-APACHE").read_bytes(), 0o644),
     ]
     entries.extend((name, data, 0o644) for name, data in note_entries)
     archive_buffer = io.BytesIO()

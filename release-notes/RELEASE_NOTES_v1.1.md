@@ -26,10 +26,11 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
   kullanılıyor; bu hibrit paylaşılan sırlar sıradan heap `Vec`'lerinde tutulmuyor.
 - Argon2id çalışma blokları çağıranın sahipliğindeki `Vec<Block>` ile yönetilip başarı/
   hata yollarında sıfırlanıyor.
-- `aes`/`aes-gcm`, `argon2`, `ghash`/`polyval`, `sha2` 0.11.3, `hmac` 0.13 ve `hkdf` 0.13
-  `zeroize` özellikleriyle kullanılıyor. AES ve SHA-256/SHA-512 çekirdekleri için derleme
-  zamanı `ZeroizeOnDrop` assert'leri var. HMAC/HKDF durumu iç SHA-2 çekirdeklerinin
-  drop-sıfırlamasına dayanır; GHASH/Polyval x86/x86_64 arka uçlarında drop'ta sıfırlanır.
+- `aes`/`aes-gcm`, `argon2`, `ghash`/`polyval`, `sha2` 0.11.3 ve `hmac` 0.13 `zeroize`
+  özellikleriyle kullanılıyor; `hkdf` 0.13'te ayrı bir `zeroize` özelliği yoktur, HMAC
+  durumu hmac→digest→sha2/block-buffer drop zinciriyle sıfırlanır. AES, SHA-256/SHA-512
+  ve durum çekirdekleri için derleme zamanı `ZeroizeOnDrop` assert'leri var. GHASH/Polyval
+  x86/x86_64 arka uçlarında drop'ta sıfırlanır.
 - **Dürüst sınır:** upstream aarch64 PMULL GHASH/Polyval arka ucu zeroize'ı henüz
   uygulamıyor; bu platform için garanti yok. Uzun ömürlü `Identity`/imza anahtarları,
   Argon2id blokları, OS/allocator/derleme/bağımlılık kopyaları ve Sable dışı kopyalar
@@ -52,9 +53,9 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
 - `fuzz.yml` artık **Ubuntu + macOS + Windows** matrisi çalıştırır; altı hedefin her biri
   için varsayılan 180 s (haftalık zamanlanmış), manuel olarak daha uzun süre
   ayarlanabilir. `cargo-fuzz 0.13.2` pinli; corpus ve crash artefaktları yüklenir.
-- İlk çoklu-OS 60 s/hedef doğrulama koşusu GitHub Actions'ta tetiklendi; sonuçları
-  Actions run kaydında izlenebilir. Uzun süreli kapsam kanıtı değildir; kapsamlı
-  coverage/kanıt iddiası yoktur.
+- İlk çoklu-OS 60 s/hedef doğrulama koşusu üç runner'da da geçti (Actions run
+  50811206486; Windows'taki ilk ASan DLL hatası MSVC runtime dizini PATH'e eklenerek
+  düzeltildi). Uzun süreli kapsam kanıtı değildir; kapsamlı coverage/kanıt iddiası yoktur.
 
 ## 5. Yan kanal ölçümleri — maskeleme yoluyla değil
 
@@ -83,7 +84,7 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
 | SBOM | CycloneDX 1.5, kök `sable@1.1.0`, **138 bileşen / 139 düğüm**, yapısal + şema doğrulaması |
 | Tekrarlanabilir binary | `002f54043620c194334da1340b07450f67ebf8f4abe62ae426e5ca63185a2d0b` — **1.371.648 B** |
 | Formal | 7 SMT yükümlülüğü Z3 5.5.0 ile UNSAT (model düzeyi) |
-| Fuzz | 3 OS × 6 hedef workflow; 60 s/hedef ilk koşu tetiklendi; uzun kampanya planlı |
+| Fuzz | 3 OS × 6 hedef workflow; 60 s/hedef ilk koşu 50811206486 üç OS'ta da geçti; uzun kampanya planlı |
 | Yan kanal | 6 keşifsel DudeCT probu; yeni ikisi üçer yerel çalıştırma; maskeleme yok |
 | CI | test, windows-test, audit, deny, reproducible, formal; çoklu-OS fuzz ayrı workflow |
 | Bağımsız doğrulama | [docs/research/independent-verification-v1.1.md](../docs/research/independent-verification-v1.1.md) |
@@ -97,7 +98,8 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
 - **Formal SMT sınırı:** model düzeyi; Rust kodu/kripto primitifleri/tüm protokol kanıtı
   değildir.
 - **Fuzz sınırı:** çoklu-OS workflow ve zamanlanmış koşu vardır; uzun/kanıtlanmış kapsam
-  yoktur. Windows runner fuzz başarısı ayrıca izlenmelidir.
+yoktur. Windows runner bu 60 s smoke'u ASan PATH düzeltmesinden sonra geçti; uzun
+kampanya henüz kanıtlanmadı.
 - **Yan kanal/maskeleme yok:** yalnız keşifsel ölçümler; DPA/maskeleme/kapsamlı yan kanal
   değerlendirmesi yapılmadı.
 - **Bellek:** en iyi çaba kilit; OS/allocator/derleyici/bağımlılık kopyaları ve uzun
