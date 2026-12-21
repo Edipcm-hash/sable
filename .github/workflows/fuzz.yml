@@ -37,6 +37,20 @@ jobs:
       - name: Install pinned cargo-fuzz
         run: cargo install cargo-fuzz --version 0.13.2 --locked
 
+      - name: Add ASan runtime DLL directory to PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw "Visual Studio C++ tools not found" }
+          $msvc = Get-ChildItem (Join-Path $install 'VC\Tools\MSVC') -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          $runtime = Join-Path $msvc.FullName 'bin\Hostx64\x64'
+          if (-not (Test-Path (Join-Path $runtime 'clang_rt.asan_dynamic-x86_64.dll'))) {
+            throw "ASan runtime DLL not found in $runtime"
+          }
+          $runtime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Fuzz all six targets
         shell: bash
         run: |

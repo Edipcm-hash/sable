@@ -20,7 +20,7 @@ notes: [release-notes/RELEASE_NOTES_v1.1.en.md](release-notes/RELEASE_NOTES_v1.1
   assertions for AES/SHA-2. x86/x86_64 GHASH/Polyval zeroizes on drop; upstream aarch64
   PMULL gap and OS/allocator/compiler/dependency copies are explicit non-guarantees.
   **No masking/DPA resistance.**
-- **SMT/formal:** `scripts/check_formal.py` proves eight framing obligations with Z3;
+- **SMT/formal:** `scripts/check_formal.py` proves seven framing obligations with Z3;
   `formal/README(.tr).md`, CI `formal` job.
 - **Fuzz:** `fuzz.yml` Ubuntu/macOS/Windows matrix; six targets, 180 s/target weekly
   default; a 60 s/target verification run dispatched; corpus/artifact upload.

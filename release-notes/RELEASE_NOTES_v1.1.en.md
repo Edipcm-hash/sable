@@ -36,7 +36,7 @@ v1/v2 and the CLI JSON contract are unchanged.
 ## 3. SMT / formal framing checks
 
 - New [scripts/check_formal.py](../scripts/check_formal.py) uses Z3 (`z3-solver==5.5.0.0`)
-  for eight proof obligations: BE32 counter injectivity, nonce injectivity, counter-wrap
+  for seven proof obligations: BE32 counter injectivity, nonce injectivity, counter-wrap
   guard, `chunk_length + 16 ≤ u32::MAX`, distinct v1/v2 AAD domains, `domain||counter||final`
   injectivity and HKDF info-label separation.
 - Documentation: [formal/README.en.md](../formal/README.md) / [Türkçe](../formal/README.tr.md).
@@ -80,7 +80,7 @@ v1/v2 and the CLI JSON contract are unchanged.
 | Sable Lab | **19/19**, Python 9/9 |
 | SBOM | CycloneDX 1.5, root `sable@1.1.0`, **138 components / 139 nodes**, structural + schema validation |
 | Reproducible binary | `002f54043620c194334da1340b07450f67ebf8f4abe62ae426e5ca63185a2d0b` — **1,371,648 B** |
-| Formal | 8 SMT obligations UNSAT with Z3 5.5.0 (model-level) |
+| Formal | 7 SMT obligations UNSAT with Z3 5.5.0 (model-level) |
 | Fuzz | 3 OS × 6 target workflow; initial 60 s/target run dispatched; longer campaign scheduled |
 | Side channel | 6 exploratory DudeCT probes; new two run three times locally; no masking |
 | CI | test, windows-test, audit, deny, reproducible, formal; multi-OS fuzz is separate |

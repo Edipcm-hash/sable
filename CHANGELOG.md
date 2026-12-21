@@ -20,7 +20,7 @@ notlar: [release-notes/RELEASE_NOTES_v1.1.md](release-notes/RELEASE_NOTES_v1.1.m
   `ZeroizeOnDrop` assert'leri. x86/x86_64 GHASH/Polyval drop'ta sıfırlanır; upstream
   aarch64 PMULL eksikliği ve OS/allocator/derleyici/bağımlılık kopyaları açıkça garanti
   dışı. **Maskeleme/DPA dayanıklılığı yoktur.**
-- **SMT/biçimsel kontroller:** `scripts/check_formal.py` Z3 ile sekiz çerçeveleme
+- **SMT/biçimsel kontroller:** `scripts/check_formal.py` Z3 ile yedi çerçeveleme
   yükümlülüğünü doğrular; `formal/README(.tr).md`, CI `formal` işi.
 - **Fuzz:** `fuzz.yml` Ubuntu/macOS/Windows matrisi; altı hedef, varsayılan 180 s/hedef
   haftalık; 60 s/hedef doğrulama koşusu tetiklendi; corpus/artefakt yükleme.

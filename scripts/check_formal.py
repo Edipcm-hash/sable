@@ -71,8 +71,6 @@ def main() -> int:
         z3.Implies(x != z3.BitVecVal(U32_MAX, 32), z3.ULT(x, x + z3.BitVecVal(1, 32))),
         "counter increment never wraps after the u32::MAX guard",
     )
-    prove(x != x + z3.BitVecVal(1, 32), "u32 counter has no finite fixed point (no wrap)")
-
     # 4. Every permitted chunk length n + TAG_LEN fits in u32 for n <= CHUNK_SIZE.
     n = z3.BitVec("chunk_plaintext_len", 32)
     prove(

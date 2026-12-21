@@ -28,11 +28,14 @@ cargo +nightly fuzz run verify
 cargo +nightly fuzz run valid_mutations
 ```
 
-A short smoke run is available from GitHub Actions: **Actions → Fuzz smoke → Run
-workflow**.
+The multi-OS workflow (`.github/workflows/fuzz.yml`) runs Ubuntu, macOS and Windows
+runners for all six targets: 180 s per target by default on a weekly schedule, with a
+longer manual dispatch option; corpus/crash artifacts are uploaded. Pinned
+`cargo-fuzz 0.13.2` is installed by the workflow.
 
-`cargo-fuzz` currently cannot link its libFuzzer runtime with this repository's
-`x86_64-pc-windows-gnu` development toolchain. The deterministic mutation tests in
+`cargo-fuzz` currently cannot link its libFuzzer runtime with this repository's local
+`x86_64-pc-windows-gnu` development toolchain; the workflow uses the Windows MSVC
+runner for the Windows leg. The deterministic mutation tests in
 `tests/robustness.rs` run on all supported CI platforms as a lightweight regression
 net; they do not replace coverage-guided fuzzing.
 

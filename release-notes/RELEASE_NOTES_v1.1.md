@@ -38,7 +38,7 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
 ## 3. SMT / biçimsel çerçeveleme kontrolleri
 
 - Yeni [scripts/check_formal.py](../scripts/check_formal.py) Z3 (`z3-solver==5.5.0.0`) ile
-  sekiz kanıt yükümlülüğünü doğrular: BE32 sayaç enjeksiyonu, nonce enjeksiyonu, sayaç
+  yedi kanıt yükümlülüğünü doğrular: BE32 sayaç enjeksiyonu, nonce enjeksiyonu, sayaç
   sarmalama koruması, `chunk_length + 16 ≤ u32::MAX`, v1/v2 AAD alan adlarının farkı,
   `domain||counter||final` enjeksiyonu ve HKDF info etiket ayrımı.
 - Belgeler: [formal/README.md](../formal/README.md) / [Türkçe](../formal/README.tr.md).
@@ -82,7 +82,7 @@ kimlik v1/v2 ve CLI JSON sözleşmesi değişmedi.
 | Sable Lab | **19/19**, Python 9/9 |
 | SBOM | CycloneDX 1.5, kök `sable@1.1.0`, **138 bileşen / 139 düğüm**, yapısal + şema doğrulaması |
 | Tekrarlanabilir binary | `002f54043620c194334da1340b07450f67ebf8f4abe62ae426e5ca63185a2d0b` — **1.371.648 B** |
-| Formal | 8 SMT yükümlülüğü Z3 5.5.0 ile UNSAT (model düzeyi) |
+| Formal | 7 SMT yükümlülüğü Z3 5.5.0 ile UNSAT (model düzeyi) |
 | Fuzz | 3 OS × 6 hedef workflow; 60 s/hedef ilk koşu tetiklendi; uzun kampanya planlı |
 | Yan kanal | 6 keşifsel DudeCT probu; yeni ikisi üçer yerel çalıştırma; maskeleme yok |
 | CI | test, windows-test, audit, deny, reproducible, formal; çoklu-OS fuzz ayrı workflow |

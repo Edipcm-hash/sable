@@ -29,11 +29,14 @@ cargo +nightly fuzz run verify
 cargo +nightly fuzz run valid_mutations
 ```
 
-GitHub Actions üzerinden kısa bir smoke çalıştırması yapılabilir: **Actions → Fuzz smoke → Run
-workflow**.
+Çoklu-OS workflow (`.github/workflows/fuzz.yml`), altı hedefin tamamı için Ubuntu, macOS
+ve Windows runner'larını çalıştırır: haftalık zamanlamayla varsayılan hedef başına 180 s,
+manuel çağrıda daha uzun süre seçilebilir; corpus/crash artefaktları yüklenir. Workflow
+sabit `cargo-fuzz 0.13.2` kurar.
 
-`cargo-fuzz`, libFuzzer çalışma zamanını şu anda bu deponun `x86_64-pc-windows-gnu`
-geliştirme araç zinciriyle bağlayamıyor. `tests/robustness.rs` içindeki deterministik
+`cargo-fuzz`, libFuzzer çalışma zamanını şu anda bu deponun yerel
+`x86_64-pc-windows-gnu` geliştirme araç zinciriyle bağlayamıyor; workflow Windows ayağı
+için MSVC runner kullanır. `tests/robustness.rs` içindeki deterministik
 mutasyon testleri, desteklenen tüm CI platformlarında hafif bir regresyon ağı olarak
 çalışır; kapsam güdümlü fuzzing'in yerini tutmazlar.
 
