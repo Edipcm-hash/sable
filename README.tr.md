@@ -4,9 +4,9 @@
 
 Sable, hibrit kuantum sonrası primitifler üzerine kurulu bir dosya şifreleme aracı ve
 Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse konteyneri imzalayarak
-alıcıların göndereni doğrulamasını sağlar. v1.1 Stable Untested (Blossom) v1.0'da dondurulmuş biçim/API'leri korur; lisans, SMT/biçimsel kontroller, çoklu OS fuzz ve bellek sertleştirmesi ekler; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
+alıcıların göndereni doğrulamasını sağlar. v1.2 Stable Untested v1.0'da dondurulmuş biçim/API'leri korur; CLI sertleştirmesi, bağımsız primitif vektörleri, bağımlılık politikası sertleştirmesi ve dokümantasyon düzeltmeleri ekler; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
 
-> **Durum: v1.1 Stable Untested (Blossom) — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
+> **Durum: v1.2 Stable Untested — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -23,12 +23,15 @@ alıcıların göndereni doğrulamasını sağlar. v1.1 Stable Untested (Blossom
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
   mevcut çıktı `--force` verilmeden değiştirilmez.
 - **Bellek hijyeni:** Sable'a ait sırlar, açıkça sahip olunan Argon2id çalışma blokları,
-  AES/HMAC/HKDF/SHA-2 durumu ve x86/x86_64 GHASH/Polyval durumu için `zeroize` (tip
-  elverdiğince özellik ve derleme zamanı kontrolü); `#![forbid(unsafe_code)]`; geçici
+  AES/HMAC/HKDF/SHA-2 durumu ve x86/x86_64 GHASH/Polyval durumu için `zeroize`;
+  HMAC/HKDF/GHASH/Polyval sıfırlaması crate'lerin `zeroize` özelliklerinden gelir,
+  derleme zamanı `ZeroizeOnDrop` assert'leri yalnızca AES-256 ve SHA-256/SHA-512
+  çekirdeklerini kapsar; `#![forbid(unsafe_code)]`; geçici
   düz metin, kimlik serileştirmesi, CEK/KEK, shared_x/shared_ml ve IKM için en iyi çaba
-  düzeyinde `LockedBuffer`/`LockedKey`. OS/allocator/derleyici/bağımlılık kopyaları ve
-  uzun ömürlü anahtarlar için silinme garantisi yok; upstream aarch64 PMULL GHASH/Polyval
-  zeroize henüz yok. Maskeleme/DPA dayanıklılığı yok.
+  düzeyinde `LockedBuffer`/`LockedKey`. Decrypt CLI'ı düz metni ara `BufWriter` kopyası
+  olmadan doğrudan geçici çıktı dosyasına yazar. OS/allocator/derleyici/bağımlılık
+  kopyaları ve uzun ömürlü anahtarlar için silinme garantisi yok; upstream aarch64
+  PMULL GHASH/Polyval zeroize henüz yok. Maskeleme/DPA dayanıklılığı yok.
 - **Betik dostu inceleme:** `sable inspect <dosya> --json` kararlı bir JSON başlık
   özeti yazar; `signature_verified` her zaman `false`'tur çünkü inspect imzayı doğrulamaz.
 - **Şifre çözmeden imza doğrulama:** `sable verify <dosya> [--from <sigpub>]` v2
@@ -36,8 +39,12 @@ alıcıların göndereni doğrulamasını sağlar. v1.1 Stable Untested (Blossom
   doğrular. Başlık, parça çerçeveleri ve footer'ı doğrular, imzalayan parmak izini
   yazdırır, imzasız v1 ile bozuk/kesik konteynerleri reddeder ve `--from` ile
   beklenen imzalayanı sabitleyebilir.
-- **Makine okunur çıktılar:** `inspect --json`, `verify --json` ve `identity --json`
-  otomasyon için kararlı JSON üretir; hatalar stderr'e yazılır, çıkış kodu sıfır
+- **Makine okunur çıktılar:** `inspect --json`, `verify --json`, `identity --json`
+  ve `decrypt --json` otomasyon için kararlı JSON üretir; `decrypt --json` başarıda
+  yalnızca stdout'a
+  `{"format_version":1|2, "signature_verified":true|false,
+  "signer_fingerprint_hex":"hex"|null, "signer_pinned":true|false}` yazar;
+  hatalar stderr'e yazılır, çıkış kodu sıfır
   olmaz ve başarı JSON'u basılmaz. İnsan okunur çıktı korunur.
 - **Yerinde AEAD yolu:** parça şifreleme/çözme, yeniden kullanılan ciphertext
   tamponlarıyla yerinde AES-256-GCM kullanır. `examples/transform_bench.rs` bellek içi
@@ -48,7 +55,7 @@ alıcıların göndereni doğrulamasını sağlar. v1.1 Stable Untested (Blossom
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
-Görsel v1.1 Stable Untested (Blossom) için günceldir; v2 tel biçimi değişmemiştir.
+Görsel v1.2 Stable Untested için günceldir; v2 tel biçimi değişmemiştir.
 
 `sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
@@ -105,9 +112,11 @@ target\release\sable.exe decrypt belge.imzali.sdr --key bob.sdrk --from alice.si
 target\release\sable.exe inspect belge.imzali.sdr
 ```
 
-Otomasyon için `--passphrase-file <DOSYA>` parolayı dosyadan okur (sondaki satır sonları
-atılır). Şifreleme tarafında yalnızca `--sign` ile kullanılabilir. Parolayı komut satırı
-argümanı olarak vermekten kaçının.
+Otomasyon için `--passphrase-file <DOSYA>` parolayı `keygen`, `decrypt` ve
+`encrypt --sign` komutlarında dosyadan okur (şifreleme tarafında yalnızca `--sign` ile
+kullanılabilir). Sondaki satır sonları ve UTF-8 BOM kırpılır. Unix'te dosya izinleri
+denetlenir, grup/diğer erişimi reddedilir; Windows'ta ACL denetimi yoktur. Parolayı
+komut satırı argümanı olarak vermekten kaçının.
 
 ## Uyumluluk ve biçimler
 
@@ -117,11 +126,13 @@ argümanı olarak vermekten kaçının.
 - `--from`, imzalayanı beklenen `.sigpub` ile eşleşen bir imzalı konteyner ister.
   `--from` verilmezse imza doğrulanır ve imzalayanın parmak izi yazılır; ancak bu
   anahtarın kime ait olduğu kanıtlanmaz.
+- `decrypt --require-signature` imzasız v1 konteynerleri reddeder; `--from` ayrıca
+  beklenen imzalayan anahtarını sabitler.
 - Ayrıntılı tel biçimi: [docs/FORMAT.md](docs/FORMAT.md).
 
 ## Güvenlik notları
 
-- Bu **v1.1 Stable Untested (Blossom)** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
+- Bu **v1.2 Stable Untested** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
   hedefleri ve keşifsel zamanlama probları vardır ancak kapsamlı fuzzing kampanyası,
   yan kanal denetimi ve resmi FIPS/ACVP doğrulaması yoktur.
 - **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
@@ -130,12 +141,13 @@ argümanı olarak vermekten kaçının.
 - Gömülü imza anahtarı yalnızca o anahtarın sahipliğini gösterir; bir kimliğin kime ait
   olduğunu kanıtlamaz. Sable PKI, anahtar iptali, rotasyonu veya imza tazeliği/tekrar
   koruması sağlamaz.
-- `ml-kem 0.2.3` ve `ml-dsa 0.1.3`, README'lerine göre bağımsız denetimden geçmemiş
+- `ml-kem 0.3.8` ve `ml-dsa 0.1.3`, README'lerine göre bağımsız denetimden geçmemiş
   RustCrypto uygulamalarıdır. Ayrıca `ed25519-dalek 3.0.0` ve `x25519-dalek 3.0.0`
   kullanılır (ikisi de yamalı `curve25519-dalek 5.1.0` üzerinde).
 - Meta veriler (dosya boyutu, alıcı sayısı ve alıcı kimlikleri) gizlenmez. İleriye
-  dönük gizlilik, güvenli bellek kilitleme, HSM/TPM desteği veya Windows ACL
-  sertleştirmesi yoktur.
+  dönük gizlilik, *garantili* bellek kilitleme (yalnızca en iyi çaba düzeyinde
+  `LockedBuffer`/`LockedKey`) ve HSM/TPM desteği veya Windows ACL sertleştirmesi
+  yoktur.
 - Tel/kimlik biçimleri, CLI komutları ve JSON sözleşmesi v1.0'da dondurulmuştur; değişiklik
   yeni bir major sürüm gerektirir. "Stable" bir uyumluluk hedefidir; güvenlik veya
   üretime hazırlık iddiası değildir.
@@ -148,10 +160,14 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v1.1 Stable Untested (Blossom) ağacında **Windows'ta 38, Unix'te 39 üretim testi** vardır (bir Unix'e
-özel kimlik dosyası izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
-deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet)
-ve resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka). Test Me
+v1.2 Stable Untested ağacında **Windows'ta 57, Unix'te 59 üretim testi** vardır (iki Unix'e
+özel izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
+deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet),
+resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka), bağımsız ilkel
+vektörleri (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032 Ed25519, RFC 9106
+Argon2id, NIST AES-256-GCM; [`tests/primitive_vectors.rs`](tests/primitive_vectors.rs)),
+kesim matrisi ([`tests/truncation_matrix.rs`](tests/truncation_matrix.rs)) ve
+parametre/koruma sınırları ([`tests/guards.rs`](tests/guards.rs)). Test Me
 smoke **55 kontrol** ekler. Ayrı
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128`
 araştırma crate'inde 19 test vardır ve kendi CI'ı vardır. Fuzz hedefleri
@@ -181,8 +197,9 @@ aynı makine/araç zinciri kontrolüdür; ortamlar arası garanti değildir.
 v1.1 kontrollü kontrolü `002f5404…` (1.371.648 bayt) üretti; tam hash ve kapsam
 için sürüm notlarına bakın.
 
-Dört keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
-içindedir; vB-0.7 AES-256-GCM etiket doğrulama probu ve Ed25519 doğrulama probu ekledi.
+Altı keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
+içindedir; vB-0.7 AES-256-GCM etiket doğrulama ve Ed25519 doğrulama problarını, v1.1
+ise AES anahtar-biti ve HKDF IKM-biti problarını ekledi.
 v0.5 sürüm notları tek bir yerel çalıştırmanın başlangıç değerlerini kaydeder; vB-0.7
 gözlemleri ve çekinceleri [docs/SIDE_CHANNEL.md](docs/SIDE_CHANNEL.md) içindedir. Bunlar
 bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
@@ -205,7 +222,7 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [CLI JSON sözleşmesi](docs/JSON_CONTRACT.md)
 - [Uyumluluk matrisi](docs/COMPATIBILITY.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v1.2 Stable Untested](release-notes/RELEASE_NOTES_v1.2.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
@@ -263,6 +280,7 @@ ve [sürüm notları](release-notes/RELEASE_NOTES_v1.1.md).
 | vB-0.9 Beta | Johnny Bravo |
 | v1.0 Stable Untested | — |
 | v1.1 Stable Untested | Blossom |
+| v1.2 Stable Untested | — |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.

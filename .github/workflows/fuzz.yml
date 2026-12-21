@@ -37,6 +37,12 @@ jobs:
       - name: Install pinned cargo-fuzz
         run: cargo install cargo-fuzz --version 0.13.2 --locked
 
+      - name: Install pinned cargo-deny
+        run: cargo install cargo-deny --version 0.22.3 --locked
+
+      - name: Dependency policy (fuzz workspace)
+        run: cargo deny --manifest-path fuzz/Cargo.toml check
+
       - name: Add ASan runtime DLL directory to PATH (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

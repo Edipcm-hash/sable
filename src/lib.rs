@@ -40,6 +40,7 @@ pub mod container;
 pub mod error;
 pub mod identity;
 mod mem;
+mod rng_bridge;
 pub mod signing;
 
 pub use container::{

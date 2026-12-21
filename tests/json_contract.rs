@@ -314,3 +314,168 @@ fn json_contract_fields_types_and_failure_shape_are_stable() {
         "verify error prefix must not be duplicated"
     );
 }
+
+#[test]
+fn json_contract_decrypt_json_success_field_set_is_exact() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    fs::write(&pass, "json-contract-decrypt-parola").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&pass, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    let key = base.join("alice.sdrk");
+    let pubkey = base.join("alice.sdrpub");
+    let sigpub = base.join("alice.sigpub");
+
+    let out = sable()
+        .arg("keygen")
+        .arg("--out")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    fs::write(base.join("plain.bin"), b"decrypt json contract fixture").unwrap();
+    let signed = base.join("signed.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(base.join("plain.bin"))
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--sign")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let unsigned = base.join("unsigned.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(base.join("plain.bin"))
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    let expected: BTreeSet<&str> = BTreeSet::from([
+        "format_version",
+        "signature_verified",
+        "signer_fingerprint_hex",
+        "signer_pinned",
+    ]);
+
+    // v2 imzalı + --from: sabitlenmiş gönderen. (decrypt --json başarıda
+    // stderr'e uyarı yazabilir; bu yüzden yalnızca stdout JSON'u denetlenir.)
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--from")
+        .arg(&sigpub)
+        .arg("--output")
+        .arg(base.join("clear-v2.bin"))
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let value: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("decrypt --json must be valid JSON");
+    let object = value
+        .as_object()
+        .expect("decrypt --json must be a JSON object");
+    let actual: BTreeSet<&str> = object.keys().map(String::as_str).collect();
+    assert_eq!(actual, expected, "decrypt --json (v2) object keys changed");
+    assert_eq!(object["format_version"], 2);
+    assert!(object["format_version"].is_number());
+    assert_eq!(object["signature_verified"], true);
+    assert!(object["signature_verified"].is_boolean());
+    assert_eq!(object["signer_pinned"], true);
+    assert!(object["signer_pinned"].is_boolean());
+    assert_hex(
+        &object["signer_fingerprint_hex"],
+        64,
+        "signer_fingerprint_hex",
+    );
+
+    // v1 imzasız: başarılı çözme, imza alanları yok/sabit.
+    let out = sable()
+        .arg("decrypt")
+        .arg(&unsigned)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(base.join("clear-v1.bin"))
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let value: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("decrypt --json must be valid JSON");
+    let object = value
+        .as_object()
+        .expect("decrypt --json must be a JSON object");
+    let actual: BTreeSet<&str> = object.keys().map(String::as_str).collect();
+    assert_eq!(actual, expected, "decrypt --json (v1) object keys changed");
+    assert_eq!(object["format_version"], 1);
+    assert!(object["format_version"].is_number());
+    assert_eq!(object["signature_verified"], false);
+    assert!(object["signature_verified"].is_boolean());
+    assert_eq!(object["signer_pinned"], false);
+    assert!(object["signer_pinned"].is_boolean());
+    assert!(
+        object["signer_fingerprint_hex"].is_null(),
+        "v1 decrypt --json fingerprint must be null"
+    );
+
+    // Hata yolunda stdout boş kalmalı.
+    let mut tampered = fs::read(&signed).unwrap();
+    let middle = tampered.len() / 2;
+    tampered[middle] ^= 0x01;
+    let bad = base.join("tampered.sdr");
+    fs::write(&bad, &tampered).unwrap();
+    let failed = sable()
+        .arg("decrypt")
+        .arg(&bad)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(base.join("clear-bad.bin"))
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(!failed.status.success(), "tampered decrypt must fail");
+    assert!(
+        failed.stdout.is_empty(),
+        "failure must not print success JSON"
+    );
+    assert!(
+        !failed.stderr.is_empty(),
+        "failure must explain itself on stderr"
+    );
+}

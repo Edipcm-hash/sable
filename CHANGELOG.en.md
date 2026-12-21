@@ -5,6 +5,64 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.2.0] Stable Untested — security hardening — 2026-12-22
+
+**Stable Untested — not externally tested or independently audited; do not use in production.**
+Visible name `v1.2 Stable Untested`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed
+notes: [release-notes/RELEASE_NOTES_v1.2.en.md](release-notes/RELEASE_NOTES_v1.2.en.md).
+
+### CLI
+
+- `--passphrase-file` accepted by `keygen`, `decrypt` and `encrypt --sign`; trailing
+  line endings and a UTF-8 BOM are trimmed. On Unix file permissions are checked and
+  group/other access is rejected; there is still no Windows ACL check (documented
+  limitation).
+- `encrypt` without `--sign` prints an "unsigned container" warning to stderr.
+- `decrypt --json`: success-only stdout JSON (`format_version`, `signature_verified`,
+  `signer_fingerprint_hex` (nullable), `signer_pinned`); `decrypt --require-signature`
+  rejects unsigned v1 containers.
+- Constant-time comparisons: passphrase confirmation and `decrypt --from`
+  (`subtle`); a `--from` mismatch error no longer prints the fingerprint.
+- `--force` backup file names are now random (`OsRng`, not PID-based); existing
+  output is moved to the backup name and restored if publish fails.
+- `decrypt` no longer copies plaintext through an intermediate `BufWriter`.
+- `keygen` warns when Argon2id parameters are below the OWASP minimum.
+
+### Tests
+
+- New `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
+  Ed25519, RFC 9106 Argon2id and NIST AES-256-GCM vectors), `tests/truncation_matrix.rs`
+  and `tests/guards.rs` (Argon2 parameter bounds and `MAX_RECIPIENTS` guards);
+  `tests/cli.rs` and `tests/json_contract.rs` extended. Test counts are recorded in
+  the release notes.
+
+### Supply chain
+
+- `deny.toml`: `yanked = "deny"`; `unmaintained`/`unsound` enabled;
+  `multiple-versions = "deny"` (legitimate duplications in the skip list); macOS
+  target added.
+- SBOM components now carry SHA-256 hashes (`scripts/generate_sbom.py`).
+- CI build/test steps use `--locked`; new `fuzz/deny.toml` for the fuzz workspace.
+- `ml-kem` upgraded to 0.3.8 (stable `kem` 0.3.0; pre-release dependency removed); the
+  advisories did not affect the locked version; there is still no independent audit.
+- Release profile: `overflow-checks = true`.
+
+### Docs
+
+- `docs/FORMAT(.en).md`: status block now v1.2 frozen; §5 lists the committed
+  deterministic container KAT, the NIST ACVP internal-projection vectors and the v1.2
+  independent primitive vectors; the container format itself is unchanged.
+- README: memory-hygiene "compile-time-checked" scope clarified (AES/SHA-2 cores
+  only), `--passphrase-file` scope expanded, "no *guaranteed* memory locking" fixed,
+  six DudeCT probes, `decrypt --json` added.
+- `docs/ARCHITECTURE(.en).md`: dependency versions corrected (hkdf 0.13.0,
+  sha2 0.11.3), `--force` description fixed, Test Me 55 checks.
+- `docs/JSON_CONTRACT(.en).md`: `decrypt --json` contract added.
+- `docs/THREAT_MODEL(.en).md`: actor A7, wholesale key-file substitution, six-probe
+  statement; `docs/SIDE_CHANNEL(.en).md`: x25519 Left/Right table fixed, v1.2
+  constant-time notes.
+- New `release-notes/RELEASE_NOTES_v1.2(.en).md`.
+
 ## [v1.1.0] Stable Untested — 2026-12-21
 
 **Stable Untested — not externally tested or independently audited; do not use in production.**

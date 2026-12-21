@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v1.1 Stable Untested (Blossom). No independent audit. This document describes the design; it
+> Status: v1.2 Stable Untested. No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -39,15 +39,15 @@ On the symmetric side, AES-256-GCM and SHA-256/HKDF are used. AES-256 was chosen
 | `src/container.rs` | Hybrid KEM wrapping, HKDF, 64 KiB chunked AES-256-GCM stream, header encoding/validation, `inspect` |
 | `src/signing.rs` | Ed25519 + ML-DSA-65 hybrid signing keys, 64-byte digest signing/verification, `.sigpub` encoding |
 | `src/error.rs` | Public error types; authentication errors are returned with a uniform message |
-| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`), `inspect`, `identity` commands; output via temporary file + rename (delete first on the `--force` path); password reading |
+| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`, `--json`, `--require-signature`), `inspect`, `identity` commands; output via temporary file + rename (existing output is moved to a backup name on the `--force` path and restored if publish fails); password reading |
 | `tests/roundtrip.rs` | End-to-end, chunk boundary, corruption, wrong key and format rejection tests |
 | `tests/signing.rs` | v2 signed container round-trip, boundary sizes, signature/footer corruption and rejection tests |
 | `tests/cli.rs` | Process-level CLI tests against the real binary |
 
 The library contains `#![forbid(unsafe_code)]`. The main libraries used for cryptographic
-operations: `ml-kem 0.2.3` (RustCrypto, `zeroize` feature enabled), `ml-dsa 0.1.3`
+operations: `ml-kem 0.3.8` (RustCrypto, `zeroize` feature enabled), `ml-dsa 0.1.3`
 (RustCrypto, `zeroize`), `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0` (both
-`curve25519-dalek 5.1.0`), `aes-gcm 0.10.3`, `hkdf 0.12.4`, `sha2 0.10.9`,
+`curve25519-dalek 5.1.0`), `aes-gcm 0.10.3`, `hkdf 0.13.0`, `sha2 0.11.3`,
 `argon2 0.5.3`. Versions are pinned in `Cargo.lock`. The `ml-dsa` README states that no
 independent audit has been performed.
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope (v1.1 Stable Untested (Blossom))
+## 6. Deliberately out of scope (v1.2 Stable Untested)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -218,8 +218,11 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   and `cargo fmt --check` are clean.
 - Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
   ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
-  tests; `fuzz/` targets `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
-  `valid_mutations` (XOR mutations over a valid signed container); CI
+  tests; v1.2 added `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748
+  X25519, RFC 8032 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM vectors),
+  `tests/truncation_matrix.rs` and `tests/guards.rs`; `fuzz/` targets `inspect`,
+  `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations` (XOR mutations
+  over a valid signed container); CI
   `.github/workflows/ci.yml`; `tests/known_answer.rs` fixed deterministic container/AEAD
   golden digests.
 - Memory/hardening: `src/mem.rs` page-aligned `LockedBytes<N>` (`mlock`/`VirtualLock`,
@@ -233,11 +236,12 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
   fields; `signature_verified` is always `false` (inspect does not verify signatures).
 - Evaluation: `scripts/test_me.py` runs a black-box smoke in a temporary folder with
-  synthetic data (43 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
+  synthetic data (55 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
   evaluators; CI also runs this smoke script. Release notes are collected in
   `release-notes/`.
-- Automation: `sable verify <file> --json` and `sable identity <key> --json` write stable
-  JSON on success; failures go to stderr with a non-zero exit and no success JSON.
+- Automation: `sable verify <file> --json`, `sable identity <key> --json` and (v1.2)
+  `sable decrypt <file> --json` write stable JSON on success; failures go to stderr
+  with a non-zero exit and no success JSON.
 - Signature verification: `sable verify <file> [--from <sigpub>]` verifies a v2
   signature without decrypting or a passphrase; prints the signer fingerprint, pins
   the expected key with `--from`, and rejects v1/corrupt/truncated containers.

@@ -2,13 +2,17 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: deneysel alpha biçimi. 1.0 öncesi geriye uyumluluk garanti edilmez.
+> Durum: v1.2 Stable Untested — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
+> değişiklik yeni bir major sürüm gerektirir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
 
 Biçimler: konteyner (`.sdr`; v1 imzasız, v2 imzalı), gizli kimlik dosyası (`.sdrk`;
 v1 şifreleme, v2 şifreleme+imza), şifreleme açık anahtarı (`.sdrpub`) ve gönderen imza
 açık anahtarı (`.sigpub`).
+
+v1.2 Stable Untested konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
+v1/v2 ve bu belgedeki tüm offset/boyutlar v1.0/v1.1 ile bayt bayt aynıdır.
 
 ## 1. Açık anahtar metni (`.sdrpub`)
 
@@ -321,6 +325,9 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 
 ## 5. Test vektörü durumu
 
-Bu sürümde deterministic (sabit RNG'li) KAT/ACVP vektörleri yayımlanmamıştır. Testler
-uçtan uca tur, sınır ve bozulma senaryolarını kapsar; resmi FIPS 203 KAT'ları ve ACVP
-girdileri yol haritasındadır. Gelecekteki vektörler bu belgeye eklenecektir.
+Kayıtlı deterministik konteyner KAT'ları vardır (`tests/known_answer.rs`, 3 altın
+özet). NIST ACVP internal-projection vektörleri 115 ML-KEM-768/ML-DSA-65 vakasını
+kapsar (`tests/acvp.rs`, `tests/vectors/`). v1.2'den beri bağımsız primitif vektörleri
+de test edilir (`tests/primitive_vectors.rs`): RFC 5869 HKDF-SHA-256, RFC 7748 X25519,
+RFC 8032 Ed25519, RFC 9106 Argon2id ve NIST AES-256-GCM. Resmi ACVP doğrulaması /
+FIPS sertifikasyonu kapsam dışıdır.

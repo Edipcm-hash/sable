@@ -5,6 +5,65 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.2.0] Stable Untested — güvenlik sertleştirmesi — 2026-12-22
+
+**Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.2 Stable Untested`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
+notlar: [release-notes/RELEASE_NOTES_v1.2.md](release-notes/RELEASE_NOTES_v1.2.md).
+
+### CLI
+
+- `--passphrase-file` `keygen`, `decrypt` ve `encrypt --sign` komutlarında kabul
+  edilir; sondaki satır sonları ve UTF-8 BOM kırpılır. Unix'te dosya izinleri
+  denetlenir ve grup/diğer erişimi reddedilir; Windows ACL denetimi hâlâ yoktur
+  (belgelenmiş sınır).
+- `--sign`'sız `encrypt` stderr'e "imzasız konteyner" uyarısı yazar.
+- `decrypt --json`: yalnızca başarıda stdout'a JSON (`format_version`,
+  `signature_verified`, `signer_fingerprint_hex` (null olabilir), `signer_pinned`);
+  `decrypt --require-signature` imzasız v1 konteynerleri reddeder.
+- Sabit zamanlı karşılaştırmalar: parola teyidi ve `decrypt --from` (`subtle`);
+  `--from` uyuşmazlık hatası artık parmak izi basmıyor.
+- `--force` yedek dosya adları artık rastgele (`OsRng`, PID tabanlı değil); mevcut
+  çıktı yedek ada taşınır ve yayın başarısız olursa geri yüklenir.
+- `decrypt` artık düz metni ara `BufWriter` üzerinden kopyalamıyor.
+- `keygen` Argon2id parametreleri OWASP asgarisinin altındaysa uyarı veriyor.
+
+### Testler
+
+- Yeni `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
+  Ed25519, RFC 9106 Argon2id ve NIST AES-256-GCM vektörleri), `tests/truncation_matrix.rs`
+  ve `tests/guards.rs` (Argon2 parametre sınırları ve `MAX_RECIPIENTS` guard'ları);
+  `tests/cli.rs` ve `tests/json_contract.rs` genişletildi. Test sayıları sürüm
+  notlarında kayıtlıdır.
+
+### Tedarik zinciri
+
+- `deny.toml`: `yanked = "deny"`; `unmaintained`/`unsound` açık;
+  `multiple-versions = "deny"` (meşru ikilemeler skip listesinde); macOS hedefi
+  eklendi.
+- SBOM bileşenlerine SHA-256 hash'leri eklendi (`scripts/generate_sbom.py`).
+- CI build/test adımları `--locked` kullanıyor; fuzz workspace'i için yeni
+  `fuzz/deny.toml`.
+- `ml-kem` 0.3.8'e yükseltildi (stable `kem` 0.3.0; pre-release bağımlılık kaldırıldı);
+  advisory'ler kilitli sürümü etkilemiyordu; bağımsız denetim hâlâ yok.
+- Release profili: `overflow-checks = true`.
+
+### Belgeler
+
+- `docs/FORMAT(.en).md`: durum bloğu artık v1.2 dondurulmuş; §5 kayıtlı deterministik
+  konteyner KAT'ını, NIST ACVP internal-projection vektörlerini ve v1.2 bağımsız
+  primitif vektörlerini listeler; konteyner biçiminin kendisi değişmedi.
+- README: bellek hijyeni "derleme zamanı kontrollü" kapsamı netleştirildi (yalnızca
+  AES/SHA-2 çekirdekleri), `--passphrase-file` kapsamı genişletildi, "no *guaranteed*
+  memory locking" düzeltildi, altı DudeCT probu, `decrypt --json` eklendi.
+- `docs/ARCHITECTURE(.en).md`: bağımlılık sürümleri düzeltildi (hkdf 0.13.0,
+  sha2 0.11.3), `--force` betimi düzeltildi, Test Me 55 kontrol.
+- `docs/JSON_CONTRACT(.en).md`: `decrypt --json` sözleşmesi eklendi.
+- `docs/THREAT_MODEL(.en).md`: A7 aktörü, toptan anahtar dosyası ikamesi, altı prob
+  ifadesi; `docs/SIDE_CHANNEL(.en).md`: x25519 Left/Right tablosu düzeltildi, v1.2
+  sabit zamanlılık notları.
+- Yeni `release-notes/RELEASE_NOTES_v1.2(.en).md`.
+
 ## [v1.1.0] Stable Untested — 2026-12-21
 
 **Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**

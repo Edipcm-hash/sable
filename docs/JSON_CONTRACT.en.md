@@ -1,11 +1,13 @@
-# CLI JSON contract — v1.1 Stable Untested (Blossom) (frozen)
+# CLI JSON contract — v1.2 Stable Untested (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
 This document defines the success output and failure behavior of `inspect --json`,
-`verify --json` and `identity --json`. In v1.1 Stable Untested (Blossom) this contract is
-**frozen**: field names, types and meanings do not change in 1.x; any change requires
-a new major version and a release note. This is not a security claim or format validation.
+`verify --json`, `identity --json` and `decrypt --json`. The `inspect`/`verify`/
+`identity` field sets were frozen in v1.0 and remain frozen in 1.x; `decrypt --json`
+is added in v1.2 as a new, separate field set. Field names, types and meanings do not
+change in 1.x; any change requires a new major version and a release note. This is not
+a security claim or format validation.
 
 ## 1. General rules
 
@@ -17,7 +19,9 @@ a new major version and a release note. This is not a security claim or format v
 - On failure the exit code is non-zero, an explanation goes to stderr and **no success
   JSON is printed to stdout**.
 - `inspect` reads only the header; it does not verify signatures. `verify` verifies the
-  signature transcript; it does not perform AEAD/password verification.
+  signature transcript; it does not perform AEAD/password verification. `decrypt`
+  performs full AEAD/password (and, for v2, signature) verification and prints JSON
+  only after the whole operation succeeds.
 
 ## 2. `sable inspect <file> --json`
 
@@ -45,7 +49,26 @@ Produced only on success (a v2 signature verified).
 v1 (unsigned), corrupt/truncated/trailing-data containers and a wrong `--from` produce
 a non-zero exit code and stderr; stdout is empty.
 
-## 4. `sable identity <public-key> --json`
+## 4. `sable decrypt <file> --key <identity> [--from <sigpub>] --json`
+
+Added in v1.2. Produced only on success (the container decrypted and, for v2, the
+signature verified).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `format_version` | number | Format version of the decrypted container: 1 (unsigned) or 2 (signed) |
+| `signature_verified` | boolean | `true` for a verified v2 signature; always `false` when `format_version` is 1 |
+| `signer_fingerprint_hex` | string (64 hex) or null | SHA-256 fingerprint of the signer public key; `null` when `format_version` is 1 |
+| `signer_pinned` | boolean | `true` if the expected key was supplied with `--from`; otherwise `false` |
+
+- For v1 (unsigned) containers `signature_verified` is `false`,
+  `signer_fingerprint_hex` is `null` and `signer_pinned` is `false`.
+- `--require-signature` rejects unsigned v1 containers before any decryption.
+- On failure (wrong key/password, corrupt container, AEAD or signature failure, wrong
+  `--from`) the exit code is non-zero, the explanation goes to stderr and stdout is
+  empty. Plaintext is still written to the output file only on success.
+
+## 5. `sable identity <public-key> --json`
 
 There are two shapes depending on the key file type.
 
@@ -68,12 +91,13 @@ Signer public key:
 
 The signer JSON has **no** `recipient_id_hex`.
 
-## 5. Compatibility and verification
+## 6. Compatibility and verification
 
-- `tests/cli.rs` checks individual fields; new `tests/json_contract.rs` freezes the
-  **exact key set, types, hex lengths and empty stdout on failure**.
-- `scripts/test_me.py` (Test Me v2) checks the same contract independently in the
-  external-evaluator smoke: 43 checks.
+- `tests/cli.rs` checks individual fields; `tests/json_contract.rs` freezes the
+  **exact key set, types, hex lengths and empty stdout on failure** (extended in v1.2
+  with the `decrypt --json` field set).
+- `scripts/test_me.py` (Test Me v3) checks the same contract independently in the
+  external-evaluator smoke: 55 checks.
 - Human-readable output is informational; automation should use JSON.
 - This contract does not cover wire v1/v2 backward compatibility, cryptographic
   verification or security claims. Detailed format: [FORMAT.en.md](FORMAT.en.md) /

@@ -5,10 +5,16 @@
 targets = [
     "x86_64-unknown-linux-gnu",
     "x86_64-pc-windows-gnu",
+    "x86_64-apple-darwin",
 ]
 
 [advisories]
 ignore = []
+# v1.2 hardening: yanked crates fail CI; unmaintained/unsound are enforced for
+# direct workspace dependencies (transitive ones warn).
+yanked = "deny"
+unmaintained = "workspace"
+unsound = "workspace"
 
 [licenses]
 allow = [
@@ -25,8 +31,39 @@ confidence-threshold = 0.9
 ignore = true
 
 [bans]
-multiple-versions = "warn"
+multiple-versions = "deny"
 wildcards = "deny"
+skip = [
+    # Digest/hash stack split: argon2's blake2 is pinned to the digest 0.10
+    # line, while ml-dsa/curve25519/sha2/ml-kem-0.3 use the digest 0.11 line.
+    { name = "block-buffer", version = "0.10.4" },
+    { name = "block-buffer", version = "0.12.3" },
+    { name = "crypto-common", version = "0.1.7" },
+    { name = "crypto-common", version = "0.2.2" },
+    { name = "digest", version = "0.10.7" },
+    { name = "digest", version = "0.11.3" },
+    # Runtime feature detection split (aes/argon2/polyval on 0.2 vs chacha20/
+    # curve25519/sha2 on 0.3).
+    { name = "cpufeatures", version = "0.2.17" },
+    { name = "cpufeatures", version = "0.3.2" },
+    # rand 0.8 (rand_core 0.6) vs rand 0.10 (dev-only dudect chain).
+    { name = "getrandom", version = "0.2.17" },
+    { name = "getrandom", version = "0.4.4" },
+    { name = "rand_core", version = "0.6.4" },
+    { name = "rand_core", version = "0.10.1" },
+    # Proc-macro toolchain split (syn 2 for zeroize/curve25519 derive,
+    # syn 3 for clap_derive).
+    { name = "syn", version = "2.0.119" },
+    { name = "syn", version = "3.0.10" },
+    # Windows binding split (anstream on windows-sys 0.101, everything else
+    # on 0.61).
+    { name = "windows-link", version = "0.2.1" },
+    { name = "windows-link", version = "0.101.0" },
+    { name = "windows-sys", version = "0.61.2" },
+    { name = "windows-sys", version = "0.101.0" },
+]
+# Legitimate duplicate versions are listed in `skip` (name@version pairs pinned
+# by Cargo.lock). Any NEW duplicate version is denied by CI.
 
 [sources]
 unknown-registry = "deny"

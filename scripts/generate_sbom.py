@@ -37,6 +37,36 @@ def purl(package: dict) -> str:
     return f"pkg:cargo/{name}@{version}"
 
 
+def lock_checksums() -> dict[tuple[str, str], str]:
+    """Parse Cargo.lock and map (name, version) -> SHA-256 checksum.
+
+    `cargo metadata` does not expose lock checksums on package entries, so the
+    SBOM component hashes are sourced from the lockfile directly.
+    """
+    text = (ROOT / "Cargo.lock").read_text(encoding="utf-8")
+    result: dict[tuple[str, str], str] = {}
+    current: dict[str, str] | None = None
+    # Cargo.lock v4 package blocks are unindented; dependency-list lines are
+    # indented and start with a quote, so they never match the prefixes below.
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped == "[[package]]":
+            current = {}
+            continue
+        if current is None:
+            continue
+        if stripped.startswith("name = "):
+            current["name"] = stripped.split('"')[1]
+        elif stripped.startswith("version = "):
+            current["version"] = stripped.split('"')[1]
+        elif stripped.startswith("checksum = "):
+            result[(current.get("name", ""), current.get("version", ""))] = stripped.split('"')[1]
+    return result
+
+
+CHECKSUMS = lock_checksums()
+
+
 def component(package: dict, root: bool) -> dict:
     value = {
         "type": "application" if root else "library",
@@ -45,6 +75,12 @@ def component(package: dict, root: bool) -> dict:
         "version": package["version"],
         "purl": purl(package),
     }
+    checksum = package.get("checksum") or CHECKSUMS.get(
+        (package["name"], package["version"])
+    )
+    if checksum:
+        # Cargo.lock checksums are SHA-256 over the published crate file.
+        value["hashes"] = [{"alg": "SHA-256", "content": checksum}]
     license_expression = package.get("license")
     # Old crates sometimes publish a slash-joined dual-license shorthand, which is
     # not valid SPDX. Normalize the known form for CycloneDX expression consumers.

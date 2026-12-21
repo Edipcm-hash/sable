@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v1.1 Stable Untested (Blossom). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v1.2 Stable Untested. Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -38,16 +38,16 @@ Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkis
 | `src/container.rs` | Hibrit KEM sarması, HKDF, 64 KiB parçalı AES-256-GCM akışı, başlık kodlama/doğrulama, `inspect` |
 | `src/signing.rs` | Ed25519 + ML-DSA-65 hibrit imza anahtarları, 64 baytlık özet imzalama/doğrulama, `.sigpub` kodlaması |
 | `src/error.rs` | Genel hata türleri; kimlik doğrulama hataları tek tip mesajla döner |
-| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`), `inspect`, `identity` komutları; geçici dosya + yeniden adlandırma ile çıktı (`--force` yolunda önce silme); parola okuma |
+| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`, `--json`, `--require-signature`), `inspect`, `identity` komutları; geçici dosya + yeniden adlandırma ile çıktı (`--force` yolunda mevcut çıktı yedek ada taşınır ve yayın başarısız olursa geri yüklenir); parola okuma |
 | `tests/roundtrip.rs` | Uçtan uca, parça sınırları, bozulma, yanlış anahtar, biçim reddi testleri |
 | `tests/signing.rs` | v2 imzalı konteyner turu, sınır boyutları, imza/footer bozulma ve red testleri |
 | `tests/cli.rs` | Gerçek ikiliyle süreç seviyesinde CLI testleri |
 
 Kütüphane `#![forbid(unsafe_code)]` içerir. Kriptografik işlemler için kullanılan başlıca
-kütüphaneler: `ml-kem 0.2.3` (RustCrypto, `zeroize` özelliği açık), `ml-dsa 0.1.3`
+kütüphaneler: `ml-kem 0.3.8` (RustCrypto, `zeroize` özelliği açık), `ml-dsa 0.1.3`
 (RustCrypto, `zeroize`), `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0` (ikisi de
 `curve25519-dalek 5.1.0`),
-`aes-gcm 0.10.3`, `hkdf 0.12.4`, `sha2 0.10.9`, `argon2 0.5.3`. Sürümler `Cargo.lock`
+`aes-gcm 0.10.3`, `hkdf 0.13.0`, `sha2 0.11.3`, `argon2 0.5.3`. Sürümler `Cargo.lock`
 içinde pinlidir. `ml-dsa` README'si bağımsız denetim yapılmadığını belirtir.
 
 ## 3. Anahtar hiyerarşisi
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı (v1.1 Stable Untested (Blossom))
+## 6. Bilinçli olarak kapsam dışı (v1.2 Stable Untested)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -210,7 +210,10 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
 - Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
   için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
-  testleri; `fuzz/` altında `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
+  testleri; v1.2'de `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748
+  X25519, RFC 8032 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM vektörleri),
+  `tests/truncation_matrix.rs` ve `tests/guards.rs` eklendi; `fuzz/` altında
+  `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
   `valid_mutations` (geçerli imzalı konteyner üzerine XOR mutasyonu) hedefleri;
   `tests/known_answer.rs` sabit altyapılı deterministik konteyner/AEAD
   altın özetleri; CI `.github/workflows/ci.yml`.
@@ -225,11 +228,12 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` her zaman `false`'tur (inspect imza doğrulamaz).
 - Değerlendirme: `scripts/test_me.py` geçici klasörde sentetik veriyle black-box smoke
-  çalıştırır (43 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
+  çalıştırır (55 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
   haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`
   klasöründe toplanır.
-- Otomasyon: `sable verify <dosya> --json` ve `sable identity <anahtar> --json` başarıda
-  kararlı JSON yazar; hatalar stderr + sıfır dışı çıkış kodudur ve başarı JSON'u basılmaz.
+- Otomasyon: `sable verify <dosya> --json`, `sable identity <anahtar> --json` ve
+  (v1.2) `sable decrypt <dosya> --json` başarıda kararlı JSON yazar; hatalar
+  stderr + sıfır dışı çıkış kodudur ve başarı JSON'u basılmaz.
 - İmza doğrulama: `sable verify <dosya> [--from <sigpub>]` v2 imzasını şifre çözmeden
   ve parola olmadan doğrular; imzalayanın parmak izini yazdırır, `--from` ile beklenen
   anahtarı sabitler, v1/bozuk/kesik konteynerleri reddeder.

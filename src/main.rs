@@ -21,6 +21,7 @@ use sable::signing::{
     read_signer_public_file, write_signer_public_file, SignerPublic, SIGNER_PUBLIC_LEN,
     SIGNER_PUBLIC_TEXT_PREFIX,
 };
+use subtle::ConstantTimeEq;
 use zeroize::Zeroizing;
 
 const WARNING: &str = concat!(
@@ -142,6 +143,12 @@ struct DecryptArgs {
     /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse imza zorunludur
     #[arg(long, value_name = "SIGNPUB")]
     from: Option<PathBuf>,
+    /// İmzasız (v1) konteynerleri reddet; gönderen imzasını zorunlu kıl
+    #[arg(long)]
+    require_signature: bool,
+    /// İnsan metni yerine kararlı, makine okunur JSON yaz (yalnız başarıda)
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Args)]
@@ -242,7 +249,7 @@ fn prompt_passphrase(confirm: bool) -> CliResult<Zeroizing<String>> {
     let first = Zeroizing::new(first);
     if confirm {
         let second = Zeroizing::new(rpassword::prompt_password("Parola (tekrar): ")?);
-        if first.as_str() != second.as_str() {
+        if first.as_bytes().ct_eq(second.as_bytes()).unwrap_u8() == 0 {
             return Err(CliError::msg("parolalar eşleşmiyor"));
         }
     }
@@ -250,9 +257,23 @@ fn prompt_passphrase(confirm: bool) -> CliResult<Zeroizing<String>> {
 }
 
 fn read_passphrase_file(path: &Path) -> CliResult<Zeroizing<String>> {
+    // Windows ACL denetimi bilinçli olarak eklenmedi (belgelenmiş sınır, bkz. README "no Windows ACL hardening").
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(path)?.permissions().mode();
+        if mode & 0o077 != 0 {
+            return Err(CliError::msg(
+                "parola dosyası başkaları tarafından okunabilir; izinleri sıkılaştırın (chmod 600)",
+            ));
+        }
+    }
     let mut bytes = Zeroizing::new(fs::read(path)?);
     while matches!(bytes.last(), Some(b'\n' | b'\r')) {
         bytes.pop();
+    }
+    if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        bytes.drain(..3);
     }
     let text = std::str::from_utf8(&bytes)
         .map_err(|_| CliError::msg("parola dosyası geçerli UTF-8 değil"))?;
@@ -342,6 +363,11 @@ fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
         t_cost: args.argon_t,
         p_cost: args.argon_p,
     };
+    if args.argon_mem_kib < 19_456 || args.argon_t < 2 {
+        eprintln!(
+            "UYARI: Argon2id parametreleri OWASP asgarisinin (19 MiB, t=2, p=1) altında; çevrimdışı parola tahminine direnç düşer."
+        );
+    }
     let identity = Identity::generate()?;
     let public = identity.recipient_public();
     let signer_public = identity
@@ -389,21 +415,22 @@ fn load_recipients(paths: &[PathBuf]) -> CliResult<Vec<RecipientPublic>> {
 }
 
 fn backup_path_for(out: &Path) -> PathBuf {
+    use rand::RngCore;
     let parent = out.parent().unwrap_or_else(|| Path::new("."));
     let name = out
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or("sable-out");
-    for attempt in 0..100u32 {
-        let candidate = parent.join(format!(
-            ".{name}.sable-backup-{}-{attempt}",
-            std::process::id()
-        ));
-        if !candidate.exists() {
-            return candidate;
+    let mut last = parent.join(format!(".{name}.sable-backup-"));
+    for _ in 0..5 {
+        let mut suffix = [0u8; 8];
+        rand::rngs::OsRng.fill_bytes(&mut suffix);
+        last = parent.join(format!(".{name}.sable-backup-{}", hex::encode(suffix)));
+        if !last.exists() {
+            return last;
         }
     }
-    parent.join(format!(".{name}.sable-backup-{}", std::process::id()))
+    last
 }
 
 fn ensure_output_replaceable(out: &Path) -> CliResult<()> {
@@ -556,6 +583,7 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
                 .ok_or_else(|| CliError::msg("imza anahtarı bulunamadı"))?;
             encrypt_signed(&mut reader, &mut writer, &recipients, signer)?;
         } else {
+            eprintln!("UYARI: imzasız konteyner üretiliyor; alıcılar göndereni doğrulayamaz. İmzalamak için --sign <anahtar.sdrk> kullanın.");
             encrypt(&mut reader, &mut writer, &recipients)?;
         }
         writer.flush()?;
@@ -605,6 +633,17 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         )));
     }
 
+    if args.require_signature {
+        let file = File::open(&args.input)?;
+        let mut reader = BufReader::new(file);
+        let header = inspect(&mut reader)?;
+        if header.version != SIGNED_FORMAT_VERSION {
+            return Err(CliError::msg(
+                "konteyner imzasız; --require-signature gönderen imzasını zorunlu kılar",
+            ));
+        }
+    }
+
     let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
     let identity = read_identity_file(&args.key, &passphrase)
         .map_err(|e| CliError::msg(format!("kimlik açılamadı ({}): {e}", args.key.display())))?;
@@ -636,20 +675,16 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     let info = {
         let input_file = File::open(&args.input)?;
         let mut reader = BufReader::new(input_file);
-        let mut writer = BufWriter::new(tmp.as_file_mut());
+        let mut writer = tmp.as_file_mut();
         let info = sable::decrypt_with_info(&mut reader, &mut writer, &identity)?;
         writer.flush()?;
         info
     };
     if let Some(expected) = &expected_signer {
         match &info.signer {
-            Some(actual) if actual == expected => {}
-            Some(actual) => {
-                return Err(CliError::msg(format!(
-                    "imzalayan beklenen anahtar değil (beklenen {}, dosyadaki {})",
-                    expected.fingerprint_hex(),
-                    actual.fingerprint_hex()
-                )));
+            Some(actual) if bool::from(actual.ct_eq(expected)) => {}
+            Some(_) => {
+                return Err(CliError::msg("imzalayan beklenen anahtar değil"));
             }
             None => {
                 return Err(CliError::msg(
@@ -662,6 +697,22 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     commit_temp(tmp, &output, args.force)?;
 
     eprintln!("{WARNING}");
+    if args.json {
+        match &info.signer {
+            Some(signer) => println!(
+                "{{\"format_version\": {}, \"signature_verified\": true, \"signer_fingerprint_hex\": \"{}\", \"signer_pinned\": {}}}",
+                info.format_version,
+                signer.fingerprint_hex(),
+                expected_signer.is_some()
+            ),
+            None => println!(
+                "{{\"format_version\": {}, \"signature_verified\": false, \"signer_fingerprint_hex\": null, \"signer_pinned\": {}}}",
+                info.format_version,
+                expected_signer.is_some()
+            ),
+        }
+        return Ok(());
+    }
     println!("Çözüldü: {}", output.display());
     if let Some(signer) = &info.signer {
         if expected_signer.is_some() {

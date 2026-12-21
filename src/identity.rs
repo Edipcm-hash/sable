@@ -47,7 +47,7 @@ use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use argon2::{Algorithm, Argon2, Block, Params, Version};
 use ml_kem::kem::Decapsulate;
-use ml_kem::{EncodedSizeUser, KemCore, MlKem768};
+use ml_kem::{DecapsulationKey, EncapsulationKey, Kem, KeyExport, MlKem768};
 use rand::rngs::OsRng;
 use rand::{CryptoRng, RngCore};
 use sha2::{Digest, Sha256};
@@ -56,6 +56,7 @@ use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{Error, Result};
 use crate::mem::LockedBuffer;
+use crate::rng_bridge::Rng010;
 use crate::signing::{SignerPublic, SigningIdentity, SIGNING_SEED_LEN};
 
 /// X25519 açık anahtar uzunluğu (bayt).
@@ -94,8 +95,8 @@ const RECIPIENT_ID_DOMAIN: &[u8] = b"sable/v1/recipient-id";
 const FINGERPRINT_DOMAIN: &[u8] = b"sable/v1/identity-fingerprint";
 const IDENTITY_KDF_DOMAIN: &[u8] = b"sable/v1/identity-file-aead-key";
 
-type MlKem768EncapsulationKey = <MlKem768 as KemCore>::EncapsulationKey;
-type MlKem768DecapsulationKey = <MlKem768 as KemCore>::DecapsulationKey;
+type MlKem768EncapsulationKey = EncapsulationKey<MlKem768>;
+type MlKem768DecapsulationKey = DecapsulationKey<MlKem768>;
 
 /// Bir alıcının birleşik açık anahtarı: X25519 açık anahtarı + ML-KEM-768
 /// kapsülleme anahtarı.
@@ -206,19 +207,24 @@ impl RecipientPublic {
 }
 
 fn parse_mlkem_ek(bytes: &[u8; MLKEM768_EK_LEN]) -> Result<MlKem768EncapsulationKey> {
-    let encoded: ml_kem::Encoded<MlKem768EncapsulationKey> = bytes
+    let key: ml_kem::Key<MlKem768EncapsulationKey> = bytes
         .as_slice()
         .try_into()
         .map_err(|_| Error::Key("ML-KEM-768 açık anahtar uzunluğu geçersiz"))?;
-    Ok(MlKem768EncapsulationKey::from_bytes(&encoded))
+    MlKem768EncapsulationKey::new(&key)
+        .map_err(|_| Error::Key("ML-KEM-768 açık anahtarı geçersiz (kodlama doğrulanamadı)"))
 }
 
 fn parse_mlkem_dk(bytes: &[u8; MLKEM768_DK_LEN]) -> Result<MlKem768DecapsulationKey> {
-    let encoded: ml_kem::Encoded<MlKem768DecapsulationKey> = bytes
-        .as_slice()
-        .try_into()
-        .map_err(|_| Error::Key("ML-KEM-768 gizli anahtar uzunluğu geçersiz"))?;
-    Ok(MlKem768DecapsulationKey::from_bytes(&encoded))
+    #[allow(deprecated)] // Donmuş kimlik biçimi, FIPS 203 genişletilmiş dk kodlamasını kullanır.
+    {
+        let expanded: ml_kem::ExpandedDecapsulationKey<MlKem768> = bytes
+            .as_slice()
+            .try_into()
+            .map_err(|_| Error::Key("ML-KEM-768 gizli anahtar uzunluğu geçersiz"))?;
+        ml_kem::ExpandedKeyEncoding::from_expanded_bytes(&expanded)
+            .map_err(|_| Error::Key("ML-KEM-768 gizli anahtarı geçersiz"))
+    }
 }
 
 /// Bir Sable kimliği: X25519 + ML-KEM-768 gizli anahtarları ve isteğe bağlı
@@ -256,7 +262,7 @@ impl Identity {
         rng.fill_bytes(&mut x_bytes);
         let x25519 = StaticSecret::from(x_bytes);
         x_bytes.zeroize();
-        let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
+        let (mlkem_dk, _mlkem_ek) = MlKem768::generate_keypair_from_rng(&mut Rng010(rng));
         let signing = Some(SigningIdentity::generate_with_rng(rng)?);
         Ok(Self {
             x25519,
@@ -279,7 +285,7 @@ impl Identity {
         rng.fill_bytes(&mut x_bytes);
         let x25519 = StaticSecret::from(x_bytes);
         x_bytes.zeroize();
-        let (mlkem_dk, _mlkem_ek) = MlKem768::generate(&mut *rng);
+        let (mlkem_dk, _mlkem_ek) = MlKem768::generate_keypair_from_rng(&mut Rng010(rng));
         Ok(Self {
             x25519,
             mlkem_dk,
@@ -299,11 +305,11 @@ impl Identity {
 
     /// Bu kimliğin paylaşılabilir açık anahtarı.
     pub fn recipient_public(&self) -> RecipientPublic {
-        let ek_encoded = self.mlkem_dk.encapsulation_key().as_bytes();
+        let ek_encoded = self.mlkem_dk.encapsulation_key().to_bytes();
         let mut x25519 = [0u8; X25519_PUBLIC_LEN];
         x25519.copy_from_slice(PublicKey::from(&self.x25519).as_bytes());
         let mut mlkem_ek = [0u8; MLKEM768_EK_LEN];
-        mlkem_ek.copy_from_slice(&ek_encoded);
+        mlkem_ek.copy_from_slice(ek_encoded.as_slice());
         RecipientPublic { x25519, mlkem_ek }
     }
 
@@ -322,8 +328,10 @@ impl Identity {
         };
         let mut out = Zeroizing::new(Vec::with_capacity(capacity));
         out.extend_from_slice(self.x25519.as_bytes());
-        let mut dk_encoded = self.mlkem_dk.as_bytes();
-        out.extend_from_slice(&dk_encoded);
+        #[allow(deprecated)]
+        // Donmuş kimlik biçimi, FIPS 203 genişletilmiş dk kodlamasını kullanır.
+        let mut dk_encoded = ml_kem::ExpandedKeyEncoding::to_expanded_bytes(&self.mlkem_dk);
+        out.extend_from_slice(dk_encoded.as_slice());
         dk_encoded.zeroize();
         if let Some(signing) = &self.signing {
             let seeds = signing.to_seed_bytes();
@@ -386,10 +394,10 @@ impl Identity {
             .as_slice()
             .try_into()
             .map_err(|_| Error::Format("ML-KEM şifreli metni uzunluğu geçersiz"))?;
-        let mut shared = self
-            .mlkem_dk
-            .decapsulate(&encoded)
-            .map_err(|_| Error::Authentication)?;
+        // ML-KEM çözümleme "başarısız" olmaz; geçersiz metin örtük reddetme ile
+        // sahte bir paylaşılan sır üretir. Sonraki AEAD katmanı kimlik
+        // doğrulaması başarısız olur.
+        let mut shared = self.mlkem_dk.decapsulate(&encoded);
         let mut out = Zeroizing::new([0u8; 32]);
         out.copy_from_slice(shared.as_slice());
         shared.zeroize();

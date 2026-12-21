@@ -1,4 +1,4 @@
-# Sable Tehdit Modeli — v1.1 Stable Untested (Blossom)
+# Sable Tehdit Modeli — v1.2 Stable Untested
 
 > **Türkçe** | [English](THREAT_MODEL.en.md)
 
@@ -32,7 +32,7 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 4. **Parola yeterince güçlüdür** ve gizli tutulur. Argon2id çevrimdışı tahmini yavaşlatır;
    zayıf parolayı güvenli kılmaz.
 5. **Kullanılan kütüphaneler doğru uygulanmıştır.** ML-KEM-768 FIPS 203 uyumlu RustCrypto
-   `ml-kem 0.2.3` ile; X25519 `x25519-dalek 3.0.0`, Ed25519 `ed25519-dalek 3.0.0`
+   `ml-kem 0.3.8` ile; X25519 `x25519-dalek 3.0.0`, Ed25519 `ed25519-dalek 3.0.0`
    (ikisi `curve25519-dalek 5.1.0`), AES-256-GCM `aes-gcm 0.10.3` ve Argon2id
    `argon2 0.5.3` ile gelir. Bu kütüphaneler bağımsız olarak denetlenmemiş olabilir;
    `ml-kem` README'si açıkça bağımsız denetim olmadığını söyler.
@@ -59,6 +59,7 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | **A4 — Kötü niyetli alıcı** | Dosyayı geçerli biçimde açabilen bir alıcı; düz metni ve CEK'yi bilir, yeniden şifreleyebilir. |
 | **A5 — Yerel saldırgan** | Aynı makinede dosya sistemi/bellek erişimi, süreç izleme, yedek/geçici dosya okuma, parola dosyasını ele geçirme. |
 | **A6 — Tedarik zinciri saldırganı** | Derleme araçları, bağımlılıklar veya dağıtılan ikiliyi değiştirme. |
+| **A7 — Çok kiracılı sunucu / bulut sağlayıcısı** | Hipervizör bellek anlık görüntüsü, sunucu disk erişimi, ortak kiracı yan kanalları; Sable'ın bellek kilitleme/sıfırlaması düşmanca bir hipervizör karşısında etkisiz kalır; kötü niyetli bir sunucuya karşı koruma kapsam dışıdır (Varsayım 1). |
 
 ## 4. Tehditler, karşı önlemler, artık risk
 
@@ -70,18 +71,18 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | T4 | Parçaların yeniden sıralanması/tekrarlanması/karıştırılması | Sayaç her parçada artar; sayaç hem nonce'ta hem AAD'de; başlık ve son bayrağı AAD'de. | Sayaç 2³²'de taşarsa hata (pratikte ulaşılamaz). |
 | T5 | Kesme, son parçayı gizleme veya sona veri ekleme | "Son parça" bayrağı AEAD AAD'sindedir; v1'de son bayraktan sonra EOF, v2'de zorunlu imza footer'ı (5365 B) ve sonra EOF beklenir; son olmayan parça tam 64 KiB olmalıdır. | Düz metin boyutu parça sayısıyla sızar (kapsam dışı). v2'de footer'ın kendisi AEAD dışındadır; güvenilirliği imzadandır. |
 | T6 | Nonce tekrarı | Dosya başına taze rastgele CEK; nonce = 8 B rastgele önek + 4 B tekil sayaç; sarma nonce'u her alıcıda rastgele ve KEK taze. | CEK veya KEK ele geçerse o dosyanın/alanın gizliliği gider. Rastgelelik kaynağı arızası varsayım dışı. |
-| T7 | Hatalı alıcı/etiket için ayrıntılı hata sızdırma (oracle) | Kimlik doğrulama hataları tek tip `Authentication`; alıcı yoksa da aynı hata. | Dört keşifsel DudeCT probu var (X25519, ML-KEM, AES-GCM etiketi, Ed25519 doğrulama); yeni ikisi vB-0.7'de üçer yerel çalıştırma ile gözlendi ve açık veri farklarıdır, kanıt değildir. Kapsamlı yan kanal incelemesi veya sabit zamanlılık kanıtı yok. Biçim hataları ile AEAD hatası ayrıdır; biçim doğrulaması saldırganın bildiği veriyle ilgilidir. |
+| T7 | Hatalı alıcı/etiket için ayrıntılı hata sızdırma (oracle) | Kimlik doğrulama hataları tek tip `Authentication`; alıcı yoksa da aynı hata. | Altı keşifsel DudeCT probu var (X25519, ML-KEM, AES-GCM etiketi, Ed25519 doğrulama, AES anahtar-biti, HKDF IKM-biti); yeni çiftler üçer yerel çalıştırma ile gözlendi ve açık veri farklarıdır, kanıt değildir. Kapsamlı yan kanal incelemesi veya sabit zamanlılık kanıtı yok. Biçim hataları ile AEAD hatası ayrıdır; biçim doğrulaması saldırganın bildiği veriyle ilgilidir. |
 | T8 | Gizli anahtar dosyasının çevrimdışı parola tahmini | Argon2id (varsayılan 19 MiB, t=2, p=1) + rastgele 16 B tuz; AES-256-GCM. | Zayıf parola kırılabilir; varsayılan maliyet güçlü parola varsayar. Argon2id belleği kilitlenmez; bellek sertleştirmesi sınırlıdır. |
 | T9 | Bellekte kalan gizli malzeme | `zeroize`: gizli anahtar, paylaşılan sırlar, CEK, parola tamponları; `StaticSecret`/`ml-kem`/`ml-dsa` zeroize özellikleri. v1.1: çağıranın Argon2 blokları, AES tur anahtarları, SHA-2 çekirdekleri, HMAC/HKDF ve GHASH/Polyval durumu zeroize özelliklerini kullanır (x86/x86_64 GHASH/Polyval Drop; upstream aarch64 PMULL TODO). `LockedKey` CEK/KEK, `shared_x`, `shared_ml`, IKM; `LockedBuffer` düz metin parça/kimlik sırrı serileştirmesini kapsar (en iyi çaba; kilit reddedilirse yine sıfırlanır). | OS/allocator/derleyici/bağımlılık kopyaları, uzun ömürlü anahtarlar, swap/hibernation, dump ve soğuk bellek için mutlak silinme garantisi yok. Maskeleme/DPA dayanıklılığı yok. |
 | T10 | Başarısız/bozuk çözümde kısmi düz metin yayımlama | CLI çıktıyı geçici dosyaya yazar, hata olursa siler; başarıda hedefe taşır. Kütüphane belgesi kısmi çıktı uyarısı verir. | Kütüphaneyi doğrudan kullanan çağıran bu kurala uymazsa kısmi düz metin yazılmış olur. |
 | T11 | Girdinin veya anahtarın yanlışlıkla üzerine yazılması | Girdi==çıktı ve anahtar==çıktı kontrolleri; mevcut çıktı için varsayılan hayır, `--force` gerekir; `keygen` mevcut dosyanın üzerine yazmaz. | Yol karşılaştırması canonicalize/absolute ile yapılır; hardlink, yarış durumu (TOCTOU) ve sembolik bağlantı saldırıları tam olarak ele alınmadı. |
 | T12 | Sürüm/suite düşürme (downgrade) | Sürüm 1 (imzasız) / 2 (imzalı) ve suite 1 başlıktadır; bilinmeyen değerler reddedilir. `--from` verilmişse imzasız v1 reddedilir. | Kullanıcı `--from` kullanmazsa imzasız v1 kabul edilir; CLI bunu açıkça yazar. v2 başlığını v1'e çevirmek AEAD'yi kırar; ama bildiği alıcı açık anahtarına yeni bir imzasız v1 dosyası üretebilen bir saldırgan (T16) için `--from` veya güvenilir imza anahtarı şarttır. |
 | T13 | Kötü niyetli başlıkla bellek/CPU tüketimi | Alıcı sayısı ≤ 1024; parça uzunluğu ≤ 65552; Argon2id parametreleri sınırlı (m ≤ 256 MiB). | 1024 alıcıya kadar başlık ~1.2 MB; kabul edilebilir. Çok büyük dosya gövdesi doğal olarak işlenir. Hizmet engelleme (DoS) kapsam dışıdır. |
-| T14 | Yanlış açık anahtarın kullanılması (key substitution) | Alıcı kimliği ve tam SHA-256 parmak izi gösterilir; kullanıcıdan doğrulaması istenir. | Doğrulama yapılmazsa saldırgan kendi açık anahtarını alıcı gibi verebilir. Sable PKI sağlamaz. |
+| T14 | Yanlış açık anahtarın kullanılması (key substitution) | Alıcı kimliği ve tam SHA-256 parmak izi gösterilir; kullanıcıdan doğrulaması istenir. | Doğrulama yapılmazsa saldırgan kendi açık anahtarını alıcı gibi verebilir. `.sdrk`/`.sdrpub`/`.sigpub` dosyalarının toptan değiştirilmesi yalnızca bant dışı parmak izi doğrulamasıyla fark edilir; sabitleme yapmadan `--passphrase-file` kullanan otomasyon hatları açıktadır. Sable PKI sağlamaz. |
 | T15 | Tedarik zinciri / kütüphane kusuru | `Cargo.lock` pinleri; `#![forbid(unsafe_code)]`; saf Rust kripto kütüphaneleri; RustSec audit-check, CycloneDX SBOM ve `deny.toml` ile `cargo deny check` (advisory, lisans, ban, kaynak). `scripts/check_reproducible.py` iki release derlemesini yol eşleme + `SOURCE_DATE_EPOCH=0` ile karşılaştırır (CI `reproducible` işi). Ed25519 + ML-DSA-65 hibrit imza; ikisi de doğrulanır. | Bağımsız denetim ve imzalı sürüm yok; tekrarlanabilirlik yalnızca kontrollü ortamda doğrulandı, ortamlar arası garanti değil. `ml-dsa 0.1.3` README'si denetim olmadığını belirtir. Bu makinedeki derleme için yerel araç zinciri kullanılıyor. |
 | T16 | Sahte gönderen / imzasız konteyner / imza tekrarı (replay) | v2'de başlık+alıcı girdileri+tüm parçalar+açık anahtarlar SHA-512 transcript'iyle imzalanır; Ed25519 **ve** ML-DSA-65 zorunludur. CLI doğrulanan imza parmak izini yazdırır; `--from` imzayı ve beklenen anahtarı zorunlu kılar. `sable verify` aynı imza kontrolünü şifre çözmeden/parola olmadan yapar ve `--from` ile anahtarı sabitler. | İmza isteğe bağlıdır: `--sign` kullanılmazsa v1 imzasız kalır. İmza gerçek bir göndereni kanıtlamaz, yalnızca "bu imza anahtarı bu dosyayı imzaladı" der. Aynı imzalı dosya tekrar oynatılabilir (tazelik/nonce protokolü yok). İmza, imzalandığı andaki anahtara bağlıdır; anahtar iptali/rotasyonu yoktur. |
 
-## 5. Kapsam dışı (v1.1 Stable Untested (Blossom)'de korunmuyor)
+## 5. Kapsam dışı (v1.2 Stable Untested'de korunmuyor)
 
 - **Gönderen kimlik doğrulaması yalnızca koşulludur.** v0.2'de `--sign` ile v2 imzalı
   konteyner üretilebilir; Ed25519 + ML-DSA-65 imzaları doğrulanır. Ancak imza
@@ -134,8 +135,8 @@ FIPS 140-3/ACVP uyumu, anahtar yönetimi çözümü.
 
 1. Hibrit KEM birleştiricisi (HKDF IKM sırası, `salt=file_id`, bilinen açık anahtarların
    eklenmesi) için bağımsız kriptograflardan görüş alınması.
-2. Kapsamlı sabit zamanlılık/yan kanal ölçümleri; mevcut `dudect` probu keşifseldir
-   (tek yerel çalıştırma, sabit zamanlılık kanıtı değil).
+2. Kapsamlı sabit zamanlılık/yan kanal ölçümleri; mevcut altı `dudect` probu (v1.1+)
+   keşifsel yerel çalıştırmalardır, sabit zamanlılık kanıtı değildir.
 3. Kısa ömürlü tamponlar için en iyi çaba bellek kilitleme eklendi; uzun ömürlü anahtar
    nesneleri, Windows ACL/DPAPI/TPM ve Unix izinlerinin gözden geçirilmesi sürüyor.
 4. AAD/başlık biçiminin resmi güvenlik analizi ve kapsamlı fuzzing; `inspect`,
@@ -143,3 +144,9 @@ FIPS 140-3/ACVP uyumu, anahtar yönetimi çözümü.
 5. ACVP/KAT vektörleri; ML-DSA + Ed25519 hibrit imza kurgusunun bağımsız incelemesi,
    imza biçimi ve `--from` kullanımı için kullanılabilirlik incelemesi.
 6. 2030/2035 NIST geçiş takvimi (IR 8547) doğrultusunda sürüm ve çeviklik planı.
+7. **v1.2 sertleştirme notu:** parola teyit ve `--from` karşılaştırmaları artık sabit
+   zamanlı, `--passphrase-file` izinleri Unix'te denetleniyor (Windows ACL denetimi
+   yok), `--force` yedek adları rastgele, `decrypt --json`/`--require-signature`
+   mevcut, imzasız `encrypt` uyarı veriyor ve `keygen` OWASP altı Argon2 parametreleri
+   için uyarıyor. Bunlar belirli sızıntı vektörlerini azaltır; bir yan kanal denetimi
+   veya eksiksizlik iddiası değildir.

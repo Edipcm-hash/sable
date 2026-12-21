@@ -1,12 +1,13 @@
-# CLI JSON sözleşmesi — v1.1 Stable Untested (Blossom) (dondurulmuş)
+# CLI JSON sözleşmesi — v1.2 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
-Bu belge `inspect --json`, `verify --json` ve `identity --json` komutlarının başarı
-çıktısını ve hata davranışını tanımlar. v1.1 Stable Untested (Blossom) ile bu sözleşme
-**dondurulmuştur**: alan adları, tipleri ve anlamları 1.x'te değişmez; değişiklik yeni
-bir major sürüm ve sürüm notu gerektirir. Bu bir güvenlik iddiası veya biçim doğrulaması
-değildir.
+Bu belge `inspect --json`, `verify --json`, `identity --json` ve `decrypt --json`
+komutlarının başarı çıktısını ve hata davranışını tanımlar. `inspect`/`verify`/
+`identity` alan kümeleri v1.0'da dondurulmuştur ve 1.x'te korunur; `decrypt --json`
+v1.2'de ayrı, yeni bir alan kümesi olarak eklenir. Alan adları, tipleri ve anlamları
+1.x'te değişmez; değişiklik yeni bir major sürüm ve sürüm notu gerektirir. Bu bir
+güvenlik iddiası veya biçim doğrulaması değildir.
 
 ## 1. Genel kurallar
 
@@ -18,7 +19,8 @@ değildir.
 - Hatalarda çıkış kodu sıfır dışıdır, açıklama stderr'e yazılır ve **stdout'a başarı
   JSON'u basılmaz**.
 - `inspect` yalnızca başlığı okur; imza doğrulamaz. `verify` imza transcript'ini
-  doğrular; AEAD/parola doğrulaması yapmaz.
+  doğrular; AEAD/parola doğrulaması yapmaz. `decrypt` tam AEAD/parola (v2'de ayrıca
+  imza) doğrulaması yapar ve JSON'u ancak tüm işlem başarılıysa basar.
 
 ## 2. `sable inspect <dosya> --json`
 
@@ -46,7 +48,26 @@ Yalnızca başarıda üretilir (v2 imza doğrulandığında).
 v1 (imzasız), bozuk/kesik/fazladan verili konteyner ve yanlış `--from` çıkış kodu
 sıfır dışı + stderr üretir; stdout boştur.
 
-## 4. `sable identity <açık anahtar> --json`
+## 4. `sable decrypt <dosya> --key <kimlik> [--from <sigpub>] --json`
+
+v1.2'de eklendi. Yalnızca başarıda üretilir (konteyner çözüldüğünde ve v2'de imza
+doğrulandığında).
+
+| Alan | Tip | Anlam |
+|---|---|---|
+| `format_version` | sayı | Çözülen konteynerin biçim sürümü: 1 (imzasız) veya 2 (imzalı) |
+| `signature_verified` | boolean | Doğrulanmış v2 imzası için `true`; `format_version` 1 ise her zaman `false` |
+| `signer_fingerprint_hex` | string (64 hex) veya null | İmza açık anahtarının SHA-256 parmak izi; `format_version` 1 ise `null` |
+| `signer_pinned` | boolean | `--from` ile beklenen anahtar verildiyse `true`; aksi hâlde `false` |
+
+- v1 (imzasız) konteynerde `signature_verified` `false`, `signer_fingerprint_hex`
+  `null` ve `signer_pinned` `false`'tur.
+- `--require-signature` imzasız v1 konteynerleri çözümden önce reddeder.
+- Başarısızlıkta (yanlış anahtar/parola, bozuk konteyner, AEAD veya imza hatası,
+  yanlış `--from`) çıkış kodu sıfır dışıdır, açıklama stderr'e yazılır ve stdout
+  boştur. Düz metin çıktı dosyasına yine yalnızca başarıda yazılır.
+
+## 5. `sable identity <açık anahtar> --json`
 
 Anahtar dosyasının türüne göre iki biçim vardır.
 
@@ -69,13 +90,13 @@ Alıcı anahtarı:
 
 İmza açık anahtarı JSON'unda `recipient_id_hex` **bulunmaz**.
 
-## 5. Uyumluluk ve doğrulama
+## 6. Uyumluluk ve doğrulama
 
-- `tests/cli.rs` doğrudan alanları; yeni `tests/json_contract.rs` ise **tam anahtar
+- `tests/cli.rs` doğrudan alanları; `tests/json_contract.rs` ise **tam anahtar
   kümesini, tipleri, hex uzunluklarını ve hata çıktısı boşluğunu** dondurma testi
-  olarak doğrular.
-- `scripts/test_me.py` (Test Me v2) aynı sözleşmeyi bağımsız dış değerlendirme
-  smoke'unda da kontrol eder: 43 kontrol.
+  olarak doğrular (v1.2'de `decrypt --json` alan kümesiyle genişletildi).
+- `scripts/test_me.py` (Test Me v3) aynı sözleşmeyi bağımsız dış değerlendirme
+  smoke'unda da kontrol eder: 55 kontrol.
 - İnsan okunur çıktılar bilgilendirme amaçlıdır; otomasyon JSON kullanmalıdır.
 - Bu sözleşme biçim v1/v2'nin geriye uyumluluğunu, kriptografik doğrulamayı veya
   güvenlik iddialarını kapsamaz. Ayrıntılı biçim: [FORMAT.md](FORMAT.md) /

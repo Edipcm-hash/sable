@@ -26,16 +26,16 @@ jobs:
         run: cargo fmt --check
 
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Production tests
-        run: cargo test --all-targets
+        run: cargo test --all-targets --locked
 
       - name: Documentation tests
-        run: cargo test --doc
+        run: cargo test --doc --locked
 
       - name: Release build
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Test Me smoke
         run: python3 scripts/test_me.py --binary target/release/sable

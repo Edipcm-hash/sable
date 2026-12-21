@@ -80,6 +80,7 @@ use crate::identity::{
     Identity, RecipientPublic, MLKEM768_CT_LEN, RECIPIENT_ID_LEN, X25519_PUBLIC_LEN,
 };
 use crate::mem::{LockedBuffer, LockedKey};
+use crate::rng_bridge::Rng010;
 use crate::signing::{
     Signatures, SignerPublic, SigningIdentity, ED25519_PUBLIC_KEY_LEN, ED25519_SIGNATURE_LEN,
     ML_DSA_65_PUBLIC_KEY_LEN, ML_DSA_65_SIGNATURE_LEN, SIGNING_DIGEST_LEN,
@@ -430,9 +431,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
     shared_x_raw.zeroize();
 
     let encapsulation_key = recipient.mlkem_key()?;
-    let (ct_array, mut shared_ml_array) = encapsulation_key
-        .encapsulate(&mut *rng)
-        .map_err(|_| Error::Crypto("ML-KEM-768 kapsülleme başarısız"))?;
+    let (ct_array, mut shared_ml_array) = encapsulation_key.encapsulate_with_rng(&mut Rng010(rng));
     let mut mlkem_ct = [0u8; MLKEM768_CT_LEN];
     if ct_array.len() != MLKEM768_CT_LEN {
         return Err(Error::Crypto(

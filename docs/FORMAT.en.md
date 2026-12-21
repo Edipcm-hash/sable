@@ -2,7 +2,8 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: experimental alpha format. Backward compatibility before 1.0 is not guaranteed.
+> Status: v1.2 Stable Untested — wire v1/v2 and identity v1/v2 are frozen; any change
+> requires a new major version (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
 > Sizes are in bytes. In this document, "MUST" means requirement and "SHOULD" means
 > recommendation.
@@ -10,6 +11,10 @@
 Formats: container (`.sdr`; v1 unsigned, v2 signed), secret identity file (`.sdrk`;
 v1 encryption, v2 encryption+signature), encryption public key (`.sdrpub`) and sender
 signing public key (`.sigpub`).
+
+v1.2 Stable Untested changes nothing in the container format: wire v1/v2, identity
+v1/v2 and every offset/size in this document are byte-for-byte identical to
+v1.0/v1.1.
 
 ## 1. Public key text (`.sdrpub`)
 
@@ -327,6 +332,9 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 
 ## 5. Test vector status
 
-No deterministic (fixed-RNG) KAT/ACVP vectors are published in this release. Tests cover
-end-to-end round-trip, boundary and corruption scenarios; official FIPS 203 KATs and ACVP
-inputs are on the roadmap. Future vectors will be added to this document.
+Committed deterministic container KATs exist (`tests/known_answer.rs`, 3 golden
+digests). NIST ACVP internal-projection vectors cover 115 ML-KEM-768/ML-DSA-65 cases
+(`tests/acvp.rs`, `tests/vectors/`). Since v1.2, independent primitive vectors are
+also tested (`tests/primitive_vectors.rs`): RFC 5869 HKDF-SHA-256, RFC 7748 X25519,
+RFC 8032 Ed25519, RFC 9106 Argon2id and NIST AES-256-GCM. Official ACVP validation /
+FIPS certification remains out of scope.

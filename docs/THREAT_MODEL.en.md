@@ -1,4 +1,4 @@
-# Sable Threat Model — v1.1 Stable Untested (Blossom)
+# Sable Threat Model — v1.2 Stable Untested
 
 > [Türkçe](THREAT_MODEL.md) | **English**
 
@@ -33,7 +33,7 @@ the container, and decrypting it with the recipient's secret key.
 4. **The password is sufficiently strong** and is kept secret. Argon2id slows offline
    guessing; it does not make a weak password secure.
 5. **The libraries used are implemented correctly.** ML-KEM-768 comes with the FIPS 203-
-   compliant RustCrypto `ml-kem 0.2.3`; X25519 with `x25519-dalek 3.0.0`, Ed25519 with
+   compliant RustCrypto `ml-kem 0.3.8`; X25519 with `x25519-dalek 3.0.0`, Ed25519 with
    `ed25519-dalek 3.0.0` (both `curve25519-dalek 5.1.0`), AES-256-GCM with `aes-gcm 0.10.3`
    and Argon2id with `argon2 0.5.3`. These libraries may not have been independently
    audited; the `ml-kem` README explicitly states that there has been no independent
@@ -61,6 +61,7 @@ the container, and decrypting it with the recipient's secret key.
 | **A4 — Malicious recipient** | A recipient who can validly open the file; knows the plaintext and the CEK, and can re-encrypt. |
 | **A5 — Local attacker** | Filesystem/memory access on the same machine, process monitoring, reading backups/temporary files, capturing the password file. |
 | **A6 — Supply-chain attacker** | Modifying build tools, dependencies or the distributed binary. |
+| **A7 — Multi-tenant host / cloud provider** | Hypervisor memory snapshot, host disk access, co-tenant side channels; Sable's memory locking/zeroization are defeated by a hostile hypervisor; protection against a malicious host is out of scope (Assumption 1). |
 
 ## 4. Threats, countermeasures, residual risk
 
@@ -72,18 +73,18 @@ the container, and decrypting it with the recipient's secret key.
 | T4 | Reordering/replaying/mixing chunks | The counter increases with every chunk; the counter is in both the nonce and the AAD; the header and final flag are in the AAD. | If the counter overflows at 2³², it errors (unreachable in practice). |
 | T5 | Truncation, hiding the final chunk, or appending data at the end | The "final chunk" flag is in the AEAD AAD; in v1 EOF is expected after the final flag, in v2 the mandatory signature footer (5365 B) followed by EOF; non-final chunks must be exactly 64 KiB. | Plaintext size leaks through the chunk count (out of scope). In v2 the footer itself is outside AEAD; its authenticity comes from the signature. |
 | T6 | Nonce reuse | Fresh random CEK per file; nonce = 8 B random prefix + 4 B unique counter; wrapping nonce random per recipient and KEK fresh. | If the CEK or KEK is compromised, the confidentiality of that file/field is lost. Randomness source failure is outside the assumptions. |
-| T7 | Leaking detailed errors for a wrong recipient/tag (oracle) | Authentication errors are a uniform `Authentication`; the same error if no recipient matches. | Four exploratory DudeCT probes exist (X25519, ML-KEM, AES-GCM tag, Ed25519 verification); the new two were observed with three local runs each in vB-0.7 and are public-data differences, not proof. There is no comprehensive side-channel review or constant-time proof. Format errors and AEAD errors are distinct; format validation concerns data the attacker already knows. |
+| T7 | Leaking detailed errors for a wrong recipient/tag (oracle) | Authentication errors are a uniform `Authentication`; the same error if no recipient matches. | Six exploratory DudeCT probes exist (X25519, ML-KEM, AES-GCM tag, Ed25519 verification, AES key-bit, HKDF IKM-bit); the newer pairs were observed with three local runs each and are public-data differences, not proof. There is no comprehensive side-channel review or constant-time proof. Format errors and AEAD errors are distinct; format validation concerns data the attacker already knows. |
 | T8 | Offline password guessing against the secret key file | Argon2id (default 19 MiB, t=2, p=1) + random 16 B salt; AES-256-GCM. | Weak passwords can be cracked; the default cost assumes a strong password. Argon2id memory is not locked; memory hardening is limited. |
 | T9 | Secret material remaining in memory | `zeroize`: secret keys, shared secrets, CEK, password buffers; `StaticSecret`/`ml-kem`/`ml-dsa` zeroize features. v1.1: caller-owned Argon2 working blocks, AES round keys, SHA-2 cores, HMAC/HKDF and GHASH/Polyval state use zeroize features (x86/x86_64 GHASH/Polyval Drop; upstream aarch64 PMULL has a TODO). `LockedKey` covers CEK/KEK, `shared_x`, `shared_ml` and IKM; `LockedBuffer` covers plaintext chunks/identity secret serialization (best effort; still zeroized if locking is refused). | No absolute wipe guarantee for OS/allocator/compiler/dependency copies, long-lived key objects, swap/hibernation, core dumps or cold-boot attacks. No masking/DPA resistance. |
 | T10 | Publishing partial plaintext on a failed/corrupt decryption | The CLI writes output to a temporary file, deletes it on error, and moves it to the target on success. The library documentation gives a partial-output warning. | If a caller using the library directly does not follow this rule, partial plaintext will have been written. |
 | T11 | Accidental overwriting of input or key | Input==output and key==output checks; default no for existing output, `--force` required; `keygen` does not overwrite an existing file. | Path comparison is done with canonicalize/absolute; hard links, race conditions (TOCTOU) and symbolic link attacks are not fully addressed. |
 | T12 | Version/suite downgrade | Version 1 (unsigned) / 2 (signed) and suite 1 are in the header; unknown values are rejected. If `--from` is given, unsigned v1 is rejected. | If the user does not use `--from`, unsigned v1 is accepted; the CLI states this explicitly. Turning a v2 header into v1 breaks AEAD; but against an attacker who can produce a new unsigned v1 file for a recipient public key they know (T16), `--from` or a trusted signing key is essential. |
 | T13 | Memory/CPU consumption via a malicious header | Recipient count ≤ 1024; chunk length ≤ 65552; Argon2id parameters bounded (m ≤ 256 MiB). | A header with up to 1024 recipients is ~1.2 MB; acceptable. A very large file body is processed naturally. Denial of service (DoS) is out of scope. |
-| T14 | Using the wrong public key (key substitution) | Recipient identity and full SHA-256 fingerprint are displayed; the user is asked to verify them. | If verification is not done, an attacker can present their own public key as the recipient's. Sable provides no PKI. |
+| T14 | Using the wrong public key (key substitution) | Recipient identity and full SHA-256 fingerprint are displayed; the user is asked to verify them. | If verification is not done, an attacker can present their own public key as the recipient's. Wholesale replacement of `.sdrk`/`.sdrpub`/`.sigpub` files is detected only by out-of-band fingerprint verification; automated pipelines using `--passphrase-file` without pinning are exposed. Sable provides no PKI. |
 | T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit or signed release; reproducibility is verified only in a controlled environment, not guaranteed across environments. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
 | T16 | Forged sender / unsigned container / signature replay | In v2, header+recipient entries+all chunks+public keys are signed with a SHA-512 transcript; Ed25519 **and** ML-DSA-65 are mandatory. The CLI prints the fingerprint of the verified signature; `--from` makes a signature and the expected key mandatory. `sable verify` performs the same check without decryption or a passphrase and pins the key with `--from`. | Signing is optional: if `--sign` is not used, the container remains unsigned v1. A signature does not prove a real sender; it only says "this signing key signed this file." The same signed file can be replayed (there is no freshness/nonce protocol). The signature is bound to the key at the time of signing; there is no key revocation/rotation. |
 
-## 5. Out of scope (not protected in v1.1 Stable Untested (Blossom))
+## 5. Out of scope (not protected in v1.2 Stable Untested)
 
 - **Sender authentication is only conditional.** In v0.2, a v2 signed container can be
   produced with `--sign`; Ed25519 + ML-DSA-65 signatures are verified. However, signing is
@@ -140,8 +141,8 @@ FIPS 140-3/ACVP compliance, key management solution.
 
 1. Independent cryptographic opinion on the hybrid KEM combiner (HKDF IKM order,
    `salt=file_id`, inclusion of known public keys).
-2. Comprehensive constant-time/side-channel measurements; the existing `dudect`
-   probe is exploratory (single local run, not a constant-time proof).
+2. Comprehensive constant-time/side-channel measurements; the existing six `dudect`
+   probes (v1.1+) are exploratory local runs, not a constant-time proof.
 3. Best-effort memory locking for short-lived buffers was added; long-lived key
    objects, Windows ACL/DPAPI/TPM and Unix permissions still need review.
 4. Formal security analysis and comprehensive fuzzing of the AAD/header format;
@@ -150,3 +151,9 @@ FIPS 140-3/ACVP compliance, key management solution.
 5. ACVP/KAT vectors; independent review of the ML-DSA + Ed25519 hybrid signature
    construction, the signature format, and a usability review of `--from` usage.
 6. Version and agility plan aligned with the 2030/2035 NIST transition timeline (IR 8547).
+7. **v1.2 hardening note:** password-confirmation and `--from` comparisons are now
+   constant-time, `--passphrase-file` permissions are checked on Unix (no Windows ACL
+   check), `--force` backup names are random, `decrypt --json`/`--require-signature`
+   exist, unsigned `encrypt` prints a warning and `keygen` warns on sub-OWASP Argon2
+   parameters. These reduce specific leak vectors; they are not a side-channel audit
+   or a completeness claim.

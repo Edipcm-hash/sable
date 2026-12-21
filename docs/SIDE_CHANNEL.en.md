@@ -1,21 +1,26 @@
-# Side-channel probes and memory scope — v1.1 Stable Untested (Blossom)
+# Side-channel probes and memory scope — v1.2 Stable Untested
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
 This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` and
-the memory-hygiene scope of Sable v1.1. It is not a security audit, a constant-time
+the memory-hygiene scope of Sable v1.2. It is not a security audit, a constant-time
 proof, a complete side-channel evaluation or a masking claim.
 
 ## 1. Probes
 
 | Probe | Left class | Right class | Input pool |
 |---|---|---|---:|
-| `x25519_scalar_bit3` | random scalar with bit 3 set | random scalar with bit 3 clear | 50,000 |
+| `x25519_scalar_bit3` | random scalar with bit 3 clear | random scalar with bit 3 set | 50,000 |
 | `mlkem_decapsulation_valid_vs_invalid` | valid ML-KEM-768 ciphertext | ciphertext with first bit flipped | 20,000 |
 | `aes256gcm_tag_valid_vs_invalid` | valid AES-256-GCM tag | tag with first bit flipped | 20,000 |
 | `ed25519_verify_valid_vs_invalid` | valid Ed25519 signature | signature with first bit flipped | 20,000 |
 | `aes256gcm_key_bit` (v1.1) | fixed AES-256 key with first bit clear | same key with first bit set | 20,000 |
 | `hkdf_sha256_ikm_bit` (v1.1) | fixed HKDF IKM with first bit clear | same IKM with first bit set | 20,000 |
+
+Six probes exist in total. **v1.2 note:** the password-confirmation comparison
+(`keygen`/decrypt) and the `decrypt --from` fingerprint comparison are now
+constant-time (`subtle`). This reduces timing-difference vectors but is not a full
+side-channel evaluation.
 
 Run:
 
@@ -53,7 +58,7 @@ Interpretation:
 - No probe has a statistical power guarantee; a small t is not safety proof and a large
   t is not vulnerability proof.
 
-## 3. Memory scope in v1.1
+## 3. Memory scope in v1.2
 
 - **Locked best-effort memory:** transient chunk plaintext and identity-secret
   serialization use `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` and the HKDF IKM
@@ -68,7 +73,9 @@ Interpretation:
   OS copies (swap, hibernation, dumps, page copies), allocator/compiler copies, and
   copies made outside Sable. "Dependency copies" cannot be absolutely guaranteed by a
   safe-Rust library.
-- **Masking:** v1.1 does **not** implement side-channel masking of AES-GCM, GHASH,
+- **v1.2:** the decrypt CLI writes plaintext directly to the temporary output file
+  without an intermediate `BufWriter` copy.
+- **Masking:** v1.2 does **not** implement side-channel masking of AES-GCM, GHASH,
   HKDF/HMAC, X25519, ML-KEM or ML-DSA. No masking or DPA resistance claim is made.
 
 ## 4. Limits and next steps
@@ -80,4 +87,4 @@ Interpretation:
 - A stronger evaluation needs fixed hardware with longer/multiple measurements, the
   distribution of t-values, constant-time code review, masking-requirement analysis,
   masked implementations and independent expert assessment. Those are not present in
-  v1.1.
+  v1.2.

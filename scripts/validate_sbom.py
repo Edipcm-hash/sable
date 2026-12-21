@@ -105,6 +105,19 @@ def main() -> int:
         check(bool(component.get("name")), f"{ref}: missing name")
         check(bool(component.get("version")), f"{ref}: missing version")
         check(component.get("purl") == ref, f"{ref}: purl should equal bom-ref")
+        hashes = component.get("hashes")
+        check(
+            isinstance(hashes, list)
+            and bool(hashes)
+            and all(
+                isinstance(entry, dict)
+                and entry.get("alg") == "SHA-256"
+                and isinstance(entry.get("content"), str)
+                and len(entry["content"]) == 64
+                for entry in hashes
+            ),
+            f"{ref}: hashes must contain a SHA-256 entry (from Cargo.lock)",
+        )
     check(root_ref not in refs, "root bom-ref must not also appear in components")
     check(len(refs) == len(components), "component count does not match unique refs")
 

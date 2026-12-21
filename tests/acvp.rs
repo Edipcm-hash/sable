@@ -10,7 +10,7 @@ use ml_dsa::{
     Keypair, MlDsa65, Signature, SigningKey, VerifyingKey,
 };
 use ml_kem::kem::Decapsulate;
-use ml_kem::{EncapsulateDeterministic, Encoded, EncodedSizeUser, KemCore, MlKem768};
+use ml_kem::{Ciphertext, DecapsulationKey, EncapsulationKey, FromSeed, MlKem768, Seed};
 use serde_json::Value;
 
 fn hex_bytes(value: &Value, field: &str) -> Vec<u8> {
@@ -40,6 +40,7 @@ fn tests(group: &Value) -> &[Value] {
 }
 
 #[test]
+#[allow(deprecated)] // ACVP, FIPS 203 genişletilmiş dk kodlamasını taşır; ml-kem 0.3 bu biçimi legacy ilan etti.
 fn ml_kem_768_keygen_matches_nist_acvp() {
     let root: Value = serde_json::from_str(include_str!("vectors/ml_kem_768_acvp.json")).unwrap();
     let mut checked = 0usize;
@@ -49,16 +50,20 @@ fn ml_kem_768_keygen_matches_nist_acvp() {
         for test in tests(group) {
             let d = b32(test, "d");
             let z = b32(test, "z");
-            let (dk, ek) = MlKem768::generate_deterministic(&d, &z);
+            let mut seed_bytes = [0u8; 64];
+            seed_bytes[..32].copy_from_slice(d.as_slice());
+            seed_bytes[32..].copy_from_slice(z.as_slice());
+            let seed: Seed = seed_bytes.as_slice().try_into().unwrap();
+            let (dk, ek) = MlKem768::from_seed(&seed);
 
             assert_eq!(
-                dk.as_bytes().as_slice(),
+                ml_kem::ExpandedKeyEncoding::to_expanded_bytes(&dk).as_slice(),
                 hex_bytes(test, "dk").as_slice(),
                 "ACVP tcId {} dk mismatch",
                 test["tcId"]
             );
             assert_eq!(
-                ek.as_bytes().as_slice(),
+                ek.to_bytes().as_slice(),
                 hex_bytes(test, "ek").as_slice(),
                 "ACVP tcId {} ek mismatch",
                 test["tcId"]
@@ -70,6 +75,7 @@ fn ml_kem_768_keygen_matches_nist_acvp() {
 }
 
 #[test]
+#[allow(deprecated)] // ACVP decapsulation vektörleri FIPS 203 genişletilmiş dk taşır.
 fn ml_kem_768_encapsulation_and_decapsulation_match_nist_acvp() {
     let root: Value = serde_json::from_str(include_str!("vectors/ml_kem_768_acvp.json")).unwrap();
     let mut encapsulated = 0usize;
@@ -81,11 +87,11 @@ fn ml_kem_768_encapsulation_and_decapsulation_match_nist_acvp() {
             "encapsulation" => {
                 for test in tests(group) {
                     let ek_bytes = hex_bytes(test, "ek");
-                    let ek_encoded: Encoded<<MlKem768 as KemCore>::EncapsulationKey> =
+                    let key: ml_kem::Key<EncapsulationKey<MlKem768>> =
                         ek_bytes.as_slice().try_into().unwrap();
-                    let ek = <MlKem768 as KemCore>::EncapsulationKey::from_bytes(&ek_encoded);
+                    let ek = EncapsulationKey::<MlKem768>::new(&key).unwrap();
                     let m = b32(test, "m");
-                    let (ct, shared) = ek.encapsulate_deterministic(&m).unwrap();
+                    let (ct, shared) = ek.encapsulate_deterministic(&m);
 
                     assert_eq!(
                         ct.as_slice(),
@@ -105,12 +111,13 @@ fn ml_kem_768_encapsulation_and_decapsulation_match_nist_acvp() {
             "decapsulation" => {
                 for test in tests(group) {
                     let dk_bytes = hex_bytes(test, "dk");
-                    let dk_encoded: Encoded<<MlKem768 as KemCore>::DecapsulationKey> =
+                    let expanded: ml_kem::ExpandedDecapsulationKey<MlKem768> =
                         dk_bytes.as_slice().try_into().unwrap();
-                    let dk = <MlKem768 as KemCore>::DecapsulationKey::from_bytes(&dk_encoded);
+                    let dk: DecapsulationKey<MlKem768> =
+                        ml_kem::ExpandedKeyEncoding::from_expanded_bytes(&expanded).unwrap();
                     let c_bytes = hex_bytes(test, "c");
-                    let c: ml_kem::Ciphertext<MlKem768> = c_bytes.as_slice().try_into().unwrap();
-                    let shared = dk.decapsulate(&c).unwrap();
+                    let c: Ciphertext<MlKem768> = c_bytes.as_slice().try_into().unwrap();
+                    let shared = dk.decapsulate(&c);
 
                     // Invalid ciphertexts must follow implicit rejection and still match
                     // the ACVP expected key.

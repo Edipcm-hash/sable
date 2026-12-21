@@ -28,7 +28,7 @@ class EvalError(RuntimeError):
 
 
 TEST_ME_VERSION = 3
-EXPECTED_VERSION = "1.1.0"
+EXPECTED_VERSION = "1.2.0"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
     "version",

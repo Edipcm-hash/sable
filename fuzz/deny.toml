@@ -1,0 +1,42 @@
+# Sable fuzz-workspace dependency policy (cargo-deny 0.22+)
+# Run: cargo deny --manifest-path fuzz/Cargo.toml check
+#
+# The fuzz crate has its own Cargo.lock; this file applies the same policy to
+# the fuzz-only dependency surface (libfuzzer-sys, arbitrary, ...).
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-pc-windows-gnu",
+    "x86_64-apple-darwin",
+]
+
+[advisories]
+ignore = []
+yanked = "deny"
+unmaintained = "workspace"
+unsound = "workspace"
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

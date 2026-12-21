@@ -65,6 +65,12 @@ impl fmt::Debug for SignerPublic {
     }
 }
 
+impl subtle::ConstantTimeEq for SignerPublic {
+    fn ct_eq(&self, other: &Self) -> subtle::Choice {
+        self.ed25519.ct_eq(&other.ed25519) & self.ml_dsa.ct_eq(&other.ml_dsa)
+    }
+}
+
 impl SignerPublic {
     /// Ham baytlardan (1984 bayt) doğrulama anahtarı oluşturur ve kodlamayı doğrular.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self> {

@@ -19,7 +19,7 @@ use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
 use ed25519_dalek::{Signature as EdSignature, Signer, SigningKey as EdSigningKey};
 use hkdf::Hkdf;
 use ml_kem::kem::{Decapsulate, Encapsulate};
-use ml_kem::{Ciphertext, KemCore, MlKem768};
+use ml_kem::{Ciphertext, Kem, MlKem768};
 use sha2::Sha256;
 use x25519_dalek::{x25519, X25519_BASEPOINT_BYTES};
 
@@ -52,9 +52,12 @@ fn x25519_scalar_bit3(runner: &mut CtRunner, rng: &mut BenchRng) {
 /// Time ML-KEM-768 decapsulation for a valid ciphertext (Left) versus a
 /// ciphertext with one bit flipped (Right, implicit-rejection path).
 fn mlkem_decapsulation_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
-    let mut os_rng = rand::rngs::OsRng;
-    let (dk, ek) = MlKem768::generate(&mut os_rng);
-    let (valid_ct, _shared) = ek.encapsulate(&mut os_rng).expect("encapsulation failed");
+    // ml-kem 0.3.x, rand_core 0.10 sınırını ister; dudect-bencher rand 0.10'u
+    // yeniden dışa aktarır ve rand_core::UnwrapErr, SysRng'i infallible sınıra
+    // uyarlar (kem crate'inin kendi iç kullanımıyla aynı yol).
+    let mut os_rng = rand_core::UnwrapErr(dudect_bencher::rand::rngs::SysRng);
+    let (dk, ek) = MlKem768::generate_keypair_from_rng(&mut os_rng);
+    let (valid_ct, _shared) = ek.encapsulate_with_rng(&mut os_rng);
     let mut invalid_raw: [u8; 1088] = valid_ct
         .as_slice()
         .try_into()
@@ -77,7 +80,7 @@ fn mlkem_decapsulation_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRn
     }
     for (ciphertext, class) in inputs.into_iter().zip(classes) {
         runner.run_one(class, || {
-            let shared = dk.decapsulate(&ciphertext).expect("decapsulation failed");
+            let shared = dk.decapsulate(&ciphertext);
             black_box(shared);
         });
     }

@@ -1,21 +1,26 @@
-# Yan kanal probları ve bellek kapsamı — v1.1 Stable Untested (Blossom)
+# Yan kanal probları ve bellek kapsamı — v1.2 Stable Untested
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
-v1.1'in bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+v1.2'nin bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar
 
 | Proba | Sınıf Left | Sınıf Right | Girdi havuzu |
 |---|---|---|---:|
-| `x25519_scalar_bit3` | bit 3 açık rastgele skaler | bit 3 kapalı rastgele skaler | 50.000 |
+| `x25519_scalar_bit3` | bit 3 kapalı rastgele skaler | bit 3 açık rastgele skaler | 50.000 |
 | `mlkem_decapsulation_valid_vs_invalid` | geçerli ML-KEM-768 ciphertext | ilk biti değiştirilmiş ciphertext | 20.000 |
 | `aes256gcm_tag_valid_vs_invalid` | geçerli AES-256-GCM etiketi | ilk biti değiştirilmiş etiket | 20.000 |
 | `ed25519_verify_valid_vs_invalid` | geçerli Ed25519 imzası | ilk biti değiştirilmiş imza | 20.000 |
 | `aes256gcm_key_bit` (v1.1) | ilk biti kapalı sabit AES-256 anahtarı | aynı anahtar, ilk bit açık | 20.000 |
 | `hkdf_sha256_ikm_bit` (v1.1) | ilk biti kapalı sabit HKDF IKM | aynı IKM, ilk bit açık | 20.000 |
+
+Toplamda altı prob vardır. **v1.2 notu:** parola teyit karşılaştırması (`keygen`/
+decrypt) ve `decrypt --from` parmak izi karşılaştırması artık sabit zamanlıdır
+(`subtle`). Bu, zamanlama farkı vektörlerini azaltır; tam bir yan kanal
+değerlendirmesi değildir.
 
 Çalıştırma:
 
@@ -54,7 +59,7 @@ Yorum:
 - Hiçbir probun istatistiksel güç garantisi yoktur; küçük t güvenlik kanıtı, büyük t
   güvenlik açığı kanıtı değildir.
 
-## 3. v1.1 bellek kapsamı
+## 3. v1.2 bellek kapsamı
 
 - **Kilitli, en iyi çaba:** geçici parça düz metni ve kimlik sırrı serileştirmesi
   `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` ve HKDF IKM tamponu `LockedKey`
@@ -69,7 +74,9 @@ Yorum:
   blokları, OS kopyaları (swap, hibernation, dump, sayfa kopyaları), allocator/derleyici
   kopyaları ve Sable dışında yapılan kopyalar. "Bağımlılık kopyaları" güvenli Rust
   kütüphanesiyle mutlak garanti edilemez.
-- **Maskeleme:** v1.1, AES-GCM, GHASH, HKDF/HMAC, X25519, ML-KEM veya ML-DSA için yan
+- **v1.2:** decrypt CLI'ı düz metni ara `BufWriter` kopyası olmadan doğrudan geçici
+  çıktı dosyasına yazar.
+- **Maskeleme:** v1.2, AES-GCM, GHASH, HKDF/HMAC, X25519, ML-KEM veya ML-DSA için yan
   kanal maskesi **uygulamaz**. Maskeleme veya DPA dayanıklılığı iddiası yoktur.
 
 ## 4. Sınırlar ve sonraki adımlar
@@ -80,4 +87,4 @@ Yorum:
   raporlanacağını anlatır.
 - Daha güçlü bir değerlendirme sabit donanımda daha uzun/çoklu ölçüm, t dağılımı, sabit
   zamanlı kod incelemesi, maskeleme gereksinimi analizi, maskeli uygulamalar ve bağımsız
-  uzman değerlendirmesi gerektirir. v1.1'de bunlar yoktur.
+  uzman değerlendirmesi gerektirir. v1.2'de bunlar yoktur.

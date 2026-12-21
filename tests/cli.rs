@@ -1,5 +1,6 @@
 //! Sable CLI duman (smoke) testleri: gerçek `sable` ikilisini süreç olarak çalıştırır.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -32,7 +33,67 @@ fn assert_failed(output: &Output) {
 }
 
 fn write_pass(path: &Path, value: &str) {
+    // v1.2'den itibaren CLI, Unix'te başkalarınca okunabilir parola dosyalarını
+    // reddediyor; bu yüzden test yardımcıları 0600 izinle yazar.
     fs::write(path, value).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+}
+
+/// Parola dosyasını Unix'te 0600 ile yazar; CLI artık dünyaca okunabilir
+/// parola dosyalarını reddettiği için yeni testler özel (0600) izin kullanır.
+#[cfg(unix)]
+fn write_private_pass(path: &Path, value: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    fs::write(path, value).unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+}
+
+#[cfg(not(unix))]
+fn write_private_pass(path: &Path, value: &str) {
+    fs::write(path, value).unwrap();
+}
+
+fn leftover_backups(base: &Path) -> Vec<String> {
+    fs::read_dir(base)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".sable-backup-"))
+        .collect()
+}
+
+fn leftover_temp_outputs(base: &Path) -> Vec<String> {
+    fs::read_dir(base)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.starts_with(".sable-out-"))
+        .collect()
+}
+
+fn keygen(base: &Path, pass: &Path, name: &str) {
+    let key = base.join(format!("{name}.sdrk"));
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(key.is_file());
 }
 
 #[test]
@@ -972,4 +1033,594 @@ fn cli_signed_container_verify_from_and_tamper() {
     let out = sable().arg("verify").arg(&partial_chunk).output().unwrap();
     assert_failed(&out);
     assert!(text(&out.stderr).contains("şifreli parça"));
+}
+
+#[test]
+fn cli_encrypt_force_overwrites_without_backup_leftovers() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "force-encrypt-parola-123");
+    keygen(base, &pass, "id");
+    let pubkey = base.join("id.sdrpub");
+
+    let input = base.join("veri.txt");
+    let container = base.join("veri.txt.sdr");
+    fs::write(&input, b"ilk icerik").unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let first = fs::read(&container).unwrap();
+
+    // --force olmadan üzerine yazma reddedilir; içerik korunur.
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("zaten var"));
+    assert_eq!(fs::read(&container).unwrap(), first);
+
+    // Girdi değişince --force ile üzerine yazılır; yedek kalıntısı kalmaz.
+    fs::write(&input, b"degismis icerik").unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let second = fs::read(&container).unwrap();
+    assert_ne!(second, first, "--force sonrası içerik değişmeli");
+    assert_eq!(&second[..4], b"SBLE");
+    let backups = leftover_backups(base);
+    assert!(
+        backups.is_empty(),
+        "encrypt --force yedek kalıntısı bırakmamalı: {backups:?}"
+    );
+}
+
+#[test]
+fn cli_decrypt_force_leaves_no_backup_leftovers() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "force-decrypt-parola-123");
+    keygen(base, &pass, "id");
+    let key = base.join("id.sdrk");
+    let pubkey = base.join("id.sdrpub");
+
+    let input = base.join("veri.txt");
+    let plaintext = b"force ile tekrar tekrar cozulen icerik";
+    fs::write(&input, plaintext).unwrap();
+    let container = base.join("veri.txt.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    let clear = base.join("cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&clear)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&clear).unwrap(), plaintext);
+
+    // --force olmadan üzerine yazma reddedilir.
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&clear)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(text(&out.stderr).contains("zaten var"));
+
+    // --force ile üzerine yazılır; başarı yolunda yedek kalıntısı kalmaz.
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&clear)
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&clear).unwrap(), plaintext);
+    let backups = leftover_backups(base);
+    assert!(
+        backups.is_empty(),
+        "decrypt --force yedek kalıntısı bırakmamalı: {backups:?}"
+    );
+}
+
+#[test]
+fn cli_unsigned_encrypt_warns_on_stderr() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "imzasiz-uyari-parola-123");
+    keygen(base, &pass, "id");
+    let pubkey = base.join("id.sdrpub");
+
+    let input = base.join("veri.txt");
+    fs::write(&input, b"imzasiz sifrelenecek icerik").unwrap();
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(base.join("veri.txt.sdr"))
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(
+        text(&out.stderr).contains("imzasız"),
+        "imzasız şifreleme stderr'de uyarı içermeli:\n{}",
+        text(&out.stderr)
+    );
+}
+
+#[test]
+fn cli_passphrase_file_bom_is_stripped() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+
+    // BOM (EF BB BF) ile başlayan parola dosyası: BOM kırpılmalı.
+    let bom_pass = base.join("bom.pass");
+    let mut bom = vec![0xEF, 0xBB, 0xBF];
+    bom.extend_from_slice(b"bom-parola-123\r\n");
+    fs::write(&bom_pass, &bom).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&bom_pass, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    let plain_pass = base.join("plain.pass");
+    write_private_pass(&plain_pass, "bom-parola-123\n");
+
+    let key = base.join("id.sdrk");
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&bom_pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let pubkey = base.join("id.sdrpub");
+
+    let input = base.join("mesaj.txt");
+    let plaintext = b"bom ile muhurlendi, duz parolayla acilsin";
+    fs::write(&input, plaintext).unwrap();
+    let container = base.join("mesaj.txt.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    // BOM'suz dosyadaki AYNI parola kimliği açmalı (BOM kırpıldığı için).
+    let clear = base.join("cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&plain_pass)
+        .arg("--output")
+        .arg(&clear)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&clear).unwrap(), plaintext);
+}
+
+#[cfg(unix)]
+#[test]
+fn cli_passphrase_file_permissions_are_enforced_on_unix() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    fs::write(&pass, "acik-izinli-parola-123\n").unwrap();
+    fs::set_permissions(&pass, fs::Permissions::from_mode(0o644)).unwrap();
+
+    // Dünyaca okunabilir parola dosyası reddedilmeli.
+    let key = base.join("id.sdrk");
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        text(&out.stderr).contains("izinleri"),
+        "hata izinleri belirtmeli:\n{}",
+        text(&out.stderr)
+    );
+    assert!(!key.exists(), "reddedilen keygen anahtar yazmamalı");
+
+    // 0600 ile aynı parola dosyası kabul edilmeli.
+    fs::set_permissions(&pass, fs::Permissions::from_mode(0o600)).unwrap();
+    let out = sable()
+        .args(["keygen", "--out"])
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .args([
+            "--argon-mem-kib",
+            "8192",
+            "--argon-t",
+            "1",
+            "--argon-p",
+            "1",
+        ])
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(key.is_file());
+}
+
+#[test]
+fn cli_decrypt_json_reports_format_and_signature_status() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "json-decrypt-parola-123");
+    keygen(base, &pass, "alice");
+    let key = base.join("alice.sdrk");
+    let pubkey = base.join("alice.sdrpub");
+    let sigpub = base.join("alice.sigpub");
+    assert!(sigpub.is_file());
+
+    let signer_fingerprint = {
+        let out = sable()
+            .args(["identity", "--json"])
+            .arg(&sigpub)
+            .output()
+            .unwrap();
+        assert_ok(&out);
+        let json: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        json["fingerprint_hex"].as_str().unwrap().to_string()
+    };
+
+    let input = base.join("mesaj.txt");
+    let plaintext = b"json ciktili decrypt icerigi";
+    fs::write(&input, plaintext).unwrap();
+
+    let signed = base.join("signed.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--sign")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let unsigned = base.join("unsigned.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    let expected_keys: BTreeSet<&str> = BTreeSet::from([
+        "format_version",
+        "signature_verified",
+        "signer_fingerprint_hex",
+        "signer_pinned",
+    ]);
+
+    // v2 imzalı + --from: sabitlenmiş gönderen.
+    let out_v2 = base.join("cikti-v2.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--from")
+        .arg(&sigpub)
+        .arg("--output")
+        .arg(&out_v2)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("decrypt --json geçerli JSON olmalı");
+    let keys: BTreeSet<&str> = json
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(keys, expected_keys, "v2 --json alan kümesi değişti");
+    assert_eq!(json["format_version"], 2);
+    assert_eq!(json["signature_verified"], true);
+    assert_eq!(json["signer_pinned"], true);
+    assert_eq!(
+        json["signer_fingerprint_hex"].as_str().unwrap(),
+        signer_fingerprint
+    );
+    assert_eq!(fs::read(&out_v2).unwrap(), plaintext);
+
+    // v1 imzasız: başarılı çözme, imza yok.
+    let out_v1 = base.join("cikti-v1.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&unsigned)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&out_v1)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let json: serde_json::Value =
+        serde_json::from_slice(&out.stdout).expect("decrypt --json geçerli JSON olmalı");
+    let keys: BTreeSet<&str> = json
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(keys, expected_keys, "v1 --json alan kümesi değişti");
+    assert_eq!(json["format_version"], 1);
+    assert_eq!(json["signature_verified"], false);
+    assert_eq!(json["signer_pinned"], false);
+    assert!(json["signer_fingerprint_hex"].is_null());
+    assert_eq!(fs::read(&out_v1).unwrap(), plaintext);
+
+    // Başarısız çözmede stdout boş kalmalı.
+    let mut tampered = fs::read(&signed).unwrap();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    let bad = base.join("bozuk.sdr");
+    fs::write(&bad, &tampered).unwrap();
+    let out = sable()
+        .arg("decrypt")
+        .arg(&bad)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(base.join("bozuk-cikti.txt"))
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        out.stdout.is_empty(),
+        "başarısız decrypt --json stdout'a JSON yazmamalı"
+    );
+    assert!(!base.join("bozuk-cikti.txt").exists());
+}
+
+#[test]
+fn cli_decrypt_require_signature_enforces_signatures() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "require-signature-parola-123");
+    keygen(base, &pass, "alice");
+    let key = base.join("alice.sdrk");
+    let pubkey = base.join("alice.sdrpub");
+    let sigpub = base.join("alice.sigpub");
+
+    let input = base.join("mesaj.txt");
+    let plaintext = b"imza zorunlulugu test icerigi";
+    fs::write(&input, plaintext).unwrap();
+    let unsigned = base.join("unsigned.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let signed = base.join("signed.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--sign")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(&signed)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    // v1 + --require-signature: reddedilmeli, çıktı oluşmamalı.
+    let v1_out = base.join("v1-cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&unsigned)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--require-signature")
+        .arg("--output")
+        .arg(&v1_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(
+        !v1_out.exists(),
+        "imzasız konteyner --require-signature ile yayımlanmamalı"
+    );
+
+    // v2 + --require-signature: başarılı.
+    let v2_out = base.join("v2-cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--require-signature")
+        .arg("--output")
+        .arg(&v2_out)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&v2_out).unwrap(), plaintext);
+
+    // v2 + --require-signature + --from: başarılı.
+    let v2_pinned_out = base.join("v2-pinned-cikti.txt");
+    let out = sable()
+        .arg("decrypt")
+        .arg(&signed)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--require-signature")
+        .arg("--from")
+        .arg(&sigpub)
+        .arg("--output")
+        .arg(&v2_pinned_out)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&v2_pinned_out).unwrap(), plaintext);
+}
+
+#[test]
+fn cli_failed_decrypt_leaves_no_temp_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let base: &Path = dir.path();
+    let pass = base.join("pass.txt");
+    write_private_pass(&pass, "temp-temizlik-parola-123");
+    keygen(base, &pass, "id");
+    let key = base.join("id.sdrk");
+    let pubkey = base.join("id.sdrpub");
+
+    let input = base.join("veri.txt");
+    fs::write(&input, b"temp dosyasi temizligi testi").unwrap();
+    let container = base.join("veri.txt.sdr");
+    let out = sable()
+        .arg("encrypt")
+        .arg(&input)
+        .arg("--to")
+        .arg(&pubkey)
+        .arg("--output")
+        .arg(&container)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+
+    // Gövdede tek bit bozulması: çözme başarısız; geçici çıktı temizlenmeli.
+    let mut tampered = fs::read(&container).unwrap();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    fs::write(&container, &tampered).unwrap();
+    let out = sable()
+        .arg("decrypt")
+        .arg(&container)
+        .arg("--key")
+        .arg(&key)
+        .arg("--passphrase-file")
+        .arg(&pass)
+        .arg("--output")
+        .arg(base.join("cikti.txt"))
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    let leftovers = leftover_temp_outputs(base);
+    assert!(
+        leftovers.is_empty(),
+        "başarısız decrypt sonrası .sable-out- geçici dosyası kalmamalı: {leftovers:?}"
+    );
 }

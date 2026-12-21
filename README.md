@@ -4,9 +4,9 @@
 
 Sable is a file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
-container so recipients can verify the sender. v1.1 Stable Untested (Blossom) keeps the frozen v1.0 formats and APIs and adds license, SMT/formal checks, multi-OS fuzz and memory hardening; it has not been externally tested or audited.
+container so recipients can verify the sender. v1.2 Stable Untested keeps the frozen v1.0 formats and APIs and adds CLI hardening, independent primitive vectors, dependency-policy hardening and documentation fixes; it has not been externally tested or audited.
 
-> **Status: v1.1 Stable Untested (Blossom) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
+> **Status: v1.2 Stable Untested — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -24,12 +24,16 @@ container so recipients can verify the sender. v1.1 Stable Untested (Blossom) ke
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
   success; existing output is protected unless `--force` is given.
 - **Memory hygiene:** `zeroize` for Sable-owned secrets, explicitly owned Argon2id
-  working blocks, AES/HMAC/HKDF/SHA-2 state and x86/x86_64 GHASH/Polyval state (feature-
-  and compile-time-checked where the type exposes it); `#![forbid(unsafe_code)]`;
-  best-effort page-aligned `LockedBuffer`/`LockedKey` for transient plaintext, identity
-  serialization, CEK/KEK, shared_x/shared_ml and IKM. OS/allocator/compiler/dependency
-  copies and long-lived keys are not guaranteed wiped; upstream aarch64 PMULL
-  GHASH/Polyval zeroize is not yet implemented. No masking/DPA resistance.
+  working blocks, AES/HMAC/HKDF/SHA-2 state and x86/x86_64 GHASH/Polyval state;
+  HMAC/HKDF/GHASH/Polyval zeroization comes from the crates' `zeroize` features, while
+  the compile-time `ZeroizeOnDrop` assertions cover only the AES-256 and
+  SHA-256/SHA-512 cores; `#![forbid(unsafe_code)]`; best-effort page-aligned
+  `LockedBuffer`/`LockedKey` for transient plaintext, identity serialization, CEK/KEK,
+  shared_x/shared_ml and IKM. The decrypt CLI writes plaintext straight to the
+  temporary output file without an intermediate `BufWriter` copy.
+  OS/allocator/compiler/dependency copies and long-lived keys are not guaranteed
+  wiped; upstream aarch64 PMULL GHASH/Polyval zeroize is not yet implemented. No
+  masking/DPA resistance.
 - **Script-friendly inspection:** `sable inspect <file> --json` emits a stable JSON
   header summary; `signature_verified` is always `false` because inspect never verifies
   the signature.
@@ -38,9 +42,12 @@ container so recipients can verify the sender. v1.1 Stable Untested (Blossom) ke
   recipient key. It validates header, chunk framing and footer, prints the signer
   fingerprint, rejects unsigned v1 and tampered/truncated containers, and can pin the
   expected signer with `--from`.
-- **Machine-readable outputs:** `inspect --json`, `verify --json` and `identity --json`
-  produce stable JSON for automation; failures remain on stderr with a non-zero exit
-  and no success JSON. Human-readable output is preserved.
+- **Machine-readable outputs:** `inspect --json`, `verify --json`, `identity --json`
+  and `decrypt --json` produce stable JSON for automation; `decrypt --json` prints
+  `{"format_version":1|2, "signature_verified":true|false,
+  "signer_fingerprint_hex":"hex"|null, "signer_pinned":true|false}` on stdout only on
+  success; failures remain on stderr with a non-zero exit and no success JSON.
+  Human-readable output is preserved.
 - **In-place AEAD path:** chunk encryption/decryption use in-place AES-256-GCM with
   reusable ciphertext buffers. `examples/transform_bench.rs` is an in-memory throughput
   probe; its numbers are a noisy smoke measurement, not a benchmark guarantee.
@@ -50,7 +57,7 @@ container so recipients can verify the sender. v1.1 Stable Untested (Blossom) ke
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.1 Stable Untested (Blossom); the v2 wire format itself is unchanged.
+The diagram is current for v1.2 Stable Untested; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -107,9 +114,11 @@ target\release\sable.exe decrypt document.signed.sdr --key bob.sdrk --from alice
 target\release\sable.exe inspect document.signed.sdr
 ```
 
-For automation, `--passphrase-file <FILE>` reads the passphrase from a file (trailing
-line endings are removed). The file is only used for `--sign` on the encryption side.
-Avoid passing passphrases as command-line arguments.
+For automation, `--passphrase-file <FILE>` reads the passphrase from a file in
+`keygen`, `decrypt` and `encrypt --sign` (on the encryption side it is only used for
+`--sign`). Trailing line endings and a UTF-8 BOM are trimmed. On Unix the file's
+permissions are checked and group/other access is rejected; there is no Windows ACL
+check. Avoid passing passphrases as command-line arguments.
 
 ## Compatibility and formats
 
@@ -119,11 +128,13 @@ Avoid passing passphrases as command-line arguments.
 - `--from` requires a signed container whose signer matches the expected `.sigpub`.
   Without `--from`, Sable verifies the signature and prints the signer fingerprint,
   but does not establish who owns that key.
+- `decrypt --require-signature` rejects unsigned v1 containers; `--from` additionally
+  pins the expected signer key.
 - The detailed wire format is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
 
 ## Security notes
 
-- This is **v1.1 Stable Untested (Blossom)**. There is no independent cryptographic or security audit or external testing;
+- This is **v1.2 Stable Untested**. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -131,11 +142,12 @@ Avoid passing passphrases as command-line arguments.
   the `.sigpub` fingerprint out of band when sender authenticity matters.
 - The embedded signer key proves possession of a key, not ownership of an identity.
   Sable provides no PKI, key revocation, rotation or signature freshness/anti-replay.
-- `ml-kem 0.2.3` and `ml-dsa 0.1.3` are RustCrypto implementations whose READMEs state
+- `ml-kem 0.3.8` and `ml-dsa 0.1.3` are RustCrypto implementations whose READMEs state
   they have not been independently audited. `ed25519-dalek 3.0.0` and
   `x25519-dalek 3.0.0` are also used (both on the patched `curve25519-dalek 5.1.0`).
 - Metadata (file size, recipient count and recipient IDs) is not hidden. There is no
-  forward secrecy, secure memory locking, HSM/TPM support or Windows ACL hardening.
+  forward secrecy, no *guaranteed* memory locking (only best-effort
+  `LockedBuffer`/`LockedKey`), and no HSM/TPM support or Windows ACL hardening.
 - Wire formats, identity formats, CLI commands and the JSON contract are frozen in v1.0;
   changes require a new major version. "Stable" is a compatibility target, not a
   security or production-readiness claim.
@@ -148,10 +160,14 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.1 Stable Untested (Blossom) tree has **38 production tests on Windows and 39 on Unix** (one
-Unix-only identity-file permission test): unit, round-trip, signed-container, CLI,
+The v1.2 Stable Untested tree has **57 production tests on Windows and 59 on Unix** (two
+Unix-only permission tests): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
-(3 golden digests) and official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases).
+(3 golden digests), official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases),
+independent primitive vectors (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
+Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM; [`tests/primitive_vectors.rs`](tests/primitive_vectors.rs)),
+a truncation matrix ([`tests/truncation_matrix.rs`](tests/truncation_matrix.rs)) and
+parameter/guard limits ([`tests/guards.rs`](tests/guards.rs)).
 The Test Me v3 smoke adds **55 checks**. The separate
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 19
 tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`) live in
@@ -179,9 +195,10 @@ same-machine/same-toolchain check, not a cross-environment guarantee.
 The v1.1 controlled check produced `002f5404…` (1,371,648 bytes); see the release
 notes for the full hash and scope.
 
-Four exploratory DudeCT timing probes live in
-[`examples/timing_probe.rs`](examples/timing_probe.rs); vB-0.7 added an AES-256-GCM
-tag-validation probe and an Ed25519 verification probe. The v0.5 release notes record
+Six exploratory DudeCT timing probes live in
+[`examples/timing_probe.rs`](examples/timing_probe.rs); vB-0.7 added the AES-256-GCM
+tag-validation and Ed25519 verification probes, and v1.1 added the AES key-bit and
+HKDF IKM-bit probes. The v0.5 release notes record
 one local single-run baseline; vB-0.7 observations and caveats are in
 [docs/SIDE_CHANNEL.en.md](docs/SIDE_CHANNEL.en.md). These are not a constant-time
 proof or a side-channel audit.
@@ -204,7 +221,7 @@ proof or a side-channel audit.
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v1.2 Stable Untested](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -262,6 +279,7 @@ and [release notes](release-notes/RELEASE_NOTES_v1.1.en.md).
 | vB-0.9 Beta | Johnny Bravo |
 | v1.0 Stable Untested | — |
 | v1.1 Stable Untested | Blossom |
+| v1.2 Stable Untested | — |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

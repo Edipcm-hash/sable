@@ -1,11 +1,14 @@
-# Uyumluluk matrisi — v1.1 Stable Untested (Blossom) (dondurulmuş)
+# Uyumluluk matrisi — v1.2 Stable Untested (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.1 Stable Untested (Blossom) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v1.2 Stable Untested için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.0.x düzeltmeleri biçimleri ve CLI
-JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. Bu bir
-güvenlik veya üretim uygunluğu iddiası değildir.
+JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
+listelenen tel biçimlerinin, kimlik biçimlerinin veya JSON alan kümelerinin hiçbirini
+değiştirmez; yalnızca yeni `decrypt --json` alan kümesini ekler (bkz.
+[JSON_CONTRACT.md](JSON_CONTRACT.md)). Bu bir güvenlik veya üretim uygunluğu iddiası
+değildir.
 
 ## 1. Biçimler ve okuma/yazma desteği
 
@@ -29,7 +32,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 - `inspect --json`, `verify --json`, `identity --json` alan kümeleri ve tipleri
   [JSON_CONTRACT.md](JSON_CONTRACT.md) / [English](JSON_CONTRACT.en.md) belgesinde
-  dondurma adayıdır.
+  dondurulmuştur; `decrypt --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklendi.
 - Başarılı makine çıktısı stdout'a tek JSON nesnesi yazar; hata çıkış kodu sıfır dışı,
   açıklama stderr'de ve stdout boştur.
 - `inspect` yalnız başlığı okur ve imza doğrulamaz (`signature_verified` her zaman
@@ -41,8 +44,9 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.1.0`; görünen ad `v1.1 Stable Untested (Blossom)`.
-- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 bunu korur. 1.0 öncesi hiçbir API için geriye
+- Cargo sürümü: `1.2.0`; görünen ad `v1.2 Stable Untested`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 ve v1.2 bunu korur. v1.2 hiçbir tel
+  biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez. 1.0 öncesi hiçbir API için geriye
   uyumluluk garantisi yoktu; dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
