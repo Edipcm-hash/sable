@@ -220,6 +220,7 @@ proof or a side-channel audit.
 - [Wire format](docs/FORMAT.en.md)
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
+- [Next roadmap — without independent testing](docs/ROADMAP_NEXT.en.md)
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)
 - [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 - [Release process and checksums](docs/RELEASE_PROCESS.en.md)

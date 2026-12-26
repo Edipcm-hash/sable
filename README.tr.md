@@ -223,6 +223,7 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tel biçimi](docs/FORMAT.md)
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
+- [Sonraki yol haritası — bağımsız test dışı](docs/ROADMAP_NEXT.md)
 - [Test Me — test etme ve değerlendirme yol haritası](docs/TEST_ME.md)
 - [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
 - [Sürüm süreci ve checksum'lar](docs/RELEASE_PROCESS.md)

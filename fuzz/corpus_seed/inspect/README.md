@@ -1,7 +1,7 @@
 # inspect seed corpus
 
 Seed inputs for the `inspect` fuzz target, generated from a throwaway Sable identity
-(regeneration commands in [../README.md](../README.md)).
+(regeneration commands in [../../README.md](../../README.md)).
 
 - `seed-1.sdr` — unsigned v1 container of a 3 KiB text payload (4328 B).
 - `seed-2.sdr` — signed v2 container of the same payload (9693 B).
