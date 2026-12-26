@@ -1,9 +1,9 @@
-# Side-channel probes and memory scope — v1.2 Format-Frozen, Unaudited
+# Side-channel probes and memory scope — v1.3 Format-Frozen, Unaudited (Raven)
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
 This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` and
-the memory-hygiene scope of Sable v1.2. It is not a security audit, a constant-time
+the memory-hygiene scope of Sable v1.3. It is not a security audit, a constant-time
 proof, a complete side-channel evaluation or a masking claim.
 
 ## 1. Probes
@@ -59,7 +59,7 @@ Interpretation:
 - No probe has a statistical power guarantee; a small t is not safety proof and a large
   t is not vulnerability proof.
 
-## 3. Memory scope in v1.2
+## 3. Memory scope in v1.3
 
 - **Locked best-effort memory:** transient chunk plaintext and identity-secret
   serialization use `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` and the HKDF IKM
@@ -76,7 +76,7 @@ Interpretation:
   safe-Rust library.
 - **v1.2:** the decrypt CLI writes plaintext directly to the temporary output file
   without an intermediate `BufWriter` copy.
-- **Masking:** v1.2 does **not** implement side-channel masking of AES-GCM, GHASH,
+- **Masking:** v1.3 does **not** implement side-channel masking of AES-GCM, GHASH,
   HKDF/HMAC, X25519, ML-KEM or ML-DSA. No masking or DPA resistance claim is made.
 
 ## 4. Limits and next steps

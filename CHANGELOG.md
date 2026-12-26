@@ -5,6 +5,35 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.3.0] Format-Frozen, Unaudited (Raven) — teslim — 2026-12-27
+
+**Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.3 Format-Frozen, Unaudited (Raven)`; git etiketi `v1.3.0`; Cargo sürümü `1.3.0`.
+Ayrıntılı notlar: [release-notes/RELEASE_NOTES_v1.3.md](release-notes/RELEASE_NOTES_v1.3.md).
+
+### CLI
+
+- Yeni `sable doctor [--json] [--passphrase-file DOSYA]`: sürüm/durum, platform, yazılabilir
+  geçici dizin ve verilmişse parola dosyasının izin/DACL durumunu içerik yazdırmadan denetler.
+  Başarısızlıkta sıfır dışı çıkış kodu ve `--json` modunda makine okunur rapor üretir.
+- Yeni `sable quickstart`: geçici bir klasörde tek kullanımlık imzalı uçtan uca tur
+  (keygen → encrypt+sign → verify → `--require-signature` ile decrypt → bayt karşılaştırma)
+  çalıştırır; klasör sonunda silinir. Yalnızca demo verisi.
+- `sable --version` ve yardım metni sürümü Cargo paket sürümünden türetir; görünen biçim
+  `sable 1.3.0 (Format-Frozen, Unaudited)` değişmedi.
+
+### Testler ve belgeler
+
+- Test Me v4: **70 kontrol** (önce 55); doctor JSON/insan/parola dosyası/sürüm/durum,
+  quickstart tam akışı ve yardımda komut görünürlüğü eklendi.
+- Yeni `tests/delivery.rs`: 3 test (sağlıklı doctor JSON, Unix'te eksik/yanlış izinli parola
+  dosyası, quickstart tam imzalı akış). Toplam: **65 Windows / 67 Unix**.
+- Yeni [ROADMAP_NEXT.md](docs/ROADMAP_NEXT.md) / [English](docs/ROADMAP_NEXT.en.md)
+  (bağımsız test dışı büyüme ve rekabet yol haritası); 7 fuzz seed README bağlantısı
+  düzeltildi; göreli bağlantı taraması 0 eksik.
+- SBOM kök `sable@1.3.0`, **140 bileşen / 141 düğüm**. Tekrarlanabilir binary (bu ortam):
+  `fa4ba87bdd623b9d0067b4f7e7ee7cd31450fdca131e424b512c2438397c6ee7` — **1.497.600 B**.
+
 ## [v1.2.0] Format-Frozen, Unaudited — güvenlik sertleştirmesi — 2026-12-22
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**

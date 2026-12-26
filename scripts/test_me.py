@@ -27,8 +27,8 @@ class EvalError(RuntimeError):
     pass
 
 
-TEST_ME_VERSION = 3
-EXPECTED_VERSION = "1.2.0"
+TEST_ME_VERSION = 4
+EXPECTED_VERSION = "1.3.0"
 EXPECTED_VERSION_STATUS = "Format-Frozen, Unaudited"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
@@ -121,6 +121,41 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     h.check(
         version_result.stdout.strip() == f"sable {EXPECTED_VERSION} ({EXPECTED_VERSION_STATUS})",
         f"version: sable {EXPECTED_VERSION} ({EXPECTED_VERSION_STATUS})",
+    )
+    for command_name in ("doctor", "quickstart"):
+        h.check(
+            command_name in help_result.stdout,
+            f"help: {command_name} command is listed",
+        )
+
+    doctor_result = h.run("doctor", "--json")
+    doctor = json.loads(doctor_result.stdout)
+    h.check(doctor.get("ok") is True, "doctor --json reports ok")
+    h.check(
+        any(c.get("name") == "temp_dir" and c.get("ok") is True for c in doctor.get("checks", [])),
+        "doctor checks a writable temp dir",
+    )
+    h.check(doctor.get("version") == EXPECTED_VERSION, "doctor reports expected version")
+    h.check(
+        doctor.get("status") == EXPECTED_VERSION_STATUS,
+        "doctor reports expected status label",
+    )
+    doctor_pass = h.run("doctor", "--json", "--passphrase-file", str(passphrase))
+    h.check(json.loads(doctor_pass.stdout).get("ok") is True, "doctor accepts a private passphrase file")
+    doctor_human = h.run("doctor")
+    h.check("Tüm kontroller geçti." in doctor_human.stdout, "doctor human output is green")
+    quickstart_result = h.run("quickstart")
+    h.check(
+        "Quickstart tamamlandı" in quickstart_result.stdout,
+        "quickstart reports successful full flow",
+    )
+    h.check(
+        "Gönderen imzası doğrulandı" in quickstart_result.stdout,
+        "quickstart verifies the sender signature",
+    )
+    h.check(
+        not any(work.glob("quickstart*")),
+        "quickstart leaves no quickstart files in the working directory",
     )
     for name in ("alice", "bob"):
         h.run(

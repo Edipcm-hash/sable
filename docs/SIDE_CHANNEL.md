@@ -1,9 +1,9 @@
-# Yan kanal probları ve bellek kapsamı — v1.2 Format-Frozen, Unaudited
+# Yan kanal probları ve bellek kapsamı — v1.3 Format-Frozen, Unaudited (Raven)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
-v1.2'nin bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+v1.3'ün bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar
@@ -60,7 +60,7 @@ Yorum:
 - Hiçbir probun istatistiksel güç garantisi yoktur; küçük t güvenlik kanıtı, büyük t
   güvenlik açığı kanıtı değildir.
 
-## 3. v1.2 bellek kapsamı
+## 3. v1.3 bellek kapsamı
 
 - **Kilitli, en iyi çaba:** geçici parça düz metni ve kimlik sırrı serileştirmesi
   `LockedBuffer`; CEK/KEK, `shared_x`, `shared_ml` ve HKDF IKM tamponu `LockedKey`
@@ -77,7 +77,7 @@ Yorum:
   kütüphanesiyle mutlak garanti edilemez.
 - **v1.2:** decrypt CLI'ı düz metni ara `BufWriter` kopyası olmadan doğrudan geçici
   çıktı dosyasına yazar.
-- **Maskeleme:** v1.2, AES-GCM, GHASH, HKDF/HMAC, X25519, ML-KEM veya ML-DSA için yan
+- **Maskeleme:** v1.3, AES-GCM, GHASH, HKDF/HMAC, X25519, ML-KEM veya ML-DSA için yan
   kanal maskesi **uygulamaz**. Maskeleme veya DPA dayanıklılığı iddiası yoktur.
 
 ## 4. Sınırlar ve sonraki adımlar

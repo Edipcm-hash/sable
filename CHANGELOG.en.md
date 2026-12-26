@@ -5,6 +5,37 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.3.0] Format-Frozen, Unaudited (Raven) — delivery — 2026-12-27
+
+**Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+Visible name `v1.3 Format-Frozen, Unaudited (Raven)`; git tag `v1.3.0`; Cargo version `1.3.0`.
+Detailed notes: [release-notes/RELEASE_NOTES_v1.3.en.md](release-notes/RELEASE_NOTES_v1.3.en.md).
+
+### CLI
+
+- New `sable doctor [--json] [--passphrase-file FILE]`: checks version/status, platform,
+  a writable temporary directory and, when supplied, passphrase-file permission/DACL
+  handling without printing the contents. Any failure gives a non-zero exit code and,
+  in `--json` mode, a machine-readable report.
+- New `sable quickstart`: runs a disposable end-to-end signed flow in a temporary
+  directory (keygen → encrypt+sign → verify → decrypt with `--require-signature` →
+  byte comparison); the directory is removed afterwards. Demo data only.
+- `sable --version` and help text now derive the version from the Cargo package version;
+  the visible format `sable 1.3.0 (Format-Frozen, Unaudited)` is unchanged.
+
+### Tests and docs
+
+- Test Me v4: **70 checks** (was 55); doctor JSON/human/passphrase-file/version/status,
+  quickstart full flow and help command visibility added.
+- New `tests/delivery.rs`: 3 tests (healthy doctor JSON, missing/bad passphrase file on
+  Unix, quickstart full signed flow). Total: **65 Windows / 67 Unix**.
+- New [ROADMAP_NEXT.en.md](docs/ROADMAP_NEXT.en.md) / [Türkçe](docs/ROADMAP_NEXT.md)
+  (growth and competition roadmap without independent testing); fixed 7 fuzz seed README
+  links so the relative-link scan reports 0 missing.
+- SBOM root `sable@1.3.0`, **140 components / 141 nodes**. Reproducible binary (this
+  environment): `fa4ba87bdd623b9d0067b4f7e7ee7cd31450fdca131e424b512c2438397c6ee7`
+  — **1,497,600 B**.
+
 ## [v1.2.0] Format-Frozen, Unaudited — security hardening — 2026-12-22
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**

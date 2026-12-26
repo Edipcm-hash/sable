@@ -29,20 +29,24 @@ const WARNING: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     " Format-Frozen, Unaudited'tır; biçimler donuk ancak bağımsız denetim ve dış test yok; üretimde kullanmayın."
 );
+const STATUS: &str = "Format-Frozen, Unaudited";
 
 #[derive(Parser)]
 #[command(
     name = "sable",
-    version = "1.2.0 (Format-Frozen, Unaudited)",
+    version = concat!(env!("CARGO_PKG_VERSION"), " (Format-Frozen, Unaudited)"),
     about = "Sable — hibrit kuantum sonrası dosya şifreleme (Format-Frozen, Unaudited)",
-    long_about = "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, \
-                  AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler \
-                  ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n\
-                  UYARI: Sable v1.2 Format-Frozen, Unaudited: biçimler donuk ancak \
-                  bağımsız denetim yok; üretimde kullanmayın."
+    long_about = concat!(
+        "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, ",
+        "AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler ",
+        "ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n",
+        "UYARI: Sable v",
+        env!("CARGO_PKG_VERSION"),
+        " Format-Frozen, Unaudited: biçimler donuk ancak bağımsız denetim yok; üretimde kullanmayın."
+    )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -51,6 +55,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Kurulum ve ortam sorunlarını kontrol eder
+    Doctor(DoctorArgs),
+    /// Geçici bir klasörde şifrele → imzala → doğrula → çöz turunu çalıştırır
+    Quickstart,
     /// Yeni bir kimlik üretir (gizli .sdrk, açık .sdrpub, imza açık .sigpub)
     Keygen(KeygenArgs),
     /// Bir dosyayı bir veya daha fazla alıcı için şifreler
@@ -165,6 +173,16 @@ struct VerifyArgs {
     json: bool,
 }
 
+#[derive(Args)]
+struct DoctorArgs {
+    /// Parola dosyasını izin/DACL açısından da kontrol et
+    #[arg(long, value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// İnsan metni yerine kararlı, makine okunur JSON yaz
+    #[arg(long)]
+    json: bool,
+}
+
 #[derive(Debug)]
 struct CliError(String);
 
@@ -209,6 +227,8 @@ fn main() -> ExitCode {
 
 fn run(command: Command) -> CliResult<()> {
     match command {
+        Command::Doctor(args) => cmd_doctor(args),
+        Command::Quickstart => cmd_quickstart(),
         Command::Keygen(args) => cmd_keygen(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
@@ -905,6 +925,169 @@ fn cmd_identity(key: &Path, json: bool) -> CliResult<()> {
         "Açık anahtar boyutu         : {} bayt",
         RECIPIENT_PUBLIC_LEN
     );
+    Ok(())
+}
+
+fn json_escape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for ch in value.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+fn cmd_doctor(args: DoctorArgs) -> CliResult<()> {
+    let mut checks: Vec<(&str, bool, String)> = Vec::new();
+    checks.push((
+        "version",
+        true,
+        format!("sable {} ({STATUS})", env!("CARGO_PKG_VERSION")),
+    ));
+    checks.push((
+        "platform",
+        true,
+        format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
+    ));
+    let temp_result = (|| -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let probe = dir.path().join("write-test");
+        fs::write(&probe, b"sable-doctor")?;
+        if fs::read(&probe)? != b"sable-doctor" {
+            return Err(std::io::Error::other("okuma doğrulaması başarısız"));
+        }
+        Ok(())
+    })();
+    match temp_result {
+        Ok(()) => checks.push(("temp_dir", true, "geçici dizin yazılabilir".to_string())),
+        Err(e) => checks.push((
+            "temp_dir",
+            false,
+            format!("geçici dizin kullanılamıyor: {e}"),
+        )),
+    }
+    if let Some(path) = args.passphrase_file.as_deref() {
+        match read_passphrase_file(path) {
+            Ok(_) => checks.push((
+                "passphrase_file",
+                true,
+                "okunabilir; izinler uygun; içerik gösterilmez".to_string(),
+            )),
+            Err(e) => checks.push(("passphrase_file", false, format!("geçersiz: {e}"))),
+        }
+    }
+    let all_ok = checks.iter().all(|(_, ok, _)| *ok);
+    if args.json {
+        println!("{{");
+        println!("  \"command\": \"doctor\",");
+        println!("  \"version\": \"{}\",", env!("CARGO_PKG_VERSION"));
+        println!("  \"status\": \"{STATUS}\",");
+        println!("  \"ok\": {all_ok},");
+        println!("  \"checks\": [");
+        for (index, (name, ok, detail)) in checks.iter().enumerate() {
+            let comma = if index + 1 == checks.len() { "" } else { "," };
+            println!(
+                "    {{\"name\": \"{}\", \"ok\": {ok}, \"detail\": \"{}\"}}{comma}",
+                name,
+                json_escape(detail)
+            );
+        }
+        println!("  ]");
+        println!("}}");
+    } else {
+        println!(
+            "Sable doctor — sable {} ({STATUS})",
+            env!("CARGO_PKG_VERSION")
+        );
+        for (name, ok, detail) in &checks {
+            println!("[{}] {name}: {detail}", if *ok { "OK" } else { "HATA" });
+        }
+        println!(
+            "{}",
+            if all_ok {
+                "Tüm kontroller geçti."
+            } else {
+                "Bir veya daha fazla kontrol başarısız."
+            }
+        );
+    }
+    if all_ok {
+        Ok(())
+    } else {
+        Err(CliError::msg(
+            "doctor: bir veya daha fazla kontrol başarısız",
+        ))
+    }
+}
+
+fn cmd_quickstart() -> CliResult<()> {
+    let temp = tempfile::tempdir()
+        .map_err(|e| CliError::msg(format!("quickstart: geçici klasör oluşturulamadı: {e}")))?;
+    let dir = temp.path();
+    let passphrase = dir.join("quickstart-passphrase.txt");
+    fs::write(&passphrase, "sable-quickstart-demo-not-a-secret\n")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&passphrase, fs::Permissions::from_mode(0o600))?;
+    }
+
+    let key = dir.join("quickstart.sdrk");
+    let public = dir.join("quickstart.sdrpub");
+    let signer_public = dir.join("quickstart.sigpub");
+    let plain = dir.join("message.txt");
+    let container = dir.join("message.txt.sdr");
+    let restored = dir.join("restored.txt");
+    let original = b"Sable quickstart: temporary demo data, not a real secret.\n";
+    fs::write(&plain, original)?;
+
+    println!("Sable quickstart — geçici demo klasörü: {}", dir.display());
+    println!("Bu demo gerçek sırlar için değildir; geçici klasör sonunda silinir.");
+    cmd_keygen(KeygenArgs {
+        out: key.clone(),
+        public_out: None,
+        signer_public_out: None,
+        passphrase_file: Some(passphrase.clone()),
+        argon_mem_kib: 19_456,
+        argon_t: 2,
+        argon_p: 1,
+    })?;
+    cmd_encrypt(EncryptArgs {
+        input: plain,
+        recipients: vec![public],
+        output: Some(container.clone()),
+        force: false,
+        sign: Some(key.clone()),
+        passphrase_file: Some(passphrase.clone()),
+    })?;
+    cmd_verify(VerifyArgs {
+        input: container.clone(),
+        from: Some(signer_public.clone()),
+        json: false,
+    })?;
+    cmd_decrypt(DecryptArgs {
+        input: container,
+        key,
+        output: Some(restored.clone()),
+        force: false,
+        passphrase_file: Some(passphrase),
+        from: Some(signer_public),
+        require_signature: true,
+        json: false,
+    })?;
+    if fs::read(&restored)? != original {
+        return Err(CliError::msg(
+            "quickstart: geri okunan içerik özgün dosyayla eşleşmiyor",
+        ));
+    }
+    println!("Quickstart tamamlandı: şifrele → imzala → doğrula → çöz turu başarılı.");
     Ok(())
 }
 

@@ -5,6 +5,8 @@
 > **Status:** Draft · 27 December 2026
 > **Baseline:** `v1.2 Format-Frozen, Unaudited` (`2e95df8`)
 > **Horizon:** 24 weeks / v1.3 – v1.5; v1.6 decision at the end of v1.5
+> **Implementation:** v1.3 (Raven) shipped — `doctor`, `quickstart`, Test Me v4. Next:
+> v1.4 (Starfire) with keyring/trust, interop PoC and benchmark.
 
 This is the product, engineering, distribution, interoperability and community
 roadmap we will execute **with our own team** to move Sable ahead of similar

@@ -5,6 +5,8 @@
 > **Durum:** Taslak · 27 Aralık 2026
 > **Temel:** `v1.2 Format-Frozen, Unaudited` (`2e95df8`)
 > **Ufuk:** 24 hafta / v1.3 – v1.5, v1.6 kararı v1.5 sonunda
+> **Uygulama:** v1.3 (Raven) yayınlandı — `doctor`, `quickstart`, Test Me v4. Sıradaki:
+> v1.4 (Starfire) ile keyring/trust, interop PoC ve benchmark.
 
 Bu, Sable'ı benzer projelerin önüne geçirmek için **kendi ekibimizle**
 yürüteceğimiz ürün, mühendislik, dağıtım, birlikte çalışabilirlik ve topluluk

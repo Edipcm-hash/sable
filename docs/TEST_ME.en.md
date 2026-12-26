@@ -12,7 +12,7 @@ independent external audit.
 > lose. If you find a vulnerability, follow [SECURITY.en.md](../SECURITY.en.md) before
 > sharing details publicly.
 
-## 0. Quick start: Test Me v3 smoke
+## 0. Quick start: Test Me v4 smoke
 
 From the repository root:
 
@@ -27,15 +27,17 @@ identities/files in a disposable directory. `--keep` keeps the directory for
 inspection; `--work-dir <dir>` selects another temporary parent; `--timeout` bounds
 each CLI command.
 
-The script currently runs **55 checks**: two keygen calls, help/version, signed v2
+The script currently runs **70 checks**: two keygen calls, help/version, signed v2
 encryption/decryption of 70,000 bytes crossing the 64 KiB chunk boundary,
 `verify --json` and `inspect --json` fields, wrong recipient/password/pinned-signer
 rejection, signature/body tampering, unsigned v1 verification rejection and decrypt
-round-trip, existing-output protection, and `identity --json` fields. v3 adds
+round-trip, existing-output protection, and `identity --json` fields. v3 added
 help/version status, unpinned verify, v1 inspect, missing-input error shape and
-directory-output rejection under `--force`. v2's exact JSON field sets, types, hex
-lengths and failure output checks are retained. This is a **narrow smoke test**; it does
-not cover every API, fuzzing, side channels or the supply chain.
+directory-output rejection under `--force`. v4 adds `doctor` (JSON, human output,
+passphrase file, version/status), a full `quickstart` run, and help command visibility.
+v2's exact JSON field sets, types, hex lengths and failure output checks are retained.
+This is a **narrow smoke test**; it does not cover every API, fuzzing, side channels or
+the supply chain.
 
 For negative cases it checks the exit code, empty stdout and non-empty stderr; details
 such as stderr wording or JSON error schemas are outside the script's scope.
