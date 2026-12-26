@@ -34,6 +34,7 @@
 | **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 lisansı; genişletilmiş kilitli bellek/zeroize kapsamı; SMT çerçeveleme kontrolleri; çoklu-OS fuzz workflow'u; Test Me v3; yeni yan kanal probları; maskeleme iddiası yok** |
 | **v1.2 Format-Frozen, Unaudited** | ✅ **Güvenlik sağlamlaştırması: passphrase-file izin denetimi + UTF-8 BOM, imzasız-encrypt uyarısı, `decrypt --json`/`--require-signature`, sabit zamanlı karşılaştırmalar, rastgele yedek adları, ml-kem 0.3.8, bağımsız ilkel vektörleri, deny.toml sertleştirmesi, SBOM hash'leri; Windows DACL denetimleri; decrypt_checked; hedged ML-DSA** |
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Teslim UX: `sable doctor` (JSON/parola dosyası), `sable quickstart` geçici imzalı tur, Test Me v4 (70 kontrol), teslim testleri (65 Windows / 67 Unix), sonraki yol haritası yayını** |
+| **v1.4 Format-Frozen, Unaudited (Starfire)** | ✅ **Güven ve birlikte çalışabilirlik hazırlığı: yerel imzalayan güven deposu (`trust add/list/check/remove`), `verify/decrypt --trusted`, fail-closed depo ayrıştırma, Test Me v5 (86 kontrol), trust testleri (67 Windows / 69 Unix)** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

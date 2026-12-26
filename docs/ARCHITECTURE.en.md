@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v1.3 Format-Frozen, Unaudited (Raven). No independent audit. This document describes the design; it
+> Status: v1.4 Format-Frozen, Unaudited (Starfire). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope — v1.3 Format-Frozen, Unaudited (Raven)
+## 6. Deliberately out of scope — v1.4 Format-Frozen, Unaudited (Starfire)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;

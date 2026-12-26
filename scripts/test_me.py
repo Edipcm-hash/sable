@@ -27,8 +27,8 @@ class EvalError(RuntimeError):
     pass
 
 
-TEST_ME_VERSION = 4
-EXPECTED_VERSION = "1.3.0"
+TEST_ME_VERSION = 5
+EXPECTED_VERSION = "1.4.0"
 EXPECTED_VERSION_STATUS = "Format-Frozen, Unaudited"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
@@ -111,6 +111,7 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
     if os.name != "nt":
         os.chmod(passphrase, 0o600)
         os.chmod(wrong_passphrase, 0o600)
+    os.environ["SABLE_TRUST_STORE"] = str(work / "trusted-signers.tsv")
 
     help_result = h.run("--help")
     h.check(
@@ -207,6 +208,57 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
         and is_hex(unpinned["signer_fingerprint_hex"], 64),
         "verify: unpinned JSON (signer_pinned false)",
     )
+    fingerprint = verdict["signer_fingerprint_hex"]
+    h.run("verify", "signed.sdr", "--trusted", "--json", expect=1)
+    check0 = json.loads(h.run("trust", "check", "alice.sigpub", "--json").stdout)
+    h.check(check0.get("trusted") is False, "trust: unknown signer is not trusted")
+    h.run("trust", "add", "alice.sigpub", "--label", "Alice test")
+    listed = json.loads(h.run("trust", "list", "--json").stdout)
+    h.check(
+        len(listed.get("trusted", [])) == 1
+        and listed["trusted"][0].get("fingerprint_hex") == fingerprint
+        and listed["trusted"][0].get("label") == "Alice test",
+        "trust: add/list stores fingerprint and label",
+    )
+    check1 = json.loads(h.run("trust", "check", "alice.sigpub", "--json").stdout)
+    h.check(
+        check1.get("trusted") is True and check1.get("fingerprint_hex") == fingerprint,
+        "trust: added signer is trusted",
+    )
+    trusted_verify = json.loads(
+        h.run("verify", "signed.sdr", "--trusted", "--json").stdout
+    )
+    h.check(
+        set(trusted_verify) == VERIFY_KEYS
+        and trusted_verify["signature_verified"] is True
+        and trusted_verify["signer_pinned"] is True
+        and trusted_verify["signer_fingerprint_hex"] == fingerprint,
+        "verify: --trusted checks the local trust store",
+    )
+    trusted_decrypt = json.loads(
+        h.run(
+            "decrypt",
+            "signed.sdr",
+            "--key",
+            "bob.sdrk",
+            "--passphrase-file",
+            str(passphrase),
+            "--trusted",
+            "--json",
+            "--output",
+            "trusted-recovered.bin",
+        ).stdout
+    )
+    h.check(
+        trusted_decrypt.get("signature_verified") is True
+        and trusted_decrypt.get("signer_pinned") is True
+        and (work / "trusted-recovered.bin").read_bytes() == plaintext,
+        "decrypt: --trusted verifies signer and round-trips",
+    )
+    h.run("trust", "remove", fingerprint)
+    removed = json.loads(h.run("trust", "list", "--json").stdout)
+    h.check(len(removed.get("trusted", [])) == 0, "trust: remove clears fingerprint")
+    h.run("verify", "signed.sdr", "--trusted", "--json", expect=1)
 
     inspected = h.run("inspect", "signed.sdr", "--json")
     header = json.loads(inspected.stdout)

@@ -59,6 +59,8 @@ enum Command {
     Doctor(DoctorArgs),
     /// Geçici bir klasörde şifrele → imzala → doğrula → çöz turunu çalıştırır
     Quickstart,
+    /// Yerel güvenilir imzalayan (trust store) deposunu yönetir
+    Trust(TrustArgs),
     /// Yeni bir kimlik üretir (gizli .sdrk, açık .sdrpub, imza açık .sigpub)
     Keygen(KeygenArgs),
     /// Bir dosyayı bir veya daha fazla alıcı için şifreler
@@ -152,6 +154,9 @@ struct DecryptArgs {
     /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse imza zorunludur
     #[arg(long, value_name = "SIGNPUB")]
     from: Option<PathBuf>,
+    /// İmzalayanın parmak izi yerel güven deposunda olmalı (imzayı zorunlu kılar)
+    #[arg(long)]
+    trusted: bool,
     /// İmzasız (v1) konteynerleri reddet; gönderen imzasını zorunlu kıl
     #[arg(long)]
     require_signature: bool,
@@ -168,6 +173,9 @@ struct VerifyArgs {
     /// Beklenen gönderen imza açık anahtarı (.sigpub); verilirse eşleşme zorunludur
     #[arg(long, value_name = "SIGNPUB")]
     from: Option<PathBuf>,
+    /// İmzalayanın parmak izi yerel güven deposunda olmalı
+    #[arg(long)]
+    trusted: bool,
     /// İnsan metni yerine kararlı, makine okunur JSON yaz (yalnız başarıda)
     #[arg(long)]
     json: bool,
@@ -181,6 +189,43 @@ struct DoctorArgs {
     /// İnsan metni yerine kararlı, makine okunur JSON yaz
     #[arg(long)]
     json: bool,
+}
+
+#[derive(Args)]
+struct TrustArgs {
+    #[command(subcommand)]
+    command: TrustCommand,
+}
+
+#[derive(Subcommand)]
+enum TrustCommand {
+    /// Bir imza açık anahtarını (.sigpub) yerel güven deposuna ekler
+    Add {
+        /// İmza açık anahtarı (.sigpub)
+        key: PathBuf,
+        /// İsteğe bağlı görünen etiket
+        #[arg(long)]
+        label: Option<String>,
+    },
+    /// Güven deposundaki parmak izlerini listeler
+    List {
+        /// İnsan metni yerine JSON yaz
+        #[arg(long)]
+        json: bool,
+    },
+    /// Bir parmak izini güven deposundan kaldırır
+    Remove {
+        /// 64 haneli küçük harf SHA-256 parmak izi
+        fingerprint: String,
+    },
+    /// Bir imza açık anahtarının güven deposunda olup olmadığını gösterir
+    Check {
+        /// İmza açık anahtarı (.sigpub)
+        key: PathBuf,
+        /// İnsan metni yerine JSON yaz
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug)]
@@ -229,6 +274,7 @@ fn run(command: Command) -> CliResult<()> {
     match command {
         Command::Doctor(args) => cmd_doctor(args),
         Command::Quickstart => cmd_quickstart(),
+        Command::Trust(args) => cmd_trust(args),
         Command::Keygen(args) => cmd_keygen(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
@@ -732,32 +778,52 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
             }
         }
     }
+    if args.trusted {
+        match &info.signer {
+            Some(actual) if is_trusted(actual.fingerprint_hex().as_str())? => {}
+            Some(_) => {
+                return Err(CliError::msg(
+                    "imzalayan yerel güven deposunda değil; önce `sable trust add <sigpub>` kullanın",
+                ));
+            }
+            None => {
+                return Err(CliError::msg(
+                    "konteyner imzasız; --trusted bir imza zorunlu kılar",
+                ));
+            }
+        }
+    }
     tmp.as_file().sync_all()?;
     commit_temp(tmp, &output, args.force)?;
 
     eprintln!("{WARNING}");
+    let pinned = expected_signer.is_some() || args.trusted;
     if args.json {
         match &info.signer {
             Some(signer) => println!(
                 "{{\"format_version\": {}, \"signature_verified\": true, \"signer_fingerprint_hex\": \"{}\", \"signer_pinned\": {}}}",
                 info.format_version,
                 signer.fingerprint_hex(),
-                expected_signer.is_some()
+                pinned
             ),
             None => println!(
                 "{{\"format_version\": {}, \"signature_verified\": false, \"signer_fingerprint_hex\": null, \"signer_pinned\": {}}}",
                 info.format_version,
-                expected_signer.is_some()
+                pinned
             ),
         }
         return Ok(());
     }
     println!("Çözüldü: {}", output.display());
     if let Some(signer) = &info.signer {
-        if expected_signer.is_some() {
+        if pinned {
             println!("Gönderen imzası doğrulandı (Ed25519 + ML-DSA-65).");
             println!("İmza parmak izi: {}", signer.fingerprint_hex());
-            println!("Beklenen imza anahtarıyla eşleşiyor.");
+            if expected_signer.is_some() {
+                println!("Beklenen imza anahtarıyla eşleşiyor.");
+            } else {
+                println!("İmzalayan yerel güven deposunda.");
+            }
         } else {
             println!("İmza geçerli (Ed25519 + ML-DSA-65), ancak gönderen anahtarı sabitlenmedi.");
             println!("İmza parmak izi: {}", signer.fingerprint_hex());
@@ -862,6 +928,12 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
     } else {
         None
     };
+    if args.trusted && !is_trusted(signer.fingerprint_hex().as_str())? {
+        return Err(CliError::msg(
+            "imzalayan yerel güven deposunda değil; önce `sable trust add <sigpub>` kullanın",
+        ));
+    }
+    let pinned = expected.is_some() || args.trusted;
 
     if args.json {
         println!("{{");
@@ -871,7 +943,7 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
             "  \"signer_fingerprint_hex\": \"{}\",",
             signer.fingerprint_hex()
         );
-        println!("  \"signer_pinned\": {}", expected.is_some());
+        println!("  \"signer_pinned\": {}", pinned);
         println!("}}");
         return Ok(());
     }
@@ -880,6 +952,8 @@ fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
     println!("İmza parmak izi: {}", signer.fingerprint_hex());
     if expected.is_some() {
         println!("Beklenen imza anahtarıyla eşleşiyor.");
+    } else if args.trusted {
+        println!("İmzalayan yerel güven deposunda.");
     } else {
         println!("Güvenilir kanaldan doğrulayın veya --from <sigpub> kullanın.");
     }
@@ -1070,6 +1144,7 @@ fn cmd_quickstart() -> CliResult<()> {
     cmd_verify(VerifyArgs {
         input: container.clone(),
         from: Some(signer_public.clone()),
+        trusted: false,
         json: false,
     })?;
     cmd_decrypt(DecryptArgs {
@@ -1079,6 +1154,7 @@ fn cmd_quickstart() -> CliResult<()> {
         force: false,
         passphrase_file: Some(passphrase),
         from: Some(signer_public),
+        trusted: false,
         require_signature: true,
         json: false,
     })?;
@@ -1089,6 +1165,190 @@ fn cmd_quickstart() -> CliResult<()> {
     }
     println!("Quickstart tamamlandı: şifrele → imzala → doğrula → çöz turu başarılı.");
     Ok(())
+}
+
+fn trust_store_path() -> CliResult<PathBuf> {
+    if let Some(path) = std::env::var_os("SABLE_TRUST_STORE") {
+        return Ok(PathBuf::from(path));
+    }
+    #[cfg(windows)]
+    {
+        if let Some(appdata) = std::env::var_os("APPDATA") {
+            return Ok(PathBuf::from(appdata)
+                .join("sable")
+                .join("trusted_signers.tsv"));
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME") {
+            return Ok(PathBuf::from(xdg).join("sable").join("trusted_signers.tsv"));
+        }
+        if let Some(home) = std::env::var_os("HOME") {
+            return Ok(PathBuf::from(home)
+                .join(".config")
+                .join("sable")
+                .join("trusted_signers.tsv"));
+        }
+    }
+    Err(CliError::msg(
+        "güven deposu yolu belirlenemedi; SABLE_TRUST_STORE ayarlayın",
+    ))
+}
+
+fn read_trust_store() -> CliResult<Vec<(String, String)>> {
+    let path = trust_store_path()?;
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let text = fs::read_to_string(&path)
+        .map_err(|e| CliError::msg(format!("güven deposu okunamadı ({}): {e}", path.display())))?;
+    let mut entries = Vec::new();
+    for (index, raw) in text.lines().enumerate() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (fingerprint, label) = line.split_once('\t').unwrap_or((line, ""));
+        let fingerprint = fingerprint.trim().to_ascii_lowercase();
+        if fingerprint.len() != 64 || !fingerprint.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(CliError::msg(format!(
+                "güven deposu bozuk: satır {} geçerli parmak izi değil",
+                index + 1
+            )));
+        }
+        entries.push((fingerprint, label.trim().to_string()));
+    }
+    Ok(entries)
+}
+
+fn write_trust_store(entries: &[(String, String)]) -> CliResult<()> {
+    let path = trust_store_path()?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let mut sorted = entries.to_vec();
+    sorted.sort();
+    sorted.dedup();
+    let mut text = String::from("# Sable local trusted signer fingerprints (tab-separated)\n");
+    for (fingerprint, label) in sorted {
+        text.push_str(&fingerprint);
+        text.push('\t');
+        text.push_str(&label);
+        text.push('\n');
+    }
+    fs::write(&path, text)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
+    }
+    #[cfg(windows)]
+    {
+        if let Err(e) = sable::winacl::restrict_to_owner(&path) {
+            eprintln!("UYARI: güven deposu ACL'si sıkılaştırılamadı: {e}");
+        }
+    }
+    Ok(())
+}
+
+fn is_trusted(fingerprint: &str) -> CliResult<bool> {
+    let wanted = fingerprint.to_ascii_lowercase();
+    Ok(read_trust_store()?.iter().any(|(fp, _)| *fp == wanted))
+}
+
+fn cmd_trust(args: TrustArgs) -> CliResult<()> {
+    match args.command {
+        TrustCommand::Add { key, label } => {
+            let signer = read_signer_public_file(&key).map_err(|e| {
+                CliError::msg(format!(
+                    "imza açık anahtarı okunamadı ({}): {e}",
+                    key.display()
+                ))
+            })?;
+            let fingerprint = signer.fingerprint_hex();
+            let default_label = key
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or("signer")
+                .to_string();
+            let label: String = label
+                .unwrap_or(default_label)
+                .chars()
+                .map(|c| if c.is_control() { ' ' } else { c })
+                .collect::<String>()
+                .trim()
+                .chars()
+                .take(200)
+                .collect();
+            let mut entries = read_trust_store()?;
+            if let Some(entry) = entries.iter_mut().find(|(fp, _)| *fp == fingerprint) {
+                entry.1 = label;
+            } else {
+                entries.push((fingerprint.clone(), label));
+            }
+            write_trust_store(&entries)?;
+            println!("Güven deposuna eklendi: {fingerprint}");
+            Ok(())
+        }
+        TrustCommand::List { json } => {
+            let entries = read_trust_store()?;
+            if json {
+                println!("{{\"trusted\": [");
+                for (index, (fingerprint, label)) in entries.iter().enumerate() {
+                    let comma = if index + 1 == entries.len() { "" } else { "," };
+                    println!(
+                        "  {{\"fingerprint_hex\": \"{}\", \"label\": \"{}\"}}{comma}",
+                        fingerprint,
+                        json_escape(label)
+                    );
+                }
+                println!("]}}");
+            } else if entries.is_empty() {
+                println!("Güven deposu boş.");
+            } else {
+                for (fingerprint, label) in entries {
+                    if label.is_empty() {
+                        println!("{fingerprint}");
+                    } else {
+                        println!("{fingerprint}\t{label}");
+                    }
+                }
+            }
+            Ok(())
+        }
+        TrustCommand::Remove { fingerprint } => {
+            let wanted = fingerprint.trim().to_ascii_lowercase();
+            let mut entries = read_trust_store()?;
+            let before = entries.len();
+            entries.retain(|(fp, _)| *fp != wanted);
+            if entries.len() == before {
+                return Err(CliError::msg("parmak izi güven deposunda bulunamadı"));
+            }
+            write_trust_store(&entries)?;
+            println!("Güven deposundan kaldırıldı: {wanted}");
+            Ok(())
+        }
+        TrustCommand::Check { key, json } => {
+            let signer = read_signer_public_file(&key).map_err(|e| {
+                CliError::msg(format!(
+                    "imza açık anahtarı okunamadı ({}): {e}",
+                    key.display()
+                ))
+            })?;
+            let fingerprint = signer.fingerprint_hex();
+            let trusted = is_trusted(&fingerprint)?;
+            if json {
+                println!("{{\"trusted\": {trusted}, \"fingerprint_hex\": \"{fingerprint}\"}}");
+            } else if trusted {
+                println!("Güvenilir imzalayan: {fingerprint}");
+            } else {
+                println!("Güvenilir değil: {fingerprint}");
+                println!("Eklemek için: sable trust add <sigpub>");
+            }
+            Ok(())
+        }
+    }
 }
 
 const _: () = {

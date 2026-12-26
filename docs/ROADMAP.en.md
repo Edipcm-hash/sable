@@ -34,6 +34,7 @@
 | **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 license; expanded locked memory/zeroize scope; SMT framing checks; multi-OS fuzz workflow; Test Me v3; new side-channel probes; no masking claim** |
 | **v1.2 Format-Frozen, Unaudited** | ✅ **Security hardening: passphrase-file permission check + UTF-8 BOM, unsigned-encrypt warning, `decrypt --json`/`--require-signature`, constant-time comparisons, randomized backup names, ml-kem 0.3.8, independent primitive vectors, deny.toml hardening, SBOM hashes; Windows DACL checks; decrypt_checked; hedged ML-DSA** |
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Delivery UX: `sable doctor` (JSON/passphrase-file), `sable quickstart` disposable signed flow, Test Me v4 (70 checks), delivery tests (65 Windows / 67 Unix), roadmap-next publication** |
+| **v1.4 Format-Frozen, Unaudited (Starfire)** | ✅ **Trust & interop groundwork: local signer trust store (`trust add/list/check/remove`), `verify/decrypt --trusted`, fail-closed store parsing, Test Me v5 (86 checks), trust tests (67 Windows / 69 Unix)** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

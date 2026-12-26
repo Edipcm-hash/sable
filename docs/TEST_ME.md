@@ -11,7 +11,7 @@ ve yol haritasıdır**. Sable v1.0 Stable Untested, bağımsız bir dış deneti
 > kullanmayın. Bir açık bulursanız herkese açık ayrıntı paylaşmadan önce
 > [SECURITY.md](../SECURITY.md) sürecini izleyin.
 
-## 0. Hızlı başlangıç: Test Me v4 smoke
+## 0. Hızlı başlangıç: Test Me v5 smoke
 
 Depo kökünden:
 
@@ -26,14 +26,15 @@ klasörde sentetik kimlikler/dosyalar üretir. `--keep` klasörü inceleme için
 `--work-dir <dizin>` başka bir geçici dizin seçer; `--timeout` her komutun süre
 sınırıdır.
 
-Betik şu anda **70 kontrol** yapar: iki kimlik üretimi, yardım/sürüm, 64 KiB parça sınırını
+Betik şu anda **86 kontrol** yapar: iki kimlik üretimi, yardım/sürüm, 64 KiB parça sınırını
 aşan 70.000 baytlık imzalı v2 şifreleme/çözme, `verify --json` ve `inspect --json`
 alanları, yanlış alıcı/parola/sabitlenmiş gönderen reddi, imza veya gövde bozulması,
 imzasız v1 doğrulama reddi/çözme roundtrip'i, mevcut çıktıyı koruma ve `identity --json`
 alanları. v3; yardım/sürüm durumunu, pinsiz verify'ı, v1 inspect'i, eksik girdi hata
 biçimini ve `--force` altında dizin çıktısının reddini eklemişti. v4; `doctor` (JSON, insan
 çıktısı, parola dosyası, sürüm/durum), tam `quickstart` turu ve yardımda komut görünürlüğünü
-ekler. v2'nin JSON tam alan kümeleri, tipleri, hex uzunlukları ve hata çıktısı kontrolleri
+eklemişti. v5; yerel güven deposunu (`trust add/list/check/remove`), `--trusted` ile
+bilinmeyen imzalayan reddini ve trusted verify/decrypt roundtrip'ini ekler. v2'nin JSON tam alan kümeleri, tipleri, hex uzunlukları ve hata çıktısı kontrolleri
 korunur. Bu **dar bir duman testidir**; tüm API'leri, fuzz'i, yan kanalı veya tedarik
 zincirini kapsamaz.
 

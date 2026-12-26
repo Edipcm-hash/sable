@@ -5,6 +5,36 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.4.0] Format-Frozen, Unaudited (Starfire) — güven ve birlikte çalışabilirlik hazırlığı — 2026-12-27
+
+**Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.4 Format-Frozen, Unaudited (Starfire)`; git etiketi `v1.4.0`; Cargo sürümü `1.4.0`.
+Ayrıntılı notlar: [release-notes/RELEASE_NOTES_v1.4.md](release-notes/RELEASE_NOTES_v1.4.md).
+
+### CLI
+
+- Yeni yerel imzalayan güven deposu: `sable trust add <sigpub> [--label ETIKET]`,
+  `sable trust list [--json]`, `sable trust check <sigpub> [--json]`,
+  `sable trust remove <parmak-izi>`.
+- Depo yolu: `SABLE_TRUST_STORE` ile geçersiz kılınabilir; aksi hâlde Windows'ta
+  `%APPDATA%\sable\trusted_signers.tsv`, Unix'te `$XDG_CONFIG_HOME/sable/trusted_signers.tsv`
+  veya `~/.config/sable/trusted_signers.tsv`. Sekmeyle ayrılmış parmak izi/etiket satırları;
+  bozuk satırlar fail-closed; Unix'te 0600, Windows'ta sahip-only ACL best-effort.
+- `verify` ve `decrypt` için yeni `--trusted`: imza doğrulanır ve imzalayan parmak izi yerel
+  güven deposunda olmalıdır. Çözmede kontrol çıktı yayımlanmadan önce yapılır. `--from`
+  açık anahtar pinleme olarak kalır; ikisi birlikte kullanılabilir. `signer_pinned`,
+  `--from` veya `--trusted` kullanıldığında `true` olur (diğer JSON alanları değişmez).
+- v1.3'teki `doctor` ve `quickstart` korunur.
+
+### Testler
+
+- Test Me v5: **86 kontrol** (önce 70); trust add/list/check/remove, bilinmeyen imzalayan reddi,
+  trusted verify/decrypt ve roundtrip.
+- Yeni `tests/trust.rs`: 2 test (trust yaşam döngüsü + `--trusted` akışları; bozuk depo
+  fail-closed). Toplam: **67 Windows / 69 Unix**.
+- SBOM kök `sable@1.4.0`, **140 bileşen / 141 düğüm**; tekrarlanabilir binary (bu ortam):
+  `9c32cb06ca2fdf3907e9562394b9022a0304f60f11726d5e40f89938de58a8c6` — **1.550.336 B**.
+
 ## [v1.3.0] Format-Frozen, Unaudited (Raven) — teslim — 2026-12-27
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**

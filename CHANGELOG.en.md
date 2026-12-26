@@ -5,6 +5,37 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.4.0] Format-Frozen, Unaudited (Starfire) — trust and interop groundwork — 2026-12-27
+
+**Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+Visible name `v1.4 Format-Frozen, Unaudited (Starfire)`; git tag `v1.4.0`; Cargo version `1.4.0`.
+Detailed notes: [release-notes/RELEASE_NOTES_v1.4.en.md](release-notes/RELEASE_NOTES_v1.4.en.md).
+
+### CLI
+
+- New local signer trust store: `sable trust add <sigpub> [--label LABEL]`,
+  `sable trust list [--json]`, `sable trust check <sigpub> [--json]`,
+  `sable trust remove <fingerprint>`.
+- Store path: `SABLE_TRUST_STORE` override; otherwise `%APPDATA%\sable\trusted_signers.tsv`
+  on Windows, `$XDG_CONFIG_HOME/sable/trusted_signers.tsv` or
+  `~/.config/sable/trusted_signers.tsv` on Unix. Tab-separated fingerprint/label lines;
+  malformed lines fail closed; Unix mode 0600, Windows owner-only ACL best-effort.
+- New `--trusted` on `verify` and `decrypt`: signature must verify and signer fingerprint
+  must be in the local trust store. On decrypt the check happens before output publish.
+  `--from` remains explicit-key pinning; both can be combined. `signer_pinned` is true
+  when `--from` or `--trusted` is used (rest of JSON keys unchanged).
+- `doctor` and `quickstart` from v1.3 remain.
+
+### Tests
+
+- Test Me v5: **86 checks** (was 70); trust add/list/check/remove, unknown signer rejection,
+  trusted verify/decrypt and roundtrip.
+- New `tests/trust.rs`: 2 tests (trust lifecycle + `--trusted` flows; corrupt store fails
+  closed). Total: **67 Windows / 69 Unix**.
+- SBOM root `sable@1.4.0`, **140 components / 141 nodes**; reproducible binary (this
+  environment): `9c32cb06ca2fdf3907e9562394b9022a0304f60f11726d5e40f89938de58a8c6` —
+  **1,550,336 B**.
+
 ## [v1.3.0] Format-Frozen, Unaudited (Raven) — delivery — 2026-12-27
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**

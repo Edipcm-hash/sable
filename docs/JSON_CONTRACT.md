@@ -1,4 +1,4 @@
-# CLI JSON sözleşmesi — v1.3 Format-Frozen, Unaudited (Raven) (dondurulmuş)
+# CLI JSON sözleşmesi — v1.4 Format-Frozen, Unaudited (Starfire) (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 

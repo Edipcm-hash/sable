@@ -4,9 +4,9 @@
 
 Sable is a file encryption tool and Rust library built from hybrid
 post-quantum primitives. It encrypts files for recipients and can optionally sign a
-container so recipients can verify the sender. v1.3 Format-Frozen, Unaudited (Raven) keeps the frozen v1.0 formats and APIs and adds delivery helpers (`doctor`, `quickstart`) plus a larger Test Me v4; it has not been externally tested or audited.
+container so recipients can verify the sender. v1.4 Format-Frozen, Unaudited (Starfire) keeps the frozen v1.0 formats and APIs, adds delivery helpers (`doctor`, `quickstart`), a local signer trust store and Test Me v5; it has not been externally tested or audited.
 
-> **Status: v1.3 Format-Frozen, Unaudited (Raven) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
+> **Status: v1.4 Format-Frozen, Unaudited (Starfire) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
 > production data or real secrets. See [Security policy](SECURITY.en.md) and
 > [Threat model](docs/THREAT_MODEL.en.md).
 
@@ -20,6 +20,7 @@ container so recipients can verify the sender. v1.3 Format-Frozen, Unaudited (Ra
   every encrypted chunk.
 - **Multiple recipients:** each recipient gets a fresh hybrid encapsulation.
 - **Delivery helpers (v1.3):** `sable doctor [--json]` checks version/platform/temp-dir/passphrase-file permissions; `sable quickstart` runs a disposable signed encrypt → verify → decrypt tour.
+- **Local signer trust (v1.4):** `sable trust add/list/check/remove` manages SHA-256 signer fingerprints in a local TSV store; `verify --trusted` and `decrypt --trusted` require the signer fingerprint to be present. `--from` remains explicit-key pinning.
 - **Password-protected identities:** Argon2id + AES-256-GCM; public encryption key
   (`.sdrpub`) and public signing key (`.sigpub`) are separate files.
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
@@ -61,7 +62,7 @@ container so recipients can verify the sender. v1.3 Format-Frozen, Unaudited (Ra
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.3 Format-Frozen, Unaudited (Raven); the v2 wire format itself is unchanged.
+The diagram is current for v1.4 Format-Frozen, Unaudited (Starfire); the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -139,7 +140,7 @@ as command-line arguments.
 
 ## Security notes
 
-- This is **v1.3 Format-Frozen, Unaudited (Raven)**. There is no independent cryptographic or security audit or external testing;
+- This is **v1.4 Format-Frozen, Unaudited (Starfire)**. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -167,7 +168,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.3 Format-Frozen, Unaudited (Raven) tree has **65 production tests on Windows and 67 on Unix** (three
+The v1.4 Format-Frozen, Unaudited (Starfire) tree has **67 production tests on Windows and 69 on Unix** (three
 Unix-only permission tests): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests), official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases),
@@ -175,7 +176,7 @@ independent primitive vectors (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM; [`tests/primitive_vectors.rs`](tests/primitive_vectors.rs)),
 a truncation matrix ([`tests/truncation_matrix.rs`](tests/truncation_matrix.rs)) and
 parameter/guard limits ([`tests/guards.rs`](tests/guards.rs)).
-The Test Me v4 smoke adds **70 checks**. The separate
+The Test Me v5 smoke adds **86 checks**. The separate
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 19
 tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`,
 `valid_structural`) live in
@@ -234,7 +235,7 @@ proof or a side-channel audit.
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.en.md), [v1.2 Format-Frozen, Unaudited](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v1.4 Format-Frozen, Unaudited (Starfire)](release-notes/RELEASE_NOTES_v1.4.en.md), [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.en.md), [v1.2 Format-Frozen, Unaudited](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -265,7 +266,7 @@ describes the v1.0 entry gate and post-v1.0 path.
 ![Sable v1.2 Format-Frozen, Unaudited fuzz map: five direct targets plus valid_mutations and valid_structural](docs/assets/fuzz-targets-v1.2.en.png)
 
 The images below are the v1.2 snapshots and will be refreshed in the v1.6 decision release;
-for v1.3, see the [v1.3 release notes](release-notes/RELEASE_NOTES_v1.3.en.md).
+for v1.4, see the [v1.4 release notes](release-notes/RELEASE_NOTES_v1.4.en.md).
 They are engineering snapshots, not a security proof or an independent audit. Sources: [release notes](release-notes/RELEASE_NOTES_v1.2.en.md)
 and [Test Me roadmap](docs/TEST_ME.en.md).
 
@@ -295,6 +296,7 @@ and [Test Me roadmap](docs/TEST_ME.en.md).
 | v1.1 Stable Untested | Blossom |
 | v1.2 Format-Frozen, Unaudited | Buttercup — Security Update |
 | v1.3 Format-Frozen, Unaudited | Raven |
+| v1.4 Format-Frozen, Unaudited | Starfire |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.
