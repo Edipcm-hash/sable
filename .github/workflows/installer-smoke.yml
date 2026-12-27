@@ -1,0 +1,29 @@
+name: Installer smoke
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/installer-smoke.yml
+      - install.sh
+
+permissions:
+  contents: read
+
+jobs:
+  install-sh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run install.sh against the latest release
+        run: |
+          SABLE_VERSION=v2.0.1 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          "$RUNNER_TEMP/sable-bin/sable" --version
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json > /tmp/doctor.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/doctor.json'))
+          assert d['version']=='2.0.1', d
+          assert d['status']=='Beta / Experimental', d
+          print('installer smoke OK:', d['version'], d['status'])
+          PY
