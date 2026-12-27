@@ -83,7 +83,7 @@ brew install sable
 The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable)
 and validated in CI on Linux and macOS 15 with `brew audit --strict --online` plus an
 install smoke test. Windows winget manifest for 2.1.1 is open as
-[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519238)
+[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 and waits for the contributor CLA. See [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.1.1 published):**
@@ -195,7 +195,8 @@ technical story: [Six years of building Sable](docs/STORY.en.md).
 - [Why Sable?](docs/WHY_SABLE.en.md) · [Format specification](docs/FORMAT.en.md) · [Threat model](docs/THREAT_MODEL.en.md) · [Security policy](SECURITY.en.md)
 - [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
 - [Engineering status](docs/STATUS.en.md) · [Test Me](docs/TEST_ME.en.md) · [Benchmark](docs/BENCHMARK.en.md) · [Compatibility](docs/COMPATIBILITY.en.md)
-- [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.en.md) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
+  - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.en.md) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
+  - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore attestation; not code signing
 - [GUI prototype](docs/GUI_PROTOTYPE.en.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Credits](CREDITS.en.md)
 
 ## Contributors — thank you

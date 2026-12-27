@@ -53,6 +53,11 @@ classical-only (X25519, no ML-KEM, no forward secrecy).
 crates.io: `sable-cli` 2.1.1. Homebrew tap is updated to 2.1.1; winget manifests for
 2.1.1 are open as microsoft/winget-pkgs#519258 and await the contributor CLA.
 
+**Provenance:** GitHub/Sigstore SLSA v1 artifact attestation for all 16 v2.1.1 release
+files (run `52189017031`); `gh attestation verify <file> --repo Edipcm-hash/sable`
+passed. This is a release-file attestation, not code signing/notarization or a
+build-time/reproducibility proof — see [PROVENANCE](../docs/PROVENANCE.en.md).
+
 ## 4. Limits / not delivered
 
 Independent audit/external testing, OpenPGP/RFC 9980, v3 format (metadata privacy,

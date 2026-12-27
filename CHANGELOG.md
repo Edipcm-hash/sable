@@ -16,6 +16,11 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   (veya açık `--allow-unsigned`); `--from`/`--trusted` eski göndereni sabitler;
   `--sign-passphrase-file`, `--armor`, `--force` desteklenir; geçici düz metin hem
   başarıda hem hatada silinir. Entegrasyon testleri eklendi.
+- **Sürüm provenance'ı:** `.github/workflows/attest-release.yml` sürüm dosyaları için
+  GitHub/Sigstore SLSA v1 build-provenance attestation'ı üretir; run `52189017031`
+  v2.1.1'in 16 varlığını onayladı ve `gh attestation verify` geçti. Bu kod imzalama,
+  notarization veya binary'lerin build-time attestation'ı değildir (bkz.
+  docs/PROVENANCE.md).
 
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) — yama — 2026-12-28
 

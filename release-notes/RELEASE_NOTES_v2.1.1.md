@@ -53,6 +53,11 @@ Bağımsız güvenlik denetimi veya dış test yok; SSH `-R` alıcıları classi
 crates.io: `sable-cli` 2.1.1. Homebrew tap'i 2.1.1; 2.1.1 winget manifestleri
 microsoft/winget-pkgs#519258 olarak açıktır ve katkıcı CLA'sını bekler.
 
+**Provenance:** v2.1.1'in 16 sürüm dosyası için GitHub/Sigstore SLSA v1 artifact
+attestation'ı (run `52189017031`); `gh attestation verify <dosya> --repo Edipcm-hash/sable`
+geçti. Bu bir sürüm-dosyası attestation'ıdır; kod imzalama/notarization veya
+build-time/reproducibility kanıtı değildir — bkz. [PROVENANCE](../docs/PROVENANCE.md).
+
 ## 4. Sınırlar / teslim edilmeyenler
 
 Bağımsız denetim/dış test, OpenPGP/RFC 9980, v3 biçimi (meta veri gizliliği, ileri

@@ -16,6 +16,10 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   `--sign` (or explicit `--allow-unsigned`); `--from`/`--trusted` pin the old sender;
   `--sign-passphrase-file`, `--armor`, `--force` supported; temporary plaintext file
   is removed on success/failure. Integration tests added.
+- **Release provenance:** `.github/workflows/attest-release.yml` creates GitHub/Sigstore
+  SLSA v1 build-provenance attestations for release files; run `52189017031` attested
+  all 16 v2.1.1 assets and `gh attestation verify` passed. This is not code signing,
+  notarization or a build-time attestation of the binaries (see docs/PROVENANCE.en.md).
 
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) — patch — 2026-12-28
 

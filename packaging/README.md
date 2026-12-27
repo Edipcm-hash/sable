@@ -32,7 +32,7 @@ winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.1
 # Manifest validation succeeded.
 ```
 
-The manifest is open as **https://github.com/microsoft/winget-pkgs/pull/519238**.
+The manifest is open as **https://github.com/microsoft/winget-pkgs/pull/519258**.
 It is not merged: Microsoft's CLA bot is waiting for the contributor to comment
 `@microsoft-github-policy-service agree` on the PR. After CLA/validation, winget
 will list `Edipcm.Sable`.

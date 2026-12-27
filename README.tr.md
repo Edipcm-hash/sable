@@ -81,7 +81,7 @@ brew install sable
 Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
 Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
 doğrulanır. Windows winget manifesti 2.1.1 için
-[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519238)
+[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 olarak açık ve katkıcı CLA'sını bekliyor. Bkz. [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.1.1 yayında):**
@@ -191,7 +191,8 @@ Kişisel teknik hikâye: [Sable'ın altı yılı](docs/STORY.md).
 - [Neden Sable?](docs/WHY_SABLE.md) · [Biçim belgesi](docs/FORMAT.md) · [Tehdit modeli](docs/THREAT_MODEL.md) · [Güvenlik politikası](SECURITY.md)
 - [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
-- [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
+  - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
+  - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 
 ## Katkıda bulunanlar — teşekkürler
