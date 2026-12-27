@@ -128,16 +128,37 @@ OS-reported peak working set, not a memory-limit test.
 | age encrypt | 8.7 MiB | 8.7 MiB |
 | age decrypt | 8.7 MiB | 8.7 MiB |
 
-The Sable decrypt peak is consistent with the Argon2id identity cost. No enforced
-memory limit, low-memory run or 10 GiB cold-cache run was made; these are not
-physical-memory or RSS guarantees.
+The Sable decrypt peak is consistent with the Argon2id identity cost. The peak
+working-set figures are not physical-memory or RSS guarantees.
+
+### Bounded-memory and cold-cache runs (27 Dec 2026)
+
+These are operational checks, not physical-memory, RSS or side-channel guarantees.
+
+Windows (local, 256 MiB random file, **32 MiB Job Object `ProcessMemoryLimit`**):
+encrypt **0.263 s — 972.1 MiB/s**, peak working set **6.8 MiB**; decrypt
+**0.279 s — 919.0 MiB/s**, peak **24.7 MiB**; round-trip SHA-256 matched. With an
+8 MiB limit, encrypt passed but decrypt failed with
+`memory allocation of 19922944 bytes failed`, confirming the limit is enforced; the
+32 MiB run leaves headroom for the 19 MiB Argon2id identity cost. Run:
+`python scripts/bench_memory.py --sable target/repro-a/release/sable.exe --size-mib 256 --limit-mib 32`.
+
+Linux (GitHub Actions `ubuntu-latest`, run
+[`52090367120`](https://github.com/Edipcm-hash/sable/actions/runs/52090367120);
+512 MiB random file, **RLIMIT_AS 96 MiB**): warm **342.0 MiB/s encrypt**,
+**352.0 MiB/s decrypt**, peaks **3.6 / 22.2 MiB**; with a cold-cache request
+(`posix_fadvise(DONTNEED)` before each measured operation) **256.4 / 197.2 MiB/s**,
+same peaks; round-trip match. These Linux and Windows figures are not directly
+comparable. The cold-cache request is best-effort; the physical cache state is not
+guaranteed. Windows cannot drop the system file cache from this script.
 
 ## 3. What is still not measured
 
 - jfcrypt and pqfe were not timed. jfcrypt's current source uses Unix fd APIs and
   did not compile for Windows in this environment; pqfe was not evaluated.
-- Low-memory behaviour, CPU profile, contention, thermal effects and cold-cache
-  behaviour were not measured. The 10 GiB result is a single run.
+- CPU profile, contention, thermal effects and a Windows cold-cache run were not
+  measured. The 10 GiB result is a single run, and the 10 GiB cold-cache case was not
+  run.
 - Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,
   Ed25519/ML-DSA-65 verification and Windows DACL checks were not timed here.
 - The 10 GiB test used a sparse zero file; random-data throughput and cold-cache
@@ -151,8 +172,10 @@ physical-memory or RSS guarantees.
 2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
    parameters recorded. (1 GiB: all four, 3 runs; 10 GiB: all four, one run.)
 3. End-to-end CLI: keygen, encrypt, decrypt, verify; peak working set and time.
-   (OS-reported peak working set measured at 1 and 10 GiB; no enforced memory limit.)
-4. Logged low-memory scenario and cold-cache run; no errors.
+   (OS-reported peak working set at 1 and 10 GiB; bounded runs at 32 MiB Win32 Job
+   Object and 96 MiB Linux RLIMIT_AS.)
+4. Logged low-memory scenario and cold-cache run; no errors. (Done: Windows
+   low-memory; Linux warm and best-effort cold-cache; Windows cold-cache not run.)
 5. Results archived under `docs/BENCHMARK` per release; a regression threshold
    added to CI.
 

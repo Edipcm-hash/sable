@@ -50,8 +50,10 @@ These were on the plan but are not complete as of v1.8:
   speed and the 80% target was not met. All four were also run once at 10 GiB;
   jfcrypt (Windows build fails on Unix fd APIs) and pqfe were not measured. See
   [BENCHMARK](BENCHMARK.en.md).
-- Parallel chunk streaming; a one-run 10 GiB scale check and OS-reported peak working
-  set at 1 and 10 GiB exist; low-memory and cold-cache tests do not.
+- Parallel chunk streaming still does not exist; a one-run 10 GiB scale check and
+  OS-reported peak working set at 1 and 10 GiB exist. Bounded-memory runs (32 MiB
+  Windows Job Object, 96 MiB Linux RLIMIT_AS) and a best-effort Linux cold-cache run
+  now exist; Windows cold-cache was not run.
 - v3 format. Reasons and reopening conditions: [V3_DECISION](V3_DECISION.en.md).
 
 ## Next
@@ -95,5 +97,6 @@ later, they will be a separate work item; until then we do not say "audited" or
 - Support and security entry points: `SUPPORT.md`/`.tr.md`, issue-template contact
   links, GitHub private vulnerability reporting, and a `scripts/README` index.
 - Working-set measurements at 1 and 10 GiB use `GetProcessMemoryInfo` peaks (Sable
-  encrypt 7.1 MiB, decrypt 24.8 MiB; age 8.7 MiB); no enforced memory limit or
-  cold-cache run.
+  encrypt 7.1 MiB, decrypt 24.8 MiB; age 8.7 MiB). Bounded-memory checks now enforce
+  32 MiB (Windows Job Object) and 96 MiB (Linux RLIMIT_AS), and a best-effort Linux
+  cold-cache run exists; Windows cold-cache and 10 GiB cold-cache runs do not.

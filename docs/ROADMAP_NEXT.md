@@ -50,8 +50,10 @@ Bunlar yol haritasında vardı; v1.8 itibarıyla tamamlanmadı:
   karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt (Windows derlemesi
   Unix fd API'lerinde başarısız) ve pqfe ölçülmedi.
   Ayrıntı: [BENCHMARK](BENCHMARK.md).
-- Paralel parça akışı; 10 GiB tek-koşu ölçeği ve 1/10 GiB işletim sistemi bildirimli
-  tepe çalışma kümesi yapıldı; düşük bellek/soğuk önbellek testi yok.
+- Paralel parça akışı hâlâ yok; 10 GiB tek-koşu ölçeği ve 1/10 GiB işletim sistemi
+  bildirimli tepe çalışma kümesi var. Sınırlı bellek koşuları (32 MiB Windows Job
+  Object, 96 MiB Linux RLIMIT_AS) ve en iyi çaba Linux soğuk önbellek koşusu artık
+  var; Windows soğuk önbellek koşulmadı.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).
 
 ## Sonraki adım
@@ -94,5 +96,6 @@ denmez.
 - Destek ve güvenlik girişleri: `SUPPORT.md`/`.tr.md`, issue şablonu iletişim
   bağlantıları, GitHub özel güvenlik açığı bildirimi ve `scripts/README` dizini.
 - 1 ve 10 GiB çalışma kümesi ölçümleri `GetProcessMemoryInfo` tepe değerlerini kullanır
-  (Sable şifreleme 7,1 MiB, çözme 24,8 MiB; age 8,7 MiB); zorlanmış bellek limiti ve
-  soğuk önbellek koşusu yok.
+  (Sable şifreleme 7,1 MiB, çözme 24,8 MiB; age 8,7 MiB). Sınırlı bellek kontrolleri
+  artık 32 MiB (Windows Job Object) ve 96 MiB (Linux RLIMIT_AS) uygular; en iyi çaba
+  Linux soğuk önbellek koşusu var; Windows ve 10 GiB soğuk önbellek koşuları yok.

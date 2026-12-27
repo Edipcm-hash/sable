@@ -129,16 +129,36 @@ bildirdiği tepe çalışma kümesidir; bellek limiti testi değil.
 | age şifreleme | 8,7 MiB | 8,7 MiB |
 | age çözme | 8,7 MiB | 8,7 MiB |
 
-Sable çözme tepesi Argon2id kimlik maliyetiyle uyumludur. Zorlanmış bellek limiti,
-düşük bellek koşusu veya 10 GiB soğuk önbellek koşusu yapılmadı; bunlar fiziksel
-bellek veya RSS garantisi değildir.
+Sable çözme tepesi Argon2id kimlik maliyetiyle uyumludur. Tepe çalışma kümesi
+rakamları fiziksel bellek veya RSS garantisi değildir.
+
+### Sınırlı bellek ve soğuk önbellek koşuları (27 Aralık 2026)
+
+Bunlar operasyonel kontrollerdir; fiziksel bellek, RSS veya yan kanal garantisi değildir.
+
+Windows (yerel, 256 MiB rastgele dosya, **32 MiB Job Object `ProcessMemoryLimit`**):
+şifreleme **0,263 sn — 972,1 MiB/s**, tepe çalışma kümesi **6,8 MiB**; çözme
+**0,279 sn — 919,0 MiB/s**, tepe **24,7 MiB**; geri dönüş SHA-256 eşleşti. 8 MiB
+sınırında şifreleme geçti, çözme `memory allocation of 19922944 bytes failed` ile
+başarısız oldu; bu, sınırın uygulandığını doğrular. 32 MiB koşusu 19 MiB Argon2id
+kimlik maliyeti için pay bırakır. Komut:
+`python scripts/bench_memory.py --sable target/repro-a/release/sable.exe --size-mib 256 --limit-mib 32`.
+
+Linux (GitHub Actions `ubuntu-latest`, koşu
+[`52090367120`](https://github.com/Edipcm-hash/sable/actions/runs/52090367120);
+512 MiB rastgele dosya, **RLIMIT_AS 96 MiB**): sıcak **342,0 MiB/s şifreleme**,
+**352,0 MiB/s çözme**, tepe **3,6 / 22,2 MiB**; soğuk önbellek isteğiyle (her
+ölçüm işleminden önce `posix_fadvise(DONTNEED)`) **256,4 / 197,2 MiB/s**, aynı
+tepeler; geri dönüş eşleşti. Linux ve Windows rakamları doğrudan karşılaştırılabilir
+değildir. Soğuk önbellek isteği en iyi çabadır; fiziksel önbellek durumu garanti
+edilmez. Windows bu betikten sistem dosya önbelleğini boşaltamaz.
 
 ## 3. Henüz ölçülmeyenler
 
 - jfcrypt ve pqfe zamanlanmadı. jfcrypt'in mevcut kaynağı Unix fd API'leri kullanıyor
   ve bu ortamda Windows için derlenmedi; pqfe değerlendirilmedi.
-- Düşük bellek davranışı, CPU profili, çekişme, ısınma ve soğuk önbellek davranışı
-  ölçülmedi. 10 GiB sonucu tek koşu.
+- CPU profili, çekişme, ısınma ve Windows soğuk önbellek koşusu ölçülmedi. 10 GiB
+  sonucu tek koşu ve 10 GiB soğuk önbellek koşusu yapılmadı.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
   Ed25519/ML-DSA-65 doğrulama ve Windows DACL kontrolleri burada zamanlanmadı.
 - 10 GiB testi seyrek sıfır dosya kullandı; rastgele veri ve soğuk önbellek
@@ -152,9 +172,11 @@ bellek veya RSS garantisi değildir.
 2. Aynı makinede tüm araçlarla 1 GiB ve 10 GiB ölçümü; sürüm ve parametreler
 kayıtlı. (1 GiB: dört araç, 3 koşu; 10 GiB: dört araç, tek koşu.)
 3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; tepe çalışma kümesi ve süre.
-   (1 ve 10 GiB'ta işletim sistemi bildirimli tepe çalışma kümesi ölçüldü; zorlanmış
-   bellek limiti yok.)
-4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok.
+   (1 ve 10 GiB'ta işletim sistemi bildirimli tepe çalışma kümesi; 32 MiB Win32 Job
+   Object ve 96 MiB Linux RLIMIT_AS sınırlı koşular.)
+4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok. (Yapıldı:
+   Windows düşük bellek; Linux sıcak ve en iyi çaba soğuk önbellek; Windows soğuk
+   önbellek yapılmadı.)
 5. Sonuçlar sürüm başına `docs/BENCHMARK` altında arşivlenir; CI'ya regresyon
    eşiği eklenir.
 
