@@ -1,0 +1,47 @@
+name: Linux ARM64 v2.1 artifact
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/linux-arm64.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust target and cross toolchain
+        run: |
+          rustup target add aarch64-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu qemu-user-static
+      - name: Build release
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --release --locked --target aarch64-unknown-linux-gnu
+      - name: Test Me under QEMU
+        run: |
+          qemu-aarch64-static -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/sable --version
+          python3 scripts/test_me.py --binary target/aarch64-unknown-linux-gnu/release/sable || {
+            echo "direct execution failed; retrying through QEMU wrapper";
+            printf '#!/bin/sh\nexec qemu-aarch64-static -L /usr/aarch64-linux-gnu "%s" "$@"\n' "$PWD/target/aarch64-unknown-linux-gnu/release/sable" > /tmp/sable-qemu;
+            chmod +x /tmp/sable-qemu;
+            python3 scripts/test_me.py --binary /tmp/sable-qemu;
+          }
+      - name: Validate SBOM
+        run: python3 scripts/validate_sbom.py --sbom sbom.cdx.json
+      - name: Package
+        run: >-
+          python3 scripts/package_release.py --tag v2.1.0 --allow-untagged
+          --binary target/aarch64-unknown-linux-gnu/release/sable
+          --target-label linux-aarch64-gnu --output-dir target/ci-release-artifacts
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sable-build-linux-aarch64-gnu
+          path: target/ci-release-artifacts
+          if-no-files-found: error
