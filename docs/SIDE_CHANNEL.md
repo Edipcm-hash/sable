@@ -1,9 +1,9 @@
-# Yan kanal probları ve bellek kapsamı — v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)
+# Yan kanal probları ve bellek kapsamı — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
-v1.6'nın bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+v1.7'nın bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar

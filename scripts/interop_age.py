@@ -7,7 +7,7 @@ other tool. It is convenience packaging, not native age compatibility, not a
 streaming bridge and not a substitute for a format specification.
 
 Requirements:
-    - Sable CLI on PATH (or --sable PATH), v1.6 or compatible.
+    - Sable CLI on PATH (or --sable PATH), v1.7 or compatible.
     - age 1.4 CLI on PATH (or --age PATH).
 
 Examples:

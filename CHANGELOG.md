@@ -5,16 +5,19 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [Unreleased] — v1.6 sonrası bakım — 2026-12-27
+## [v1.7.0] Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) — bakım — 2026-12-27
 
+- v1.6 sonrası bakım sürümü: tel, kimlik, CLI veya JSON değişikliği yok; v3 ertelenmiş
+  kalır. Cargo sürümü `1.7.0`; Test Me v8 `1.7.0` bekler; kontrollü binary hash’i
+  `98aaab70…` (1.550.336 B). Çoklu platform varlıkları sürümle birlikte yayınlanır.
 - CI: `osv-scan`, geliştirme bağımlılığı `dudect-bencher -> clap 2 -> atty/ansi_term`
   zinciri için gerekçeli ve süreli istisnalarla geçiyor (`osv-scanner.toml`).
-- CI: `msys2/setup-msys2` pini yenilendi; `dlltool` yolu action çıktısından alınıyor.
-  Hosted Windows GNU reproducibility kontrolü hâlâ farklı hash üretiyor; bağlayıcı
-  değil (tanılama). Yerel kontrollü derleme bayt-özdeş.
-- Yeni `.github/workflows/platform-build.yml`: Linux x86_64, macOS native ve Windows
-  MSVC artefaktlarını derleyip Test Me/paketleme adımından geçiriyor ve CI artefaktı
-  yüklüyor. Run `52031746300` üç platformda da geçti; sürüm varlıkları değişmedi.
+- CI: Windows GNU reproducibility işi, MSYS2 GNU dlltool yerine runner'ın LLVM
+  `llvm-dlltool` aracını kullanıyor (yerel kontrollü derleme de aynı araç ailesini
+  kullanıyor); eski MSYS2 action bağımlılığı kaldırıldı.
+- `.github/workflows/platform-build.yml` Linux x86_64, macOS native ve Windows MSVC
+  paketlerini üretiyor; v1.7 üç platform paketini Windows GNU arşiviyle birlikte
+  yayınlıyor.
 - Fuzz: `fuzz/deny.toml` düzeltildi (cargo-deny geçiyor); 180 sn/hedef × 7 hedef ×
   3 OS run `52032046784` başarılı.
 - Benchmark: age 1.4.0, fcrypt 0.3.8 ve pqcrypt 0.2.0 (64/128/1024 MiB) ile uçtan
@@ -26,9 +29,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   `scripts/check_docs.py` eklendi (CI'da çalışır).
 - `docs/KEY_MANAGEMENT.md` / `.en.md` eklendi: anahtar dosyaları, parmak izleri, yerel
   güven deposu, rotasyon, iptal, kurtarma ve sağlanmayanlar (KMS/HSM/TPM/PKI).
-- `docs/RELEASE_PROCESS.md` / `.en.md` v1.1'den v1.6'ya getirildi: güncel doğrulama
-  adımları, v1.6 varlıkları (imza paketi yok), platform build artefaktları, hosted
-  Windows reproducibility çekincesi.
+- `docs/RELEASE_PROCESS.md` / `.en.md` v1.1'den v1.7'ye getirildi: güncel doğrulama
+  adımları, v1.7 varlıkları (imza paketi yok), çoklu platform paketleri, LLVM dlltool
+  reproducibility işi.
 - Kök Cargo workspace, fuzz workspace ve GitHub Actions için aylık Dependabot
   yapılandırması eklendi; `Cargo.toml` içine depo URL'si eklendi.
 - Güven deposu doğrulama, dışa aktarma ve birleştirme/değiştirme içe aktarma için
@@ -37,7 +40,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   upload-artifact v7.0.2, osv-scanner v2.8.1). Büyük Cargo güncellemeleri ayrı
   geçişe bırakıldı; gruplu rand 0.10/aes 0.9 PR'ı derlenemedi ve notla kapatıldı.
 - CI aynı ref'te eski koşuları iptal eder; fuzz koşuları çalışan kampanyayı iptal
-  etmeden sıraya girer. Formal README v1.6 geçerliliğini belirtir.
+  etmeden sıraya girer. Formal README v1.7 geçerliliğini belirtir.
 - `scripts/interop_age.py` eklendi: Sable ile age 1.4 arasında özel geçici düz metin
   üzerinden tek dosya dönüşümü (yerel biçim uyumluluğu değil; OpenPGP/RFC 9980 kapsam
   dışı). INTEROP ve ROADMAP_NEXT belgelerine işlendi.
@@ -50,8 +53,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   veya soğuk önbellek testi yok.
 - Dört CLI aracının tamamı için tek koşu 10 GiB ölçümü tamamlandı (aynı seyrek dosya;
   Sable 663/684 MiB/s, age 1.286/1.382, fcrypt 1.437/1.100, pqcrypt 1.344/1.303).
-- Yerel reproducible derlemenin LLVM dlltool, hosted Windows işinin GNU dlltool
-  kullandığı; bu farkın hash sapmasının nedeni olarak izole edilmediği belgelendi.
+- Hosted Windows reproducibility işi için LLVM dlltool geçişi kaydedildi; önceki GNU
+  dlltool işi farklı hash üretiyordu.
 - Ek benchmark satırı için jfcrypt 1.0.0 denendi; mevcut kaynağı Unix fd API'leri
   kullandığından Windows'ta derlenmedi; pqfe gibi ölçülmemiş kaldı.
 - GitHub özel güvenlik açığı bildirimi etkinleştirildi ve SECURITY.md/.en.md içinden
@@ -61,7 +64,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - `SUPPORT.md` / `.tr.md` ve issue şablonu iletişim bağlantıları eklendi (özel güvenlik
   bildirimi, Test Me, destek kapsamı).
 - Katkı rehberleri SUPPORT ve betik dizinine bağlandı.
-- Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
+- v1.2 Buttercup adı notlar, dizin, README ve GitHub sürümünde geri getirildi.
+- v1.7 sürüm notları, görseller, Test Me v8 ve çoklu platform sürüm varlıkları eklendi;
+  sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
 

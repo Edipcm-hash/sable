@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Aqualad — Maintenance Release | [EN](RELEASE_NOTES_v1.7.en.md) · [TR](RELEASE_NOTES_v1.7.md) |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) | Beast Boy — Decision Release | [EN](RELEASE_NOTES_v1.6.en.md) · [TR](RELEASE_NOTES_v1.6.md) |
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Cyborg | [EN](RELEASE_NOTES_v1.5.en.md) · [TR](RELEASE_NOTES_v1.5.md) |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Starfire | [EN](RELEASE_NOTES_v1.4.en.md) · [TR](RELEASE_NOTES_v1.4.md) |

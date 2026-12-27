@@ -5,17 +5,20 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
-## [Unreleased] — post-v1.6 maintenance — 2026-12-27
+## [v1.7.0] Format-Frozen, Unaudited (Aqualad — Maintenance Release) — maintenance — 2026-12-27
 
+- Maintenance release after v1.6: no wire, identity, CLI or JSON changes; v3 remains
+  deferred. Cargo version is `1.7.0`; Test Me v8 expects `1.7.0`; the controlled binary
+  hash is `98aaab70…` (1,550,336 B). Multi-platform artifacts are published with the
+  release.
 - CI: `osv-scan` now passes with justified time-limited suppressions for the dev-only
   `dudect-bencher -> clap 2 -> atty/ansi_term` chain (`osv-scanner.toml`).
-- CI: refreshed the `msys2/setup-msys2` pin and fixed the `dlltool` path using the
-  action's install-location output; the hosted Windows GNU reproducibility check
-  still produces different hashes and is kept non-blocking (diagnostic only; local
-  controlled builds are byte-identical).
-- New `.github/workflows/platform-build.yml`: builds and smoke-tests Linux x86_64,
-  macOS native and Windows MSVC artifacts, packages them and uploads CI artifacts.
-  Run `52031746300` passed for all three platforms; release assets are unchanged.
+- CI: the Windows GNU reproducibility job now uses the runner's LLVM `llvm-dlltool`
+  (local controlled builds use the same tool family) instead of MSYS2 GNU dlltool;
+  the old MSYS2 action dependency was removed.
+- `.github/workflows/platform-build.yml` builds and smoke-tests Linux x86_64,
+  macOS native and Windows MSVC packages; v1.7 publishes all three platform packages
+  alongside the Windows GNU archive.
 - Fuzz: `fuzz/deny.toml` fixed (cargo-deny passes); 180 s/target × 7 targets × 3 OS
   run `52032046784` passed.
 - Benchmark: end-to-end comparison with age 1.4.0, fcrypt 0.3.8 and pqcrypt 0.2.0
@@ -27,9 +30,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   and README hash claims.
 - Added `docs/KEY_MANAGEMENT.md` / `.en.md`: key files, fingerprints, local trust store,
   rotation, revocation, recovery, and what is not provided (KMS/HSM/TPM/PKI).
-- Updated `docs/RELEASE_PROCESS.md` / `.en.md` from v1.1 to v1.6: current verification
-  steps, v1.6 assets (no signature bundle), platform-build artifacts, hosted Windows
-  reproducibility caveat.
+- Updated `docs/RELEASE_PROCESS.md` / `.en.md` from v1.1 to v1.7: current verification
+  steps, v1.7 assets (no signature bundle), multi-platform packages, LLVM dlltool
+  reproducibility job.
 - Added monthly Dependabot configuration for the root Cargo workspace, the fuzz
   workspace and GitHub Actions; added the repository URL to `Cargo.toml`.
 - Added `scripts/trust_store.py` (CI self-test) for checked trust-store validation,
@@ -38,7 +41,7 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   v7.0.2, osv-scanner v2.8.1). Major Cargo updates are left for a separate migration;
   a grouped rand 0.10/aes 0.9 PR failed to compile and was closed with a note.
 - CI now cancels superseded runs on the same ref; fuzz runs queue without cancelling
-  an in-progress campaign. Formal README now states v1.6 applicability.
+  an in-progress campaign. Formal README now states v1.7 applicability.
 - Added `scripts/interop_age.py`: assisted single-file conversion between Sable and
   age 1.4 through a private temporary plaintext (not native format compatibility;
   OpenPGP/RFC 9980 is not covered). Documented in INTEROP and ROADMAP_NEXT.
@@ -50,8 +53,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   cold-cache test.
 - Completed one-run 10 GiB measurements for all four CLI tools (same sparse file;
   Sable 663/684 MiB/s, age 1,286/1,382, fcrypt 1,437/1,100, pqcrypt 1,344/1,303).
-- Documented that local reproducible builds use LLVM dlltool while the hosted Windows
-  job uses GNU dlltool; the difference has not been isolated as the hash-variance cause.
+- Recorded the LLVM dlltool switch for the hosted Windows reproducibility job; the
+  previous GNU dlltool job produced differing hashes.
 - Tried jfcrypt 1.0.0 for an extra benchmark row; its current source uses Unix fd APIs
   and did not compile for Windows, so it remains unmeasured alongside pqfe.
 - Enabled GitHub private vulnerability reporting and linked it from SECURITY.md/.en.md.
@@ -60,7 +63,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Added `SUPPORT.md` / `.tr.md` and issue-template contact links (private security
   report, Test Me, support scope).
 - Contributing guides now link to SUPPORT and the scripts index.
-- Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
+- Restored the v1.2 Buttercup nickname across notes, index, README and GitHub release.
+- Added v1.7 release notes, visuals, Test Me v8 and the multi-platform release assets;
+  version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27
 

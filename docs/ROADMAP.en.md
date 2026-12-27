@@ -5,7 +5,7 @@
 > Current status of Sable, completed work and pre-production requirements.
 > Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
 >
-> **New:** Roadmap closure for v1.3–v1.6:
+> **New:** Roadmap closure for v1.3–v1.7:
 > [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 
 ## Status summary
@@ -37,6 +37,7 @@
 | **v1.4 Format-Frozen, Unaudited (Starfire)** | ✅ **Trust & interop groundwork: local signer trust store (`trust add/list/check/remove`), `verify/decrypt --trusted`, fail-closed store parsing, Test Me v5 (86 checks), trust tests (67 Windows / 69 Unix)** |
 | **v1.5 Format-Frozen, Unaudited (Cyborg)** | ✅ **Interop/decision groundwork: INTEROP note (age 1.4/RFC 9980/SAFE mapping, no direct compatibility), indicative BENCHMARK baseline, Test Me v6 (86 checks); KMS/GUI/parallel/bridge deferred** |
 | **v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)** | ✅ **Decision release: v3 deferred; v1/v2 frozen; visual refresh (test summary, fuzz map, container); CREDITS; maintenance mode; Test Me v7 (86)** |
+| **v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)** | ✅ **Maintenance release: post-v1.6 CI/tooling/benchmark/docs; four platform packages; Test Me v8 (86); no wire/CLI/JSON change** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

@@ -1,20 +1,20 @@
-# Sable sürüm süreci — v1.6 (Beast Boy — Karar Sürümü)
+# Sable sürüm süreci — v1.7 (Aqualad — Bakım Sürümü)
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
 Bu belge bir Sable sürümünün nasıl doğrulandığını, paketlendiğini ve yayınlandığını
 anlatır. **Format-Frozen, Unaudited: bağımsız dış denetim yok; üretimde kullanmayın.**
-Checksum ve manifest bütünlük kontrolüne yardımcı olur. Güncel sürüm varlıkları kod
+Checksum ve manifestler bütünlük kontrolüne yardımcı olur. Güncel sürüm varlıkları kod
 imzalı değil; bkz. §4.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)` (önceki adlar
-  tarihsel notlarda kalır: v1.5 Cyborg, v1.4 Starfire, v1.3 Raven, v1.2 Buttercup,
-  v1.1 Blossom, v1.0 Robin).
-- Git etiketi: `v1.6.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
-- Cargo sürümü: `1.6.0`; `package_release.py` etiket eşlemesini kontrol eder.
-- Sürüm notları: `release-notes/RELEASE_NOTES_v1.6.md` ve `.en.md`; indeks
+- Görünen ad: `v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü)`. Önceki adlar
+  tarihsel notlarda kalır (v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire, v1.3 Raven,
+  v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
+- Git etiketi: `v1.7.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
+- Cargo sürümü: `1.7.0`; `package_release.py` etiket eşlemesini kontrol eder.
+- Sürüm notları: `release-notes/RELEASE_NOTES_v1.7.md` ve `.en.md`; indeks
   `release-notes/README(.en).md`.
 - Çalışma ağacı temiz olmalı. Etiketli bir commit'ten veya `Cargo.toml` sürümü
   etiketle eşleşen bir commit'ten derlenmeli.
@@ -32,16 +32,15 @@ python scripts/generate_sbom.py --output sbom.cdx.json
 git diff --exit-code -- sbom.cdx.json
 python scripts/validate_sbom.py --sbom sbom.cdx.json
 python scripts/check_docs.py
+python scripts/trust_store.py --self-test
 python scripts/check_reproducible.py --offline
 cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
 ```
 
-- SBOM: CycloneDX 1.5; `validate_sbom.py` yapısal tutarlılığı denetler (kök Cargo
-  sürümü, benzersiz `bom-ref`, her bileşen için bağımlılık düğümü, bilinmeyen hedef
-  yok, geçerli JSON tipleri, boş olmayan bileşenler ve kök erişilebilirliği). İsteğe
-  bağlı `--schema <bom-1.5.schema.json>` resmi JSON Schema'yı uygular (`jsonschema`
-  Python paketi gerekir).
+- SBOM: CycloneDX 1.5; `validate_sbom.py` yapısal tutarlılığı denetler. İsteğe bağlı
+  `--schema <bom-1.5.schema.json>` resmi JSON Schema'yı uygular (`jsonschema` Python
+  paketi gerekir).
 - `check_reproducible.py` aynı makine/araç zincirinde iki sürüm derlemesini
   karşılaştırır; ortamlar arası garanti değildir. `--bundle-dir target/release-artifacts`
   ile LF `SHA256SUMS`, manifest binary hash/boyut ve arşivdeki binary, SBOM ve
@@ -49,89 +48,100 @@ python scripts/test_me.py --binary target/release/sable.exe
 - `check_docs.py` yerel Markdown bağlantılarını, Cargo/SBOM/Test Me sürüm uyumunu,
   güncel Test Me sayı ifadelerini, SECURITY destek tablolarını ve README'deki
   tekrarlanabilirlik hash iddiasını kontrol eder.
-- CI işleri: `test` (fmt, docs check, clippy, testler, doküman testleri, release
-  derlemesi, Test Me, SBOM üretimi/doğrulaması, paketleme smoke), `windows-test`
-  (MSVC), `audit`, `deny`, `formal`, `timing-probes` (gösterge, bağlayıcı değil),
-  `reproducible`, `reproducible-windows` (hosted runner farklı hash ürettiği için
-  bağlayıcı değil/tanılama), `osv-scan` ve ayrı çoklu-OS `fuzz` workflow'u.
-- `platform-build.yml` Linux x86_64, macOS native ve Windows MSVC ikililerini derleyip
-  duman testinden geçirir ve CI artefaktı olarak yükler. Bunlar, ayrı manifest ve
-  checksum ile açıkça terfi ettirilmedikçe sürüm varlığı değildir.
+- CI işleri: `test` (fmt, docs check, trust-store self-test, Python helper checks,
+  clippy, testler, doküman testleri, release derlemesi, Test Me, SBOM
+  üretimi/doğrulaması, paketleme smoke), `windows-test` (MSVC), `audit`, `deny`,
+  `formal`, `timing-probes` (gösterge, bağlayıcı değil), `reproducible`,
+  `reproducible-windows` (runner LLVM `llvm-dlltool`; yerel kontrollü derleme aynı
+  araç ailesini kullanır), `osv-scan` ve ayrı çoklu-OS `fuzz` workflow'u.
+- `platform-build.yml` Linux x86_64 GNU, macOS native ve Windows x86_64 MSVC
+  paketlerini üretir. Sürüm için etiket üzerinde `release_tag=<etiket>` ile tetiklenir;
+  artefaktları sürüm varlıklarına terfi ettirilir.
 
 ## 3. Paketleme ve checksum'lar
 
-Yayınlanan v1.6 varlığı, sürüm commit'inde üretilen Windows x86_64 GNU paketidir:
+**Windows x86_64 GNU (birincil paket, kontrollü yerel derleme):**
 
 ```powershell
-python scripts/package_release.py --tag v1.6.0 `
+python scripts/package_release.py --tag v1.7.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-`target/release-artifacts/` altındaki çıktılar:
+`target/release-artifacts/` çıktıları: `sable-v1.7.0-windows-x86_64-gnu.zip`,
+`RELEASE_MANIFEST.json`, `sbom.cdx.json`, `SHA256SUMS`. ZIP şunları içerir:
+`sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY
+(TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` ve sürüm notları.
 
-- `sable-v1.6.0-windows-x86_64-gnu.zip`: `sable.exe`, `sbom.cdx.json`,
-  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), `LICENSE-MIT`,
-  `LICENSE-APACHE` ve varsa sürüm notları.
-- `RELEASE_MANIFEST.json`: etiket, Cargo sürümü, commit, hedef, rustc sürümü,
-  binary/SBOM SHA-256 değerleri ve uyarı.
-- `sbom.cdx.json`: sürüm için kopya.
-- `SHA256SUMS`: LF, ASCII, `sha256sum -c` uyumlu satırlar (arşiv, SBOM ve manifest).
-
-Varsayılan olarak `package_release.py` etiketin var olmasını, HEAD'e işaret etmesini ve
-çalışma ağacının temiz olmasını ister; CI paketleme smoke'u `--allow-untagged` kullanır.
-`--allow-dirty` yalnızca yerel denemeler içindir ve manifestte `working_tree_dirty: true`
-olarak kaydedilir. ZIP 1980-01-01 sabit zaman damgaları ve sıralı girdiler kullanır.
-
-**İmza durumu:** v1.2 sürüm artefaktları `release-keys/sable-release.pub` ile SSH
-imzalıydı; bu, o sürüm için bütünlük kanıtıydı, kod imzası veya SLSA değildi. Güncel
-v1.6 sürüm varlıkları ZIP, `SHA256SUMS`, `RELEASE_MANIFEST.json` ve `sbom.cdx.json`
-dosyalarıdır; imza paketi içermez. Bunları SSH imzalı, kod imzalı veya SLSA onaylı
-olarak tanımlamayın.
-
-## 4. GitHub sürümüne ekleme
-
-1. Sürüm commit'ini ve `v1.6.0` annotated etiketini push et.
-2. Zorunlu CI işleri yeşil olmadan yayınlama. Bağlayıcı olmayan `reproducible-windows`
-   yalnızca tanılama amaçlıdır.
-3. Normal (prerelease olmayan) v1.6 sürümünü `release-notes/RELEASE_NOTES_v1.6.md`
-   ile oluştur; başlık `Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)` içerir.
-4. ZIP, `SHA256SUMS`, `RELEASE_MANIFEST.json` ve `sbom.cdx.json` dosyalarını ekle.
-5. Yayınlanan varlıkları doğrula:
+**Diğer platformlar (CI artefaktları):**
 
 ```powershell
-gh release view v1.6.0 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.6.0-windows-x86_64-gnu.zip
+gh workflow run platform-build.yml --ref v1.7.0 -f release_tag=v1.7.0
+```
+
+Her artefakt dizini (`sable-build-linux-x86_64-gnu`, `sable-build-macos-native`,
+`sable-build-windows-x86_64-msvc`) kendi `sable-v1.7.0-<hedef>.zip`,
+`RELEASE_MANIFEST.json`, `sbom.cdx.json` ve `SHA256SUMS` dosyasını içerir. Her paket
+Windows GNU ZIP'iyle aynı düzendedir.
+
+**Sürüm varlıkları:** dört ZIP'i, Windows GNU `RELEASE_MANIFEST.json` dosyasını,
+platform manifestlerini `RELEASE_MANIFEST-<hedef>.json` adıyla, `sbom.cdx.json` ve
+tüm eklenen dosyaları kapsayan tek bir üst düzey `SHA256SUMS` dosyasını ekleyin.
+`SHA256SUMS` platform çıktıları birleştirildikten sonra güncellenmelidir.
+`--allow-untagged` yalnızca CI smoke derlemelerinde kullanılır; `--allow-dirty` sadece
+yerel denemeler içindir ve manifestte `working_tree_dirty: true` olarak kaydedilir.
+ZIP'ler 1980-01-01 sabit zaman damgaları ve sıralı girdiler kullanır.
+
+**İmza durumu:** v1.2 sürüm artefaktları `release-keys/sable-release.pub` ile SSH
+imzalıydı; bu, o sürüm için bütünlük kanıtıydı, kod imzası veya SLSA değildi. v1.7
+varlıkları imza paketi içermez. Bunları SSH imzalı, kod imzalı veya SLSA onaylı olarak
+tanımlamayın.
+
+## 4. GitHub sürümünü yayınlama
+
+1. Sürüm commit'ini ve `v1.7.0` annotated etiketini push et.
+2. Zorunlu CI işleri yeşil olana kadar bekle.
+3. `platform-build.yml` işini `v1.7.0` üzerinde `release_tag=v1.7.0` ile tetikle; üç
+   platform artefaktını indir ve Windows GNU paketini etikette yerelde derle.
+4. Normal (prerelease olmayan) v1.7 sürümünü `release-notes/RELEASE_NOTES_v1.7.md`
+   ile oluştur; başlık `Format-Frozen, Unaudited (Aqualad — Bakım Sürümü)` içerir.
+5. Dört ZIP'i, manifestleri, `sbom.cdx.json` ve birleşik `SHA256SUMS` dosyasını ekle.
+6. Doğrula:
+
+```powershell
+gh release view v1.7.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.7.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
-Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Paketlemeden sonra
+Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 `python scripts/check_reproducible.py --offline --bundle-dir target/release-artifacts`
-çalıştırılır ve indirilen varlıklar yeniden doğrulanır.
+çalıştır ve indirilen varlıkları yeniden doğrula.
 
 ## 5. Kapsam ve sınırlar
 
-- Yayınlanan sürüm arşivi yalnızca **Windows x86_64 GNU** binary'sini içerir. Linux
-  x86_64, macOS native ve Windows MSVC derlemeleri `platform-build.yml` CI artefaktı
-  olarak vardır; henüz sürümlere eklenmemektedir.
+- v1.7 dört paket yayınlar: Windows x86_64 GNU, Linux x86_64 GNU, macOS native ve
+  Windows x86_64 MSVC. Windows GNU paketi kontrollü yerel ortamda; diğer üçü GitHub
+  Actions'ta ilgili runner'larda derlenir.
 - Kod imzalama, SLSA/build provenance, bağımsız yeniden derleme veya dış denetim yoktur.
   v1.2'nin SSH imzaları o sürümün varlıklarına özeldi.
-- `RELEASE_MANIFEST.json` çalışma ortamını ve hash'leri kaydeder; artefaktın güvenilir
-  kaynaktan geldiğini tek başına kanıtlamaz.
-- Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder; kötü niyetli bir
-  yayıncıya karşı korumaz.
-- Kontrollü yerel derleme bayt-özdeştir. Hosted Windows GNU reproducibility işi GitHub
-  runner'ında farklı hash üretti ve bağlayıcı olmayan tanılama olarak tutuluyor;
-  yerel derleme LLVM dlltool, runner ise MSYS2 GNU dlltool kullanıyor; bu farkın kök
-  neden olduğu izole edilmedi. Windows'ta ortamlar arası tekrarlanabilirlik iddia
-  edilmemeli.
+- Manifestler ortamı ve hash'leri kaydeder; artefaktın güvenilir kaynaktan geldiğini tek
+  başına kanıtlamaz. Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder;
+  kötü niyetli bir yayıncıya karşı korumaz.
+- Kontrollü yerel Windows GNU derleme bayt-özdeştir. Hosted Windows GNU
+  reproducibility işi artık runner'ın LLVM `llvm-dlltool` aracını kullanır; önceki
+  MSYS2 GNU dlltool işi farklı hash üretiyordu. Ortamlar arası tekrarlanabilirlik iddia
+  edilmez.
+- macOS artefaktları native (`macos-native`) runner derlemeleridir; universal binary
+  değildir. Windows MSVC, kontrollü reproducible GNU paketi değildir.
 
-## 6. v1.6 ile ilişkisi
+## 6. v1.6 / v1.7 ile ilişkisi
 
-v1.6, 24 haftalık planı kapatır: v1/v2 biçimleri dondurulmuş kalır, v3 ertelenir ve
-proje bakım moduna geçer. v1.6 kararı ve v3'ün yeniden açılma koşulları
-[V3_DECISION.md](V3_DECISION.md) ve [ROADMAP_NEXT.md](ROADMAP_NEXT.md) içindedir.
-Bağımsız denetim, kapsamlı dış test ve uzman incelemesi yoktur; `Format-Frozen,
-Unaudited` bunları kapsamaz.
+v1.6, 24 haftalık planı kapattı: v1/v2 biçimleri dondurulmuş kalır, v3 ertelenir ve
+proje bakım moduna geçer. v1.7 bunun ardından ilk bakım sürümüdür; tel, kimlik, CLI veya
+JSON değişikliği getirmez, post-v1.6 CI, araç, benchmark, belge ve platform çalışmalarını
+paketler. v3'ün yeniden açılma koşulları [V3_DECISION.md](V3_DECISION.md) ve
+[ROADMAP_NEXT.md](ROADMAP_NEXT.md) içindedir. Bağımsız denetim, kapsamlı dış test ve
+uzman incelemesi yoktur; `Format-Frozen, Unaudited` bunları kapsamaz.
 
 Ayrıca bakınız: [README](../README.tr.md), [SECURITY](../SECURITY.md),
 [COMPATIBILITY](COMPATIBILITY.md), [BENCHMARK](BENCHMARK.md).

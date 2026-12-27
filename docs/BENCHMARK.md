@@ -4,6 +4,9 @@
 
 **Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi
 
+Aşağıdaki ölçümler Sable 1.6.0 ile alındı. v1.7 tel biçimi veya yük kodunu değiştirmez;
+ikilisi 1.7.0 bildirir ancak yeni bir yük benchmark koşusu değildir.
+
 Tek bir geliştirme makinesindeki ölçümler. Garanti değil; araçlar arasında
 özellik-eşit bir karşılaştırma da değil. Aşağıdaki CLI koşullarının ortamı:
 Windows 11 Pro (build 26200), x86_64 GNU, Intel Core Ultra 7 265F (20 mantıksal
@@ -133,4 +136,5 @@ Kaynaklar: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
 [fcrypt 0.3.8](https://github.com/ThoisoiThree/fcrypt/releases/tag/v0.3.8),
 [pqcrypt 0.2.0](https://github.com/ewright3/pqcrypt/releases/tag/v0.2.0),
 [v1.5 sürüm notları](../release-notes/RELEASE_NOTES_v1.5.md),
-[v1.6 sürüm notları](../release-notes/RELEASE_NOTES_v1.6.md).
+[v1.6 sürüm notları](../release-notes/RELEASE_NOTES_v1.6.md),
+[v1.7 sürüm notları](../release-notes/RELEASE_NOTES_v1.7.md).

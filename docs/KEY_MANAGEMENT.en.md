@@ -2,7 +2,7 @@
 
 > [Türkçe](KEY_MANAGEMENT.md) | **English**
 
-**Applies to:** Sable v1.6 (Format-Frozen, Unaudited). 27 December 2026.
+**Applies to:** Sable v1.7 (Format-Frozen, Unaudited). 27 December 2026.
 
 This guide covers how Sable keys, signer fingerprints and the local trust store
 are meant to be handled. It describes existing commands and their limits; it is
@@ -145,7 +145,7 @@ There is no automated rotation protocol, key transition signature or expiry fiel
 - Automatic re-encryption, recovery or backup of `.sdrk` files.
 - Any independent audit of these procedures or the implementation.
 
-Those are deliberately outside v1.6 scope. If any of them is required, it should be
+Those are deliberately outside v1.7 scope. If any of them is required, it should be
 treated as a new design item rather than emulated by copying the trust store around.
 
 ## 8. What to keep in a runbook

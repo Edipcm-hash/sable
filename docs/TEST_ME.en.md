@@ -4,7 +4,7 @@
 
 This page is for people who want to try Sable in their own environment, attempt to
 break it, or evaluate it independently. It is not a security-audit report; it is an
-**invitation and a roadmap**. Sable v1.6 Format-Frozen, Unaudited has not undergone an
+**invitation and a roadmap**. Sable v1.7 Format-Frozen, Unaudited has not undergone an
 independent external audit.
 
 > **Safety note:** Test only with synthetic or expendable data in an isolated
@@ -12,7 +12,7 @@ independent external audit.
 > lose. If you find a vulnerability, follow [SECURITY.en.md](../SECURITY.en.md) before
 > sharing details publicly.
 
-## 0. Quick start: Test Me v7 smoke
+## 0. Quick start: Test Me v8 smoke
 
 From the repository root:
 
@@ -36,7 +36,7 @@ help/version status, unpinned verify, v1 inspect, missing-input error shape and
 directory-output rejection under `--force`. v4 added `doctor` (JSON, human output,
 passphrase file, version/status), a full `quickstart` run, and help command visibility. v5
 adds the local trust store (`trust add/list/check/remove`), unknown-signer rejection
-with `--trusted`, and trusted verify/decrypt roundtrips. v6 updated the expected version to 1.5.0; v7 updates it to 1.6.0. The check count is unchanged.
+with `--trusted`, and trusted verify/decrypt roundtrips. v6 updated the expected version to 1.5.0; v7 updated it to 1.6.0; v8 updates it to 1.7.0. The check count is unchanged.
 v2's exact JSON field sets, types, hex lengths and failure output checks are retained.
 This is a **narrow smoke test**; it does not cover every API, fuzzing, side channels or
 the supply chain.

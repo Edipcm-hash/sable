@@ -2,6 +2,11 @@ name: Platform builds
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag used in package names (default: ci)"
+        required: false
+        default: "ci"
   push:
     paths:
       - ".github/workflows/platform-build.yml"
@@ -22,6 +27,8 @@ jobs:
   build:
     name: build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || 'ci' }}
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +60,8 @@ jobs:
         run: ${{ matrix.python }} scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package build artifact
         run: >-
-          ${{ matrix.python }} scripts/package_release.py --tag ci --allow-untagged
+          ${{ matrix.python }} scripts/package_release.py --tag "$RELEASE_TAG"
+          --allow-untagged
           --binary ${{ matrix.binary }} --target-label ${{ matrix.label }}
           --output-dir target/ci-release-artifacts
       - name: Upload build artifact

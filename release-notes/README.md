@@ -7,6 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) | Aqualad — Bakım Sürümü | [TR](RELEASE_NOTES_v1.7.md) · [EN](RELEASE_NOTES_v1.7.en.md) |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) | Beast Boy — Karar Sürümü | [TR](RELEASE_NOTES_v1.6.md) · [EN](RELEASE_NOTES_v1.6.en.md) |
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Cyborg | [TR](RELEASE_NOTES_v1.5.md) · [EN](RELEASE_NOTES_v1.5.en.md) |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Starfire | [TR](RELEASE_NOTES_v1.4.md) · [EN](RELEASE_NOTES_v1.4.en.md) |

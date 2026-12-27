@@ -8,7 +8,7 @@ and do not replace the Rust tests. Run them from the repository root with Python
 | Script | Purpose |
 |---|---|
 | `build.ps1` | Windows development helper: sets local `dlltool`/PATH/temp and runs Cargo |
-| `test_me.py` | Black-box Test Me v7 smoke: 86 checks against a release binary |
+| `test_me.py` | Black-box Test Me v8 smoke: 86 checks against a release binary |
 | `check_docs.py` | Local Markdown links, version/Test Me counts, support tables and README hash claim |
 | `trust_store.py` | Validate, export or import the local signer trust store; `--self-test` |
 | `interop_age.py` | Assisted single-file Sable ↔ age 1.4 conversion; not native compatibility |

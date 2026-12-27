@@ -1,20 +1,20 @@
-# Sable release process — v1.6 (Beast Boy — Decision Release)
+# Sable release process — v1.7 (Aqualad — Maintenance Release)
 
 > [Türkçe](RELEASE_PROCESS.md) | **English**
 
 This document describes how a Sable release is validated, packaged and published.
 **Format-Frozen, Unaudited: there is no independent external audit; do not use in
-production.** Checksums and a manifest help with integrity checking. Current release
+production.** Checksums and manifests help with integrity checking. Current release
 assets are not code-signed; see §4.
 
 ## 1. Release identity and source state
 
-- Visible name: `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`
-  (earlier names remain in historical notes: v1.5 Cyborg, v1.4 Starfire, v1.3 Raven,
-  v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
-- Git tag: `v1.6.0`; the release commit and tag must point to the same commit.
-- Cargo version: `1.6.0`; `package_release.py` checks the tag mapping.
-- Release notes: `release-notes/RELEASE_NOTES_v1.6.md` and `.en.md`; index
+- Visible name: `v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
+  Earlier names remain in historical notes (v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire,
+  v1.3 Raven, v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
+- Git tag: `v1.7.0`; the release commit and tag must point to the same commit.
+- Cargo version: `1.7.0`; `package_release.py` checks the tag mapping.
+- Release notes: `release-notes/RELEASE_NOTES_v1.7.md` and `.en.md`; index
   `release-notes/README(.en).md`.
 - The working tree must be clean. Build from a checked-out tag or a commit whose
   `Cargo.toml` version matches the tag.
@@ -32,6 +32,7 @@ python scripts/generate_sbom.py --output sbom.cdx.json
 git diff --exit-code -- sbom.cdx.json
 python scripts/validate_sbom.py --sbom sbom.cdx.json
 python scripts/check_docs.py
+python scripts/trust_store.py --self-test
 python scripts/check_reproducible.py --offline
 cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
@@ -50,93 +51,102 @@ python scripts/test_me.py --binary target/release/sable.exe
 - `check_docs.py` checks local Markdown links, Cargo/SBOM/Test Me version agreement,
   current Test Me count mentions, the SECURITY support tables and the README
   reproducible-hash claim.
-- CI runs: `test` (fmt, docs check, clippy, tests, doc tests, release build, Test Me,
-  SBOM generation/validation, packaging smoke), `windows-test` (MSVC host),
-  `audit`, `deny`, `formal`, `timing-probes` (indicative, non-blocking),
-  `reproducible`, `reproducible-windows` (hosted runner showed differing hashes and is
-  non-blocking/diagnostic), `osv-scan`, and the separate multi-OS `fuzz` workflow.
-- `platform-build.yml` builds and smoke-tests Linux x86_64, macOS native and Windows
-  MSVC binaries and uploads them as CI artifacts. They are not release assets unless a
-  release explicitly promotes them with their own manifest and checksums.
+- CI runs: `test` (fmt, docs check, trust-store self-test, Python helper checks,
+  clippy, tests, doc tests, release build, Test Me, SBOM generation/validation,
+  packaging smoke), `windows-test` (MSVC host), `audit`, `deny`, `formal`,
+  `timing-probes` (indicative, non-blocking), `reproducible`, `reproducible-windows`
+  (runner LLVM `llvm-dlltool`; local controlled builds use the same tool family),
+  `osv-scan`, and the separate multi-OS `fuzz` workflow.
+- `platform-build.yml` builds and smoke-tests Linux x86_64 GNU, macOS native and
+  Windows x86_64 MSVC packages. For a release, dispatch it at the release tag with
+  `release_tag=<tag>`; its artifacts are promoted to release assets.
 
 ## 3. Packaging and checksums
 
-The published v1.6 artifact is the Windows x86_64 GNU package, produced at the release
-commit:
+**Windows x86_64 GNU (primary package, controlled local build):**
 
 ```powershell
-python scripts/package_release.py --tag v1.6.0 `
+python scripts/package_release.py --tag v1.7.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-Outputs under `target/release-artifacts/`:
+Outputs under `target/release-artifacts/`: `sable-v1.7.0-windows-x86_64-gnu.zip`,
+`RELEASE_MANIFEST.json`, `sbom.cdx.json` and `SHA256SUMS`. The ZIP contains
+`sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY
+(TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` and the release notes.
 
-- `sable-v1.6.0-windows-x86_64-gnu.zip`: `sable.exe`, `sbom.cdx.json`,
-  `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY (TR/EN), `LICENSE-MIT`,
-  `LICENSE-APACHE`, and release notes if present.
-- `RELEASE_MANIFEST.json`: tag, Cargo version, commit, target, rustc version,
-  binary/SBOM SHA-256 values and warning.
-- `sbom.cdx.json`: copy for the release.
-- `SHA256SUMS`: LF, ASCII, `sha256sum -c` compatible lines for the archive, SBOM and
-  manifest.
+**Other platforms (CI artifacts):**
 
-By default `package_release.py` requires the tag to exist, point at HEAD, and the
-working tree to be clean; the CI packaging smoke uses `--allow-untagged`.
-`--allow-dirty` is only for local trials and is recorded as `working_tree_dirty: true`
-in the manifest. The ZIP uses fixed timestamps (1980-01-01) and sorted entries.
+```powershell
+gh workflow run platform-build.yml --ref v1.7.0 -f release_tag=v1.7.0
+```
+
+Each artifact directory (`sable-build-linux-x86_64-gnu`, `sable-build-macos-native`,
+`sable-build-windows-x86_64-msvc`) contains its own
+`sable-v1.7.0-<target>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` and
+`SHA256SUMS`. Each package has the same layout as the Windows GNU ZIP.
+
+**Release assets:** attach all four ZIPs, the Windows GNU `RELEASE_MANIFEST.json`,
+per-platform manifests renamed `RELEASE_MANIFEST-<target>.json`,
+`sbom.cdx.json`, and one top-level `SHA256SUMS` covering the attached files. Update
+`SHA256SUMS` after combining the platform outputs. `--allow-untagged` is used only by
+CI smoke builds; `--allow-dirty` is only for local trials and is recorded as
+`working_tree_dirty: true`. ZIPs use fixed timestamps (1980-01-01) and sorted entries.
 
 **Signing status:** v1.2 release artifacts were SSH-signed with
 `release-keys/sable-release.pub`; that was integrity evidence for that release, not
-code signing or SLSA. The current v1.6 release assets are the ZIP, `SHA256SUMS`,
-`RELEASE_MANIFEST.json` and `sbom.cdx.json`; they do not include a signature bundle.
-Do not describe them as SSH-signed, code-signed or SLSA-attested.
+code signing or SLSA. The v1.7 assets include no signature bundle. Do not describe them
+as SSH-signed, code-signed or SLSA-attested.
 
-## 4. Adding to the GitHub release
+## 4. Publishing the GitHub release
 
-1. Push the release commit and annotated tag `v1.6.0`.
-2. Do not publish before the required CI jobs are green. The non-blocking
-   `reproducible-windows` job is diagnostic only.
-3. Create the normal (not prerelease) v1.6 release from
-   `release-notes/RELEASE_NOTES_v1.6.md`; the title includes
-   `Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
-4. Attach: ZIP, `SHA256SUMS`, `RELEASE_MANIFEST.json`, `sbom.cdx.json`.
-5. Verify the published assets:
+1. Push the release commit and annotated tag `v1.7.0`.
+2. Wait until required CI jobs are green.
+3. Dispatch `platform-build.yml` at `v1.7.0` with `release_tag=v1.7.0`; download the
+   three platform artifacts and build the Windows GNU package locally at the tag.
+4. Create the normal (not prerelease) v1.7 release from
+   `release-notes/RELEASE_NOTES_v1.7.md`; the title includes
+   `Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
+5. Attach the four ZIPs, manifests, `sbom.cdx.json` and combined `SHA256SUMS`.
+6. Verify:
 
 ```powershell
-gh release view v1.6.0 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.6.0-windows-x86_64-gnu.zip
+gh release view v1.7.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.7.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
-On Linux: `cd <artifacts> && sha256sum -c SHA256SUMS`. After packaging, run
+On Linux: `cd <artifacts> && sha256sum -c SHA256SUMS`. Run
 `python scripts/check_reproducible.py --offline --bundle-dir target/release-artifacts`
-and verify downloaded assets again.
+before uploading, and verify downloaded assets again.
 
 ## 5. Scope and limits
 
-- The published release archive contains only the **Windows x86_64 GNU** binary.
-  Linux x86_64, macOS native and Windows MSVC builds exist as CI artifacts from
-  `platform-build.yml`; they are not attached to releases yet.
+- v1.7 publishes four packages: Windows x86_64 GNU, Linux x86_64 GNU, macOS native and
+  Windows x86_64 MSVC. The Windows GNU package is built in the controlled local
+  environment; the other three are built by GitHub Actions on their respective
+  runners.
 - There is no code signing, SLSA/build provenance, independent rebuild or external
   audit. v1.2's SSH signatures were specific to that release's assets.
-- `RELEASE_MANIFEST.json` records the environment and hashes; it does not by itself
-  prove the artifact came from a trusted source.
-- Checksum verification checks download integrity only; it does not protect against a
-  malicious publisher.
-- A controlled local rebuild is byte-identical. The hosted Windows GNU
-  reproducibility job produced different hashes on the GitHub runner and is kept
-  non-blocking. Local controlled builds use LLVM dlltool while the runner copies
-  MSYS2 GNU dlltool; that difference has not been isolated as the cause. Do not claim
-  cross-environment reproducibility on Windows.
+- Manifests record the environment and hashes; they do not by themselves prove the
+  artifact came from a trusted source. Checksum verification checks download integrity
+  only; it does not protect against a malicious publisher.
+- A controlled local Windows GNU rebuild is byte-identical. The hosted Windows GNU
+  reproducibility job now uses the runner's LLVM `llvm-dlltool`; the earlier MSYS2
+  GNU dlltool job produced differing hashes. Cross-environment reproducibility is not
+  claimed.
+- macOS artifacts are native (`macos-native`) runner builds and are not universal
+  binaries. Windows MSVC is not the controlled reproducible GNU package.
 
-## 6. Relation to v1.6
+## 6. Relation to v1.6 / v1.7
 
-v1.6 closes the 24-week plan: v1/v2 formats stay frozen, v3 is deferred and the
-project moves to maintenance mode. The v1.6 decision and v3 reopening conditions are
-in [V3_DECISION.en.md](V3_DECISION.en.md) and
-[ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md). External audit, comprehensive external
-testing and expert review remain absent; `Format-Frozen, Unaudited` does not cover
-them.
+v1.6 closed the 24-week plan: v1/v2 formats stay frozen, v3 is deferred and the
+project moved to maintenance mode. v1.7 is the first maintenance release after it and
+adds no wire, identity, CLI or JSON changes; it packages the post-v1.6 CI, tooling,
+benchmark, documentation and platform work. The v3 reopening conditions are in
+[V3_DECISION.en.md](V3_DECISION.en.md) and [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
+External audit, comprehensive external testing and expert review remain absent;
+`Format-Frozen, Unaudited` does not cover them.
 
 See also: [README](../README.md), [SECURITY](../SECURITY.en.md),
 [COMPATIBILITY](COMPATIBILITY.en.md), [BENCHMARK](BENCHMARK.en.md).

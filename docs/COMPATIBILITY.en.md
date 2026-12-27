@@ -1,9 +1,9 @@
-# Compatibility matrix — v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) (frozen)
+# Compatibility matrix — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) (frozen)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **frozen format and CLI compatibility contract** for
-v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release). "Frozen" is a release-discipline target: 1.x fixes must
+v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release). "Frozen" is a release-discipline target: 1.x fixes must
 preserve formats and CLI JSON, and any change to them requires a new major version.
 v1.2 changes none of the wire formats or identity formats listed here. `decrypt --json`
 is added in v1.2 as a new, separate field set; the only deliberate JSON contract
@@ -46,12 +46,14 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `1.6.0`; visible name `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
-- v1.0 froze the existing format/CLI JSON contract; v1.1–v1.6 keep it frozen. v1.2
+- Cargo version: `1.7.0`; visible name `v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
+- v1.0 froze the existing format/CLI JSON contract; v1.1–v1.7 keep it frozen. v1.2
   changes no wire format, identity format or existing JSON field set; its only JSON
   change is the inspect `signature_verified` value semantics (`false` → `null`).
   v1.3–v1.6 add CLI commands (`doctor`, `quickstart`, `trust`, `--trusted`) without
-  changing wire formats or JSON field sets. Before 1.0 no backward-compatibility
+  changing wire formats or JSON field sets. v1.7 adds no wire, CLI or JSON changes;
+  it packages the post-v1.6 scripts, CI, documentation and platform artifacts.
+  Before 1.0 no backward-compatibility
   guarantee existed; changes to frozen formats/CLI require a new major version.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this
   matrix; old release tags are not modified.
@@ -64,7 +66,7 @@ It is not a security or production-suitability claim.
   evaluation are outside this matrix.
 - There is no independent audit, official ACVP/FIPS certification or SLSA provenance.
   v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`). The
-  current v1.6 release assets ship checksums, SBOM and manifest but no signature
+  current v1.7 release assets ship checksums, SBOM and manifest but no signature
   bundle. This is not code signing or SLSA.
 - This document is not a warranty or legal commitment; see
   [ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md) and

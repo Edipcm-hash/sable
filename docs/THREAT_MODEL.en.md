@@ -1,8 +1,8 @@
-# Sable Threat Model — v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)
+# Sable Threat Model — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)
 
 > [Türkçe](THREAT_MODEL.md) | **English**
 
-> Status: v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release); no independent
+> Status: v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release); no independent
 > audit. This document is not a security proof; it is
 > intended to make design assumptions and known gaps visible.
 
@@ -82,10 +82,10 @@ the container, and decrypting it with the recipient's secret key.
 | T12 | Version/suite downgrade | Version 1 (unsigned) / 2 (signed) and suite 1 are in the header; unknown values are rejected. If `--from` is given, unsigned v1 is rejected. | If the user does not use `--from`, unsigned v1 is accepted; the CLI states this explicitly. Turning a v2 header into v1 breaks AEAD; but against an attacker who can produce a new unsigned v1 file for a recipient public key they know (T16), `--from` or a trusted signing key is essential. |
 | T13 | Memory/CPU consumption via a malicious header | Recipient count ≤ 1024; chunk length ≤ 65552; Argon2id parameters bounded (m ≤ 256 MiB). | A header with up to 1024 recipients is ~1.2 MB; acceptable. A very large file body is processed naturally. Denial of service (DoS) is out of scope. |
 | T14 | Using the wrong public key (key substitution) | Recipient identity and full SHA-256 fingerprint are displayed; the user is asked to verify them. | If verification is not done, an attacker can present their own public key as the recipient's. Wholesale replacement of `.sdrk`/`.sdrpub`/`.sigpub` files is detected only by out-of-band fingerprint verification; automated pipelines using `--passphrase-file` without pinning are exposed. Sable provides no PKI. |
-| T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit. v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`); current v1.6 assets include checksums, SBOM and manifest but no signature bundle. That is integrity evidence, not code signing/SLSA. Reproducibility is verified only in a controlled environment; the hosted Windows job produced different hashes and is non-blocking. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
+| T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit. v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`); current v1.7 assets include checksums, SBOM and manifest but no signature bundle. That is integrity evidence, not code signing/SLSA. Reproducibility is verified only in a controlled environment; the hosted Windows job produced different hashes and is non-blocking. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
 | T16 | Forged sender / unsigned container / signature replay | In v2, header+recipient entries+all chunks+public keys are signed with a SHA-512 transcript; Ed25519 **and** ML-DSA-65 are mandatory. The CLI prints the fingerprint of the verified signature; `--from` makes a signature and the expected key mandatory. `sable verify` performs the same check without decryption or a passphrase and pins the key with `--from`. | Signing is optional: if `--sign` is not used, the container remains unsigned v1. A signature does not prove a real sender; it only says "this signing key signed this file." The same signed file can be replayed (there is no freshness/nonce protocol). The signature is bound to the key at the time of signing; there is no key revocation/rotation. |
 
-## 5. Out of scope (not protected in v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release))
+## 5. Out of scope (not protected in v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release))
 
 - **Sender authentication is only conditional.** In v0.2, a v2 signed container can be
   produced with `--sign`; Ed25519 + ML-DSA-65 signatures are verified. However, signing is

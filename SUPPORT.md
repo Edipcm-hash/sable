@@ -36,7 +36,7 @@ python scripts/check_docs.py
 
 ## Supported versions and limits
 
-- Latest release: v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release).
+- Latest release: v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release).
 - Security fixes target the latest release only; older tags stay frozen as historical
   releases.
 - There is no independent security audit, no production support contract, and no

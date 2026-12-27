@@ -4,6 +4,9 @@
 
 **Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update
 
+The measurements below were taken with Sable 1.6.0. v1.7 changes no wire format or
+payload code; its binary reports 1.7.0 but is not a new payload benchmark run.
+
 Measurements from one development machine. They are not a guarantee and not a
 same-feature comparison between tools. Environment for the CLI runs below:
 Windows 11 Pro (build 26200), x86_64 GNU, Intel Core Ultra 7 265F (20 logical
@@ -132,4 +135,5 @@ Sources: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
 [fcrypt 0.3.8](https://github.com/ThoisoiThree/fcrypt/releases/tag/v0.3.8),
 [pqcrypt 0.2.0](https://github.com/ewright3/pqcrypt/releases/tag/v0.2.0),
 [v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md),
-[v1.6 release notes](../release-notes/RELEASE_NOTES_v1.6.en.md).
+[v1.6 release notes](../release-notes/RELEASE_NOTES_v1.6.en.md),
+[v1.7 release notes](../release-notes/RELEASE_NOTES_v1.7.en.md).

@@ -7,7 +7,7 @@ This is a small, dependency-free check run by CI. It verifies that:
 - Cargo.toml, the SBOM and Test Me agree on the version;
 - current docs agree on the Test Me version and check count;
 - the SECURITY support tables have no duplicate versions and one latest row;
-- the README reproducible hash and size match the v1.6 release notes.
+- the README reproducible hash and size match the release notes for the current version.
 
 Historical files (CHANGELOG, release notes, dated audits, ROADMAP) are intentionally
 not forced to match current counts.
@@ -165,18 +165,19 @@ def check_security_versions() -> int:
     return count
 
 
-def check_reproducible_claim() -> None:
+def check_reproducible_claim(cargo_version: str) -> None:
     errors = []
+    minor = "v" + ".".join(cargo_version.split(".")[:2])
     for readme_rel, notes_rel, verb, label in [
         (
             "README.md",
-            "release-notes/RELEASE_NOTES_v1.6.en.md",
+            f"release-notes/RELEASE_NOTES_{minor}.en.md",
             "controlled check produced",
             "Reproducible binary",
         ),
         (
             "README.tr.md",
-            "release-notes/RELEASE_NOTES_v1.6.md",
+            f"release-notes/RELEASE_NOTES_{minor}.md",
             "kontrollü kontrolü",
             "Tekrarlanabilir binary",
         ),
@@ -210,7 +211,7 @@ def main() -> int:
         raise SystemExit("\n".join(errors))
     cargo_version, status, tm_version, check_count, _ = read_versions()
     versions = check_security_versions()
-    check_reproducible_claim()
+    check_reproducible_claim(cargo_version)
     print(
         f"docs check OK: {file_count} Markdown files, {link_count} local links; "
         f"Sable {cargo_version} ({status}); Test Me v{tm_version}, {check_count} checks; "
