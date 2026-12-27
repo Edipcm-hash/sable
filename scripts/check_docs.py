@@ -26,6 +26,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CURRENT_DOCS = [
     "README.md",
     "README.tr.md",
+    "SUPPORT.md",
+    "SUPPORT.tr.md",
     "SECURITY.md",
     "SECURITY.en.md",
     "CONTRIBUTING.md",

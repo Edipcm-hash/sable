@@ -55,6 +55,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Enabled GitHub private vulnerability reporting and linked it from SECURITY.md/.en.md.
 - Added `scripts/README.md` / `.tr.md`, an index of validation, trust-store, interop,
   benchmark, SBOM and release helper scripts.
+- Added `SUPPORT.md` / `.tr.md` and issue-template contact links (private security
+  report, Test Me, support scope).
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27
