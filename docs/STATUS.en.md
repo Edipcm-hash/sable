@@ -61,7 +61,11 @@ guarantee. Hosted and local hashes are not claimed equal. See
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
 - `cargo install --path . --locked --offline` was verified locally: it installed
   `sable.exe` and reports `sable 2.1.0 (Beta / Experimental)` (v2.0.1 was also verified earlier).
-- `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
+- `cargo publish --dry-run --allow-dirty` on v2.1.0 packaged 306 files and verified the
+  package (v2.0.0 dry-run: 287 files, 8.8 MiB); the real upload was not attempted
+  because no crates.io token is available. A manual, opt-in workflow
+  (`.github/workflows/publish-crates.yml`) checks/package/publishes with the
+  `CARGO_REGISTRY_TOKEN` secret; no such secret is configured.
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
   (v2.1.0, macOS arm64 + Linux x86_64/arm64); CI run `52119090841` passed
   `brew audit --strict --online`, installed from the tap and smoke-tested

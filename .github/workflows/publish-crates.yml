@@ -1,0 +1,40 @@
+name: Publish sable-cli to crates.io
+
+# Manual, opt-in publish. Requires a repository secret named
+# CARGO_REGISTRY_TOKEN with a crates.io API token that can publish sable-cli.
+# Run dry_run=true first; the real publish is a separate, deliberate run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run cargo publish --dry-run only"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Require the crates.io token secret
+        run: |
+          if [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+            echo "::error::CARGO_REGISTRY_TOKEN secret is not configured; add it in repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Check package
+        run: cargo package --locked
+      - name: Dry run
+        if: ${{ inputs.dry_run }}
+        run: cargo publish --dry-run --locked
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: cargo publish --locked

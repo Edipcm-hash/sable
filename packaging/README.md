@@ -50,8 +50,10 @@ QEMU. `install.sh` selects it on `Linux:aarch64`. macOS Intel remains unpublishe
 The package is prepared as **`sable-cli`** (binary `sable`) because the crates.io name
 `sable` is owned by an unrelated game engine. No crates.io token exists in this
 environment, so the real upload has **not** happened. The last dry-run was on v2.0.0
-(287 files, 8.8 MiB); re-run `cargo publish --dry-run --allow-dirty` after version
-bumps. Once a maintainer publishes, update README from "prepared" to "available":
+(287 files, 8.8 MiB); v2.1.0 dry-run passed with 306 files. A manual, opt-in workflow
+`.github/workflows/publish-crates.yml` packages and publishes with the
+`CARGO_REGISTRY_TOKEN` repository secret (no secret is configured). Once a maintainer
+publishes, update README from "prepared" to "available":
 `cargo install sable-cli` / `cargo binstall sable-cli`.
 
 ## Release checklist

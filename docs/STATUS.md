@@ -61,7 +61,10 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
   ve `sable 2.1.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
-- `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
+- v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
+  (v2.0.0 dry-run: 287 dosya, 8,8 MiB); gerçek yükleme crates.io token'ı olmadığı için
+  denenmedi. Elle tetiklenen, opt-in bir workflow (`.github/workflows/publish-crates.yml`)
+  `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar; böyle bir sır yapılandırılmamıştır.
 - Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.0, macOS
   arm64 + Linux x86_64/arm64); CI run `52119090841` `brew audit --strict --online` geçti,
   tap'ten kurdu ve Linux'ta `sable 2.1.0 (Beta / Experimental)` duman testini geçti.
