@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](KEY_MANAGEMENT.en.md)
 
-**Kapsam:** Sable v2.0 (Beta / Experimental). 27 Aralık 2026.
+**Kapsam:** Sable v2.1.1 ve güncel geliştirme (Beta / Experimental). 28 Aralık 2026.
 
 Bu rehber Sable anahtarlarının, imzalayan parmak izlerinin ve yerel güven deposunun
 nasıl ele alınması gerektiğini anlatır. Mevcut komutları ve sınırlarını açıklar; bir
@@ -97,16 +97,32 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
    edilsin; bu dosyaları doğrulamak için eski açık anahtar gerekir.
    `sable verify --from OLD.sigpub` ile açıkça sabitlenebilir.
 
-**Alıcı anahtarının rotasyonu:**
+**Alıcı anahtarının rotasyonu (`sable rekey`):**
 
-1. Yeni bir alıcı kimliği üretin ve `NEW.sdrpub` dosyasını dağıtın.
-2. `OLD.sdrpub` ile şifrelenmiş dosyalar artık gerekmediğinde veya yenilendiğinde
-   `OLD.sdrk` dosyasını kaldırın.
-3. Yerleşik yeniden şifreleme komutu yoktur. Düz metni bilinçli olarak yeniden
-   şifreleyin ve geçici düz metni güvenle ele alın.
-4. Eski açık anahtarı güven deposundan kaldırmanın alıcı erişimini iptal ettiğini
-   sanmayın. Alıcı güveni ile imzalayan güveni ayrıdır; eski `.sdrk` dosyasına sahip
-   olan kişi eski şifreli metni açmaya devam eder.
+1. Yeni bir alıcı kimliği üretin ve `NEW.sdrpub` dosyasını güvenilir kanaldan dağıtın.
+2. Mevcut konteyneri yeni alıcı (ve istenirse yeni imzalayan) için düz metni elle
+   ele almadan yeniden şifreleyin:
+
+   ```sh
+   sable rekey rapor.sdr --key OLD.sdrk --passphrase-file OLD_PASS \
+     --to NEW.sdrpub --sign SIGNER.sdrk --sign-passphrase-file SIGNER_PASS \
+     -o rapor.yeni.sdr
+   ```
+
+   `rekey` eski konteyneri çözüp doğrular, çıktı dizininde geçici bir düz metin
+   dosyasına yazar (Windows'ta yalnız geçerli kullanıcı ACL'si), sonra yeni alıcılar
+   için taze CEK, dosya kimliği ve nonce önekiyle yeniden şifreler. Yalnız başlığı
+   sarmalama değil, tam yeniden şifrelemedir. Geçici düz metin hem başarıda hem hatada
+   silinir; unlink güvenli silme değildir.
+3. İmzalı (v2) girdi için yeni konteynerde `--sign` zorunludur; olmadan rekey gönderen
+   imzasını sessizce düşürmez. `--allow-unsigned` açıkça v1 imzasız çıktıya dönüştürür.
+   `--from` / `--trusted` eski göndereni sabitleyebilir/zorunlu kılabilir; yeni çıktı
+   yeni `--sign` anahtarıyla imzalanır.
+4. SSH Ed25519 eski/yeni alıcılar `--ssh-key` / `-R` ile çalışır; yeni SSH yolu yine
+   classical-only'dir (X25519, ML-KEM yok).
+5. Yeni dosyalar dağıtılıp doğrulandıktan sonra eski şifreli kopyaları silin. Eski açık
+   anahtarı güven deposundan kaldırmak erişimi **iptal etmez**; eski `.sdrk` dosyasına
+   sahip olan kişi eski şifreli metni açmaya devam eder.
 
 ## 5. İptal ve güven ihlali
 
@@ -140,7 +156,7 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
 - PKI, anahtar dizini, keşif hizmeti veya otomatik güven yenileme.
 - İmzalayan iptal listeleri, son kullanma, rotasyon bildirimleri veya anahtar şeffaflığı.
 - Eşik paylaşımı, çok faktörlü alıcı politikası veya kurumsal onay akışı.
-- Otomatik yeniden şifreleme, kurtarma veya `.sdrk` yedekleme.
+- Otomatik zamanlanmış rotasyon, kurtarma veya `.sdrk` yedekleme.
 - Bu prosedürlerin veya uygulamanın bağımsız denetimi.
 
 Bunlar v2.0 kapsamının dışında bırakıldı. Gerekiyorsa güven deposunu kopyalayarak taklit

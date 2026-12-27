@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -68,6 +68,8 @@ enum Command {
     Encrypt(EncryptArgs),
     /// Bir Sable konteynerini kimliğinizle çözer
     Decrypt(DecryptArgs),
+    /// Çözer ve içeriği yeni alıcılar için taze anahtarla yeniden şifreler
+    Rekey(RekeyArgs),
     /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
     Verify(VerifyArgs),
     /// Bir konteynerin parola gerektirmeyen başlık özetini gösterir
@@ -173,6 +175,52 @@ struct DecryptArgs {
     /// İnsan metni yerine kararlı, makine okunur JSON yaz (yalnız başarıda)
     #[arg(long)]
     json: bool,
+}
+
+#[derive(Args)]
+struct RekeyArgs {
+    /// Yeniden şifrelenecek Sable konteyneri (.sdr)
+    #[arg(value_name = "DOSYA")]
+    input: PathBuf,
+    /// Eski gizli anahtar (.sdrk); --ssh-key ile birlikte kullanılamaz
+    #[arg(long, short = 'k', value_name = "ANAHTAR")]
+    key: Option<PathBuf>,
+    /// Eski SSH Ed25519 gizli anahtarı; yalnız klasik X25519
+    #[arg(long = "ssh-key", value_name = "SSH_PRIVATE_KEY")]
+    ssh_key: Option<PathBuf>,
+    /// Yeni alıcı açık anahtarı (.sdrpub); tekrarlayın
+    #[arg(long = "to", value_name = "PUBKEY")]
+    recipients: Vec<PathBuf>,
+    /// Yeni SSH Ed25519 açık anahtarı; tekrarlayın (classical-only)
+    #[arg(short = 'R', long = "ssh-recipient", value_name = "SSH_PUBKEY")]
+    ssh_recipients: Vec<PathBuf>,
+    /// Yeni konteyneri bu kimlikle imzala (.sdrk)
+    #[arg(long, value_name = "ANAHTAR")]
+    sign: Option<PathBuf>,
+    /// Eski anahtarı açmak için parola dosyası
+    #[arg(long, value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// Yeni imza anahtarı için ayrı parola dosyası (varsayılan: --passphrase-file)
+    #[arg(long, value_name = "DOSYA")]
+    sign_passphrase_file: Option<PathBuf>,
+    /// Eski konteynerde beklenen gönderen imzası (.sigpub)
+    #[arg(long, value_name = "SIGNPUB")]
+    from: Option<PathBuf>,
+    /// Eski imzalayan yerel güven deposunda olmalı
+    #[arg(long)]
+    trusted: bool,
+    /// Çıktı dosyası (gerekli; girdinin/anahtarların üzerine yazılamaz)
+    #[arg(long, short = 'o', value_name = "DOSYA", required = true)]
+    output: PathBuf,
+    /// Var olan çıktının üzerine yaz
+    #[arg(long)]
+    force: bool,
+    /// Çıktıyı ASCII armor olarak yaz
+    #[arg(long)]
+    armor: bool,
+    /// İmzalı (v2) girdide imzayı düşürüp imzasız (v1) çıktı üretmeye izin ver
+    #[arg(long)]
+    allow_unsigned: bool,
 }
 
 #[derive(Args)]
@@ -288,6 +336,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::Keygen(args) => cmd_keygen(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
+        Command::Rekey(args) => cmd_rekey(args),
         Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key, json } => cmd_identity(&key, json),
@@ -1020,6 +1069,122 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         }
     } else {
         println!("Konteyner imzasız (gönderen doğrulanmadı).");
+    }
+    Ok(())
+}
+
+fn cmd_rekey(args: RekeyArgs) -> CliResult<()> {
+    if args.key.is_some() == args.ssh_key.is_some() {
+        return Err(CliError::msg(
+            "tam olarak biri gerekli: --key <ESKI_SABLE_KEY> veya --ssh-key <ESKI_SSH_KEY>",
+        ));
+    }
+    if args.recipients.is_empty() && args.ssh_recipients.is_empty() {
+        return Err(CliError::msg(
+            "en az bir yeni alıcı gerekli: --to <PUBKEY> veya -R <SSH_PUBKEY>",
+        ));
+    }
+    if !args.recipients.is_empty() && !args.ssh_recipients.is_empty() {
+        return Err(CliError::msg(
+            "Sable (.sdrpub) ve SSH alıcıları aynı komutta karıştırılamaz",
+        ));
+    }
+    ensure_distinct(
+        &args.input,
+        &args.output,
+        "rekey girdi ve çıktı aynı dosya olamaz; yeni bir çıktı adı verin",
+    )?;
+    for key in args
+        .key
+        .iter()
+        .chain(args.ssh_key.iter())
+        .chain(args.sign.iter())
+    {
+        ensure_distinct(
+            key,
+            &args.output,
+            "çıktı dosyası bir anahtar dosyasının üzerine yazamaz",
+        )?;
+    }
+    ensure_output_replaceable(&args.output)?;
+    if args.output.exists() && !args.force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            args.output.display()
+        )));
+    }
+    if !args.input.is_file() {
+        return Err(CliError::msg(format!(
+            "girdi dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.input.display()
+        )));
+    }
+
+    let old_version = {
+        let (mut reader, _armor_tmp) = open_container(&args.input)?;
+        inspect(&mut reader)?.version
+    };
+    if old_version == SIGNED_FORMAT_VERSION && args.sign.is_none() && !args.allow_unsigned {
+        return Err(CliError::msg(
+            "girdi v2 imzalı; --sign olmadan rekey eski gönderen imzasını düşürür. Yeni --sign <ANAHTAR> verin veya açıkça --allow-unsigned kullanın",
+        ));
+    }
+
+    let parent = args
+        .output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let tmp = tempfile::Builder::new()
+        .prefix(".sable-rekey-")
+        .tempfile_in(parent)
+        .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+    let temp_plain = tmp.path().to_path_buf();
+    drop(tmp);
+
+    let decrypted = cmd_decrypt(DecryptArgs {
+        input: args.input.clone(),
+        key: args.key.clone(),
+        ssh_key: args.ssh_key.clone(),
+        output: Some(temp_plain.clone()),
+        force: true,
+        passphrase_file: args.passphrase_file.clone(),
+        from: args.from.clone(),
+        trusted: args.trusted,
+        require_signature: args.from.is_some() || args.trusted,
+        json: false,
+    });
+    if let Err(e) = decrypted {
+        let _ = fs::remove_file(&temp_plain);
+        return Err(e);
+    }
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(&temp_plain) {
+        eprintln!("UYARI: geçici düz metin dosyası ACL'si sıkılaştırılamadı: {e}");
+    }
+
+    let encrypted = cmd_encrypt(EncryptArgs {
+        input: temp_plain.clone(),
+        recipients: args.recipients.clone(),
+        ssh_recipients: args.ssh_recipients.clone(),
+        output: Some(args.output.clone()),
+        force: args.force,
+        sign: args.sign.clone(),
+        passphrase_file: if args.sign.is_some() {
+            args.sign_passphrase_file
+                .clone()
+                .or(args.passphrase_file.clone())
+        } else {
+            None
+        },
+        armor: args.armor,
+    });
+    let _ = fs::remove_file(&temp_plain);
+    encrypted?;
+
+    println!("Yeniden şifrelendi: {}", args.output.display());
+    if args.sign.is_none() {
+        println!("Çıktı imzasız (v1); eski gönderen imzası yeni konteynerde yoktur.");
     }
     Ok(())
 }

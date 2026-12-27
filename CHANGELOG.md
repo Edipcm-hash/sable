@@ -5,6 +5,18 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [Unreleased] Beta / Experimental — v2.1.1 sonrası
+
+- **Paralel sınırlı parça akışı** (`rayon`): aynı 64 KiB tel biçimi, nonce/AAD sırası;
+  en fazla 8 worker, parti başına worker başına bir parça; `SABLE_THREADS` ve
+  `SABLE_BATCH_CHUNKS` ayar kolları; parti hâlinde çıktı yazımı. Testler/known-answer
+  geçti; 32 MiB Job Object bellek testi geçti (tepe 7.4 / 24.2 MiB).
+- **`sable rekey`:** konteyneri çözüp doğrular ve yeni Sable veya SSH alıcıları için taze
+  CEK/dosya kimliği/nonce önekiyle yeniden şifreler. İmzalı v2 girdi `--sign` ister
+  (veya açık `--allow-unsigned`); `--from`/`--trusted` eski göndereni sabitler;
+  `--sign-passphrase-file`, `--armor`, `--force` desteklenir; geçici düz metin hem
+  başarıda hem hatada silinir. Entegrasyon testleri eklendi.
+
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) — yama — 2026-12-28
 
 - `field-offset 0.3.7` crates.io'da yanked oldu; kilit artık `field-offset 0.3.8`

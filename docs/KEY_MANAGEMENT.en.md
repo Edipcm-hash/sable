@@ -2,7 +2,7 @@
 
 > [Türkçe](KEY_MANAGEMENT.md) | **English**
 
-**Applies to:** Sable v2.0 (Beta / Experimental). 27 December 2026.
+**Applies to:** Sable v2.1.1 and current development (Beta / Experimental). 28 December 2026.
 
 This guide covers how Sable keys, signer fingerprints and the local trust store
 are meant to be handled. It describes existing commands and their limits; it is
@@ -99,16 +99,33 @@ There is no automated rotation protocol, key transition signature or expiry fiel
    the old public key is needed to verify them. `sable verify --from OLD.sigpub` can
    still pin it explicitly.
 
-**Recipient key rotation:**
+**Recipient key rotation (`sable rekey`):**
 
-1. Generate a new recipient identity and distribute `NEW.sdrpub`.
-2. Keep `OLD.sdrk` until all files encrypted to `OLD.sdrpub` are no longer needed or
-   have been replaced.
-3. There is no built-in re-encryption command. Re-encrypt the plaintext deliberately
-   and handle the temporary plaintext securely.
-4. Do not assume removing the old public key from a trust store revokes recipient
-   access. Recipient trust and signer trust are separate; anyone holding the old
-   `.sdrk` can still open old ciphertext.
+1. Generate a new recipient identity and distribute `NEW.sdrpub` through a trusted
+   channel.
+2. Re-encrypt an existing container for the new recipient (and optionally a new
+   signer) without manually handling the plaintext:
+
+   ```sh
+   sable rekey report.sdr --key OLD.sdrk --passphrase-file OLD_PASS \
+     --to NEW.sdrpub --sign SIGNER.sdrk --sign-passphrase-file SIGNER_PASS \
+     -o report.new.sdr
+   ```
+
+   `rekey` decrypts and verifies the old container into a temporary plaintext file in
+   the output directory (current-user ACL on Windows), then encrypts it again for the
+   new recipients with a fresh CEK, file ID and nonce prefix. It is a full
+   re-encryption, not a header-only rewrap. The temporary plaintext is removed on both
+   success and failure; unlink is not secure erasure.
+3. A signed (v2) input requires `--sign` for the new container; without it rekey
+   refuses to silently drop the sender signature. `--allow-unsigned` explicitly
+   converts to an unsigned v1 container. `--from` / `--trusted` can pin or require the
+   old sender during decryption; the new output is signed by the new `--sign` key.
+4. SSH Ed25519 old/new recipients work through `--ssh-key` / `-R`; the new SSH path is
+   still classical-only (X25519, no ML-KEM).
+5. Delete old ciphertext copies only after the new files are distributed and verified.
+   Removing the old public key from a trust store does **not** revoke access; anyone
+   holding the old `.sdrk` can still open old ciphertext.
 
 ## 5. Revocation and compromise
 
@@ -142,7 +159,7 @@ There is no automated rotation protocol, key transition signature or expiry fiel
 - A PKI, key directory, discovery service or automatic trust refresh.
 - Signer key revocation lists, expiry, rotation statements or key transparency.
 - Threshold sharing, multi-factor recipient policy or an enterprise approval flow.
-- Automatic re-encryption, recovery or backup of `.sdrk` files.
+- Automatic scheduled rotation, recovery or backup of `.sdrk` files.
 - Any independent audit of these procedures or the implementation.
 
 Those are deliberately outside v2.0 scope. If any of them is required, it should be

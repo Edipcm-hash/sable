@@ -5,6 +5,18 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [Unreleased] Beta / Experimental — after v2.1.1
+
+- **Parallel bounded chunk streaming** with `rayon`: same 64 KiB wire format and
+  nonce/AAD order; up to 8 workers and one chunk per worker per batch; `SABLE_THREADS`
+  and `SABLE_BATCH_CHUNKS` tuning knobs; batch output writes. Tests/known-answer pass;
+  32 MiB Job Object memory check passes (peaks 7.4 / 24.2 MiB).
+- **`sable rekey`:** decrypts+verifies a container and re-encrypts it for new Sable or
+  SSH recipients with a fresh CEK/file ID/nonce prefix. Signed v2 input requires
+  `--sign` (or explicit `--allow-unsigned`); `--from`/`--trusted` pin the old sender;
+  `--sign-passphrase-file`, `--armor`, `--force` supported; temporary plaintext file
+  is removed on success/failure. Integration tests added.
+
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) — patch — 2026-12-28
 
 - `field-offset 0.3.7` was yanked on crates.io; the lock now pins `field-offset 0.3.8`
