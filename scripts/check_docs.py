@@ -44,6 +44,8 @@ CURRENT_DOCS = [
     "docs/INTEROP.en.md",
     "docs/JSON_CONTRACT.md",
     "docs/JSON_CONTRACT.en.md",
+    "docs/KEY_MANAGEMENT.md",
+    "docs/KEY_MANAGEMENT.en.md",
     "docs/SIDE_CHANNEL.md",
     "docs/SIDE_CHANNEL.en.md",
     "docs/TEST_ME.md",

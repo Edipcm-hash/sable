@@ -24,6 +24,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - Yerel bağlantılar, Cargo/SBOM/Test Me sürümleri, Test Me sayı ifadeleri, destek
   tablosu yineleneleri ve README hash iddiaları için `scripts/check_docs.py` eklendi
   (CI'da çalışır).
+- `docs/KEY_MANAGEMENT.md` / `.en.md` eklendi: anahtar dosyaları, parmak izleri, yerel
+  güven deposu, rotasyon, iptal, kurtarma ve sağlanmayanlar (KMS/HSM/TPM/PKI).
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

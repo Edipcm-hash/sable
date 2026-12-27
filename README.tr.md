@@ -239,6 +239,7 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Mimari](docs/ARCHITECTURE.md)
 - [Tel biçimi](docs/FORMAT.md)
 - [Tehdit modeli](docs/THREAT_MODEL.md)
+- [Anahtar yönetimi ve operasyon](docs/KEY_MANAGEMENT.md)
 - [Yol haritası](docs/ROADMAP.md)
 - [Yol haritası kapanışı (v1.3–v1.6)](docs/ROADMAP_NEXT.md)
 - [Test Me — test etme ve değerlendirme yol haritası](docs/TEST_ME.md)

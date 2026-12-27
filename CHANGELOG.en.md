@@ -24,6 +24,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
 - Added `scripts/check_docs.py` (run in CI) for local links, Cargo/SBOM/Test Me
   versions, Test Me count mentions, support-table duplicates and README hash claims.
+- Added `docs/KEY_MANAGEMENT.md` / `.en.md`: key files, fingerprints, local trust store,
+  rotation, revocation, recovery, and what is not provided (KMS/HSM/TPM/PKI).
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

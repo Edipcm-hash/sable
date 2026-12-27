@@ -72,3 +72,4 @@ denmez.
   Sable age'in ~%39–47 hızında ve %80 hedefi karşılanmadı; 10 GiB Sable tek koşu:
   [BENCHMARK](BENCHMARK.md).
 - `CONTRIBUTING`, issue/PR şablonları eklendi.
+- Anahtar yönetimi ve operasyon rehberi eklendi: [KEY_MANAGEMENT](KEY_MANAGEMENT.md).

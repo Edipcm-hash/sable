@@ -235,6 +235,7 @@ proof or a side-channel audit.
 - [Architecture](docs/ARCHITECTURE.en.md)
 - [Wire format](docs/FORMAT.en.md)
 - [Threat model](docs/THREAT_MODEL.en.md)
+- [Key management and operations](docs/KEY_MANAGEMENT.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
 - [Roadmap closure (v1.3–v1.6)](docs/ROADMAP_NEXT.en.md)
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)

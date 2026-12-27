@@ -72,3 +72,4 @@ later, they will be a separate work item; until then we do not say "audited" or
   roughly 39–47% of age's speed and the 80% target was not met; 10 GiB is a Sable
   one-run check: [BENCHMARK](BENCHMARK.en.md).
 - `CONTRIBUTING` and issue/PR templates were added.
+- Key management and operations guide added: [KEY_MANAGEMENT](KEY_MANAGEMENT.en.md).

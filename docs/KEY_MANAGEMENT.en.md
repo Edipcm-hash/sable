@@ -1,0 +1,159 @@
+# Key management and operations
+
+> [Türkçe](KEY_MANAGEMENT.md) | **English**
+
+**Applies to:** Sable v1.6 (Format-Frozen, Unaudited). 27 December 2026.
+
+This guide covers how Sable keys, signer fingerprints and the local trust store
+are meant to be handled. It describes existing commands and their limits; it is
+not an audit, a compliance mapping or a key-management standard.
+
+## 1. Files and what they contain
+
+`sable keygen --out alice.sdrk` writes three files:
+
+| File | Contents | Share? |
+|---|---|---|
+| `alice.sdrk` | Secret recipient and signer keys, protected by the passphrase (Argon2id + AES-256-GCM) | No |
+| `alice.sdrpub` | Public recipient key | Yes |
+| `alice.sigpub` | Public signer key | Yes |
+
+- The passphrase protects the `.sdrk` file at rest. Losing it means losing access to
+  the keys; there is no recovery path or backdoor.
+- A public key's SHA-256 fingerprint is shown by `sable identity <file> --json`.
+  Fingerprints are not a substitute for checking the key through a separate channel.
+- Treat `.sdrk`, passphrase files and decrypted output as sensitive. Sable's page
+  locking and zeroization are best effort; the OS, swap, hibernation and crash dumps
+  are outside its control.
+- Key backups must include the `.sdrk` file and its passphrase. Store them separately
+  (for example in a password manager or an offline encrypted volume). A backup kept
+  next to the passphrase is not protection against theft of the machine.
+
+## 2. Fingerprints and the local trust store
+
+Sable has no PKI, CA, key server or discovery service. Trust is explicit:
+
+1. Receive the public key through a channel you trust.
+2. Check its fingerprint against a value obtained separately.
+3. Either pin it per command with `--from <sigpub>` or add it to the local store:
+
+```powershell
+sable trust add alice.sigpub --label "Alice - release signer"
+sable trust list --json
+sable trust check alice.sigpub --json
+sable verify file.sable --trusted
+sable decrypt file.sable --key bob.sdrk --trusted
+```
+
+- `--trusted` requires a valid signature whose signer fingerprint is in the local
+  store. `--from` pins one explicit signer key. `inspect` never verifies signatures.
+- `sable trust remove <64-hex-fingerprint>` removes a local entry. Removing an entry
+  does not invalidate old files and does not notify other users.
+- The store is a tab-separated file. The default location is
+  `%APPDATA%\sable\trusted_signers.tsv` on Windows and
+  `$XDG_CONFIG_HOME/sable/trusted_signers.tsv` or
+  `~/.config/sable/trusted_signers.tsv` on Unix. Set `SABLE_TRUST_STORE` to use a
+  different file.
+- The store has no signature or TPM protection. Sable restricts file permissions on
+  write (0600 on Unix, owner-only ACL on Windows where possible), and refuses a
+  malformed store rather than skipping bad lines. A local attacker who can write
+  this file can change what you trust.
+- There is no bulk export/import command. To move the list, copy the TSV file through
+  a trusted channel, inspect it first, and keep the destination owner-only. Re-check
+  fingerprints before relying on a copied store.
+
+## 3. Routine workflow
+
+- **Onboarding a signer:** verify the fingerprint out of band, add the `.sigpub`, then
+  test with `sable trust check` and a known signed file.
+- **Signing:** use a separate identity for signing where practical. Signing key
+  material lives in the same `.sdrk` as the recipient key, so protecting that file
+  protects both roles.
+- **Encrypting:** check the recipient's fingerprint before using a `.sdrpub`. For
+  files that must survive one lost key, encrypt to several recipients; any one of
+  them can decrypt, which also widens who can read the file.
+- **Verifying:** require `--from` or `--trusted`; do not accept `signature_present`
+  from `inspect` as verification. Use the JSON result from `verify` or `decrypt` when
+  automation needs a value.
+- **Temporary files:** keep decrypted output and passphrase files on a volume with
+  suitable OS access controls and remove them when no longer needed. `--passphrase-file`
+  checks Windows DACL permissions; other files are not automatically wiped.
+
+## 4. Rotation
+
+There is no automated rotation protocol, key transition signature or expiry field.
+
+**Signing key rotation:**
+
+1. Generate a new identity with `sable keygen --out NEW.sdrk` and keep the old key
+   until the transition is complete.
+2. Publish `NEW.sigpub` and its fingerprint through the same trusted channel used
+   before.
+3. Recipients verify the fingerprint, then run `sable trust add NEW.sigpub` and
+   remove the old fingerprint with `sable trust remove <old>` when ready.
+4. Continue to accept files signed by the old key only for as long as policy requires;
+   the old public key is needed to verify them. `sable verify --from OLD.sigpub` can
+   still pin it explicitly.
+
+**Recipient key rotation:**
+
+1. Generate a new recipient identity and distribute `NEW.sdrpub`.
+2. Keep `OLD.sdrk` until all files encrypted to `OLD.sdrpub` are no longer needed or
+   have been replaced.
+3. There is no built-in re-encryption command. Re-encrypt the plaintext deliberately
+   and handle the temporary plaintext securely.
+4. Do not assume removing the old public key from a trust store revokes recipient
+   access. Recipient trust and signer trust are separate; anyone holding the old
+   `.sdrk` can still open old ciphertext.
+
+## 5. Revocation and compromise
+
+- Sable has no certificate revocation list, OCSP, gossip or key transparency log.
+- A signer revocation is local: each user must remove the fingerprint from their own
+  store. There is no push notification, expiry or automatic update.
+- A recipient key cannot be revoked for files already delivered. If a recipient's
+  `.sdrk` is exposed, rotate recipients and treat previously encrypted files as
+  exposed to that key holder.
+- If a signing key is exposed, stop accepting it (`trust remove` at each verifier),
+  publish a new fingerprint through a separate channel, and re-sign material that
+  depended on the old signature.
+- If a passphrase is exposed but the `.sdrk` was not, rotate to a new identity and
+  remove the old one; changing the passphrase in place is not supported. If the
+  `.sdrk` itself was copied, changing a passphrase would not help.
+- Sable cannot detect that a key was copied or that the local store was modified.
+
+## 6. Loss and recovery
+
+- There is no recovery key, escrow, threshold scheme or administrator override.
+- If every holder of a `.sdrk` loses it (or the passphrase), files encrypted to that
+  recipient cannot be opened by Sable. Keeping a tested backup is the only recovery
+  plan.
+- `sable quickstart` creates disposable test material only; do not reuse its output.
+- Test a restore of the `.sdrk` and passphrase on a different directory or machine
+  before relying on a backup, and keep the corresponding public keys available.
+
+## 7. What is not provided
+
+- HSM, smart card, TPM, Windows Hello, FIDO2/passkey or KMS integration.
+- A PKI, key directory, discovery service or automatic trust refresh.
+- Signer key revocation lists, expiry, rotation statements or key transparency.
+- Threshold sharing, multi-factor recipient policy or an enterprise approval flow.
+- Automatic re-encryption, recovery or backup of `.sdrk` files.
+- Any independent audit of these procedures or the implementation.
+
+Those are deliberately outside v1.6 scope. If any of them is required, it should be
+treated as a new design item rather than emulated by copying the trust store around.
+
+## 8. What to keep in a runbook
+
+For a deployment that relies on Sable, record at least:
+
+- which key files and fingerprints belong to which role and person;
+- where `.sdrk` backups and passphrases are stored and who can restore them;
+- the trusted signer list and the channel used to verify each fingerprint;
+- who may run `trust add` and `trust remove`, and how those changes are reviewed;
+- which old keys must be kept to verify or decrypt existing files;
+- a restore drill and a rotation schedule, even though Sable has no built-in expiry.
+
+See also: [README](../README.md), [SECURITY](../SECURITY.en.md),
+[THREAT_MODEL](THREAT_MODEL.en.md), [COMPATIBILITY](COMPATIBILITY.en.md).
