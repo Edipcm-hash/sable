@@ -60,7 +60,7 @@ jobs:
         run: ${{ matrix.python }} scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package build artifact
         run: >-
-          ${{ matrix.python }} scripts/package_release.py --tag "$RELEASE_TAG"
+          ${{ matrix.python }} scripts/package_release.py --tag "${{ inputs.release_tag || 'ci' }}"
           --allow-untagged
           --binary ${{ matrix.binary }} --target-label ${{ matrix.label }}
           --output-dir target/ci-release-artifacts
