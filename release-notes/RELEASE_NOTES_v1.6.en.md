@@ -82,6 +82,7 @@ Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
 - v1.0 is retroactively named **Robin** for naming consistency (27 Dec 2026; original tag/artifacts unchanged).
 - **Team Lead:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - **Development support:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
+- **Additional development support:** DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker
 - The 21 English names are explicitly labelled **release-name muses**; they are not
   project developers and carry no claim of real contribution. The real contributor list
   is limited to commit history and GitHub contributions.

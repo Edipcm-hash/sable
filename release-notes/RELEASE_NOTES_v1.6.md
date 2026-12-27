@@ -78,6 +78,7 @@ Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
 - v1.0, ad tutarlılığı için geriye dönük **Robin** adını aldı (27 Aralık 2026; özgün etiket/artefaktlar değişmedi).
 - **Takım Lideri:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - **Geliştirme desteği:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
+- **Ek geliştirme desteği:** DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker
 - 21 İngilizce ad, **sürüm adı ilhamı** olarak açıkça etiketlendi; proje geliştiricisi
   değildir ve gerçek katkı iddiası taşımaz. Gerçek katkıcı listesi commit geçmişi ve
   GitHub katkılarıyla sınırlıdır.

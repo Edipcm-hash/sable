@@ -5,7 +5,10 @@
 ## Takım
 
 - **Takım Lideri:** **Edipcm** — [GitHub: Edipcm-hash](https://github.com/Edipcm-hash)
-- **Geliştirme desteği:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
+- **Geliştirme desteği:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT,
+  DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing,
+  CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate,
+  StackOverlow, QueryQueen, C0dagon, Vo1dWalker
 - **Geliştirme ve bakım:** Sable katkıcıları
 - **Bağımsız denetim/dış test:** yok (bu sürümde kapsam dışı; bkz. [SECURITY.md](SECURITY.md))
 
@@ -15,9 +18,9 @@ Sable'ı deneyen, test eden, belgeleyen, hata bildiren ve geri bildirim veren he
 teşekkürler. Bu proje; açık kaynak kriptografi topluluğunun, RustCrypto bağımlılıklarının,
 age/OpenPGP ekosistemlerinin ve NIST post-kuantum çalışmalarının üzerine inşa edilmiştir.
 
-Geliştirme desteği için **Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar ve
-IstariDAT**'a teşekkürler. Aşağıdaki sürüm adı ilhamları kurgusal karakterlerdir;
-katkıcılar ve geliştirme desteği listesiyle karıştırılmamalıdır.
+Geliştirme desteği listesindeki tüm arkadaşlara teşekkürler. Aşağıdaki sürüm adı
+ilhamları kurgusal karakterlerdir; katkıcılar ve geliştirme desteği listesiyle
+karıştırılmamalıdır.
 
 ## Sürüm adı ilhamı — 21 kurgusal karakter
 
