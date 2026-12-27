@@ -86,3 +86,8 @@ denmez.
   Actions güncellemesi birleştirildi (checkout v7.0.1, upload-artifact v7.0.2,
   osv-scanner v2.8.1); major Cargo güncellemeleri ayrı geçişe bırakıldı. CI aynı ref'te
   eski koşuları iptal ediyor; fuzz koşuları çalışan kampanyayı iptal etmiyor.
+- Destek ve güvenlik girişleri: `SUPPORT.md`/`.tr.md`, issue şablonu iletişim
+  bağlantıları, GitHub özel güvenlik açığı bildirimi ve `scripts/README` dizini.
+- 1 ve 10 GiB çalışma kümesi ölçümleri `GetProcessMemoryInfo` tepe değerlerini kullanır
+  (Sable şifreleme 7,1 MiB, çözme 24,8 MiB; age 8,7 MiB); zorlanmış bellek limiti ve
+  soğuk önbellek koşusu yok.

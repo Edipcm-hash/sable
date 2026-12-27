@@ -86,3 +86,8 @@ later, they will be a separate work item; until then we do not say "audited" or
   update was merged (checkout v7.0.1, upload-artifact v7.0.2, osv-scanner v2.8.1);
   major Cargo upgrades are left for a separate migration. CI cancels superseded runs
   on the same ref; fuzz runs queue without cancelling an in-progress campaign.
+- Support and security entry points: `SUPPORT.md`/`.tr.md`, issue-template contact
+  links, GitHub private vulnerability reporting, and a `scripts/README` index.
+- Working-set measurements at 1 and 10 GiB use `GetProcessMemoryInfo` peaks (Sable
+  encrypt 7.1 MiB, decrypt 24.8 MiB; age 8.7 MiB); no enforced memory limit or
+  cold-cache run.
