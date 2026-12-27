@@ -38,6 +38,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   geçişe bırakıldı; gruplu rand 0.10/aes 0.9 PR'ı derlenemedi ve notla kapatıldı.
 - CI aynı ref'te eski koşuları iptal eder; fuzz koşuları çalışan kampanyayı iptal
   etmeden sıraya girer. Formal README v1.6 geçerliliğini belirtir.
+- `scripts/interop_age.py` eklendi: Sable ile age 1.4 arasında özel geçici düz metin
+  üzerinden tek dosya dönüşümü (yerel biçim uyumluluğu değil; OpenPGP/RFC 9980 kapsam
+  dışı). INTEROP ve ROADMAP_NEXT belgelerine işlendi.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

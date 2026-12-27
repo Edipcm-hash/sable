@@ -37,7 +37,9 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
 
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Karar ve seçenekler:
-  [INTEROP](INTEROP.md).
+  [INTEROP](INTEROP.md). age 1.4 için yardımcı dönüşüm
+  ([scripts/interop_age.py](../scripts/interop_age.py)) var; doğrudan biçim köprüsü
+  veya OpenPGP desteği değil.
 - KMS/HSM, donanım anahtarı, GUI prototipi.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi

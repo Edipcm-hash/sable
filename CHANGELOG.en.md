@@ -39,6 +39,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   a grouped rand 0.10/aes 0.9 PR failed to compile and was closed with a note.
 - CI now cancels superseded runs on the same ref; fuzz runs queue without cancelling
   an in-progress campaign. Formal README now states v1.6 applicability.
+- Added `scripts/interop_age.py`: assisted single-file conversion between Sable and
+  age 1.4 through a private temporary plaintext (not native format compatibility;
+  OpenPGP/RFC 9980 is not covered). Documented in INTEROP and ROADMAP_NEXT.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

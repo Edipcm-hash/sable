@@ -14,6 +14,10 @@ produce files they can read. The v1/v2 formats are frozen. A full bridge needs a
 format and application surface, so it was deferred. Sable's focus is signed,
 recipient-specific file delivery.
 
+For age users there is an assisted conversion helper, not a format bridge:
+[`scripts/interop_age.py`](../scripts/interop_age.py) decrypts one file with one CLI
+and re-encrypts it with the other. OpenPGP/RFC 9980 has no such helper.
+
 Sable's primitives match RFC 9980's mandatory profile. The same primitives do not
 mean the same file format.
 
@@ -47,6 +51,20 @@ Two bridge options were considered: expose Sable keys as an age plugin, or wrap 
 files on the Sable side for verification/signing. Both need a new trust contract and
 test surface; the age envelope also does not carry Sable's embedded signature. Neither
 was implemented. If users ask for it, it becomes separate work.
+
+### Assisted conversion (age 1.4 only)
+
+[`scripts/interop_age.py`](../scripts/interop_age.py) offers `sable-to-age` and `age-to-sable` for one file at a
+time. It requires the Sable and age CLIs (`--sable`, `--age`), decrypts to a private
+temporary file, re-encrypts with the other tool and removes the temporary directory
+on success or handled failure. Use `--temp-dir` to choose a writable location for the
+temporary plaintext.
+
+This is not native age compatibility: the wire formats still differ, Sable's sender
+signature is not carried into age, age metadata is not copied into Sable, metadata is
+not preserved beyond the plaintext payload, and there is no streaming path. A crash
+or forced kill can leave the temporary plaintext behind. The helper refuses to
+overwrite an existing output. OpenPGP/RFC 9980 is not handled.
 
 ## SAFE
 

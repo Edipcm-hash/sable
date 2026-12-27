@@ -36,7 +36,9 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 These were on the plan but are not complete as of v1.6:
 
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. Options and decision:
-  [INTEROP](INTEROP.en.md).
+  [INTEROP](INTEROP.en.md). An assisted age 1.4 converter
+  ([scripts/interop_age.py](../scripts/interop_age.py)) exists; it is not a direct
+  format bridge or OpenPGP support.
 - KMS/HSM, hardware keys, GUI prototype.
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's

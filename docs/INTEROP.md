@@ -17,6 +17,10 @@ imzalı ve alıcıya özel dosya teslimi.
 Sable'ın primitifleri RFC 9980'in zorunlu profiliyle aynı. Ama aynı primitifleri
 kullanmak aynı dosya biçimi anlamına gelmiyor.
 
+age kullanıcıları için yardımcı bir dönüşüm aracı var; bu bir biçim köprüsü değil:
+[`scripts/interop_age.py`](../scripts/interop_age.py) tek dosyayı bir CLI ile çözüp
+diğeriyle yeniden şifreler. OpenPGP/RFC 9980 için böyle bir yardımcı yok.
+
 ## RFC 9980 / OpenPGP
 
 | Katman | Sable | RFC 9980 (zorunlu profil) |
@@ -47,6 +51,18 @@ Köprü için iki yol düşünüldü: Sable anahtarlarını age eklentisi olarak
 age dosyalarını Sable tarafında doğrulama/imzalama için sarmak. İkisi de yeni bir güven
 sözleşmesi ve test yüzeyi gerektiriyor; ayrıca age zarfı Sable'ın gömülü imzasını
 taşımaz. Uygulama yapılmadı. Kullanıcı talebi gelirse ayrı iş olarak ele alınacak.
+
+### Yardımcı dönüşüm (yalnızca age 1.4)
+
+[`scripts/interop_age.py`](../scripts/interop_age.py), tek dosya için `sable-to-age` ve `age-to-sable` sunar.
+Sable ve age CLI'larını (`--sable`, `--age`) gerektirir; özel bir geçici dosyaya
+çözer, diğer araçla yeniden şifreler ve başarıda veya ele alınan hatada geçici dizini
+silinir. Geçici düz metin için `--temp-dir` ile yazılabilir bir konum seçilebilir.
+
+Bu, yerel age uyumluluğu değil: tel biçimleri hâlâ farklı, Sable'ın gönderen imzası
+age'e taşınmaz, age üst verisi Sable'a kopyalanmaz, düz metin yükü dışında üst veri
+korunmaz ve akış yolu yoktur. Çökme veya zorla sonlandırma geçici düz metni bırakabilir.
+Yardımcı mevcut çıktının üzerine yazmayı reddeder. OpenPGP/RFC 9980 kapsam dışıdır.
 
 ## SAFE
 
