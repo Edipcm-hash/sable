@@ -41,6 +41,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - `scripts/interop_age.py` eklendi: Sable ile age 1.4 arasında özel geçici düz metin
   üzerinden tek dosya dönüşümü (yerel biçim uyumluluğu değil; OpenPGP/RFC 9980 kapsam
   dışı). INTEROP ve ROADMAP_NEXT belgelerine işlendi.
+- CI tüm Python yardımcılarını derler ve interop yardımcısının help yolunu denetler.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
