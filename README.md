@@ -103,6 +103,10 @@ target\release\sable.exe --version
 On Windows GNU toolchains, `scripts/build.ps1` configures the local `dlltool` and build
 paths: `.\scripts\build.ps1 build --release --offline`.
 
+The `Platform builds` workflow builds and smoke-tests Linux x86_64, macOS native and
+Windows MSVC binaries and uploads them as CI artifacts (`sable-build-*`). These are
+not attached to releases yet; the published release artifact is Windows x86_64 GNU.
+
 ## Quick start
 
 ```powershell

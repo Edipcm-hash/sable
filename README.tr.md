@@ -104,6 +104,10 @@ target\release\sable.exe --version
 Windows GNU araç zincirinde `scripts/build.ps1` yerel `dlltool` ve derleme yollarını
 ayarlar: `.\scripts\build.ps1 build --release --offline`.
 
+`Platform builds` iş akışı Linux x86_64, macOS native ve Windows MSVC ikililerini
+derleyip duman testinden geçirir ve CI artefaktı olarak yükler (`sable-build-*`).
+Bunlar henüz sürümlere eklenmiyor; yayınlanan artefakt Windows x86_64 GNU.
+
 ## Hızlı başlangıç
 
 ```powershell
