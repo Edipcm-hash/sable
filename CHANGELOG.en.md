@@ -34,6 +34,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   workspace and GitHub Actions; added the repository URL to `Cargo.toml`.
 - Added `scripts/trust_store.py` (CI self-test) for checked trust-store validation,
   export and merge/replace import; documented in the key-management guide.
+- Merged the Dependabot GitHub Actions update (checkout v7.0.1, upload-artifact
+  v7.0.2, osv-scanner v2.8.1). Major Cargo updates are left for a separate migration;
+  a grouped rand 0.10/aes 0.9 PR failed to compile and was closed with a note.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

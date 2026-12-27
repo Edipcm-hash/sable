@@ -10,6 +10,11 @@ updates:
       cargo-dependencies:
         patterns:
           - "*"
+    # Major crypto-crate upgrades (new APIs) need a migration and KAT/benchmark pass.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: cargo
     directory: /fuzz
@@ -20,6 +25,10 @@ updates:
       fuzz-dependencies:
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
