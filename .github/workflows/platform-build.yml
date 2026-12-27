@@ -1,0 +1,64 @@
+name: Platform builds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/platform-build.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "src/**"
+      - "scripts/package_release.py"
+      - "scripts/test_me.py"
+
+concurrency:
+  group: platform-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x86_64-gnu
+            binary: target/release/sable
+            python: python3
+          - os: macos-latest
+            label: macos-native
+            binary: target/release/sable
+            python: python3
+          - os: windows-latest
+            label: windows-x86_64-msvc
+            binary: target/release/sable.exe
+            python: python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Build release
+        run: cargo build --release --locked
+      - name: Test Me smoke
+        shell: bash
+        run: ${{ matrix.python }} scripts/test_me.py --binary ${{ matrix.binary }}
+      - name: Validate SBOM
+        run: ${{ matrix.python }} scripts/validate_sbom.py --sbom sbom.cdx.json
+      - name: Package build artifact
+        run: >-
+          ${{ matrix.python }} scripts/package_release.py --tag ci --allow-untagged
+          --binary ${{ matrix.binary }} --target-label ${{ matrix.label }}
+          --output-dir target/ci-release-artifacts
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sable-build-${{ matrix.label }}
+          path: target/ci-release-artifacts
+          if-no-files-found: error
