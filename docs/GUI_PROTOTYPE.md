@@ -34,10 +34,11 @@ kurulum aracına dahil değildir ve kod imzası yoktur.
 
 ## Güvenlik sınırları
 
-- Parola kısa ömürlü özel bir dosyaya (`mkstemp`, mod 0600) yazılır ve `finally`
-  bloğunda silinir (unlink). Unlink güvenli silme değildir; disk kalıntıları,
-  snapshot veya yedekler kontrol dışındadır. Parola pano veya komut satırı argümanı
-  olarak kullanılmaz.
+- Parola kısa ömürlü özel bir dosyaya (`mkstemp`; POSIX'te mod 0600, Windows'ta
+  `icacls` ile yalnızca geçerli kullanıcı ACL'si) yazılır ve `finally` bloğunda
+  silinir (unlink). Unlink güvenli silme değildir; disk kalıntıları, snapshot veya
+  yedekler kontrol dışındadır. Parola pano veya komut satırı argümanı olarak
+  kullanılmaz.
 - GUI, CLI'yi çağırır; CLI'nin biçim, tampon, anahtar ve tehdit modeli sınırlarını
   devralır. Bellek kilitleme, donanım anahtarı, KMS/HSM, keychain veya TPM entegrasyonu
   eklemez.

@@ -13,6 +13,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import getpass
 import os
 import pathlib
 import subprocess
@@ -177,12 +178,19 @@ class SableGui:
             if passphrase is not None:
                 fd, name = tempfile.mkstemp(prefix="sable-gui-pass-", suffix=".txt")
                 temp_path = pathlib.Path(name)
-                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
-                    handle.write(passphrase + "\n")
-                try:
+                os.close(fd)
+                if os.name == "nt":
+                    restricted = subprocess.run(
+                        ["icacls", str(temp_path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:F"],
+                        capture_output=True, text=True,
+                    )
+                    if restricted.returncode != 0:
+                        self._append("Hata: geçici parola dosyasının ACL'si kısıtlanamadı: " + restricted.stderr.strip())
+                        return
+                else:
                     temp_path.chmod(0o600)
-                except OSError:
-                    pass
+                with temp_path.open("w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(passphrase + "\n")
                 cmd = list(cmd) + ["--passphrase-file", str(temp_path)]
             cmd[0] = str(exe)
             self._append("$ " + " ".join(("<binary>" if i == 0 else arg) for i, arg in enumerate(cmd)))

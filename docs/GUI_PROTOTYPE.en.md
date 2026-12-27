@@ -35,10 +35,11 @@ included in release ZIPs or an installer and has no code signing.
 
 ## Security limits
 
-- The passphrase is written to a short-lived private file (`mkstemp`, mode 0600) and
-  unlinked in a `finally` block. Unlinking is not secure erasure; disk remnants,
-  snapshots or backups are outside its control. It does not use a clipboard or
-  command-line arguments for passphrases.
+- The passphrase is written to a short-lived private file (`mkstemp`; mode 0600 on
+  POSIX, current-user-only ACL via `icacls` on Windows) and unlinked in a `finally`
+  block. Unlinking is not secure erasure; disk remnants, snapshots or backups are
+  outside its control. It does not use a clipboard or command-line arguments for
+  passphrases.
 - The GUI shells out to the CLI, so it inherits the CLI's format, buffer, key and
   threat-model limits; it adds no memory locking, hardware-key, KMS/HSM, keychain or
   TPM integration.
