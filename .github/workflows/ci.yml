@@ -37,7 +37,7 @@ jobs:
 
       - name: Python helper checks
         run: |
-          python3 -m py_compile scripts/*.py
+          python3 -m compileall -q scripts
           python3 scripts/interop_age.py --help > /dev/null
 
       - name: Clippy
