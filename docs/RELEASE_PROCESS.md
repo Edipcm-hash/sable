@@ -52,9 +52,9 @@ python scripts/test_me.py --binary target/release/sable.exe
   clippy, testler, doküman testleri, release derlemesi, Test Me, SBOM
   üretimi/doğrulaması, paketleme smoke), `windows-test` (MSVC), `audit`, `deny`,
   `formal`, `timing-probes` (gösterge, bağlayıcı değil), `reproducible`,
-  `reproducible-windows` (runner LLVM `llvm-dlltool`; hosted derlemeler yine farklı
-  hash üretiyor, bu yüzden iş non-blocking/tanılama), `osv-scan` ve ayrı çoklu-OS
-  `fuzz` workflow'u.
+  `reproducible-windows` (GNU-host Rust 1.100.0 sabitli; bloklayıcı; iki hosted
+  derleme run `52094140380`'da bayt-özdeş), `osv-scan` ve ayrı çoklu-OS `fuzz`
+  workflow'u.
 - `platform-build.yml` Linux x86_64 GNU, macOS native ve Windows x86_64 MSVC
   paketlerini üretir. Sürüm için etiket üzerinde `release_tag=<etiket>` ile tetiklenir;
   artefaktları sürüm varlıklarına terfi ettirilir.
@@ -128,10 +128,12 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 - Manifestler ortamı ve hash'leri kaydeder; artefaktın güvenilir kaynaktan geldiğini tek
   başına kanıtlamaz. Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder;
   kötü niyetli bir yayıncıya karşı korumaz.
-- Kontrollü yerel Windows GNU derleme bayt-özdeştir. Hosted Windows GNU
-  reproducibility işi hem MSYS2 GNU dlltool hem runner LLVM `llvm-dlltool` ile farklı
-  hash üretti; iş non-blocking/tanılamadır. Ortamlar arası tekrarlanabilirlik iddia
-  edilmez.
+- Kontrollü yerel Windows GNU derleme bayt-özdeştir. Hosted Windows GNU işi GNU-host
+  Rust 1.100.0 sabitler; iki derlemesi bayt-özdeştir. Önceki farklı hash'ler (24 bayt:
+  PE TimeDateStamp, tekrarlanan zaman damgaları ve RSDS PDB GUID) varsayılan MSVC-host
+  toolchain'in windows-gnu hedeflemesinden kaynaklanıyordu. Hosted hash (`6d62866a…`)
+  yerel kontrollü hash (`d6fe3df8…`) ile eşit iddia edilmez; ortamlar arası eşitlik
+  iddia edilmez.
 - macOS artefaktları native (`macos-native`) runner derlemeleridir; universal binary
   değildir. Windows MSVC, kontrollü reproducible GNU paketi değildir.
 

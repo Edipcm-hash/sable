@@ -23,9 +23,11 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   or packaged. Offscreen keygen→encrypt→decrypt smoke passed.
 - Re-ran the 180 s/target × 7 targets × 3 OS fuzz campaign on the migrated
   dependencies; run `52090590125` passed on Ubuntu, Windows and macOS.
-- Diagnosed the hosted Windows reproducibility difference: 24 differing bytes
-  (PE TimeDateStamp, three repeated timestamps, RSDS PDB GUID). Toolchain pinning
-  experiments are in the workflow history; the non-blocking job remains diagnostic.
+- Root-caused the hosted Windows reproducibility difference: 24 differing bytes
+  (PE TimeDateStamp, three repeated timestamps, RSDS PDB GUID) came from the default
+  MSVC-host toolchain targeting windows-gnu. Pinning GNU-host Rust 1.100.0 made the
+  two hosted builds byte-identical (`6d62866a…`, run `52094140380`); the job is now
+  blocking. Hosted and local hashes are not claimed equal.
 
 ## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Dependency Migration) — dependencies — 2026-12-27
 

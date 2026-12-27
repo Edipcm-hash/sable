@@ -71,9 +71,11 @@ denmez.
 ## 27 Aralık 2026 tamamlayıcı işler
 
 - CI: `osv-scan` yalnızca geliştirme bağımlılığı zinciri için gerekçeli istisnalarla
-  geçiyor. Windows reproducibility işi artık MSYS2 GNU dlltool yerine runner'ın LLVM
-  `llvm-dlltool` aracını kullanıyor; ikisi de farklı hash üretti, iş non-blocking/
-  tanılama olarak kaldı. Yerel kontrollü derleme bayt-özdeş.
+  geçiyor. Windows reproducibility kök nedeni izole edildi: varsayılan MSVC-host
+  toolchain, windows-gnu hedefinde PE TimeDateStamp ve RSDS PDB GUID üretti (24 farklı
+  bayt). GNU-host Rust 1.100.0 sabitlemek iki hosted derlemeyi bayt-özdeş yaptı
+  (`6d62866a…`, run `52094140380`); iş artık bloklayıcı. Hosted ve yerel hash'lerin
+  eşitliği iddia edilmez.
 - `Platform builds` Linux x86_64 GNU, macOS native ve Windows MSVC paketlerini
   üretiyor; v1.8 bu paketleri sürüm varlığı olarak yayınlıyor.
 - 180 s/hedef × 7 hedef × 3 OS fuzz koşuları başarılı: v1.7 `52032046784`;

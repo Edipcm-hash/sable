@@ -23,9 +23,11 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   paketlenmiyor. Ekran dışı anahtar→şifrele→çöz duman testi geçti.
 - 180 sn/hedef × 7 hedef × 3 OS fuzz kampanyası geçiş yapılmış bağımlılıklarla
   yeniden koşuldu; `52090590125` Ubuntu, Windows ve macOS'ta geçti.
-- Hosted Windows reproducibility farkı tanılandı: 24 farklı bayt (PE TimeDateStamp,
-  üç tekrarlanan zaman damgası, RSDS PDB GUID). Toolchain sabitleme denemeleri
-  workflow geçmişindedir; non-blocking iş tanılama olarak kalır.
+- Hosted Windows reproducibility farkının kök nedeni: 24 farklı bayt (PE
+  TimeDateStamp, üç tekrarlanan zaman damgası, RSDS PDB GUID) varsayılan MSVC-host
+  toolchain'in windows-gnu hedeflemesinden geliyordu. GNU-host Rust 1.100.0 sabitlemek
+  iki hosted derlemeyi bayt-özdeş yaptı (`6d62866a…`, run `52094140380`); iş artık
+  bloklayıcı. Hosted ve yerel hash'lerin eşitliği iddia edilmez.
 
 ## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) — bağımlılıklar — 2026-12-27
 

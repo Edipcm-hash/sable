@@ -197,9 +197,10 @@ tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identi
 `fuzz/corpus_seed/`, 180 s/target weekly default) is in
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml). CI also runs the indicative
 `timing-probes` job (six dudect probes, 300 s each, continue-on-error), the
-`reproducible-windows` job (windows-latest, GNU target, runner LLVM llvm-dlltool;
-non-blocking because hosted-runner hashes still differ; local controlled builds are
-byte-identical, so the job is diagnostic only) and
+`reproducible-windows` job (windows-latest, GNU target, GNU-host Rust 1.100.0
+pinned; the two hosted builds are byte-identical, run `52094140380`; the earlier
+differences came from the default MSVC-host toolchain emitting a PE timestamp and
+PDB GUID on windows-gnu) and
 the `osv-scan` job (google/osv-scanner-action, repository-root scan).
 The test job also runs `scripts/check_docs.py` for local-link, version, Test Me
 count and support-table consistency.

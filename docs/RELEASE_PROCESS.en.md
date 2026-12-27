@@ -55,9 +55,8 @@ python scripts/test_me.py --binary target/release/sable.exe
   clippy, tests, doc tests, release build, Test Me, SBOM generation/validation,
   packaging smoke), `windows-test` (MSVC host), `audit`, `deny`, `formal`,
   `timing-probes` (indicative, non-blocking), `reproducible`, `reproducible-windows`
-  (runner LLVM `llvm-dlltool`; hosted builds still produce differing hashes, so it
-  is non-blocking/diagnostic),
-  `osv-scan`, and the separate multi-OS `fuzz` workflow.
+  (GNU-host Rust 1.100.0 pinned; blocking; the two hosted builds are byte-identical
+  in run `52094140380`), `osv-scan`, and the separate multi-OS `fuzz` workflow.
 - `platform-build.yml` builds and smoke-tests Linux x86_64 GNU, macOS native and
   Windows x86_64 MSVC packages. For a release, dispatch it at the release tag with
   `release_tag=<tag>`; its artifacts are promoted to release assets.
@@ -133,9 +132,11 @@ before uploading, and verify downloaded assets again.
   artifact came from a trusted source. Checksum verification checks download integrity
   only; it does not protect against a malicious publisher.
 - A controlled local Windows GNU rebuild is byte-identical. The hosted Windows GNU
-  reproducibility job produced differing hashes with both MSYS2 GNU dlltool and runner
-  LLVM `llvm-dlltool`; it is non-blocking/diagnostic. Cross-environment reproducibility
-  is not claimed.
+  job pins GNU-host Rust 1.100.0; its two builds are byte-identical. The earlier
+  differing hashes (24 bytes: PE TimeDateStamp, repeated timestamps and the RSDS PDB
+  GUID) were traced to the default MSVC-host toolchain targeting windows-gnu. The
+  hosted hash (`6d62866a…`) is not claimed to equal the local controlled hash
+  (`d6fe3df8…`); cross-environment hash equality is not claimed.
 - macOS artifacts are native (`macos-native`) runner builds and are not universal
   binaries. Windows MSVC is not the controlled reproducible GNU package.
 

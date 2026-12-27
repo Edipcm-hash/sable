@@ -72,9 +72,11 @@ later, they will be a separate work item; until then we do not say "audited" or
 ## Follow-up work, 27 December 2026
 
 - CI: `osv-scan` passes with justified suppressions for the dev-only dependency
-  chain. The Windows reproducibility job now uses the runner's LLVM `llvm-dlltool`
-  instead of MSYS2 GNU dlltool; both produced differing hashes, so the job remains
-  non-blocking/diagnostic. Local controlled builds are byte-identical.
+  chain. Windows reproducibility root cause isolated: the default MSVC-host
+  toolchain targeting windows-gnu emitted a PE TimeDateStamp and RSDS PDB GUID (24
+  differing bytes). Pinning GNU-host Rust 1.100.0 made the two hosted builds
+  byte-identical (`6d62866a…`, run `52094140380`); the job is now blocking. Hosted and
+  local hashes are not claimed equal.
 - `Platform builds` builds Linux x86_64 GNU, macOS native and Windows MSVC packages
   and runs Test Me and packaging; v1.8 publishes those packages as release assets.
 - 180 s/target × 7 targets × 3 OS fuzz runs passed: v1.7 run `52032046784`;
