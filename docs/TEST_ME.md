@@ -4,7 +4,8 @@
 
 Bu sayfa Sable'ı kendi ortamında denemek, kırmaya çalışmak veya bağımsız olarak
 değerlendirmek isteyenler içindir. Bir güvenlik denetimi raporu değildir; bir **davet
-ve yol haritasıdır**. Sable v1.0 Stable Untested, bağımsız bir dış denetimden geçmemiştir.
+ve yol haritasıdır**. Sable v1.6 Format-Frozen, Unaudited, bağımsız bir dış denetimden
+geçmemiştir.
 
 > **Güvenlik notu:** Yalnızca sentetik/yedeklenmiş verilerle ve izole bir ortamda test
 > edin. Gerçek sırlarınızı, üretim anahtarlarınızı veya vazgeçemeyeceğiniz dosyaları

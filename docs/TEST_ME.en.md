@@ -4,7 +4,7 @@
 
 This page is for people who want to try Sable in their own environment, attempt to
 break it, or evaluate it independently. It is not a security-audit report; it is an
-**invitation and a roadmap**. Sable v1.0 Stable Untested has not undergone an
+**invitation and a roadmap**. Sable v1.6 Format-Frozen, Unaudited has not undergone an
 independent external audit.
 
 > **Safety note:** Test only with synthetic or expendable data in an isolated

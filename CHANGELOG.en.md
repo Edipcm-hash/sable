@@ -23,7 +23,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   met. One-run 10 GiB Sable scale check. See `docs/BENCHMARK`.
 - Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
 - Added `scripts/check_docs.py` (run in CI) for local links, Cargo/SBOM/Test Me
-  versions, Test Me count mentions, support-table duplicates and README hash claims.
+  versions, Test Me count mentions, support-table duplicates, stale status strings
+  and README hash claims.
 - Added `docs/KEY_MANAGEMENT.md` / `.en.md`: key files, fingerprints, local trust store,
   rotation, revocation, recovery, and what is not provided (KMS/HSM/TPM/PKI).
 - Updated `docs/RELEASE_PROCESS.md` / `.en.md` from v1.1 to v1.6: current verification

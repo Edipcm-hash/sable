@@ -120,6 +120,10 @@ def read_versions() -> tuple[str, str, int, int, str]:
         for match in re.finditer(r"Test Me v(\d+)", text):
             if int(match.group(1)) != tm_version:
                 errors.append(f"{rel}: stale Test Me version v{match.group(1)}")
+        if "Sable v1.0 Stable Untested" in text:
+            errors.append(f"{rel}: stale 'Sable v1.0 Stable Untested' status")
+        if "Status: ALPHA" in text or "Durum: ALPHA" in text:
+            errors.append(f"{rel}: stale ALPHA status")
         for match in re.finditer(r"(\d+) (?:checks|kontrol)\b", text):
             if int(match.group(1)) != readme_count:
                 errors.append(

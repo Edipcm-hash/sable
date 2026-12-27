@@ -22,8 +22,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   koşu 10 GiB Sable ölçeği. Bkz. `docs/BENCHMARK`.
 - `CONTRIBUTING.md` / `.tr.md`, issue ve PR şablonları eklendi.
 - Yerel bağlantılar, Cargo/SBOM/Test Me sürümleri, Test Me sayı ifadeleri, destek
-  tablosu yineleneleri ve README hash iddiaları için `scripts/check_docs.py` eklendi
-  (CI'da çalışır).
+  tablosu yineleneleri, eski durum ifadeleri ve README hash iddiaları için
+  `scripts/check_docs.py` eklendi (CI'da çalışır).
 - `docs/KEY_MANAGEMENT.md` / `.en.md` eklendi: anahtar dosyaları, parmak izleri, yerel
   güven deposu, rotasyon, iptal, kurtarma ve sağlanmayanlar (KMS/HSM/TPM/PKI).
 - `docs/RELEASE_PROCESS.md` / `.en.md` v1.1'den v1.6'ya getirildi: güncel doğrulama
