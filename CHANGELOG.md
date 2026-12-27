@@ -5,6 +5,21 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) — yama — 2026-12-28
+
+- `field-offset 0.3.7` crates.io'da yanked oldu; kilit artık `field-offset 0.3.8`
+  (`windows-acl` üzerinden). CI'daki `cargo-deny` yeniden geçiyor. Güvenlik duyurusu
+  yok; bu bir yanked-sürüm bağımlılık tazelemesidir.
+- Windows ARM64 (`aarch64-pc-windows-msvc`) native ZIP'i eklendi; `windows-11-arm`
+  üzerinde derlendi (run `52183280964`, Test Me v11). `install.ps1` x64/ARM64 otomatik
+  seçer; installer CI'sı Windows x64 ve ARM64'ü kapsar.
+- `[package.metadata.binstall]` altı hedef için eklendi; `cargo binstall sable-cli`
+  derlemek yerine release ZIP'ini kullanabilir.
+- Homebrew tap'in macOS 15 Apple Silicon kurulumu geçti (run `52183004600`);
+  `install.sh` smoke Linux x86_64/ARM64 ve macOS Apple Silicon/Intel'i kapsar.
+- Cargo `2.1.1`; Test Me v11 `2.1.1` bekler; kontrollü binary `9e36cce3…` (1.922.560 B);
+  SBOM 142/143. Tel veya CLI seçeneği değişmedi.
+
 ## [v2.1.0] Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) — özellik — 2026-12-27
 
 - SSH Ed25519 alıcıları eklendi: `encrypt -R/--ssh-recipient <ssh-ed25519.pub>` ve

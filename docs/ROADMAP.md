@@ -5,7 +5,7 @@
 > Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
 > Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 >
-> **Yeni:** v1.3–v2.1 yol haritası kapanışı:
+> **Yeni:** v1.3–v2.1.1 yol haritası kapanışı:
 > [ROADMAP_NEXT.md](ROADMAP_NEXT.md).
 
 ## Durum özeti
@@ -42,6 +42,7 @@
 | **v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü)** | ✅ **Doğrulama/prototip: sınırlı bellek ve soğuk önbellek kontrolleri, pqfe benchmark'ı, GUI prototipi, fuzz yeniden koşusu, bloklayıcı Windows reproducibility düzeltmesi; Test Me v10 (86); tel/CLI/JSON değişikliği yok** |
 | **v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)** | ✅ **Beta etiketi, kullanıcı odaklı README, ASCII armor (`--armor`), kurucular/crate paketleme hazırlığı, hikâye/demo/teşekkürler; Test Me v11 (86); biçimler değişebilir** |
 | **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)** | ✅ **SSH Ed25519 alıcıları (`-R`/`--ssh-key`), classical-only suite 2 (X25519; ML-KEM yok), açık güvenlik etiketi; Test Me v11 (86); 71 Win / 73 Unix testi** |
+| **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme)** | ✅ **`field-offset 0.3.8`, Windows ARM64, ARM64 `install.ps1`, binstall metadata, macOS Homebrew kurulumu doğrulandı; Test Me v11 (86)** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

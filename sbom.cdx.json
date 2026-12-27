@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:afa6a3c5-16ed-5ed1-bfaf-9baa43361961",
+  "serialNumber": "urn:uuid:7636eeb2-9cad-5e77-8a6d-85d8fa1b632a",
   "version": 1,
   "metadata": {
     "tools": {
@@ -15,10 +15,10 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:cargo/sable-cli@2.1.0",
+      "bom-ref": "pkg:cargo/sable-cli@2.1.1",
       "name": "sable-cli",
-      "version": "2.1.0",
-      "purl": "pkg:cargo/sable-cli@2.1.0",
+      "version": "2.1.1",
+      "purl": "pkg:cargo/sable-cli@2.1.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -975,14 +975,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/field-offset@0.3.7",
+      "bom-ref": "pkg:cargo/field-offset@0.3.8",
       "name": "field-offset",
-      "version": "0.3.7",
-      "purl": "pkg:cargo/field-offset@0.3.7",
+      "version": "0.3.8",
+      "purl": "pkg:cargo/field-offset@0.3.8",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3b0a5cff589680ff103df1735af675a35ebc6c8cf4e380414febcd1d08c7e26a"
+          "content": "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
         }
       ],
       "licenses": [
@@ -2953,7 +2953,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/field-offset@0.3.7",
+      "ref": "pkg:cargo/field-offset@0.3.8",
       "dependsOn": [
         "pkg:cargo/memoffset@0.9.1"
       ]
@@ -3262,7 +3262,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sable-cli@2.1.0",
+      "ref": "pkg:cargo/sable-cli@2.1.1",
       "dependsOn": [
         "pkg:cargo/aes-gcm@0.11.1",
         "pkg:cargo/aes@0.9.4",
@@ -3513,7 +3513,7 @@
     {
       "ref": "pkg:cargo/windows-acl@0.3.0",
       "dependsOn": [
-        "pkg:cargo/field-offset@0.3.7",
+        "pkg:cargo/field-offset@0.3.8",
         "pkg:cargo/libc@0.2.191",
         "pkg:cargo/widestring@0.4.3",
         "pkg:cargo/winapi@0.3.9"

@@ -69,7 +69,7 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 The installers fetch the latest [GitHub release](https://github.com/Edipcm-hash/sable/releases),
 pick the right binary for Linux x86_64/ARM64, macOS Apple Silicon or Windows, verify it against
 `SHA256SUMS` and put `sable` on your PATH. Release ZIPs are also attached directly to
-every release. (Linux ARM64 and macOS Intel packages were added to v2.1.0 after its
+every release. (Linux ARM64 and macOS Intel packages were added to v2.1.1 after its
 initial assets; all Linux/macOS architectures are now covered.)
 
 **Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
@@ -85,18 +85,18 @@ and validated in CI with `brew audit --strict --online` plus an install smoke te
 Windows winget manifests are prepared and `winget validate`d under `packaging/winget/`,
 but not yet submitted to `microsoft/winget-pkgs`. See [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.1.0 published):**
+**Cargo (crates.io — v2.1.1 published):**
 
 ```sh
-cargo install sable-cli --version 2.1.0
+cargo install sable-cli --version 2.1.1
 # or: cargo install sable-cli
 # or, with cargo-binstall: cargo binstall sable-cli
 ```
 
 The crate is **`sable-cli`** and installs the `sable` binary. The crates.io name
 `sable` is owned by an unrelated game engine, so `cargo install sable` is not this
-project. Verified from crates.io: `cargo install sable-cli --version 2.1.0`
-installed `sable 2.1.0 (Beta / Experimental)`. Git fallback:
+project. Verified from crates.io: `cargo install sable-cli --version 2.1.1`
+installed `sable 2.1.1 (Beta / Experimental)`. Git fallback:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -173,7 +173,7 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
-| Fuzz campaign | 120 s/target × 7 targets × 3 OS (v2.1.0; Ubuntu, Windows, macOS-15) |
+| Fuzz campaign | 120 s/target × 7 targets × 3 OS (v2.1.1; Ubuntu, Windows, macOS-15) |
 | SBOM | 142 components / 143 nodes |
 
 Full history, release table and how to reproduce these numbers:

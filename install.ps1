@@ -1,7 +1,7 @@
 # Sable one-line installer for Windows.
 # Usage:
 #   irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
-#   .\install.ps1 -Version v2.0.0 -InstallDir "$env:LOCALAPPDATA\Programs\Sable\bin"
+#   .\install.ps1 -Version v2.1.0 -InstallDir "$env:LOCALAPPDATA\Programs\Sable\bin"
 # Downloads the matching GitHub release ZIP, verifies it against SHA256SUMS and
 # installs sable.exe. Temporary files are removed on exit.
 param(
@@ -9,6 +9,8 @@ param(
     [string]$InstallDir = "",
     [ValidateSet("msvc", "gnu")]
     [string]$Variant = "msvc",
+    [ValidateSet("auto", "x64", "arm64")]
+    [string]$Architecture = "auto",
     [string]$Repo = "Edipcm-hash/sable",
     [switch]$NoPath
 )
@@ -22,9 +24,14 @@ try {
         $Version = $release.tag_name
     }
     if (-not $Version) { throw "Could not determine the latest release; pass -Version vX.Y.Z" }
-    $asset = "sable-$Version-windows-x86_64-$Variant.zip"
+    if ($Architecture -eq "auto") {
+        if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64" -or $env:PROCESSOR_ARCHITEW6432 -eq "ARM64") { $Architecture = "arm64" } else { $Architecture = "x64" }
+    }
+    if ($Architecture -eq "arm64" -and $Variant -ne "msvc") { throw "Windows ARM64 assets are MSVC only; use -Variant msvc" }
+    $archLabel = if ($Architecture -eq "x64") { "x86_64" } else { "aarch64" }
+    $asset = "sable-$Version-windows-$archLabel-$Variant.zip"
     $base = "https://github.com/$Repo/releases/download/$Version"
-    Write-Host "Sable $Version (windows-x86_64-$Variant) -> $(Join-Path $InstallDir 'sable.exe')"
+    Write-Host "Sable $Version (windows-$archLabel-$Variant) -> $(Join-Path $InstallDir 'sable.exe')"
     $zip = Join-Path $tmp $asset
     $sums = Join-Path $tmp "SHA256SUMS"
     Invoke-WebRequest -UseBasicParsing -Uri "$base/$asset" -OutFile $zip

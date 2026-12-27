@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Bumblebee — Windows ARM64 & dependency refresh | [EN](RELEASE_NOTES_v2.1.1.en.md) · [TR](RELEASE_NOTES_v2.1.1.md) |
 | v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release) | Bumblebee — SSH Classical Recipient Release | [EN](RELEASE_NOTES_v2.1.en.md) · [TR](RELEASE_NOTES_v2.1.md) |
 | v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Terra — ASCII Armor hotfix | [EN](RELEASE_NOTES_v2.0.1.en.md) · [TR](RELEASE_NOTES_v2.0.1.md) |
 | v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Terra — Distribution & ASCII Armor Release | [EN](RELEASE_NOTES_v2.0.en.md) · [TR](RELEASE_NOTES_v2.0.md) |

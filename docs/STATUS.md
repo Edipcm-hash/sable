@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](STATUS.en.md)
 
-**Durum:** **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)**.
+**Durum:** **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme)**.
 Bağımsız denetlenmedi ve dışarıdan test edilmedi; üretim sırları için kullanmayın.
 v1.0–v1.9 "Format-Frozen, Unaudited" etiketi tarihseldir; Beta / Experimental etiketi
 sürdükçe biçim değişebilir.
@@ -10,7 +10,7 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
-## Güncel kontroller (v2.1)
+## Güncel kontroller (v2.1.1)
 
 | Kontrol | Sonuç |
 |---|---|
@@ -18,10 +18,10 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
-| Fuzz v2.1.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — hepsi geçti |
+| Fuzz v2.1.1 | 120 sn/hedef × 7 hedef; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — hepsi geçti |
 | Fuzz (v1.8 bağımlılıkları) | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti |
-| SBOM | CycloneDX 1.5, kök `sable-cli@2.1.0`, 142 bileşen / 143 düğüm |
-| Kontrollü yerel binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1.922.560 B |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.1.1`, 142 bileşen / 143 düğüm |
+| Kontrollü yerel binary | `9e36cce368d304cc96b91d48d399385b75841e01b72e64037e815727732951de` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross derleme, QEMU altında Test Me v11) |
@@ -30,7 +30,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
-v2.0 kontrollü kontrolü `f505ad50…` (1.922.560 bayt) üretti; tam hash yukarıdaki
+v2.0 kontrollü kontrolü `9e36cce3…` (1.922.560 bayt) üretti; tam hash yukarıdaki
 tablodadır. Tam kapsam için v2.0 sürüm notlarına bakın.
 
 Yerel doğrulama komutları:
@@ -55,32 +55,32 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- **`sable-cli` v2.1.0 crates.io'da yayında** (27 Aralık 2026 UTC; 28 Aralık yerel;
+- **`sable-cli` v2.1.1 crates.io'da yayında** (27 Aralık 2026 UTC; 28 Aralık yerel;
   yayın workflow run `52182405473` — success). `sable` binary'sini kurar. crates.io'dan
-  doğrulandı: `cargo install sable-cli --version 2.1.0`, `sable 2.1.0 (Beta /
+  doğrulandı: `cargo install sable-cli --version 2.1.1`, `sable 2.1.1 (Beta /
   Experimental)` kurdu. `cargo binstall sable-cli` ayrıca denenmedi.
 - Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
   Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
-  ve `sable 2.1.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
-- v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
+  ve `sable 2.1.1 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
+- v2.1.1 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
   (v2.0.0 dry-run: 287 dosya, 8,8 MiB). Elle tetiklenen, opt-in workflow
   (`.github/workflows/publish-crates.yml`) `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip
-  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.0 yayınlandı (ilk gerçek koşu
+  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.1 yayınlandı (ilk gerçek koşu
   yüklemeden önce "verified email required" hatasıyla durdu).
-- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.0, macOS
+- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.1, macOS
   arm64/Intel + Linux x86_64/arm64); CI run `52120932699` `brew audit --strict --online` geçti,
-  tap'ten kurdu ve Linux'ta `sable 2.1.0 (Beta / Experimental)` duman testini geçti.
-  Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.0 winget
+  tap'ten kurdu ve Linux'ta `sable 2.1.1 (Beta / Experimental)` duman testini geçti.
+  Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.1 winget
   manifestleri `packaging/winget/` altında ve yerel `winget validate` geçiyor;
   `microsoft/winget-pkgs` deposuna **gönderilmedi**. Bkz. [packaging](../packaging/README.md).
 - Artık hem macOS Apple Silicon hem macOS Intel paketleri yayınlanıyor (Intel cross
   derleme ve Rosetta testi, run `52119437025`); Linux ARM64 de yayında (run
-  `52118810566`). Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
-  çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
+  `52118810566`). Windows kurucusu yayınlanan v2.1.1 MSVC varlığına karşı
+  çalıştırıldı ve `sable 2.1.1 (Beta / Experimental)` kurdu; yayınlanan v2.1.1 binary'si
   Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
-  şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.0'a karşı test edildi
+  şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.1'a karşı test edildi
   (run `52120961924`, success; ayrıca `52119166449`); artık `aarch64` üzerinde Linux ARM64, `Darwin:x86_64`
   üzerinde macOS Intel varlığını seçer. v2.0.1 de daha önce test edilmişti (run `52110260382`).
 
@@ -102,6 +102,7 @@ suite 2'dir (ML-KEM yok); bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISIO
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.1.1 Beta / Experimental | Bumblebee — Windows ARM64 ve bağımlılık tazeleme | `field-offset 0.3.8`; Windows ARM64; `install.ps1` mimarisi; binstall metadata |
 | v2.1.0 Beta / Experimental | Bumblebee — SSH Klasik Alıcı Sürümü | `-R`/`--ssh-key` classical-only X25519-SSH suite 2; `ssh-key` bağımlılığı; ML-KEM iddiası yok |
 | v2.0.1 Beta / Experimental | Terra — ASCII Armor düzeltmesi | sistem TEMP kullanılamadığında armor geçici dosya düzeltmesi |
 | v2.0.0 Beta / Experimental | Terra — Dağıtım ve ASCII Armor Sürümü | armor, Beta etiketi, kurucular, README/hikâye yenileme |

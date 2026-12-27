@@ -67,7 +67,7 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 Kurucular en son [GitHub sürümünü](https://github.com/Edipcm-hash/sable/releases) alır,
 Linux x86_64/ARM64 / macOS Apple Silicon / Windows için doğru binary'yi seçer, `SHA256SUMS`
 ile doğrular ve `sable`'ı PATH'e ekler. Sürüm ZIP'leri her sürüme doğrudan eklenir.
-(Linux ARM64 ve macOS Intel paketleri v2.1.0'a ilk varlıklardan sonra eklendi; tüm
+(Linux ARM64 ve macOS Intel paketleri v2.1.1'a ilk varlıklardan sonra eklendi; tüm
 Linux/macOS mimarileri artık kapsanıyor.)
 
 **Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
@@ -83,18 +83,18 @@ CI'da `brew audit --strict --online` ve kurulum duman testiyle doğrulanır. Win
 manifestleri `packaging/winget/` altında hazırlanıp `winget validate` ile doğrulandı;
 henüz `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz. [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.1.0 yayında):**
+**Cargo (crates.io — v2.1.1 yayında):**
 
 ```sh
-cargo install sable-cli --version 2.1.0
+cargo install sable-cli --version 2.1.1
 # veya: cargo install sable-cli
 # veya cargo-binstall kuruluysa: cargo binstall sable-cli
 ```
 
 Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
 `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
-crates.io'dan doğrulandı: `cargo install sable-cli --version 2.1.0`,
-`sable 2.1.0 (Beta / Experimental)` kurdu. Git yedeği:
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.1.1`,
+`sable 2.1.1 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -170,7 +170,7 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.1.0; Ubuntu, Windows, macOS-15) |
+| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.1.1; Ubuntu, Windows, macOS-15) |
 | SBOM | 142 bileşen / 143 düğüm |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:

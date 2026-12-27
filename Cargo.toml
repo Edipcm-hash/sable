@@ -1,6 +1,6 @@
 [package]
 name = "sable-cli"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2021"
 rust-version = "1.87"
 description = "Sable - post-quantum hybrid file encryption (X25519 + ML-KEM-768) with Ed25519 + ML-DSA-65 sender signatures, ASCII armor and distribution packaging (Beta / Experimental)"
@@ -58,3 +58,28 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 overflow-checks = true
+
+# cargo-binstall: use the published GitHub release ZIPs instead of compiling.
+# `cargo install sable-cli` remains the fallback.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-{ target }.zip"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides."x86_64-unknown-linux-gnu"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-linux-x86_64-gnu.zip"
+
+[package.metadata.binstall.overrides."aarch64-unknown-linux-gnu"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-linux-aarch64-gnu.zip"
+
+[package.metadata.binstall.overrides."aarch64-apple-darwin"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-macos-native.zip"
+
+[package.metadata.binstall.overrides."x86_64-apple-darwin"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-macos-x86_64.zip"
+
+[package.metadata.binstall.overrides."x86_64-pc-windows-msvc"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-windows-x86_64-msvc.zip"
+
+[package.metadata.binstall.overrides."aarch64-pc-windows-msvc"]
+pkg-url = "{ repo }/releases/download/v{ version }/sable-v{ version }-windows-aarch64-msvc.zip"

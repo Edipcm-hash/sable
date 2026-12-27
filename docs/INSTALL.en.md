@@ -35,8 +35,8 @@ Every release attaches:
 | Asset | Platform |
 |---|---|
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
-| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.0+) |
-| `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.0+ |
+| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.1+) |
+| `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.1+ |
 | `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner build (not universal; no Intel binary yet) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (controlled reproducible package) |
@@ -53,12 +53,12 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 This builds from the repository and installs the `sable` binary. Requires a Rust
 toolchain compatible with the crate's `rust-version` (currently 1.87 or newer).
 
-**crates.io:** **`sable-cli` 2.1.0 is published** and installs the `sable` binary.
+**crates.io:** **`sable-cli` 2.1.1 is published** and installs the `sable` binary.
 The crates.io name `sable` is owned by an unrelated game engine, so `cargo install
 sable` is not this project. Verified from crates.io:
 
 ```sh
-cargo install sable-cli --version 2.1.0
+cargo install sable-cli --version 2.1.1
 cargo install sable-cli            # latest published
 cargo binstall sable-cli           # if cargo-binstall is installed
 ```
@@ -82,9 +82,9 @@ Windows GNU builds need a compatible `dlltool`; see the build notes in
 ## Verify and uninstall
 
 ```sh
-sable --version        # sable 2.1.0 (Beta / Experimental)
+sable --version        # sable 2.1.1 (Beta / Experimental)
 sable doctor
-sha256sum sable-v2.1.0-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
+sha256sum sable-v2.1.1-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
 ```
 
 Uninstall: delete the installed `sable`/`sable.exe` and remove the install directory

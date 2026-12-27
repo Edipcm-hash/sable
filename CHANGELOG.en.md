@@ -5,6 +5,21 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) — patch — 2026-12-28
+
+- `field-offset 0.3.7` was yanked on crates.io; the lock now pins `field-offset 0.3.8`
+  (via `windows-acl`), restoring `cargo-deny` in CI. No vulnerability advisory was
+  involved; this is a yanked-release dependency refresh.
+- Added Windows ARM64 (`aarch64-pc-windows-msvc`) native ZIP, built on `windows-11-arm`
+  (run `52183280964`, Test Me v11). `install.ps1` auto-selects x64/ARM64 and the
+  installer CI covers Windows x64 and ARM64.
+- Added `[package.metadata.binstall]` overrides for all six targets so
+  `cargo binstall sable-cli` can fetch the release ZIP instead of compiling.
+- Homebrew tap install on macOS 15 Apple Silicon passed (run `52183004600`);
+  `install.sh` smoke covers Linux x86_64/ARM64 and macOS Apple Silicon/Intel.
+- Cargo version `2.1.1`; Test Me v11 expects `2.1.1`; controlled binary `9e36cce3…`
+  (1,922,560 B); SBOM 142/143. No wire or CLI option change.
+
 ## [v2.1.0] Beta / Experimental (Bumblebee — SSH Classical Recipient Release) — feature — 2026-12-27
 
 - Added SSH Ed25519 recipients: `encrypt -R/--ssh-recipient <ssh-ed25519.pub>` and

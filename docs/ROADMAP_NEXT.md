@@ -1,4 +1,4 @@
-# Sable yol haritası kapanışı — v1.3–v2.1
+# Sable yol haritası kapanışı — v1.3–v2.1.1
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
@@ -20,6 +20,7 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 | v1.9 | Speedy — Doğrulama ve Prototip Sürümü | sınırlı bellek/soğuk önbellek, pqfe benchmark, GUI prototipi, fuzz yeniden koşusu, bloklayıcı Windows reproducibility, Test Me v10 |
 | v2.0 | Terra — Dağıtım ve ASCII Armor Sürümü | Beta etiketi, kullanıcı odaklı README, `--armor`, kurucular, crate paketleme hazırlığı, hikâye/demo/teşekkürler, Test Me v11 |
 | v2.1 | Bumblebee — SSH Klasik Alıcı Sürümü | `-R`/`--ssh-key` SSH Ed25519 alıcıları, classical-only suite 2 (ML-KEM yok), açık güvenlik etiketi |
+| v2.1.1 | Bumblebee — Windows ARM64 ve bağımlılık tazeleme | `field-offset 0.3.8`, Windows ARM64, `install.ps1` mimarisi, binstall metadata, macOS Homebrew kurulumu |
 
 Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.md),
@@ -29,7 +30,8 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 [v1.8](../release-notes/RELEASE_NOTES_v1.8.md),
 [v1.9](../release-notes/RELEASE_NOTES_v1.9.md),
 [v2.0](../release-notes/RELEASE_NOTES_v2.0.md),
-[v2.1](../release-notes/RELEASE_NOTES_v2.1.md).
+[v2.1](../release-notes/RELEASE_NOTES_v2.1.md),
+[v2.1.1](../release-notes/RELEASE_NOTES_v2.1.1.md).
 
 ## Yol haritasından çıkanlar
 
