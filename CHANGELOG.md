@@ -19,7 +19,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   3 OS run `52032046784` başarılı.
 - Benchmark: age 1.4.0, fcrypt 0.3.8 ve pqcrypt 0.2.0 (64/128/1024 MiB) ile uçtan
   uca karşılaştırma; Sable age'in ~%39–47'si, %80 hedefi karşılanmadı. Tek
-  koşu 10 GiB Sable ölçeği. Bkz. `docs/BENCHMARK`.
+  koşu 10 GiB dört araç ölçeği. Bkz. `docs/BENCHMARK`.
 - `CONTRIBUTING.md` / `.tr.md`, issue ve PR şablonları eklendi.
 - Yerel bağlantılar, Cargo/SBOM/Test Me sürümleri, Test Me sayı ifadeleri, destek
   tablosu yineleneleri, eski durum ifadeleri ve README hash iddiaları için
@@ -47,6 +47,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   BENCHMARK belgesine işlendi.
 - 1 GiB örneklenmiş çalışma kümesi belgelendi (5 ms örnekleme; alt sınır): Sable
   şifreleme 6,9 MiB, Sable çözme 24,8 MiB, age 8,5 MiB; kesin tepe ve 10 GiB RSS açık.
+- Dört CLI aracının tamamı için tek koşu 10 GiB ölçümü tamamlandı (aynı seyrek dosya;
+  Sable 663/684 MiB/s, age 1.286/1.382, fcrypt 1.437/1.100, pqcrypt 1.344/1.303).
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

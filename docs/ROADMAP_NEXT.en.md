@@ -42,8 +42,8 @@ These were on the plan but are not complete as of v1.6:
 - KMS/HSM, hardware keys, GUI prototype.
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
-  speed and the 80% target was not met. 10 GiB is Sable-only, one run; jfcrypt,
-  pqfe, 10 GiB for other tools and RSS were not measured. See
+  speed and the 80% target was not met. All four were also run once at 10 GiB;
+  jfcrypt, pqfe, exact RSS and 10 GiB RSS were not measured. See
   [BENCHMARK](BENCHMARK.en.md).
 - Parallel chunk streaming; a one-run 10 GiB scale check and sampled 1 GiB working
   set exist; exact peak RSS, low-memory and cold-cache tests do not.
@@ -71,8 +71,8 @@ later, they will be a separate work item; until then we do not say "audited" or
   `52031746300`). They are not published as release assets.
 - 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).
 - End-to-end comparison with age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0: Sable reaches
-  roughly 39–47% of age's speed and the 80% target was not met; 10 GiB is a Sable
-  one-run check: [BENCHMARK](BENCHMARK.en.md).
+  roughly 39–47% of age's speed and the 80% target was not met; 10 GiB is a one-run
+  four-tool check: [BENCHMARK](BENCHMARK.en.md).
 - `CONTRIBUTING` and issue/PR templates were added.
 - Key management and operations guide added: [KEY_MANAGEMENT](KEY_MANAGEMENT.en.md).
 - Release process updated to v1.6; it now states that v1.6 assets carry no signature

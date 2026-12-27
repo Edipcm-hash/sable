@@ -70,13 +70,20 @@ The Sable/age rows can be rerun with `python scripts/bench_age.py --sable <path>
 random files and verifies the round-trip. The fcrypt and pqcrypt rows were measured
 manually with their own CLIs and are not covered by that script.
 
-### 10 GiB streaming scale test
+### 10 GiB streaming scale test (all four tools)
 
-One Sable run on a 10 GiB sparse zero-filled file: encrypt 15.445 s (663.0 MiB/s),
-decrypt 14.968 s (684.1 MiB/s), output 10,740,860,115 bytes. Size and first/last
-4 KiB matched; the process returned success. This is one run on cached/sparse
-input and not a representative random-file or low-memory measurement. age,
-fcrypt and pqcrypt were not run at 10 GiB.
+One run per tool on the same 10 GiB sparse zero-filled file:
+
+| Tool | Encrypt | Decrypt |
+|---|---:|---:|
+| Sable 1.6.0 | 15.445 s — 663.0 MiB/s | 14.968 s — 684.1 MiB/s |
+| age 1.4.0 | 7.961 s — 1,286.3 MiB/s | 7.412 s — 1,381.6 MiB/s |
+| fcrypt 0.3.8 | 7.126 s — 1,437.0 MiB/s | 9.310 s — 1,099.9 MiB/s |
+| pqcrypt 0.2.0 | 7.621 s — 1,343.7 MiB/s | 7.862 s — 1,302.5 MiB/s |
+
+Size and first/last 4 KiB matched for each round-trip. Sable's output was
+10,740,860,115 bytes. This is one run each on cached/sparse input, not a
+representative random-file or low-memory measurement. No 10 GiB RSS was sampled.
 
 ### Sampled memory at 1 GiB
 
@@ -97,7 +104,7 @@ run was made.
 
 ## 3. What is still not measured
 
-- jfcrypt and pqfe were not run. age, fcrypt and pqcrypt were not run at 10 GiB.
+- jfcrypt and pqfe were not run.
 - Exact peak RSS (only 5 ms working-set samples at 1 GiB), low-memory behaviour, CPU
   profile, contention and thermal effects were not measured. The 10 GiB result is a
   single run.
@@ -112,7 +119,7 @@ run was made.
 1. At least 3 repetitions; median, min/max; CPU, compiler and commands recorded.
    (Done for the 64/128 MiB and 1 GiB runs above; not for 10 GiB.)
 2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
-   parameters recorded. (1 GiB done for all four; 10 GiB only Sable.)
+   parameters recorded. (1 GiB: all four, 3 runs; 10 GiB: all four, one run.)
 3. End-to-end CLI: keygen, encrypt, decrypt, verify; exact peak RSS and time.
 4. Logged low-memory scenario and cold-cache run; no errors. Sampled 1 GiB working set
    exists, but no enforced memory limit was tested.

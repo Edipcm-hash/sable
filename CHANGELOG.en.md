@@ -20,7 +20,7 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   run `52032046784` passed.
 - Benchmark: end-to-end comparison with age 1.4.0, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB); Sable at roughly 39–47% of age speed, 80% target not
-  met. One-run 10 GiB Sable scale check. See `docs/BENCHMARK`.
+  met. One-run 10 GiB four-tool scale check. See `docs/BENCHMARK`.
 - Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
 - Added `scripts/check_docs.py` (run in CI) for local links, Cargo/SBOM/Test Me
   versions, Test Me count mentions, support-table duplicates, stale status strings
@@ -47,6 +47,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   disposable keys, random files and round-trip checks; documented in BENCHMARK.
 - Documented 1 GiB sampled working set (5 ms polling; lower bound): Sable encrypt
   6.9 MiB, Sable decrypt 24.8 MiB, age 8.5 MiB; exact peak and 10 GiB RSS remain open.
+- Completed one-run 10 GiB measurements for all four CLI tools (same sparse file;
+  Sable 663/684 MiB/s, age 1,286/1,382, fcrypt 1,437/1,100, pqcrypt 1,344/1,303).
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

@@ -70,13 +70,20 @@ Sable/age satırları `python scripts/bench_age.py --sable <yol> --age <yol>
 anahtarlar, rastgele dosyalar üretir ve turu doğrular. fcrypt ve pqcrypt satırları
 kendi CLI'larıyla elle ölçüldü; bu betik kapsamında değil.
 
-### 10 GiB akış ölçeği testi
+### 10 GiB akış ölçeği testi (dört araç)
 
-Sable ile seyrek (sparse) 10 GiB sıfır dosyada tek koşu: şifreleme 15,445 sn
-(663,0 MiB/s), çözme 14,968 sn (684,1 MiB/s), çıktı 10.740.860.115 bayt. Boyut ve
-ilk/son 4 KiB eşleşti; süreç başarıyla döndü. Bu, önbellekteki/seyrek girdide tek
-koşu; rastgele dosya veya düşük bellek ölçümü değil. age, fcrypt ve pqcrypt
-10 GiB'ta çalıştırılmadı.
+Aynı seyrek (sparse) 10 GiB sıfır dosyada her araç için tek koşu:
+
+| Araç | Şifreleme | Çözme |
+|---|---:|---:|
+| Sable 1.6.0 | 15,445 sn — 663,0 MiB/s | 14,968 sn — 684,1 MiB/s |
+| age 1.4.0 | 7,961 sn — 1.286,3 MiB/s | 7,412 sn — 1.381,6 MiB/s |
+| fcrypt 0.3.8 | 7,126 sn — 1.437,0 MiB/s | 9,310 sn — 1.099,9 MiB/s |
+| pqcrypt 0.2.0 | 7,621 sn — 1.343,7 MiB/s | 7,862 sn — 1.302,5 MiB/s |
+
+Her turda boyut ve ilk/son 4 KiB eşleşti. Sable çıktısı 10.740.860.115 bayttı. Bu,
+önbellekteki/seyrek girdide her araç için tek koşu; rastgele dosya veya düşük bellek
+ölçümü değil. 10 GiB RSS örneklenmedi.
 
 ### 1 GiB'ta örneklenen bellek
 
@@ -96,7 +103,7 @@ uyumludur. 10 GiB RSS veya düşük bellek koşusu yapılmadı.
 
 ## 3. Henüz ölçülmeyenler
 
-- jfcrypt ve pqfe çalıştırılmadı. age, fcrypt ve pqcrypt 10 GiB'ta çalıştırılmadı.
+- jfcrypt ve pqfe çalıştırılmadı.
 - Kesin tepe RSS (yalnızca 1 GiB'ta 5 ms çalışma kümesi örnekleri), düşük bellek
   davranışı, CPU profili, çekişme ve ısınma etkileri ölçülmedi. 10 GiB sonucu tek koşu.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
@@ -110,7 +117,7 @@ uyumludur. 10 GiB RSS veya düşük bellek koşusu yapılmadı.
 1. En az 3 tekrar; medyan, min/max; CPU, derleyici ve komutlar kayıtlı.
    (Yukarıdaki 64/128 MiB ve 1 GiB koşuları için yapıldı; 10 GiB için yapılmadı.)
 2. Aynı makinede tüm araçlarla 1 GiB ve 10 GiB ölçümü; sürüm ve parametreler
-   kayıtlı. (1 GiB dördü için yapıldı; 10 GiB yalnızca Sable.)
+kayıtlı. (1 GiB: dört araç, 3 koşu; 10 GiB: dört araç, tek koşu.)
 3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; kesin tepe RSS ve süre.
 4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok. 1 GiB için
    örneklenmiş çalışma kümesi var; zorlanmış bellek limiti denenmedi.

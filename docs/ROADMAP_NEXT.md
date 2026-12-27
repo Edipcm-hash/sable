@@ -43,8 +43,8 @@ Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
 - KMS/HSM, donanım anahtarı, GUI prototipi.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
-  karşılanmadı. 10 GiB'ta yalnızca Sable tek koşu; jfcrypt, pqfe, diğer araçların
-  10 GiB ölçümü ve RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
+  karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt, pqfe, kesin RSS ve
+  10 GiB RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
 - Paralel parça akışı; 10 GiB tek-koşu ölçeği ve 1 GiB örneklenmiş çalışma kümesi
   yapıldı; kesin tepe RSS, düşük bellek/soğuk önbellek testi yok.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).
@@ -71,7 +71,7 @@ denmez.
   (run `52031746300`). Bunlar sürüm varlığı olarak yayınlanmadı.
 - 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).
 - age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0 ile uçtan uca karşılaştırma yapıldı;
-  Sable age'in ~%39–47 hızında ve %80 hedefi karşılanmadı; 10 GiB Sable tek koşu:
+  Sable age'in ~%39–47 hızında ve %80 hedefi karşılanmadı; 10 GiB dört araç tek koşu:
   [BENCHMARK](BENCHMARK.md).
 - `CONTRIBUTING`, issue/PR şablonları eklendi.
 - Anahtar yönetimi ve operasyon rehberi eklendi: [KEY_MANAGEMENT](KEY_MANAGEMENT.md).
