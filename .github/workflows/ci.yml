@@ -190,10 +190,12 @@ jobs:
   # verifies that two release builds are byte-identical.
   reproducible-windows:
     runs-on: windows-latest
-    # Both MSYS2 GNU dlltool and the runner's LLVM llvm-dlltool produced differing
-    # hashes between the two sequential hosted builds (observed 2026-12-27), while
-    # local controlled builds are byte-identical. Root cause is not isolated; keep
-    # this job non-blocking/diagnostic until then.
+    # Diagnostic binaries showed five differing ranges (24 bytes): PE TimeDateStamp,
+    # three repeated timestamps and the RSDS PDB GUID. Local builds use the GNU-host
+    # toolchain (stable-x86_64-pc-windows-gnu) and have timestamp 0 and no PDB; the
+    # runner's default toolchain is MSVC-host even when targeting windows-gnu.
+    # Pin a GNU-host toolchain and test whether host/target linker defaults are the
+    # cause. Keep non-blocking until a run is byte-identical.
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -201,6 +203,7 @@ jobs:
       - name: Install Rust (with GNU target)
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: 1.100.0-x86_64-pc-windows-gnu
           targets: x86_64-pc-windows-gnu
 
       - name: Provide LLVM dlltool for build.ps1
