@@ -104,8 +104,8 @@ The signer JSON has **no** `recipient_id_hex`.
   **exact key set, types, hex lengths and empty stdout on failure** (extended in v1.2
   with the `decrypt --json` field set; since v1.2 the inspect `signature_verified`
   type is asserted as JSON `null`).
-- `scripts/test_me.py` (Test Me v3) checks the same contract independently in the
-  external-evaluator smoke: 55 checks.
+- `scripts/test_me.py` (Test Me v7) checks the same contract independently in the
+  external-evaluator smoke: 86 checks.
 - Human-readable output is informational; automation should use JSON.
 - This contract does not cover wire v1/v2 backward compatibility, cryptographic
   verification or security claims. Detailed format: [FORMAT.en.md](FORMAT.en.md) /

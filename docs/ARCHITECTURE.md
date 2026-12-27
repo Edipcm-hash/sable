@@ -228,8 +228,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` `null`'dır çünkü inspect imza doğrulamaz
   (doğrulanmış sonuç için `verify --json` / `decrypt --json` kullanın).
-- Değerlendirme: `scripts/test_me.py` geçici klasörde sentetik veriyle black-box smoke
-  çalıştırır (55 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
+- Değerlendirme: `scripts/test_me.py` (Test Me v7) geçici klasörde sentetik veriyle
+  black-box smoke çalıştırır (86 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
   haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`
   klasöründe toplanır.
 - Otomasyon: `sable verify <dosya> --json`, `sable identity <anahtar> --json` ve

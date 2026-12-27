@@ -103,8 +103,8 @@ Alıcı anahtarı:
   kümesini, tipleri, hex uzunluklarını ve hata çıktısı boşluğunu** dondurma testi
   olarak doğrular (v1.2'de `decrypt --json` alan kümesiyle genişletildi; v1.2'den
   beri inspect `signature_verified` tipi JSON `null` olarak assert edilir).
-- `scripts/test_me.py` (Test Me v3) aynı sözleşmeyi bağımsız dış değerlendirme
-  smoke'unda da kontrol eder: 55 kontrol.
+- `scripts/test_me.py` (Test Me v7) aynı sözleşmeyi bağımsız dış değerlendirme
+  smoke'unda da kontrol eder: 86 kontrol.
 - İnsan okunur çıktılar bilgilendirme amaçlıdır; otomasyon JSON kullanmalıdır.
 - Bu sözleşme biçim v1/v2'nin geriye uyumluluğunu, kriptografik doğrulamayı veya
   güvenlik iddialarını kapsamaz. Ayrıntılı biçim: [FORMAT.md](FORMAT.md) /

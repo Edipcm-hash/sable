@@ -274,7 +274,7 @@ cargo build --release --locked --offline
 python scripts/test_me.py --binary target/release/sable.exe
 ```
 
-Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v4** smoke ile 70 kontrol
+Geçici bir klasörde sentetik kimlikler/dosyalar üretir ve **Test Me v7** smoke ile 86 kontrol
 yapar (tam JSON alan kümeleri ve hata çıktısı biçimi dahil). Bu bir
 duman testidir, denetim değildir; yalnızca sentetik veya vazgeçilebilir veri kullanın,
 gerçek sırlar asla. [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)

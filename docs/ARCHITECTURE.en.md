@@ -236,8 +236,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
   fields; `signature_verified` is `null` because inspect does not verify signatures
   (use `verify --json` / `decrypt --json` for a verified result).
-- Evaluation: `scripts/test_me.py` runs a black-box smoke in a temporary folder with
-  synthetic data (55 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
+- Evaluation: `scripts/test_me.py` (Test Me v7) runs a black-box smoke in a temporary
+  folder with synthetic data (86 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
   evaluators; CI also runs this smoke script. Release notes are collected in
   `release-notes/`.
 - Automation: `sable verify <file> --json`, `sable identity <key> --json` and (v1.2)
