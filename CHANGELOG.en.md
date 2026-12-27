@@ -32,6 +32,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   reproducibility caveat.
 - Added monthly Dependabot configuration for the root Cargo workspace, the fuzz
   workspace and GitHub Actions; added the repository URL to `Cargo.toml`.
+- Added `scripts/trust_store.py` (CI self-test) for checked trust-store validation,
+  export and merge/replace import; documented in the key-management guide.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

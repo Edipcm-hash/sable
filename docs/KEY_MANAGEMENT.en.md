@@ -58,9 +58,13 @@ sable decrypt file.sable --key bob.sdrk --trusted
   write (0600 on Unix, owner-only ACL on Windows where possible), and refuses a
   malformed store rather than skipping bad lines. A local attacker who can write
   this file can change what you trust.
-- There is no bulk export/import command. To move the list, copy the TSV file through
-  a trusted channel, inspect it first, and keep the destination owner-only. Re-check
-  fingerprints before relying on a copied store.
+- Sable has no built-in export/import subcommand. `scripts/trust_store.py` provides
+  checked helpers: `check [--store PATH]`, `export OUTPUT [--force]`,
+  `import INPUT [--replace]` and `--self-test`. Import validates every entry, merges
+  by fingerprint (imported labels win) or replaces the store, writes atomically and
+  restricts file permissions. It does not make the fingerprints genuine. Move files
+  through a trusted channel, inspect them and re-check fingerprints before relying on
+  a copied store.
 
 ## 3. Routine workflow
 

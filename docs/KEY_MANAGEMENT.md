@@ -57,9 +57,13 @@ sable decrypt file.sable --key bob.sdrk --trusted
   (Unix'te 0600; Windows'ta mümkün olduğunda yalnızca sahibi), bozuk depoyu hatalı
   satırları atlamak yerine reddeder. Bu dosyayı yazabilen yerel bir saldırgan güvendiğiniz
   listeyi değiştirebilir.
-- Toplu dışa/içe aktarma komutu yoktur. Listeyi taşımak için TSV dosyasını güvenilir bir
-  kanaldan kopyalayın, önce inceleyin ve hedefte yalnızca sahibine izin verin. Kopyalanan
-  depoya güvenmeden önce parmak izlerini yeniden kontrol edin.
+- Sable'da yerleşik dışa/içe aktarma alt komutu yoktur. `scripts/trust_store.py` kontrollü
+  yardımcılar sunar: `check [--store PATH]`, `export OUTPUT [--force]`,
+  `import INPUT [--replace]` ve `--self-test`. İçe aktarma her kaydı doğrular, parmak
+  izine göre birleştirir (içe aktarılan etiket kazanır) veya depoyu değiştirir, atomik
+  yazar ve dosya izinlerini kısıtlar. Parmak izlerinin gerçekliğini kanıtlamaz. Dosyayı
+  güvenilir bir kanaldan taşıyın, inceleyin ve kopyalanan depoya güvenmeden önce parmak
+  izlerini yeniden kontrol edin.
 
 ## 3. Rutin iş akışı
 
