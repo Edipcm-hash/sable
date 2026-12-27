@@ -75,6 +75,7 @@ Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
 
 [docs/CREDITS.md](../CREDITS.md) / [docs/CREDITS.en.md](../CREDITS.en.md):
 
+- v1.0, ad tutarlılığı için geriye dönük **Robin** adını aldı (27 Aralık 2026; özgün etiket/artefaktlar değişmedi).
 - **Takım Lideri:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - 20 İngilizce ad, **sürüm adı ilhamı** olarak açıkça etiketlendi; proje geliştiricisi
   değildir ve gerçek katkı iddiası taşımaz. Gerçek katkıcı listesi commit geçmişi ve

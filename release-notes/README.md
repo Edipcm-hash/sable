@@ -13,7 +13,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 | v1.3 Format-Frozen, Unaudited (Raven) | Raven | [TR](RELEASE_NOTES_v1.3.md) · [EN](RELEASE_NOTES_v1.3.en.md) |
 | v1.2 Format-Frozen, Unaudited | — | [TR](RELEASE_NOTES_v1.2.md) · [EN](RELEASE_NOTES_v1.2.en.md) |
 | v1.1 Stable Untested | Blossom | [TR](RELEASE_NOTES_v1.1.md) · [EN](RELEASE_NOTES_v1.1.en.md) |
-| v1.0 Stable Untested | — | [TR](RELEASE_NOTES_v1.0.md) · [EN](RELEASE_NOTES_v1.0.en.md) |
+| v1.0 Stable Untested (Robin) | Robin (retroactive) | [TR](RELEASE_NOTES_v1.0.md) · [EN](RELEASE_NOTES_v1.0.en.md) |
 | vB-0.9 Beta | Johnny Bravo | [TR](RELEASE_NOTES_vB-0.9-beta.md) · [EN](RELEASE_NOTES_vB-0.9-beta.en.md) |
 | vB-0.8 Beta | Edd | [TR](RELEASE_NOTES_vB-0.8-beta.md) · [EN](RELEASE_NOTES_vB-0.8-beta.en.md) |
 | vB-0.7 Beta | Ed | [TR](RELEASE_NOTES_vB-0.7-beta.md) · [EN](RELEASE_NOTES_vB-0.7-beta.en.md) |

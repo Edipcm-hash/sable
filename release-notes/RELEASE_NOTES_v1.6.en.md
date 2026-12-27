@@ -79,6 +79,7 @@ Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
 
 [CREDITS.en.md](../CREDITS.en.md) / [Türkçe](../CREDITS.md):
 
+- v1.0 is retroactively named **Robin** for naming consistency (27 Dec 2026; original tag/artifacts unchanged).
 - **Team Lead:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - The 20 English names are explicitly labelled **release-name muses**; they are not
   project developers and carry no claim of real contribution. The real contributor list

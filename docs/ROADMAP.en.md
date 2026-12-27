@@ -30,7 +30,7 @@
 | **vB-0.7 Beta (Ed)** | ✅ **Four DudeCT probes + side-channel note; memory-scope review; Lab byte-codec regression** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON contract + compatibility matrix freeze candidates; Test Me v2; Lab key-schedule test** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Final beta/release candidate: no new features; CI action SHA pins + cargo-fuzz 0.13.2; release-candidate checklist; all regressions** |
-| **v1.0 Stable Untested** | ✅ **Frozen formats/API/JSON; locked-buffer throughput optimization; `--force`/key-writer/memory/package/SBOM hardening; final gate evidence** |
+| **v1.0 Stable Untested (Robin)** | ✅ **Frozen formats/API/JSON; locked-buffer throughput optimization; `--force`/key-writer/memory/package/SBOM hardening; final gate evidence** |
 | **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 license; expanded locked memory/zeroize scope; SMT framing checks; multi-OS fuzz workflow; Test Me v3; new side-channel probes; no masking claim** |
 | **v1.2 Format-Frozen, Unaudited** | ✅ **Security hardening: passphrase-file permission check + UTF-8 BOM, unsigned-encrypt warning, `decrypt --json`/`--require-signature`, constant-time comparisons, randomized backup names, ml-kem 0.3.8, independent primitive vectors, deny.toml hardening, SBOM hashes; Windows DACL checks; decrypt_checked; hedged ML-DSA** |
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Delivery UX: `sable doctor` (JSON/passphrase-file), `sable quickstart` disposable signed flow, Test Me v4 (70 checks), delivery tests (65 Windows / 67 Unix), roadmap-next publication** |

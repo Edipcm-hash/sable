@@ -30,7 +30,7 @@
 | **vB-0.7 Beta (Ed)** | ✅ **Dört DudeCT probu + yan kanal notu; bellek kapsamı incelemesi; Lab bayt kodek regresyonu** |
 | **vB-0.8 Beta (Edd)** | ✅ **JSON sözleşmesi + uyumluluk matrisi dondurma adayı; Test Me v2; Lab anahtar programı testi** |
 | **vB-0.9 Beta (Johnny Bravo)** | ✅ **Son beta/sürüm adayı: yeni özellik yok; CI action SHA pinleme + cargo-fuzz 0.13.2; sürüm adayı kontrol listesi; tüm regresyonlar** |
-| **v1.0 Stable Untested** | ✅ **Dondurulmuş biçim/API/JSON; kilitli tampon verimlilik optimizasyonu; `--force`/anahtar-yazıcı/bellek/paket/SBOM sağlamlaştırması; final kapı kanıtları** |
+| **v1.0 Stable Untested (Robin)** | ✅ **Dondurulmuş biçim/API/JSON; kilitli tampon verimlilik optimizasyonu; `--force`/anahtar-yazıcı/bellek/paket/SBOM sağlamlaştırması; final kapı kanıtları** |
 | **v1.1 Stable Untested (Blossom)** | ✅ **MIT/Apache-2.0 lisansı; genişletilmiş kilitli bellek/zeroize kapsamı; SMT çerçeveleme kontrolleri; çoklu-OS fuzz workflow'u; Test Me v3; yeni yan kanal probları; maskeleme iddiası yok** |
 | **v1.2 Format-Frozen, Unaudited** | ✅ **Güvenlik sağlamlaştırması: passphrase-file izin denetimi + UTF-8 BOM, imzasız-encrypt uyarısı, `decrypt --json`/`--require-signature`, sabit zamanlı karşılaştırmalar, rastgele yedek adları, ml-kem 0.3.8, bağımsız ilkel vektörleri, deny.toml sertleştirmesi, SBOM hash'leri; Windows DACL denetimleri; decrypt_checked; hedged ML-DSA** |
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Teslim UX: `sable doctor` (JSON/parola dosyası), `sable quickstart` geçici imzalı tur, Test Me v4 (70 kontrol), teslim testleri (65 Windows / 67 Unix), sonraki yol haritası yayını** |

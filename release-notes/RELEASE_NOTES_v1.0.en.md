@@ -1,4 +1,4 @@
-# Sable v1.0 Stable Untested — release notes
+# Sable v1.0 Stable Untested (Robin) — release notes
 
 > [Türkçe](RELEASE_NOTES_v1.0.md) | **English**
 
@@ -6,6 +6,11 @@
 **Tag:** `v1.0.0`
 **Cargo version:** `1.0.0`
 **Status:** **Stable Untested — not externally tested or independently audited; do not use in production.**
+
+**Nickname (retroactive):** **Robin** (Teen Titans). Added on 27 December 2026 for naming
+consistency; the original v1.0.0 tag and artifacts are unchanged. The nickname is
+fan-chosen; no affiliation with or endorsement by DC Comics or Warner Bros. Discovery is
+implied.
 
 The first stable-version release after vB-0.9 Beta. "Stable" is the target of freezing
 wire/identity formats, the CLI JSON contract and release discipline; "Untested" means

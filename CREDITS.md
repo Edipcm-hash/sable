@@ -16,13 +16,14 @@ age/OpenPGP ekosistemlerinin ve NIST post-kuantum çalışmalarının üzerine i
 Burada adı geçen sürüm adı ilhamları dışında, doğrulanmamış hiçbir kişi katkıcı olarak
 listelenmez.
 
-## Sürüm adı ilhamı — 20 kurgusal karakter
+## Sürüm adı ilhamı — 21 kurgusal karakter
 
-Aşağıdaki 20 İngilizce ad yalnızca **sürüm takma adlarına ilham** vermiştir; proje
+Aşağıdaki 21 İngilizce ad yalnızca **sürüm takma adlarına ilham** vermiştir; proje
 geliştiricisi veya katkıcı değildir ve gerçek katkı iddiası taşımaz:
 
 | # | Ad | Sürüm |
 |---:|---|---|
+| 0 | Robin | v1.0 (geriye dönük) |
 | 1 | Finn the Human | v0.1 |
 | 2 | Samurai Jack | v0.2 |
 | 3 | Dexter | v0.3 |

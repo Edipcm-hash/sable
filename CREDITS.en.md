@@ -15,13 +15,14 @@ on Sable. This project is built on the open-source cryptography community, RustC
 dependencies, the age/OpenPGP ecosystems and NIST post-quantum work. Apart from the
 release-name muses below, no unverified person is listed as a contributor.
 
-## Release-name muses — 20 fictional characters
+## Release-name muses — 21 fictional characters
 
-These 20 English names only **inspired release nicknames**; they are not project
+These 21 English names only **inspired release nicknames**; they are not project
 developers or contributors and carry no claim of real contribution:
 
 | # | Name | Release |
 |---:|---|---|
+| 0 | Robin | v1.0 (retroactive) |
 | 1 | Finn the Human | v0.1 |
 | 2 | Samurai Jack | v0.2 |
 | 3 | Dexter | v0.3 |

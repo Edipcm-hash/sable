@@ -13,7 +13,7 @@ the repository root stays tidy and historical releases are in one place.
 | v1.3 Format-Frozen, Unaudited (Raven) | Raven | [EN](RELEASE_NOTES_v1.3.en.md) · [TR](RELEASE_NOTES_v1.3.md) |
 | v1.2 Format-Frozen, Unaudited | — | [EN](RELEASE_NOTES_v1.2.en.md) · [TR](RELEASE_NOTES_v1.2.md) |
 | v1.1 Stable Untested | Blossom | [EN](RELEASE_NOTES_v1.1.en.md) · [TR](RELEASE_NOTES_v1.1.md) |
-| v1.0 Stable Untested | — | [EN](RELEASE_NOTES_v1.0.en.md) · [TR](RELEASE_NOTES_v1.0.md) |
+| v1.0 Stable Untested (Robin) | Robin (retroactive) | [EN](RELEASE_NOTES_v1.0.en.md) · [TR](RELEASE_NOTES_v1.0.md) |
 | vB-0.9 Beta | Johnny Bravo | [EN](RELEASE_NOTES_vB-0.9-beta.en.md) · [TR](RELEASE_NOTES_vB-0.9-beta.md) |
 | vB-0.8 Beta | Edd | [EN](RELEASE_NOTES_vB-0.8-beta.en.md) · [TR](RELEASE_NOTES_vB-0.8-beta.md) |
 | vB-0.7 Beta | Ed | [EN](RELEASE_NOTES_vB-0.7-beta.en.md) · [TR](RELEASE_NOTES_vB-0.7-beta.md) |

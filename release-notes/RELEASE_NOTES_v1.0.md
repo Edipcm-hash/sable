@@ -1,4 +1,4 @@
-# Sable v1.0 Stable Untested — sürüm notları
+# Sable v1.0 Stable Untested (Robin) — sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v1.0.en.md)
 
@@ -6,6 +6,10 @@
 **Etiket:** `v1.0.0`
 **Cargo sürümü:** `1.0.0`
 **Durum:** **Stable Untested — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+
+**Takma ad (geriye dönük):** **Robin** (Teen Titans). Ad tutarlılığı için 27 Aralık 2026'da
+eklendi; özgün v1.0.0 etiketi ve artefaktları değişmedi. Hayran seçimidir; DC Comics veya
+Warner Bros. Discovery ile ortaklık/onay ima etmez.
 
 vB-0.9 Beta sonrası ilk kararlı sürüm adayı. "Stable", tel/kimlik biçimleri ile CLI JSON
 sözleşmesinin ve sürüm disiplininin dondurulması hedefini; "Untested" ise dışarıdan
