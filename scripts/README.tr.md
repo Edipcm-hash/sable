@@ -13,6 +13,7 @@ ve Rust testlerinin yerine geçmez. Depo kökünden Python 3 ile çalıştırın
 | `trust_store.py` | Yerel imzalayan güven deposunu doğrula, dışa aktar veya içe aktar; `--self-test` |
 | `interop_age.py` | Tek dosya için yardımcı Sable ↔ age 1.4 dönüşümü; yerel uyumluluk değil |
 | `bench_age.py` | Yeniden çalıştırılabilir Sable vs age 1.4 CLI benchmark'ı |
+| `bench_memory.py` | Sınırlı bellek (Job Object / RLIMIT_AS) ve POSIX soğuk önbellek CLI kontrolü |
 | `check_formal.py` | Z3 model düzeyi çerçeveleme/alan kontrolleri; `z3-solver` gerekir |
 | `generate_sbom.py` | Cargo metadata'sından `sbom.cdx.json` üretir |
 | `validate_sbom.py` | Yapısal ve isteğe bağlı CycloneDX JSON-Schema doğrulaması |
@@ -27,6 +28,7 @@ python scripts/check_docs.py
 python scripts/trust_store.py --self-test
 python scripts/interop_age.py --help
 python scripts/bench_age.py --help
+python scripts/bench_memory.py --help
 python scripts/check_reproducible.py --offline
 python scripts/validate_sbom.py --sbom sbom.cdx.json
 ```

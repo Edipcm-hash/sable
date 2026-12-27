@@ -13,6 +13,7 @@ and do not replace the Rust tests. Run them from the repository root with Python
 | `trust_store.py` | Validate, export or import the local signer trust store; `--self-test` |
 | `interop_age.py` | Assisted single-file Sable ↔ age 1.4 conversion; not native compatibility |
 | `bench_age.py` | Reproducible Sable vs age 1.4 CLI benchmark |
+| `bench_memory.py` | Bounded-memory (Job Object / RLIMIT_AS) and POSIX cold-cache CLI check |
 | `check_formal.py` | Z3 model-level framing/domain checks; needs `z3-solver` |
 | `generate_sbom.py` | Generate `sbom.cdx.json` from Cargo metadata |
 | `validate_sbom.py` | Structural and optional CycloneDX JSON-Schema validation |
@@ -27,6 +28,7 @@ python scripts/check_docs.py
 python scripts/trust_store.py --self-test
 python scripts/interop_age.py --help
 python scripts/bench_age.py --help
+python scripts/bench_memory.py --help
 python scripts/check_reproducible.py --offline
 python scripts/validate_sbom.py --sbom sbom.cdx.json
 ```
