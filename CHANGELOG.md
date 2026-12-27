@@ -45,6 +45,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - Sable vs age 1.4 CLI karşılaştırmasını tek kullanımlık anahtarlar, rastgele dosyalar
   ve tur doğrulamasıyla yeniden çalıştırmak için `scripts/bench_age.py` eklendi;
   BENCHMARK belgesine işlendi.
+- 1 GiB örneklenmiş çalışma kümesi belgelendi (5 ms örnekleme; alt sınır): Sable
+  şifreleme 6,9 MiB, Sable çözme 24,8 MiB, age 8,5 MiB; kesin tepe ve 10 GiB RSS açık.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

@@ -78,11 +78,29 @@ decrypt 14.968 s (684.1 MiB/s), output 10,740,860,115 bytes. Size and first/last
 input and not a representative random-file or low-memory measurement. age,
 fcrypt and pqcrypt were not run at 10 GiB.
 
+### Sampled memory at 1 GiB
+
+Working set was sampled every 5 ms with PowerShell `Start-Process` /
+`WorkingSet64` during the 1 GiB runs. These are lower-bound samples, not an exact
+peak-RSS measurement or a memory-limit test.
+
+| Operation | Sampled working set |
+|---|---:|
+| Sable encrypt | 6.9 MiB |
+| Sable decrypt (includes Argon2id identity unlock) | 24.8 MiB |
+| age encrypt | 8.5 MiB |
+| age decrypt | 8.5 MiB |
+
+The Sable encrypt sample is lower than the Sable decrypt sample; the difference is
+consistent with the Argon2id identity cost on decrypt. No 10 GiB RSS or low-memory
+run was made.
+
 ## 3. What is still not measured
 
 - jfcrypt and pqfe were not run. age, fcrypt and pqcrypt were not run at 10 GiB.
-- Peak RSS, low-memory behaviour, CPU profile, contention and thermal effects were
-  not measured. The 10 GiB result is a single run.
+- Exact peak RSS (only 5 ms working-set samples at 1 GiB), low-memory behaviour, CPU
+  profile, contention and thermal effects were not measured. The 10 GiB result is a
+  single run.
 - Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,
   Ed25519/ML-DSA-65 verification and Windows DACL checks were not timed here.
 - The 10 GiB test used a sparse zero file; random-data throughput and cold-cache
@@ -95,8 +113,9 @@ fcrypt and pqcrypt were not run at 10 GiB.
    (Done for the 64/128 MiB and 1 GiB runs above; not for 10 GiB.)
 2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
    parameters recorded. (1 GiB done for all four; 10 GiB only Sable.)
-3. End-to-end CLI: keygen, encrypt, decrypt, verify; peak RSS and time.
-4. Low-memory scenario and cold-cache run; no errors.
+3. End-to-end CLI: keygen, encrypt, decrypt, verify; exact peak RSS and time.
+4. Logged low-memory scenario and cold-cache run; no errors. Sampled 1 GiB working set
+   exists, but no enforced memory limit was tested.
 5. Results archived under `docs/BENCHMARK` per release; a regression threshold
    added to CI.
 

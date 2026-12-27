@@ -45,8 +45,8 @@ Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
   karşılanmadı. 10 GiB'ta yalnızca Sable tek koşu; jfcrypt, pqfe, diğer araçların
   10 GiB ölçümü ve RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
-- Paralel parça akışı; 10 GiB tek-koşu ölçeği yapıldı, düşük bellek/soğuk önbellek
-  testi yok.
+- Paralel parça akışı; 10 GiB tek-koşu ölçeği ve 1 GiB örneklenmiş çalışma kümesi
+  yapıldı; kesin tepe RSS, düşük bellek/soğuk önbellek testi yok.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).
 
 ## Sonraki adım

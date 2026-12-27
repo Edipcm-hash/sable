@@ -78,11 +78,27 @@ ilk/son 4 KiB eşleşti; süreç başarıyla döndü. Bu, önbellekteki/seyrek g
 koşu; rastgele dosya veya düşük bellek ölçümü değil. age, fcrypt ve pqcrypt
 10 GiB'ta çalıştırılmadı.
 
+### 1 GiB'ta örneklenen bellek
+
+1 GiB koşularında çalışma kümesi PowerShell `Start-Process` / `WorkingSet64` ile 5 ms
+aralıkla örneklendi. Bunlar alt sınır örnekleri; kesin tepe RSS ölçümü veya bellek
+limiti testi değil.
+
+| İşlem | Örneklenen çalışma kümesi |
+|---|---:|
+| Sable şifreleme | 6,9 MiB |
+| Sable çözme (Argon2id kimlik açma dahil) | 24,8 MiB |
+| age şifreleme | 8,5 MiB |
+| age çözme | 8,5 MiB |
+
+Sable şifreleme örneği çözme örneğinden düşüktür; fark Argon2id kimlik maliyetiyle
+uyumludur. 10 GiB RSS veya düşük bellek koşusu yapılmadı.
+
 ## 3. Henüz ölçülmeyenler
 
 - jfcrypt ve pqfe çalıştırılmadı. age, fcrypt ve pqcrypt 10 GiB'ta çalıştırılmadı.
-- Tepe RSS, düşük bellek davranışı, CPU profili, çekişme ve ısınma etkileri
-  ölçülmedi. 10 GiB sonucu tek koşu.
+- Kesin tepe RSS (yalnızca 1 GiB'ta 5 ms çalışma kümesi örnekleri), düşük bellek
+  davranışı, CPU profili, çekişme ve ısınma etkileri ölçülmedi. 10 GiB sonucu tek koşu.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
   Ed25519/ML-DSA-65 doğrulama ve Windows DACL kontrolleri burada zamanlanmadı.
 - 10 GiB testi seyrek sıfır dosya kullandı; rastgele veri ve soğuk önbellek
@@ -95,8 +111,9 @@ koşu; rastgele dosya veya düşük bellek ölçümü değil. age, fcrypt ve pqc
    (Yukarıdaki 64/128 MiB ve 1 GiB koşuları için yapıldı; 10 GiB için yapılmadı.)
 2. Aynı makinede tüm araçlarla 1 GiB ve 10 GiB ölçümü; sürüm ve parametreler
    kayıtlı. (1 GiB dördü için yapıldı; 10 GiB yalnızca Sable.)
-3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; tepe RSS ve süre.
-4. Düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok.
+3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; kesin tepe RSS ve süre.
+4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok. 1 GiB için
+   örneklenmiş çalışma kümesi var; zorlanmış bellek limiti denenmedi.
 5. Sonuçlar sürüm başına `docs/BENCHMARK` altında arşivlenir; CI'ya regresyon
    eşiği eklenir.
 

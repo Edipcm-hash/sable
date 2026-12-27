@@ -45,8 +45,8 @@ These were on the plan but are not complete as of v1.6:
   speed and the 80% target was not met. 10 GiB is Sable-only, one run; jfcrypt,
   pqfe, 10 GiB for other tools and RSS were not measured. See
   [BENCHMARK](BENCHMARK.en.md).
-- Parallel chunk streaming; a one-run 10 GiB scale check exists, low-memory and
-  cold-cache tests do not.
+- Parallel chunk streaming; a one-run 10 GiB scale check and sampled 1 GiB working
+  set exist; exact peak RSS, low-memory and cold-cache tests do not.
 - v3 format. Reasons and reopening conditions: [V3_DECISION](V3_DECISION.en.md).
 
 ## Next
