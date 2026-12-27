@@ -83,7 +83,7 @@ Aynı seyrek (sparse) 10 GiB sıfır dosyada her araç için tek koşu:
 
 Her turda boyut ve ilk/son 4 KiB eşleşti. Sable çıktısı 10.740.860.115 bayttı. Bu,
 önbellekteki/seyrek girdide her araç için tek koşu; rastgele dosya veya düşük bellek
-ölçümü değil. 10 GiB RSS örneklenmedi.
+ölçümü değil.
 
 ### 1 GiB'ta örneklenen bellek
 
@@ -99,12 +99,16 @@ limiti testi değil.
 | age çözme | 8,5 MiB |
 
 Sable şifreleme örneği çözme örneğinden düşüktür; fark Argon2id kimlik maliyetiyle
-uyumludur. 10 GiB RSS veya düşük bellek koşusu yapılmadı.
+uyumludur.
+
+Aynı 5 ms örnekleme 10 GiB'ta şunu verdi: Sable şifreleme 6,9 MiB, Sable çözme
+24,8 MiB, age şifreleme 8,8 MiB, age çözme 8,7 MiB. Bunlar da alt sınır örnekleri;
+zorlanmış bellek limiti veya düşük bellek koşusu yapılmadı.
 
 ## 3. Henüz ölçülmeyenler
 
 - jfcrypt ve pqfe çalıştırılmadı.
-- Kesin tepe RSS (yalnızca 1 GiB'ta 5 ms çalışma kümesi örnekleri), düşük bellek
+- Kesin tepe RSS (yalnızca 1 ve 10 GiB'ta 5 ms çalışma kümesi örnekleri), düşük bellek
   davranışı, CPU profili, çekişme ve ısınma etkileri ölçülmedi. 10 GiB sonucu tek koşu.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
   Ed25519/ML-DSA-65 doğrulama ve Windows DACL kontrolleri burada zamanlanmadı.

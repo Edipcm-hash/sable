@@ -43,8 +43,8 @@ Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
 - KMS/HSM, donanım anahtarı, GUI prototipi.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
-  karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt, pqfe, kesin RSS ve
-  10 GiB RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
+  karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt, pqfe ve kesin tepe
+  RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
 - Paralel parça akışı; 10 GiB tek-koşu ölçeği ve 1 GiB örneklenmiş çalışma kümesi
   yapıldı; kesin tepe RSS, düşük bellek/soğuk önbellek testi yok.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).

@@ -83,7 +83,7 @@ One run per tool on the same 10 GiB sparse zero-filled file:
 
 Size and first/last 4 KiB matched for each round-trip. Sable's output was
 10,740,860,115 bytes. This is one run each on cached/sparse input, not a
-representative random-file or low-memory measurement. No 10 GiB RSS was sampled.
+representative random-file or low-memory measurement.
 
 ### Sampled memory at 1 GiB
 
@@ -99,15 +99,18 @@ peak-RSS measurement or a memory-limit test.
 | age decrypt | 8.5 MiB |
 
 The Sable encrypt sample is lower than the Sable decrypt sample; the difference is
-consistent with the Argon2id identity cost on decrypt. No 10 GiB RSS or low-memory
-run was made.
+consistent with the Argon2id identity cost on decrypt.
+
+The same 5 ms sampling at 10 GiB gave: Sable encrypt 6.9 MiB, Sable decrypt 24.8 MiB,
+age encrypt 8.8 MiB, age decrypt 8.7 MiB. These are also lower-bound samples; no
+enforced memory limit or low-memory run was made.
 
 ## 3. What is still not measured
 
 - jfcrypt and pqfe were not run.
-- Exact peak RSS (only 5 ms working-set samples at 1 GiB), low-memory behaviour, CPU
-  profile, contention and thermal effects were not measured. The 10 GiB result is a
-  single run.
+- Exact peak RSS (only 5 ms working-set samples at 1 and 10 GiB), low-memory
+  behaviour, CPU profile, contention and thermal effects were not measured. The
+  10 GiB result is a single run.
 - Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,
   Ed25519/ML-DSA-65 verification and Windows DACL checks were not timed here.
 - The 10 GiB test used a sparse zero file; random-data throughput and cold-cache
