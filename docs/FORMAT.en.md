@@ -2,8 +2,9 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) — wire v1/v2 and identity v1/v2 are frozen; any change
-> requires a new major version (see docs/COMPATIBILITY.en.md).
+> Status: v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) — wire v1/v2
+> and identity v1/v2 are **no longer frozen**; while Beta / Experimental is active the
+> format may change with external feedback (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
 > Sizes are in bytes. In this document, "MUST" means requirement and "SHOULD" means
 > recommendation.
@@ -12,9 +13,10 @@ Formats: container (`.sdr`; v1 unsigned, v2 signed), secret identity file (`.sdr
 v1 encryption, v2 encryption+signature), encryption public key (`.sdrpub`) and sender
 signing public key (`.sigpub`).
 
-v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) changes nothing in the container format: wire v1/v2, identity
-v1/v2 and every offset/size in this document are byte-for-byte identical to
-v1.0/v1.1.
+v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) changes nothing in
+the container format: wire v1/v2, identity v1/v2 and every offset/size in this document
+are byte-for-byte identical to v1.9. The **Format-Frozen** label is retired; future v2.x
+releases may change the format while the Beta / Experimental label is active.
 
 ## 1. Public key text (`.sdrpub`)
 
@@ -318,13 +320,33 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 - Signing: `encrypt_signed` (library) / `sable encrypt --sign <identity>` (CLI).
   In v0.2 there is a single signing public key/key pair per container.
 
+### 3.1 ASCII armor
+
+`sable encrypt --armor` wraps the same binary container in a UTF-8 text envelope:
+
+```text
+-----BEGIN SABLE MESSAGE-----
+<Base64 of the container, 64 columns per line>
+-----END SABLE MESSAGE-----
+```
+
+- The payload is the ordinary binary container described in this document; armor changes
+  no header, footer, AAD or authentication rule.
+- Base64 uses the standard alphabet with `=` padding; lines are 64 characters, the final
+  line may be shorter. The begin/end markers are exact. Blank lines around the block and
+  between Base64 lines are ignored; any other non-Base64 data is rejected.
+- `decrypt`, `verify` and `inspect` detect the begin marker automatically and decode to a
+  temporary binary file; `--armor` on `encrypt` is the only output switch.
+- Armor is an encoding, not encryption or a signature. Its authenticity comes solely from
+  the underlying container's AEAD and optional sender signature.
+
 ## 4. Versioning and extensibility
 
 - The `version` and `suite` fields are separate. v0.2 accepts version 1 (unsigned) and
   version 2 (signed); both use suite 1. Unknown values are not silently interpreted; they
   are rejected.
-- A new primitive or parameter set requires a new suite id. Old files must remain readable
-  (crypto agility goal; not guaranteed before 1.0).
+- A new primitive or parameter set requires a new suite id. Keeping old files readable is
+  a goal, but is not guaranteed while the Beta / Experimental label is active.
 - `file_id` and `nonce_prefix` in the header are random; files are encrypted with
   independent keys.
 - The `"sable/v1/..."` and `"sable/v2/..."` domain names in AADs are for domain

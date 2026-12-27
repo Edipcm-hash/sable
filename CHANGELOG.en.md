@@ -5,6 +5,35 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v2.0.0] Beta / Experimental (Terra — Distribution & ASCII Armor Release) — distribution — 2026-12-27
+
+- Major focus and distribution release. The **Format-Frozen, Unaudited** label is
+  retired for current docs and the binary in favour of **Beta / Experimental**;
+  formats may change in v2.x. Wire v1/v2 containers and the existing JSON field sets
+  are unchanged in this release. Cargo package `sable-cli` (binary `sable`) version
+  `2.0.0`; Test Me v11 expects `2.0.0`; controlled binary `55af2ed3…` (1,636,352 B).
+  v1.0–v1.9 release notes keep their historical Format-Frozen label.
+- Added ASCII armor: `encrypt --armor` writes a PEM-like Base64 block
+  (`-----BEGIN SABLE MESSAGE-----` … `-----END SABLE MESSAGE-----`); `decrypt`,
+  `verify` and `inspect` auto-detect armor. Two armor unit tests; 69 Windows / 71
+  Unix Rust tests.
+- README rewritten around what Sable is, the problem it solves and a 30-second
+  install/quickstart; test/ACVP/release history moved to `docs/STATUS(.en).md`.
+  Added `WHY_SABLE`, `STORY`, `INSTALL`, `SSH_KEYS` and a 15-second demo GIF/cast;
+  all contributor nicknames are visible on the README home page.
+- Removed `publish = false`; renamed package to `sable-cli` (crates.io `sable` is an
+  unrelated game engine; `[[bin]] name = "sable"` unchanged). crates.io publication
+  is prepared but not completed — no registry token. Added `install.sh` and
+  `install.ps1`; Homebrew/winget templates are not yet published.
+- Sable Lab/SL-128 is not in this repo and is no longer shown in README/test
+  visuals; only standard primitives (X25519, ML-KEM-768, AES-256-GCM, Argon2id,
+  Ed25519, ML-DSA-65) are used.
+- Direct SSH recipient support (`-R ~/.ssh/id_ed25519.pub`) is not implemented:
+  Ed25519 can only give classical X25519, not an ML-KEM secret half. See
+  `docs/SSH_KEYS(.en).md` for honest design options.
+- SBOM: root `sable-cli@2.0.0`, 131 components / 132 nodes. Fuzz campaign
+  `52090590125` ran on v1.8 dependencies; no new fuzz run for this release.
+
 ## [v1.9.0] Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) — verification — 2026-12-27
 
 - Verification/prototype release after v1.8: no wire, identity, CLI or JSON changes;

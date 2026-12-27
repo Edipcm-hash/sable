@@ -6,7 +6,8 @@
 
 | Version | Status |
 |---|---|
-| v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Latest release; security fixes are made only for this release |
+| v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Latest release; security fixes are made only for this release |
+| v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Previous release; historical Format-Frozen label |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Previous release; frozen formats/APIs are preserved |
 | v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Previous release; frozen formats/APIs are preserved |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) | Previous release; frozen formats/APIs are preserved |
@@ -16,8 +17,7 @@
 | v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
 | v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
 
-Sable **v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)** keeps the formats/APIs frozen in v1.0 but has not
-undergone external testing or an independent audit. There is no version supported for
+Sable **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)** is the current release. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
 

@@ -1,9 +1,9 @@
-# Yan kanal probları ve bellek kapsamı — v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)
+# Yan kanal probları ve bellek kapsamı — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
-v1.9'nın bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+v2.0'nın bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar

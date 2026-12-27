@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](GUI_PROTOTYPE.en.md)
 
-**Durum:** prototip, 27 Aralık 2026. **Format-Frozen, Unaudited** — bağımsız denetim,
+**Durum:** prototip, 27 Aralık 2026. **Beta / Experimental** — bağımsız denetim,
 dış UX/güvenlik incelemesi yok; üretimde veya gerçek sırlarla kullanılamaz.
 
 `scripts/sable_gui.py`, mevcut Sable CLI'sı için küçük bir Tkinter masaüstü

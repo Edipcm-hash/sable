@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:4daab8e7-add3-5092-b7fe-1668a9b7ff13",
+  "serialNumber": "urn:uuid:a9684e18-1d6e-5b7e-9897-e224fead6c22",
   "version": 1,
   "metadata": {
     "tools": {
@@ -15,10 +15,10 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:cargo/sable@1.9.0",
-      "name": "sable",
-      "version": "1.9.0",
-      "purl": "pkg:cargo/sable@1.9.0",
+      "bom-ref": "pkg:cargo/sable-cli@2.0.0",
+      "name": "sable-cli",
+      "version": "2.0.0",
+      "purl": "pkg:cargo/sable-cli@2.0.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -250,6 +250,24 @@
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/base64@0.22.1",
+      "name": "base64",
+      "version": "0.22.1",
+      "purl": "pkg:cargo/base64@0.22.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
         }
       ]
     },
@@ -2472,6 +2490,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:cargo/base64@0.22.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:cargo/base64ct@1.8.3",
       "dependsOn": []
     },
@@ -2994,11 +3016,12 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sable@1.9.0",
+      "ref": "pkg:cargo/sable-cli@2.0.0",
       "dependsOn": [
         "pkg:cargo/aes-gcm@0.11.1",
         "pkg:cargo/aes@0.9.4",
         "pkg:cargo/argon2@0.6.0",
+        "pkg:cargo/base64@0.22.1",
         "pkg:cargo/clap@4.6.10",
         "pkg:cargo/dudect-bencher@0.7.0",
         "pkg:cargo/ed25519-dalek@3.0.0",

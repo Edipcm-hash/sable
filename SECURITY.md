@@ -6,7 +6,8 @@
 
 | Sürüm | Durum |
 |---|---|
-| v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | Önceki sürüm; tarihsel Format-Frozen etiketi |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
@@ -16,8 +17,7 @@
 | v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
-Sable **v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü)** v1.0'da dondurulan biçim/API'leri korur; dışarıdan test
-edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
+Sable **v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)** güncel sürümdür. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
 

@@ -8,7 +8,7 @@ ve Rust testlerinin yerine geçmez. Depo kökünden Python 3 ile çalıştırın
 | Betik | Amaç |
 |---|---|
 | `build.ps1` | Windows geliştirme yardımcısı: yerel `dlltool`/PATH/temp ayarlayıp Cargo çalıştırır |
-| `test_me.py` | Siyah kutu Test Me v10 smoke: sürüm ikilisine 86 kontrol |
+| `test_me.py` | Siyah kutu Test Me v11 smoke: sürüm ikilisine 86 kontrol |
 | `check_docs.py` | Yerel Markdown bağlantıları, sürüm/Test Me sayıları, destek tabloları ve README hash iddiası |
 | `trust_store.py` | Yerel imzalayan güven deposunu doğrula, dışa aktar veya içe aktar; `--self-test` |
 | `interop_age.py` | Tek dosya için yardımcı Sable ↔ age 1.4 dönüşümü; yerel uyumluluk değil |

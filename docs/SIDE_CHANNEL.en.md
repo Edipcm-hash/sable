@@ -1,9 +1,9 @@
-# Side-channel probes and memory scope — v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)
+# Side-channel probes and memory scope — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
 This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` and
-the memory-hygiene scope of Sable v1.9. It is not a security audit, a constant-time
+the memory-hygiene scope of Sable v2.0. It is not a security audit, a constant-time
 proof, a complete side-channel evaluation or a masking claim.
 
 ## 1. Probes

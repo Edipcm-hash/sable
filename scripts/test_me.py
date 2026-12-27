@@ -27,9 +27,9 @@ class EvalError(RuntimeError):
     pass
 
 
-TEST_ME_VERSION = 10
-EXPECTED_VERSION = "1.9.0"
-EXPECTED_VERSION_STATUS = "Format-Frozen, Unaudited"
+TEST_ME_VERSION = 11
+EXPECTED_VERSION = "2.0.0"
+EXPECTED_VERSION_STATUS = "Beta / Experimental"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
     "version",
@@ -115,8 +115,8 @@ def evaluate(binary: pathlib.Path, work: pathlib.Path, timeout: float) -> Harnes
 
     help_result = h.run("--help")
     h.check(
-        "Format-Frozen, Unaudited" in help_result.stdout,
-        "help: Format-Frozen, Unaudited status warning",
+        "Beta / Experimental" in help_result.stdout,
+        "help: Beta / Experimental status warning",
     )
     version_result = h.run("--version")
     h.check(

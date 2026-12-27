@@ -3,11 +3,11 @@
 > **Türkçe** | [English](V3_DECISION.en.md)
 
 **Tarih:** 27 Aralık 2026
-**Sürüm:** v1.9 (Speedy — Doğrulama ve Prototip Sürümü)
+**Sürüm:** v2.0 (Terra — Dağıtım ve ASCII Armor Sürümü)
 **Karar:** Biçim v3 bu aşamada uygulanmayacak. v1/v2 dondurulmuş kalıyor.
 **Yeniden inceleme:** bağımsız değerlendirme veya yeterli dış kullanıcı talebi olduğunda.
 
-Sable v1.9 ile v1 ve v2 tel biçimleri değişmedi. v3 için konuşulan şu başlıklar
+Sable v2.0 ile v1 ve v2 tel biçimleri değişmedi. v3 için konuşulan şu başlıklar
 uygulanmadı: metadata gizliliği (dosya adı, alıcı kimlikleri), key commitment, çok
 faktörlü alıcı, geri oynatma/tazelik, ileri gizlilik, algoritma çevikliği ve age 1.4
 ya da OpenPGP/RFC 9980 ile doğrudan köprü.
@@ -30,7 +30,7 @@ tutuldu.
 
 v1/v2 konteyner ve kimlik biçimleri, CLI JSON sözleşmesi, `doctor`, `quickstart`,
 `trust`, `--trusted`, `verify`, `decrypt` ve `inspect` davranışları aynı. Sürüm etiketi
-`Format-Frozen, Unaudited`; bağımsız denetim veya dış test yok. Bu nedenle
+`Beta / Experimental`; bağımsız denetim veya dış test yok. Bu nedenle
 "denetlenmiş", "üretime hazır" veya "FIPS uyumlu" demiyoruz.
 
 ## Hangi durumda yeniden açılır?
@@ -47,11 +47,11 @@ göç planı olur. Doğrudan kod yazılmaz.
 
 ## Sonrası
 
-v1.6 sonrası proje bakım modunda; v1.7 ilk bakım, v1.8 bağımlılık geçişi, v1.9 ise
+v1.6 sonrası proje bakım modunda; v1.7 ilk bakım, v1.8 bağımlılık geçişi, v2.0 ise
 doğrulama/prototip sürümüdür. Öncelik bağımlılık ve güvenlik düzeltmeleri, belge
 düzeltmeleri, hata bildirimleri. age-plugin, OpenPGP/RFC 9980 köprüsü, KMS/HSM, GUI,
 donanım anahtarı veya bağımsız değerlendirme istenirse ayrı iş olarak ele alınır.
 Bu kararın istisnası yeni bir karar kaydıyla yapılır.
 
 Kaynaklar: [ROADMAP_NEXT](ROADMAP_NEXT.md), [INTEROP](INTEROP.md),
-[BENCHMARK](BENCHMARK.md), [v1.9 sürüm notları](../release-notes/RELEASE_NOTES_v1.9.md).
+[BENCHMARK](BENCHMARK.md), [v2.0 sürüm notları](../release-notes/RELEASE_NOTES_v2.0.md).

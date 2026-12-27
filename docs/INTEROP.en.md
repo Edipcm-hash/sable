@@ -2,14 +2,14 @@
 
 > [Türkçe](INTEROP.md) | **English**
 
-**Status:** written for v1.5; current as of v1.9. 27 December 2026.
+**Status:** written for v1.5; current as of v2.0. 27 December 2026.
 
 This note describes the differences between Sable and age 1.4, RFC 9980/OpenPGP and
 SAFE, and which bridges were not built. It is not a compatibility commitment.
 
 ## Short version
 
-Sable v1.9 does not directly open age 1.4 or OpenPGP/RFC 9980 files, and does not
+Sable v2.0 does not directly open age 1.4 or OpenPGP/RFC 9980 files, and does not
 produce files they can read. The v1/v2 formats are frozen. A full bridge needs a new
 format and application surface, so it was deferred. Sable's focus is signed,
 recipient-specific file delivery.

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
+use sable::armor;
 use sable::container::{
     encrypt, encrypt_signed, inspect, verify_signature, CHUNK_SIZE, SIGNED_FORMAT_VERSION,
     SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
@@ -27,22 +28,22 @@ use zeroize::Zeroizing;
 const WARNING: &str = concat!(
     "UYARI: Sable v",
     env!("CARGO_PKG_VERSION"),
-    " Format-Frozen, Unaudited'tır; biçimler donuk ancak bağımsız denetim ve dış test yok; üretimde kullanmayın."
+    " Beta / Experimental'dır; biçimler deneysel olup değişebilir; bağımsız denetim ve dış test yok; üretimde kullanmayın."
 );
-const STATUS: &str = "Format-Frozen, Unaudited";
+const STATUS: &str = "Beta / Experimental";
 
 #[derive(Parser)]
 #[command(
     name = "sable",
-    version = concat!(env!("CARGO_PKG_VERSION"), " (Format-Frozen, Unaudited)"),
-    about = "Sable — hibrit kuantum sonrası dosya şifreleme (Format-Frozen, Unaudited)",
+    version = concat!(env!("CARGO_PKG_VERSION"), " (Beta / Experimental)"),
+    about = "Sable — hibrit kuantum sonrası dosya şifreleme (Beta / Experimental)",
     long_about = concat!(
         "Sable: X25519 + ML-KEM-768 hibrit anahtar kapsülleme, HKDF-SHA-256, ",
         "AES-256-GCM parçalı akış şifreleme, Argon2id korumalı kimlikler ",
         "ve isteğe bağlı Ed25519 + ML-DSA-65 gönderen imzası.\n\n",
         "UYARI: Sable v",
         env!("CARGO_PKG_VERSION"),
-        " Format-Frozen, Unaudited: biçimler donuk ancak bağımsız denetim yok; üretimde kullanmayın."
+        " Beta / Experimental: biçimler deneysel olup değişebilir; bağımsız denetim yok; üretimde kullanmayın."
     )
 )]
 #[command(
@@ -132,6 +133,9 @@ struct EncryptArgs {
     /// İmza anahtarını açmak için parolayı dosyadan oku (otomasyon/test)
     #[arg(long, value_name = "DOSYA")]
     passphrase_file: Option<PathBuf>,
+    /// Çıktıyı PEM benzeri Base64 ASCII armor bloğu olarak yaz
+    #[arg(long)]
+    armor: bool,
 }
 
 #[derive(Args)]
@@ -380,11 +384,46 @@ fn default_encrypt_output(input: &Path) -> PathBuf {
 
 fn default_decrypt_output(input: &Path) -> Option<PathBuf> {
     let name = input.file_name()?.to_str()?;
-    let stripped = name.strip_suffix(".sdr")?;
+    let stripped = name
+        .strip_suffix(".sdr.asc")
+        .or_else(|| name.strip_suffix(".sdr"))?;
     if stripped.is_empty() {
         return None;
     }
     Some(input.with_file_name(stripped))
+}
+
+type ContainerReader = BufReader<Box<dyn Read>>;
+type OpenedContainer = (ContainerReader, Option<tempfile::NamedTempFile>);
+
+/// Opens a binary container or decodes an ASCII-armored one into a temporary
+/// binary file. The returned guard (if any) keeps the temporary file alive.
+fn open_container(path: &Path) -> CliResult<OpenedContainer> {
+    let file = File::open(path)
+        .map_err(|e| CliError::msg(format!("konteyner açılamadı ({}): {e}", path.display())))?;
+    let mut probe = BufReader::new(file);
+    if armor::is_armored(&mut probe)
+        .map_err(|e| CliError::msg(format!("ASCII armor başlığı okunamadı: {e}")))?
+    {
+        let mut tmp = tempfile::Builder::new()
+            .prefix("sable-armor-")
+            .tempfile()
+            .map_err(|e| CliError::msg(format!("ASCII armor için geçici dosya açılamadı: {e}")))?;
+        armor::decode(&mut probe, tmp.as_file_mut()).map_err(|e| {
+            CliError::msg(format!("ASCII armor çözülemedi ({}): {e}", path.display()))
+        })?;
+        tmp.as_file_mut().flush()?;
+        let reopened = tmp
+            .reopen()
+            .map_err(|e| CliError::msg(format!("geçici armor dosyası yeniden açılamadı: {e}")))?;
+        Ok((BufReader::new(Box::new(reopened)), Some(tmp)))
+    } else {
+        // `is_armored` filled the probe buffer, so reopen the file rather than
+        // using `into_inner()` (which would discard the buffered first bytes).
+        let file = File::open(path)
+            .map_err(|e| CliError::msg(format!("konteyner açılamadı ({}): {e}", path.display())))?;
+        Ok((BufReader::new(Box::new(file)), None))
+    }
 }
 
 fn cmd_keygen(args: KeygenArgs) -> CliResult<()> {
@@ -575,10 +614,14 @@ fn commit_temp(tmp: tempfile::NamedTempFile, out: &Path, force: bool) -> CliResu
 }
 
 fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
-    let output = args
-        .output
-        .clone()
-        .unwrap_or_else(|| default_encrypt_output(&args.input));
+    let output = args.output.clone().unwrap_or_else(|| {
+        let default = default_encrypt_output(&args.input);
+        if args.armor {
+            default.with_extension("sdr.asc")
+        } else {
+            default
+        }
+    });
     ensure_distinct(
         &args.input,
         &output,
@@ -670,13 +713,36 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
         writer.flush()?;
     }
     tmp.as_file().sync_all()?;
-    commit_temp(tmp, &output, args.force)?;
+    if args.armor {
+        let mut armor_tmp = tempfile::Builder::new()
+            .prefix(".sable-armor-")
+            .tempfile_in(parent)
+            .map_err(|e| {
+                CliError::msg(format!("armor çıktısı için geçici dosya yazılamadı: {e}"))
+            })?;
+        {
+            let binary = File::open(tmp.path())
+                .map_err(|e| CliError::msg(format!("geçici konteyner açılamadı: {e}")))?;
+            let mut src = BufReader::new(binary);
+            let mut dst = BufWriter::new(armor_tmp.as_file_mut());
+            armor::encode(&mut src, &mut dst)
+                .map_err(|e| CliError::msg(format!("ASCII armor yazılamadı: {e}")))?;
+            dst.flush()?;
+        }
+        armor_tmp.as_file().sync_all()?;
+        commit_temp(armor_tmp, &output, args.force)?;
+    } else {
+        commit_temp(tmp, &output, args.force)?;
+    }
 
     eprintln!("{WARNING}");
     println!("Şifrelendi: {}", output.display());
     println!("Alıcı sayısı: {}", recipients.len());
     for (i, recipient) in recipients.iter().enumerate() {
         println!("  Alıcı {}: {}", i + 1, recipient.recipient_id_hex());
+    }
+    if args.armor {
+        println!("ASCII armor: evet (-----BEGIN SABLE MESSAGE-----)");
     }
     if let Some(fingerprint) = signer_fingerprint {
         println!("İmza: Ed25519 + ML-DSA-65 (v2)");
@@ -715,8 +781,7 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     }
 
     if args.require_signature {
-        let file = File::open(&args.input)?;
-        let mut reader = BufReader::new(file);
+        let (mut reader, _armor_tmp) = open_container(&args.input)?;
         let header = inspect(&mut reader)?;
         if header.version != SIGNED_FORMAT_VERSION {
             return Err(CliError::msg(
@@ -758,8 +823,7 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     }
 
     let info = {
-        let input_file = File::open(&args.input)?;
-        let mut reader = BufReader::new(input_file);
+        let (mut reader, _armor_tmp) = open_container(&args.input)?;
         let mut writer = tmp.as_file_mut();
         let info = sable::decrypt_with_info(&mut reader, &mut writer, &identity)?;
         writer.flush()?;
@@ -836,9 +900,7 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
 }
 
 fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
-    let file = File::open(input)
-        .map_err(|e| CliError::msg(format!("konteyner açılamadı ({}): {e}", input.display())))?;
-    let mut reader = BufReader::new(file);
+    let (mut reader, _armor_tmp) = open_container(input)?;
     let info = inspect(&mut reader)?;
     if json {
         // This output is intentionally assembled by hand: all interpolated
@@ -897,13 +959,7 @@ fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
 }
 
 fn cmd_verify(args: VerifyArgs) -> CliResult<()> {
-    let file = File::open(&args.input).map_err(|e| {
-        CliError::msg(format!(
-            "konteyner açılamadı ({}): {e}",
-            args.input.display()
-        ))
-    })?;
-    let mut reader = BufReader::new(file);
+    let (mut reader, _armor_tmp) = open_container(&args.input)?;
     let signer = verify_signature(&mut reader).map_err(|e| {
         let message = e.to_string();
         let message = if message.starts_with("gönderen imzası doğrulanamadı: ") {
@@ -1140,6 +1196,7 @@ fn cmd_quickstart() -> CliResult<()> {
         force: false,
         sign: Some(key.clone()),
         passphrase_file: Some(passphrase.clone()),
+        armor: false,
     })?;
     cmd_verify(VerifyArgs {
         input: container.clone(),

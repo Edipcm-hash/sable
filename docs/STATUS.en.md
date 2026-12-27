@@ -1,0 +1,102 @@
+# Sable — engineering status
+
+> [Türkçe](STATUS.md) | **English**
+
+**Status:** **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)**.
+Not independently audited or externally tested; do not use for production secrets.
+The v1.0–v1.9 "Format-Frozen, Unaudited" label is historical; the format may change
+while the Beta / Experimental label is active.
+
+The user-facing quickstart is in the [README](../README.md). This page is the
+engineering evidence and release history that used to sit in the README.
+
+## Current checks (v2.0)
+
+| Check | Result |
+|---|---|
+| Rust tests | **69 Windows / 71 Unix** (three Unix-only; includes 2 armor unit tests) |
+| Test Me v11 smoke | 86 checks |
+| ACVP vectors | 115 partial NIST projections (not a certification) |
+| SMT framing checks | 7 (Z3 model level) |
+| Fuzz | 180 s/target × 7 targets × 3 OS; run `52090590125` passed (v1.8 deps) |
+| SBOM | CycloneDX 1.5, root `sable-cli@2.0.0`, 131 components / 132 nodes |
+| Controlled local binary | `55af2ed309585aa5c864cfed02d0a9911115224dd43726c46ae8e1e786127e27` — 1,636,352 B |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
+| CLI binary | `sable` (crate package: `sable-cli`) |
+
+The v2.0 controlled check produced `55af2ed3…` (1,636,352 bytes); the full hash is in
+the table above. See the v2.0 release notes for the full scope.
+
+Local verification commands:
+
+```powershell
+cargo fmt --check
+cargo clippy --all-targets --locked --offline -- -D warnings
+cargo test --all-targets --locked --offline
+cargo test --doc --locked --offline
+python scripts/test_me.py --binary target/repro-a/release/sable.exe
+python scripts/check_reproducible.py --offline
+python scripts/check_docs.py
+python scripts/trust_store.py --self-test
+python scripts/validate_sbom.py --sbom sbom.cdx.json
+```
+
+`check_reproducible.py` is a same-machine controlled check, not a cross-environment
+guarantee. Hosted and local hashes are not claimed equal. See
+[RELEASE_PROCESS](RELEASE_PROCESS.en.md).
+
+## crates.io and distribution status
+
+- The crates.io name **`sable` is already owned by an unrelated game engine**; this
+  project cannot publish `cargo install sable` under that name.
+- The package is prepared as **`sable-cli`** with `[[bin]] name = "sable"`. Once the
+  maintainer supplies a crates.io API token, `cargo install sable-cli` (and
+  `cargo binstall sable-cli`) will install the `sable` binary.
+- Until then, working no-clone options are the release installers
+  (`install.sh` / `install.ps1`) and
+  `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
+- `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
+- Homebrew and winget manifests are prepared as templates under `packaging/`; they are
+  not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
+
+## What is in and what is not
+
+**In:** hybrid post-quantum recipient encryption (X25519 + ML-KEM-768), hybrid sender
+signatures (Ed25519 + ML-DSA-65), Argon2id identity protection, chunked AES-256-GCM,
+ASCII armor, local trust store, doctor/quickstart, deterministic KATs, fuzz targets,
+SBOM and multi-platform packages.
+
+**Not in v2.0:** independent audit/external testing, OpenPGP/RFC 9980, direct SSH-key
+recipients (`-R`), v3 format with metadata privacy/forward secrecy/anti-replay, KMS/HSM/
+TPM integration, parallel chunk streaming, key recovery/escrow, production-hardened
+GUI. See [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md) and the
+[threat model](THREAT_MODEL.en.md).
+
+## Release history
+
+| Release | Nickname | Notes |
+|---|---|---|
+| v2.0.0 Beta / Experimental | Terra — Distribution & ASCII Armor Release | armor, Beta label, installers, README/story refresh |
+| v1.9.0 Format-Frozen, Unaudited | Speedy — Verification & Prototype Release | memory/cold-cache, pqfe, GUI prototype, fuzz, blocking repro fix |
+| v1.8.0 Format-Frozen, Unaudited | Kid Flash — Dependency Migration | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 |
+| v1.7.0 Format-Frozen, Unaudited | Aqualad — Maintenance Release | CI, tooling, benchmark, docs, platform packages |
+| v1.6.0 Format-Frozen, Unaudited | Beast Boy — Decision Release | v3 deferred, maintenance mode |
+| v1.5.0 Format-Frozen, Unaudited | Cyborg | interop decision, benchmark baseline |
+| v1.4.0 Format-Frozen, Unaudited | Starfire | local trust store, `--trusted` |
+| v1.3.0 Format-Frozen, Unaudited | Raven | `doctor`, `quickstart`, Test Me #4 |
+| v1.2.0 Format-Frozen, Unaudited | Buttercup — Security Update | passphrase/DACL hardening, `--require-signature` |
+| v1.1.0 Stable Untested | Blossom | licenses, SMT framing, multi-OS fuzz |
+| v1.0.0 Stable Untested | Robin | frozen format/API/JSON baseline |
+| vB-0.1–vB-0.9 Beta | Mordecai … Johnny Bravo | beta train; see release notes |
+| v0.1.0–v0.9.0 alpha | Finn … Bubbles | MVP → verify/JSON |
+
+All release notes: [release-notes/README](../release-notes/README.en.md). Historical
+notes keep the label that applied at that release.
+
+## Historical notes
+
+- The repository no longer contains a `lab/` directory. The experimental SL-128
+  research lives in [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
+  and is not linked into Sable.
+- See [BENCHMARK](BENCHMARK.en.md) for v1.8 measurements and memory/cold-cache checks,
+  and [TEST_ME](TEST_ME.en.md) for the functional smoke-test scope.

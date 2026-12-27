@@ -1,4 +1,4 @@
-# CLI JSON contract — v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) (frozen)
+# CLI JSON contract — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
@@ -104,7 +104,7 @@ The signer JSON has **no** `recipient_id_hex`.
   **exact key set, types, hex lengths and empty stdout on failure** (extended in v1.2
   with the `decrypt --json` field set; since v1.2 the inspect `signature_verified`
   type is asserted as JSON `null`).
-- `scripts/test_me.py` (Test Me v10) checks the same contract independently in the
+- `scripts/test_me.py` (Test Me v11) checks the same contract independently in the
   external-evaluator smoke: 86 checks.
 - Human-readable output is informational; automation should use JSON.
 - This contract does not cover wire v1/v2 backward compatibility, cryptographic

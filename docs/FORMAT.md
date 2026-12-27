@@ -2,8 +2,9 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) — tel v1/v2 ve kimlik v1/v2 donduruldu; herhangi bir
-> değişiklik yeni bir major sürüm gerektirir (bkz. docs/COMPATIBILITY.md).
+> Durum: v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) — tel v1/v2 ve
+> kimlik v1/v2 artık **dondurulmuş değildir**; Beta / Experimental etiketi sürdükçe biçim
+> dış geri bildirimle değişebilir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
 
@@ -11,8 +12,10 @@ Biçimler: konteyner (`.sdr`; v1 imzasız, v2 imzalı), gizli kimlik dosyası (`
 v1 şifreleme, v2 şifreleme+imza), şifreleme açık anahtarı (`.sdrpub`) ve gönderen imza
 açık anahtarı (`.sigpub`).
 
-v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) konteyner biçiminde hiçbir şeyi değiştirmez: tel v1/v2, kimlik
-v1/v2 ve bu belgedeki tüm offset/boyutlar v1.0/v1.1 ile bayt bayt aynıdır.
+v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) konteyner biçiminde
+hiçbir şeyi değiştirmez: tel v1/v2, kimlik v1/v2 ve bu belgedeki tüm offset/boyutlar
+v1.9 ile bayt bayt aynıdır. **Format-Frozen** etiketi kaldırıldı; Beta / Experimental
+etiketi sürdükçe gelecek v2.x sürümleri biçimi değiştirebilir.
 
 ## 1. Açık anahtar metni (`.sdrpub`)
 
@@ -311,13 +314,35 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 - İmza üretimi: `encrypt_signed` (kütüphane) / `sable encrypt --sign <kimlik>` (CLI).
   v0.2'de her konteynerde tek bir imza açık anahtarı/çifti vardır.
 
+### 3.1 ASCII armor
+
+`sable encrypt --armor` aynı ikili konteyneri UTF-8 metin zarfına sarar:
+
+```text
+-----BEGIN SABLE MESSAGE-----
+<konteynerin Base64'ü, satırda 64 sütun>
+-----END SABLE MESSAGE-----
+```
+
+- Yük, bu belgede anlatılan olağan ikili konteynerdir; armor hiçbir başlık, footer, AAD
+  veya doğrulama kuralını değiştirmez.
+- Base64 standart alfabe ve `=` dolgusu kullanır; satırlar 64 karakterdir, son satır
+  kısa olabilir. Başlangıç/bitiş işaretleri tam olmalıdır. Blok çevresindeki ve Base64
+  satırları arasındaki boş satırlar yok sayılır; başka herhangi bir Base64 dışı veri
+  reddedilir.
+- `decrypt`, `verify` ve `inspect` başlangıç işaretini otomatik algılar ve geçici bir
+  ikili dosyaya çözer; `encrypt` üzerindeki `--armor` tek çıktı anahtarıdır.
+- Armor bir kodlamadır; şifreleme veya imza değildir. Gerçekliği yalnızca alttaki
+  konteynerin AEAD ve isteğe bağlı gönderen imzasından gelir.
+
 ## 4. Sürümleme ve genişletilebilirlik
 
 - `version` ve `suite` alanları ayrı ayrıdır. v0.2'de sürüm 1 (imzasız) ve sürüm 2
   (imzalı) kabul edilir; her ikisinde de suite 1'dir. Bilinmeyen değerler sessizce
   yorumlanmaz, reddedilir.
-- Yeni primitif veya parametre seti yeni suite kimliği gerektirir. Eski dosyalar
-  okunabilir kalmalıdır (kripto çevikliği hedefi; 1.0 öncesi garanti değildir).
+- Yeni primitif veya parametre seti yeni suite kimliği gerektirir. Eski dosyaları
+  okunabilir tutmak bir hedeftir; ancak Beta / Experimental etiketi sürdükçe garanti
+  edilmez.
 - Başlıktaki `file_id` ve `nonce_prefix` rastgeledir; dosyalar birbirinden bağımsız
   anahtarlarla şifrelenir.
 - AAD'lerdeki `"sable/v1/..."` ve `"sable/v2/..."` alan adları bağlam ayrımı (domain

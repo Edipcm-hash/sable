@@ -1,8 +1,8 @@
-# Uyumluluk matrisi — v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) (dondurulmuş)
+# Uyumluluk matrisi — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
 listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
@@ -46,18 +46,17 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.9.0`; görünen ad `v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)`.
-- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korur. v1.2 hiçbir tel
-  biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez; tek JSON değişikliği
-  inspect `signature_verified` değer anlamıdır (`false` → `null`). v1.3–v1.6, tel biçimi
-  veya JSON alan kümelerini değiştirmeden CLI komutları (`doctor`, `quickstart`, `trust`,
-  `--trusted`) ekler. v1.7 tel, CLI veya JSON değişikliği getirmez; post-v1.6 betik,
-  CI, belge ve platform artefaktlarını paketler. v1.9 kripto ve RNG bağımlılıklarını
-  günceller (rand 0.10, aes 0.9, aes-gcm 0.11, argon2 0.6, ghash 0.6, polyval 0.7).
-  v1.9 doğrulama/benchmark yardımcıları, bir Tkinter prototipi ve Windows
-  reproducibility düzeltmesi ekler; hiçbiri tel biçimi, CLI komutları veya JSON alan
-  kümelerini değiştirmez. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu;
-  dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
+- Cargo sürümü: `2.0.0`; görünen ad `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
+  konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
+  Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk
+  garanti edilmez. Mevcut konteynerler dış geri bildirimle değişebilir.
+  v1.2 yalnız inspect `signature_verified` değer anlamını değiştirdi (`false` → `null`).
+  v1.3–v1.6 tel biçimini değiştirmeden CLI komutları (`doctor`, `quickstart`, `trust`,
+  `--trusted`) ekledi. v1.8 kripto/RNG bağımlılıklarını güncelledi; v1.9 doğrulama
+  yardımcıları, GUI prototipi ve Windows reproducibility düzeltmesini ekledi. v2.0
+  ASCII armor, dağıtım/kurulum araçları ve yeni etiketi ekler; tel v1/v2 ve mevcut
+  JSON alan kümeleri değişmez. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
 - Kaldırma/yeniden adlandırma önerisi: yeni sürümde duyuru, mümkünse bir geçiş süresi
@@ -69,7 +68,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   değerlendirmesi bu matrisin kapsamında değildir.
 - Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA provenance yoktur. v1.2
   release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`).
-  Güncel v1.9 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
+  Güncel v2.0 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
   Bu, kod imzası veya SLSA değildir.
 - Bu belge bir garanti veya hukuki taahhüt değildir; ayrıntılar
   [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) ve

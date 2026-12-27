@@ -1,0 +1,103 @@
+# Sable — mühendislik durumu
+
+> **Türkçe** | [English](STATUS.en.md)
+
+**Durum:** **v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)**.
+Bağımsız denetlenmedi ve dışarıdan test edilmedi; üretim sırları için kullanmayın.
+v1.0–v1.9 "Format-Frozen, Unaudited" etiketi tarihseldir; Beta / Experimental etiketi
+sürdükçe biçim değişebilir.
+
+Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
+README'de duran mühendislik kanıtları ve sürüm geçmişidir.
+
+## Güncel kontroller (v2.0)
+
+| Kontrol | Sonuç |
+|---|---|
+| Rust testleri | **69 Windows / 71 Unix** (üçü Unix'e özel; 2 armor birim testi dahil) |
+| Test Me v11 smoke | 86 kontrol |
+| ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
+| SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
+| Fuzz | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti (v1.8 bağımlılıkları) |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.0.0`, 131 bileşen / 132 düğüm |
+| Kontrollü yerel binary | `55af2ed309585aa5c864cfed02d0a9911115224dd43726c46ae8e1e786127e27` — 1.636.352 B |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
+| CLI binary | `sable` (crate paketi: `sable-cli`) |
+
+v2.0 kontrollü kontrolü `55af2ed3…` (1.636.352 bayt) üretti; tam hash yukarıdaki
+tablodadır. Tam kapsam için v2.0 sürüm notlarına bakın.
+
+Yerel doğrulama komutları:
+
+```powershell
+cargo fmt --check
+cargo clippy --all-targets --locked --offline -- -D warnings
+cargo test --all-targets --locked --offline
+cargo test --doc --locked --offline
+python scripts/test_me.py --binary target/repro-a/release/sable.exe
+python scripts/check_reproducible.py --offline
+python scripts/check_docs.py
+python scripts/trust_store.py --self-test
+python scripts/validate_sbom.py --sbom sbom.cdx.json
+```
+
+`check_reproducible.py` aynı makinede kontrollü bir kontroldür; ortamlar arası garanti
+değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
+[RELEASE_PROCESS](RELEASE_PROCESS.md).
+
+## crates.io ve dağıtım durumu
+
+- `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
+  `cargo install sable` yayınlayamaz.
+- Paket **`sable-cli`** olarak hazırlanmıştır ve `[[bin]] name = "sable"` içerir.
+  Bakımcı bir crates.io API token'ı sağladığında `cargo install sable-cli` (ve
+  `cargo binstall sable-cli`) `sable` binary'sini kuracaktır.
+- O zamana kadar çalışan klonsuz seçenekler sürüm kurucuları
+  (`install.sh` / `install.ps1`) ve
+  `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
+- `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
+- Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
+  henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
+  [INSTALL](INSTALL.md).
+
+## Neyin içinde, neyin dışında
+
+**İçinde:** hibrit kuantum sonrası alıcı şifreleme (X25519 + ML-KEM-768), hibrit
+gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması, parçalı
+AES-256-GCM, ASCII armor, yerel güven deposu, doctor/quickstart, deterministik KAT'ler,
+fuzz hedefleri, SBOM ve çoklu platform paketleri.
+
+**v2.0'da dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, doğrudan SSH anahtarı
+alıcıları (`-R`), üst veri gizliliği/ileri gizlilik/anti-replay içeren v3 biçimi,
+KMS/HSM/TPM entegrasyonu, paralel parça akışı, anahtar kurtarma/escrow, üretim
+seviyesinde GUI. Bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md) ve
+[tehdit modeli](THREAT_MODEL.md).
+
+## Sürüm geçmişi
+
+| Sürüm | Takma ad | Notlar |
+|---|---|---|
+| v2.0.0 Beta / Experimental | Terra — Dağıtım ve ASCII Armor Sürümü | armor, Beta etiketi, kurucular, README/hikâye yenileme |
+| v1.9.0 Format-Frozen, Unaudited | Speedy — Doğrulama ve Prototip Sürümü | bellek/soğuk önbellek, pqfe, GUI prototipi, fuzz, bloklayıcı repro düzeltmesi |
+| v1.8.0 Format-Frozen, Unaudited | Kid Flash — Bağımlılık Geçişi | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 |
+| v1.7.0 Format-Frozen, Unaudited | Aqualad — Bakım Sürümü | CI, araç, benchmark, belge, platform paketleri |
+| v1.6.0 Format-Frozen, Unaudited | Beast Boy — Karar Sürümü | v3 ertelendi, bakım modu |
+| v1.5.0 Format-Frozen, Unaudited | Cyborg | birlikte çalışabilirlik kararı, benchmark temeli |
+| v1.4.0 Format-Frozen, Unaudited | Starfire | yerel güven deposu, `--trusted` |
+| v1.3.0 Format-Frozen, Unaudited | Raven | `doctor`, `quickstart`, Test Me #4 |
+| v1.2.0 Format-Frozen, Unaudited | Buttercup — Güvenlik Güncellemesi | parola/DACL sertleştirme, `--require-signature` |
+| v1.1.0 Stable Untested | Blossom | lisanslar, SMT çerçeveleme, çoklu-OS fuzz |
+| v1.0.0 Stable Untested | Robin | dondurulmuş biçim/API/JSON temeli |
+| vB-0.1–vB-0.9 Beta | Mordecai … Johnny Bravo | beta treni; sürüm notlarına bakın |
+| v0.1.0–v0.9.0 alpha | Finn … Bubbles | MVP → verify/JSON |
+
+Tüm sürüm notları: [release-notes/README](../release-notes/README.md). Tarihsel notlar
+o sürümde geçerli olan etiketi korur.
+
+## Tarihsel notlar
+
+- Depoda artık `lab/` dizini yoktur. Deneysel SL-128 araştırması
+  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) deposundadır ve
+  Sable'a bağlı değildir.
+- v1.8 ölçümleri ve bellek/soğuk önbellek kontrolleri için [BENCHMARK](BENCHMARK.md),
+  işlevsel smoke kapsamı için [TEST_ME](TEST_ME.md) belgelerine bakın.

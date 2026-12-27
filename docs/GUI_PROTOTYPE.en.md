@@ -2,7 +2,7 @@
 
 > [Türkçe](GUI_PROTOTYPE.md) | **English**
 
-**Status:** prototype, 27 December 2026. **Format-Frozen, Unaudited** — no
+**Status:** prototype, 27 December 2026. **Beta / Experimental** — no
 independent audit, no external UX/security review, not for production or real secrets.
 
 `scripts/sable_gui.py` is a small Tkinter desktop prototype for the existing Sable

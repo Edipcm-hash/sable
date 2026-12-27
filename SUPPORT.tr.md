@@ -35,7 +35,7 @@ python scripts/check_docs.py
 
 ## Desteklenen sürümler ve sınırlar
 
-- Son sürüm: v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü).
+- Son sürüm: v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü).
 - Güvenlik düzeltmeleri yalnızca son sürümü hedefler; eski etiketler tarihsel sürüm
   olarak dondurulmuş kalır.
 - Bağımsız güvenlik denetimi, üretim destek sözleşmesi veya belirli bir sürede yanıt

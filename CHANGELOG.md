@@ -5,6 +5,35 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v2.0.0] Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) — dağıtım — 2026-12-27
+
+- Odak ve dağıtım sürümü. Güncel belgeler ve binary'de **Format-Frozen, Unaudited**
+  etiketi **Beta / Experimental** lehine kaldırıldı; v2.x'te biçimler değişebilir. Bu
+  sürümde tel v1/v2 konteynerleri ve mevcut JSON alan kümeleri değişmez. Cargo paketi
+  `sable-cli` (binary `sable`) sürüm `2.0.0`; Test Me v11 `2.0.0` bekler; kontrollü
+  binary `55af2ed3…` (1.636.352 B). v1.0–v1.9 sürüm notları tarihsel Format-Frozen
+  etiketini korur.
+- ASCII armor eklendi: `encrypt --armor` PEM benzeri Base64 blok yazar
+  (`-----BEGIN SABLE MESSAGE-----` … `-----END SABLE MESSAGE-----`); `decrypt`,
+  `verify` ve `inspect` armor'u otomatik algılar. İki armor birim testi; 69 Windows /
+  71 Unix Rust testi.
+- README, Sable'ın ne olduğu, hangi sorunu çözdüğü ve 30 saniyelik kurulum/hızlı
+  başlangıç etrafında yeniden yazıldı; test/ACVP/sürüm geçmişi `docs/STATUS(.en).md`
+  altına taşındı. `WHY_SABLE`, `STORY`, `INSTALL`, `SSH_KEYS` ve 15 saniyelik demo
+  GIF/cast eklendi; tüm katkıda bulunan takma adları README ana sayfasında görünür.
+- `publish = false` kaldırıldı; paket `sable-cli` olarak adlandırıldı (crates.io
+  `sable` ilgisiz bir oyun motoru; `[[bin]] name = "sable"` değişmedi). crates.io
+  yayını hazırlandı ancak tamamlanmadı — registry token'ı yok. `install.sh` ve
+  `install.ps1` eklendi; Homebrew/winget şablonları henüz yayınlanmadı.
+- Sable Lab/SL-128 bu depoda değildir ve README/test görsellerinde artık gösterilmez;
+  yalnız standart primitifler kullanılır (X25519, ML-KEM-768, AES-256-GCM, Argon2id,
+  Ed25519, ML-DSA-65).
+- Doğrudan SSH alıcı desteği (`-R ~/.ssh/id_ed25519.pub`) uygulanmadı: Ed25519 yalnız
+  klasik X25519 verebilir, ML-KEM gizli yarısı veremez. Dürüst tasarım seçenekleri
+  `docs/SSH_KEYS(.en).md` içindedir.
+- SBOM: kök `sable-cli@2.0.0`, 131 bileşen / 132 düğüm. Fuzz kampanyası
+  `52090590125` v1.8 bağımlılıklarında koştu; bu sürüm için yeni fuzz koşusu yok.
+
 ## [v1.9.0] Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) — doğrulama — 2026-12-27
 
 - v1.8 sonrası doğrulama/prototip sürümü: tel, kimlik, CLI veya JSON değişikliği yok;

@@ -1,0 +1,89 @@
+# Installing Sable
+
+> [Türkçe](INSTALL.md) | **English**
+
+**v2.0 Beta / Experimental.** Binaries are not code-signed yet; verify checksums and
+use only for evaluation. The crate name is `sable-cli`; the installed command is
+`sable`.
+
+## One-line release installer
+
+Linux x86_64 / macOS Apple Silicon:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
+```
+
+Windows 10/11 (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
+```
+
+The scripts resolve the latest GitHub release, choose the platform asset, download
+`SHA256SUMS`, verify the ZIP hash, and install `sable` to `~/.local/bin` (Linux/macOS)
+or `%LOCALAPPDATA%\Programs\Sable\bin` (Windows; added to user PATH). Override with
+`SABLE_INSTALL_DIR` / `-InstallDir`, `SABLE_VERSION` / `-Version`, or
+`SABLE_REPO` / `-Repo`. Windows accepts `-Variant gnu` as well as the default `msvc`.
+The macOS binary is not notarised; Gatekeeper may require an explicit allow. The
+installer verifies the download hash only, not a publisher signature.
+
+## GitHub release assets
+
+Every release attaches:
+
+| Asset | Platform |
+|---|---|
+| `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
+| `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner build (not universal; no Intel binary yet) |
+| `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
+| `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (controlled reproducible package) |
+| `SHA256SUMS`, manifests, `sbom.cdx.json` | Integrity metadata |
+
+Browse: [GitHub Releases](https://github.com/Edipcm-hash/sable/releases).
+
+## Cargo (no git clone)
+
+```sh
+cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
+```
+
+This builds from the repository and installs the `sable` binary. Requires a Rust
+toolchain compatible with the crate's `rust-version` (currently 1.87 or newer).
+
+**crates.io:** the package is prepared as `sable-cli`. The crates.io name `sable` is
+owned by an unrelated game engine, so `cargo install sable` cannot be published by
+this project. Once the maintainer publishes with a crates.io token:
+
+```sh
+cargo install sable-cli
+cargo binstall sable-cli   # if cargo-binstall is installed
+```
+
+Publication status is tracked in [STATUS](STATUS.en.md). Homebrew and winget
+manifests are templates under `packaging/` and are not yet submitted to a tap or
+`microsoft/winget-pkgs`.
+
+## From source / other platforms
+
+```sh
+git clone https://github.com/Edipcm-hash/sable
+cd sable
+cargo build --release --locked
+./target/release/sable --version
+```
+
+Windows GNU builds need a compatible `dlltool`; see the build notes in
+[RELEASE_PROCESS](RELEASE_PROCESS.en.md) and `scripts/build.ps1`.
+
+## Verify and uninstall
+
+```sh
+sable --version        # sable 2.0.0 (Beta / Experimental)
+sable doctor
+sha256sum sable-v2.0.0-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
+```
+
+Uninstall: delete the installed `sable`/`sable.exe` and remove the install directory
+from PATH. Identity files (`.sdrk`, `.sdrpub`, `.sigpub`) are user-created and are not
+removed by the installer.

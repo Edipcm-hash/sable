@@ -73,7 +73,10 @@ def main() -> int:
     metadata = object_value(data.get("metadata", {}), "metadata")
     root_component = object_value(metadata.get("component", {}), "metadata.component")
     check(root_component.get("type") == "application", "root component type must be application")
-    check(root_component.get("name") == "sable", "root component name must be sable")
+    check(
+        root_component.get("name") in {"sable", "sable-cli"},
+        "root component name must be sable or sable-cli",
+    )
     version = cargo_version()
     check(root_component.get("version") == version, f"root version must match Cargo.toml ({version})")
     root_ref = root_component.get("bom-ref", "")

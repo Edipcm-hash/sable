@@ -24,7 +24,7 @@ fn doctor_json_reports_healthy_environment() {
         serde_json::from_slice(&output.stdout).expect("doctor --json must be valid JSON");
     assert_eq!(report["command"], "doctor");
     assert_eq!(report["ok"], true);
-    assert_eq!(report["status"], "Format-Frozen, Unaudited");
+    assert_eq!(report["status"], "Beta / Experimental");
     assert!(
         report["checks"].as_array().is_some_and(|checks| checks
             .iter()

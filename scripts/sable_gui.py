@@ -23,7 +23,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WARNING = (
     "Prototip arayüz · bağımsız denetim yok · üretimde veya gerçek sırlarla kullanmayın.\n"
-    "Format-Frozen, Unaudited. İşlemler Sable CLI'sına argüman listesiyle aktarılır."
+    "Beta / Experimental. İşlemler Sable CLI'sına argüman listesiyle aktarılır."
 )
 
 

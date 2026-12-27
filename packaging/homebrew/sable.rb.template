@@ -1,0 +1,26 @@
+# Template only — not a live tap entry. Fill real SHA-256 values and verify the
+# macOS zip architecture before submitting to Edipcm-hash/homebrew-sable.
+class Sable < Formula
+  desc "Post-quantum hybrid file encryption with built-in sender signatures"
+  homepage "https://github.com/Edipcm-hash/sable"
+  version "2.0.0"
+  license "MIT OR Apache-2.0"
+
+  on_macos do
+    url "https://github.com/Edipcm-hash/sable/releases/download/v2.0.0/sable-v2.0.0-macos-native.zip"
+    sha256 "REPLACE_WITH_MACOS_ZIP_SHA256"
+  end
+
+  on_linux do
+    url "https://github.com/Edipcm-hash/sable/releases/download/v2.0.0/sable-v2.0.0-linux-x86_64-gnu.zip"
+    sha256 "REPLACE_WITH_LINUX_ZIP_SHA256"
+  end
+
+  def install
+    bin.install "sable"
+  end
+
+  test do
+    assert_match "2.0.0", shell_output("#{bin}/sable --version")
+  end
+end

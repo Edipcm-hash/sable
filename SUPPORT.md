@@ -36,7 +36,7 @@ python scripts/check_docs.py
 
 ## Supported versions and limits
 
-- Latest release: v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release).
+- Latest release: v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release).
 - Security fixes target the latest release only; older tags stay frozen as historical
   releases.
 - There is no independent security audit, no production support contract, and no

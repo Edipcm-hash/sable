@@ -50,6 +50,18 @@ CURRENT_DOCS = [
     "docs/KEY_MANAGEMENT.en.md",
     "docs/RELEASE_PROCESS.md",
     "docs/RELEASE_PROCESS.en.md",
+    "docs/STATUS.md",
+    "docs/STATUS.en.md",
+    "docs/WHY_SABLE.md",
+    "docs/WHY_SABLE.en.md",
+    "docs/STORY.md",
+    "docs/STORY.en.md",
+    "docs/INSTALL.md",
+    "docs/INSTALL.en.md",
+    "docs/SSH_KEYS.md",
+    "docs/SSH_KEYS.en.md",
+    "docs/GUI_PROTOTYPE.md",
+    "docs/GUI_PROTOTYPE.en.md",
     "docs/SIDE_CHANNEL.md",
     "docs/SIDE_CHANNEL.en.md",
     "docs/TEST_ME.md",
@@ -114,9 +126,13 @@ def read_versions() -> tuple[str, str, int, int, str]:
             f"version mismatch: Cargo={cargo_version}, SBOM={sbom_version}, Test Me={tm_expected}"
         )
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme_count = int(
-        re.search(r"Test Me v\d+ smoke adds \*\*(\d+) checks\*\*", readme).group(1)
-    )
+    count_match = re.search(
+        r"Test Me v\d+ smoke adds \*\*(\d+) checks\*\*", readme
+    ) or re.search(r"Test Me v\d+ smoke \|\s*(\d+) checks", readme)
+    if count_match is None:
+        errors.append("README.md: Test Me check count not found")
+        raise SystemExit("\n".join(errors))
+    readme_count = int(count_match.group(1))
     for rel in CURRENT_DOCS:
         path = ROOT / rel
         if not path.exists():
@@ -170,13 +186,13 @@ def check_reproducible_claim(cargo_version: str) -> None:
     minor = "v" + ".".join(cargo_version.split(".")[:2])
     for readme_rel, notes_rel, verb, label in [
         (
-            "README.md",
+            "docs/STATUS.en.md",
             f"release-notes/RELEASE_NOTES_{minor}.en.md",
             "controlled check produced",
             "Reproducible binary",
         ),
         (
-            "README.tr.md",
+            "docs/STATUS.md",
             f"release-notes/RELEASE_NOTES_{minor}.md",
             "kontrollü kontrolü",
             "Tekrarlanabilir binary",
