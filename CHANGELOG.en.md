@@ -14,8 +14,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - CI: `osv-scan` now passes with justified time-limited suppressions for the dev-only
   `dudect-bencher -> clap 2 -> atty/ansi_term` chain (`osv-scanner.toml`).
 - CI: the Windows GNU reproducibility job now uses the runner's LLVM `llvm-dlltool`
-  (local controlled builds use the same tool family) instead of MSYS2 GNU dlltool;
-  the old MSYS2 action dependency was removed.
+  instead of MSYS2 GNU dlltool; both produced differing hashes on the hosted runner,
+  so the job remains non-blocking/diagnostic. Local controlled builds are byte-identical.
 - `.github/workflows/platform-build.yml` builds and smoke-tests Linux x86_64,
   macOS native and Windows MSVC packages; v1.7 publishes all three platform packages
   alongside the Windows GNU archive.
@@ -53,8 +53,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   cold-cache test.
 - Completed one-run 10 GiB measurements for all four CLI tools (same sparse file;
   Sable 663/684 MiB/s, age 1,286/1,382, fcrypt 1,437/1,100, pqcrypt 1,344/1,303).
-- Recorded the LLVM dlltool switch for the hosted Windows reproducibility job; the
-  previous GNU dlltool job produced differing hashes.
+- Tried both MSYS2 GNU dlltool and runner LLVM llvm-dlltool for the hosted Windows
+  reproducibility job; both produced differing hashes. The job remains non-blocking.
 - Tried jfcrypt 1.0.0 for an extra benchmark row; its current source uses Unix fd APIs
   and did not compile for Windows, so it remains unmeasured alongside pqfe.
 - Enabled GitHub private vulnerability reporting and linked it from SECURITY.md/.en.md.

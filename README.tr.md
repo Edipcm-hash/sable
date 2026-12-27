@@ -200,10 +200,10 @@ genel CI yapılandırması
 hedef, haftalık varsayılan 180 s/hedef)
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml) altındadır.
 CI ayrıca göstergesel `timing-probes` işini (altı dudect probu, her biri 300 sn,
-continue-on-error), `reproducible-windows` işini (windows-latest, GNU hedefi, msys2
-binutils dlltool; hosted runner hash'leri farklı çıktığı için şu an bağlayıcı değil,
-yerel derleme LLVM dlltool kullanıyor ancak araç zinciri farkı izole edilmedi; yalnızca
-tanılama amaçlı) ve `osv-scan` işini (google/osv-scanner-action, depo kökü
+continue-on-error), `reproducible-windows` işini (windows-latest, GNU hedefi, runner
+LLVM llvm-dlltool; hosted runner hash'leri hâlâ farklı çıktığı için bağlayıcı değil,
+yerel kontrollü derleme bayt-özdeş; yalnızca tanılama amaçlı) ve `osv-scan` işini
+(google/osv-scanner-action, depo kökü
 taraması) çalıştırır.
 Test işi ayrıca yerel bağlantı, sürüm, Test Me sayısı ve destek tablosu tutarlılığı
 için `scripts/check_docs.py` çalıştırır.

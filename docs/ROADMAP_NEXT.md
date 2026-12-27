@@ -67,8 +67,8 @@ denmez.
 
 - CI: `osv-scan` yalnızca geliştirme bağımlılığı zinciri için gerekçeli istisnalarla
   geçiyor. Windows reproducibility işi artık MSYS2 GNU dlltool yerine runner'ın LLVM
-  `llvm-dlltool` aracını kullanıyor (yerel kontrollü derleme aynı araç ailesini
-  kullanıyor); eski MSYS2 action bağımlılığı kaldırıldı.
+  `llvm-dlltool` aracını kullanıyor; ikisi de farklı hash üretti, iş non-blocking/
+  tanılama olarak kaldı. Yerel kontrollü derleme bayt-özdeş.
 - `Platform builds` Linux x86_64 GNU, macOS native ve Windows MSVC paketlerini
   üretiyor; v1.7 bu paketleri sürüm varlığı olarak yayınlıyor.
 - 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).

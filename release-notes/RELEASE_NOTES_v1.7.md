@@ -21,8 +21,9 @@ paketler ve Windows GNU paketinin yanına Linux, macOS ve Windows MSVC derlemele
 
 - **CI:** `osv-scan`, geliştirme bağımlılığı `dudect-bencher -> clap 2 -> atty/ansi_term`
   zinciri için gerekçeli ve süreli istisnalarla geçiyor. Windows reproducibility işi
-  MSYS2 GNU dlltool yerine runner’ın LLVM `llvm-dlltool` aracını kullanıyor. GitHub
-  Actions pinleri yenilendi (checkout v7.0.1, upload-artifact v7.0.2, osv-scanner
+  MSYS2 GNU dlltool yerine runner’ın LLVM `llvm-dlltool` aracını kullanıyor; ikisi de
+  farklı hash üretti, iş non-blocking/tanılama olarak kaldı. GitHub Actions pinleri
+  yenilendi (checkout v7.0.1, upload-artifact v7.0.2, osv-scanner
   v2.8.1), aylık Dependabot minor/patch güncellemeleri için yapılandırıldı ve CI aynı
   ref’te eski koşuları iptal ediyor.
 - **Platform derlemeleri:** `platform-build.yml` Linux x86_64 GNU, macOS native ve

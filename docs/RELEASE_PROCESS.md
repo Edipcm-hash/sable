@@ -52,8 +52,9 @@ python scripts/test_me.py --binary target/release/sable.exe
   clippy, testler, doküman testleri, release derlemesi, Test Me, SBOM
   üretimi/doğrulaması, paketleme smoke), `windows-test` (MSVC), `audit`, `deny`,
   `formal`, `timing-probes` (gösterge, bağlayıcı değil), `reproducible`,
-  `reproducible-windows` (runner LLVM `llvm-dlltool`; yerel kontrollü derleme aynı
-  araç ailesini kullanır), `osv-scan` ve ayrı çoklu-OS `fuzz` workflow'u.
+  `reproducible-windows` (runner LLVM `llvm-dlltool`; hosted derlemeler yine farklı
+  hash üretiyor, bu yüzden iş non-blocking/tanılama), `osv-scan` ve ayrı çoklu-OS
+  `fuzz` workflow'u.
 - `platform-build.yml` Linux x86_64 GNU, macOS native ve Windows x86_64 MSVC
   paketlerini üretir. Sürüm için etiket üzerinde `release_tag=<etiket>` ile tetiklenir;
   artefaktları sürüm varlıklarına terfi ettirilir.
@@ -128,8 +129,8 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
   başına kanıtlamaz. Checksum doğrulaması yalnızca indirme bütünlüğünü kontrol eder;
   kötü niyetli bir yayıncıya karşı korumaz.
 - Kontrollü yerel Windows GNU derleme bayt-özdeştir. Hosted Windows GNU
-  reproducibility işi artık runner'ın LLVM `llvm-dlltool` aracını kullanır; önceki
-  MSYS2 GNU dlltool işi farklı hash üretiyordu. Ortamlar arası tekrarlanabilirlik iddia
+  reproducibility işi hem MSYS2 GNU dlltool hem runner LLVM `llvm-dlltool` ile farklı
+  hash üretti; iş non-blocking/tanılamadır. Ortamlar arası tekrarlanabilirlik iddia
   edilmez.
 - macOS artefaktları native (`macos-native`) runner derlemeleridir; universal binary
   değildir. Windows MSVC, kontrollü reproducible GNU paketi değildir.

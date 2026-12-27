@@ -66,8 +66,8 @@ later, they will be a separate work item; until then we do not say "audited" or
 
 - CI: `osv-scan` passes with justified suppressions for the dev-only dependency
   chain. The Windows reproducibility job now uses the runner's LLVM `llvm-dlltool`
-  (local controlled builds use the same tool family) instead of MSYS2 GNU dlltool;
-  the old MSYS2 action dependency was removed.
+  instead of MSYS2 GNU dlltool; both produced differing hashes, so the job remains
+  non-blocking/diagnostic. Local controlled builds are byte-identical.
 - `Platform builds` builds Linux x86_64 GNU, macOS native and Windows MSVC packages
   and runs Test Me and packaging; v1.7 publishes those packages as release assets.
 - 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).

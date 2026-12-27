@@ -23,7 +23,8 @@ alongside the Windows GNU package.
 - **CI:** the `osv-scan` job now passes with justified, time-limited suppressions for
   the dev-only `dudect-bencher -> clap 2 -> atty/ansi_term` chain. The Windows
   reproducibility job uses the runner's LLVM `llvm-dlltool` instead of MSYS2 GNU
-  dlltool. GitHub Actions pins were refreshed (checkout v7.0.1, upload-artifact
+  dlltool; both produced differing hashes, so the job remains non-blocking/diagnostic.
+  GitHub Actions pins were refreshed (checkout v7.0.1, upload-artifact
   v7.0.2, osv-scanner v2.8.1), monthly Dependabot was configured for minor/patch
   updates, and CI now cancels superseded runs on the same ref.
 - **Platform builds:** `platform-build.yml` builds Linux x86_64 GNU, macOS native and

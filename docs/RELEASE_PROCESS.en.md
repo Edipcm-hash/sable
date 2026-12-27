@@ -55,7 +55,8 @@ python scripts/test_me.py --binary target/release/sable.exe
   clippy, tests, doc tests, release build, Test Me, SBOM generation/validation,
   packaging smoke), `windows-test` (MSVC host), `audit`, `deny`, `formal`,
   `timing-probes` (indicative, non-blocking), `reproducible`, `reproducible-windows`
-  (runner LLVM `llvm-dlltool`; local controlled builds use the same tool family),
+  (runner LLVM `llvm-dlltool`; hosted builds still produce differing hashes, so it
+  is non-blocking/diagnostic),
   `osv-scan`, and the separate multi-OS `fuzz` workflow.
 - `platform-build.yml` builds and smoke-tests Linux x86_64 GNU, macOS native and
   Windows x86_64 MSVC packages. For a release, dispatch it at the release tag with
@@ -132,9 +133,9 @@ before uploading, and verify downloaded assets again.
   artifact came from a trusted source. Checksum verification checks download integrity
   only; it does not protect against a malicious publisher.
 - A controlled local Windows GNU rebuild is byte-identical. The hosted Windows GNU
-  reproducibility job now uses the runner's LLVM `llvm-dlltool`; the earlier MSYS2
-  GNU dlltool job produced differing hashes. Cross-environment reproducibility is not
-  claimed.
+  reproducibility job produced differing hashes with both MSYS2 GNU dlltool and runner
+  LLVM `llvm-dlltool`; it is non-blocking/diagnostic. Cross-environment reproducibility
+  is not claimed.
 - macOS artifacts are native (`macos-native`) runner builds and are not universal
   binaries. Windows MSVC is not the controlled reproducible GNU package.
 

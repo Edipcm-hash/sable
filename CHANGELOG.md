@@ -12,9 +12,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   `98aaab70…` (1.550.336 B). Çoklu platform varlıkları sürümle birlikte yayınlanır.
 - CI: `osv-scan`, geliştirme bağımlılığı `dudect-bencher -> clap 2 -> atty/ansi_term`
   zinciri için gerekçeli ve süreli istisnalarla geçiyor (`osv-scanner.toml`).
-- CI: Windows GNU reproducibility işi, MSYS2 GNU dlltool yerine runner'ın LLVM
-  `llvm-dlltool` aracını kullanıyor (yerel kontrollü derleme de aynı araç ailesini
-  kullanıyor); eski MSYS2 action bağımlılığı kaldırıldı.
+- CI: Windows GNU reproducibility işi artık runner'ın LLVM `llvm-dlltool` aracını
+  kullanıyor; hem bu hem MSYS2 GNU dlltool hosted runner'da farklı hash üretti, bu
+  yüzden iş non-blocking/tanılama olarak kaldı. Yerel kontrollü derleme bayt-özdeş.
 - `.github/workflows/platform-build.yml` Linux x86_64, macOS native ve Windows MSVC
   paketlerini üretiyor; v1.7 üç platform paketini Windows GNU arşiviyle birlikte
   yayınlıyor.
@@ -53,8 +53,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   veya soğuk önbellek testi yok.
 - Dört CLI aracının tamamı için tek koşu 10 GiB ölçümü tamamlandı (aynı seyrek dosya;
   Sable 663/684 MiB/s, age 1.286/1.382, fcrypt 1.437/1.100, pqcrypt 1.344/1.303).
-- Hosted Windows reproducibility işi için LLVM dlltool geçişi kaydedildi; önceki GNU
-  dlltool işi farklı hash üretiyordu.
+- Hosted Windows reproducibility işi için hem MSYS2 GNU dlltool hem runner LLVM
+  llvm-dlltool denendi; ikisi de farklı hash üretti. İş non-blocking kaldı.
 - Ek benchmark satırı için jfcrypt 1.0.0 denendi; mevcut kaynağı Unix fd API'leri
   kullandığından Windows'ta derlenmedi; pqfe gibi ölçülmemiş kaldı.
 - GitHub özel güvenlik açığı bildirimi etkinleştirildi ve SECURITY.md/.en.md içinden
