@@ -71,6 +71,11 @@ Bağımsız güvenlik denetimi, dış test veya sertifikasyon yoktur. SSH suite 
 - `sable-v2.1.0-macos-x86_64.zip` (Intel; aynı v2.1.0 sürümüne sonradan eklendi, Rosetta testli)
 - `sable-v2.1.0-windows-x86_64-msvc.zip`
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, platform manifestleri ve `sbom.cdx.json`
+- **crates.io:** `sable-cli` 2.1.0 (binary `sable`), e-posta doğrulamasından sonra
+  27 Aralık 2026 UTC'de yayınlandı; `cargo install sable-cli --version 2.1.0`
+  crates.io'dan doğrulandı. `cargo install sable` başka bir crate'tir (ad başkasına ait).
+- **Homebrew:** canlı tap https://github.com/Edipcm-hash/homebrew-sable
+  (`brew tap Edipcm-hash/sable`, `brew trust Edipcm-hash/sable`, `brew install sable`).
 
 İmza paketi yoktur; kod imzalama veya SLSA provenance yoktur.
 
@@ -78,9 +83,9 @@ Bağımsız güvenlik denetimi, dış test veya sertifikasyon yoktur. SSH suite 
 
 - SSH Ed25519 alıcıları **classical-only**, ML-KEM yok, ileri gizlilik yok; RSA/ECDSA
   veya SSH sertifikaları yok; ssh-agent/donanım token desteği yok.
-- Bağımsız denetim/dış test, OpenPGP/RFC 9980, crates.io yayını (registry token'ı yok;
-  paket `sable-cli` olarak hazır), Homebrew tap/winget gönderimi, v3 biçimi, KMS/HSM
-  entegrasyonu, paralel parça akışı ve üretim seviyesinde GUI hâlâ yok.
+- Bağımsız denetim/dış test, OpenPGP/RFC 9980, winget kataloğuna gönderim (manifestler
+  doğrulandı ama PR açılmadı), v3 biçimi, KMS/HSM entegrasyonu, paralel parça akışı ve
+  üretim seviyesinde GUI hâlâ yok.
 - v2.0.1 önceki sürümdür; v2.0.0/v2.0.1 sürüm notları tarihini korur.
 
 ## 6. Katkıda bulunanlar ve bağlantılar

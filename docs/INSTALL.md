@@ -52,18 +52,19 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 Depodan derler ve `sable` binary'sini kurar. Crate'in `rust-version` değeriyle uyumlu
 bir Rust araç zinciri gerekir (şu an 1.87 veya yenisi).
 
-**crates.io:** paket `sable-cli` olarak hazırlanmıştır. crates.io'daki `sable` adı
-ilgisiz bir oyun motoruna aittir; bu proje `cargo install sable` yayınlayamaz. Bakımcı
-crates.io token'ıyla yayınladıktan sonra:
+**crates.io:** **`sable-cli` 2.1.0 yayında** ve `sable` binary'sini kurar.
+crates.io'daki `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable`
+bu proje değildir. crates.io'dan doğrulandı:
 
 ```sh
-cargo install sable-cli
-cargo binstall sable-cli   # cargo-binstall kuruluysa
+cargo install sable-cli --version 2.1.0
+cargo install sable-cli            # yayınlanan son sürüm
+cargo binstall sable-cli           # cargo-binstall kuruluysa
 ```
 
-Yayın durumu [STATUS](STATUS.md) belgesinde izlenir. Homebrew ve winget manifestleri
-`packaging/` altında şablon olarak hazırdır; henüz bir tap veya `microsoft/winget-pkgs`
-deposuna gönderilmedi.
+Homebrew tap'i canlı: https://github.com/Edipcm-hash/homebrew-sable. winget
+manifestleri `packaging/winget/` altında doğrulandı; henüz `microsoft/winget-pkgs`
+deposuna gönderilmedi. Durum: [STATUS](STATUS.md).
 
 ## Kaynaktan / diğer platformlar
 

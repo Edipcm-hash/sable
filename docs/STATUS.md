@@ -55,18 +55,20 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- Paket **`sable-cli`** olarak hazırlanmıştır ve `[[bin]] name = "sable"` içerir.
-  Bakımcı bir crates.io API token'ı sağladığında `cargo install sable-cli` (ve
-  `cargo binstall sable-cli`) `sable` binary'sini kuracaktır.
-- O zamana kadar çalışan klonsuz seçenekler sürüm kurucuları
-  (`install.sh` / `install.ps1`) ve
+- **`sable-cli` v2.1.0 crates.io'da yayında** (27 Aralık 2026 UTC; 28 Aralık yerel;
+  yayın workflow run `52182405473` — success). `sable` binary'sini kurar. crates.io'dan
+  doğrulandı: `cargo install sable-cli --version 2.1.0`, `sable 2.1.0 (Beta /
+  Experimental)` kurdu. `cargo binstall sable-cli` ayrıca denenmedi.
+- Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
+  Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
   ve `sable 2.1.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
 - v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
-  (v2.0.0 dry-run: 287 dosya, 8,8 MiB); gerçek yükleme crates.io token'ı olmadığı için
-  denenmedi. Elle tetiklenen, opt-in bir workflow (`.github/workflows/publish-crates.yml`)
-  `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar; böyle bir sır yapılandırılmamıştır.
+  (v2.0.0 dry-run: 287 dosya, 8,8 MiB). Elle tetiklenen, opt-in workflow
+  (`.github/workflows/publish-crates.yml`) `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip
+  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.0 yayınlandı (ilk gerçek koşu
+  yüklemeden önce "verified email required" hatasıyla durdu).
 - Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.0, macOS
   arm64/Intel + Linux x86_64/arm64); CI run `52120932699` `brew audit --strict --online` geçti,
   tap'ten kurdu ve Linux'ta `sable 2.1.0 (Beta / Experimental)` duman testini geçti.

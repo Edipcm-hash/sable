@@ -20,6 +20,10 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   Intel (`x86_64-apple-darwin`) ZIP'i eklendi; `install.sh` `Darwin:x86_64` seçer.
 - v2.1.0 fuzz kampanyası: 120 sn/hedef × 7 hedef Ubuntu + Windows (run `52119427857`) ve
   macOS-15'te (run `52123744570`) geçti; macos-latest kuyruğu iptal edildi.
+- **`sable-cli` 2.1.0 crates.io'ya yayınlandı** (run `52182405473`, e-posta
+  doğrulamasından sonra); crates.io'dan `cargo install sable-cli --version 2.1.0`
+  kurulumu `sable 2.1.0 (Beta / Experimental)` verdi. `cargo install sable` başka bir
+  crate'tir; `cargo binstall sable-cli` ayrıca denenmedi.
 - `scripts/bench_v21.py` ve BENCHMARK §1b eklendi: hibrit vs SSH klasik, imzasız vs
   imzalı, 64/128 MiB medyanları (tek makine; age karşılaştırması veya primitif benchmark değil).
 - BENCHMARK §1c: taze v2.1.0 vs age 1.4.0 ölçümü (64/128/1024 MiB, 3 koşu medyanı);

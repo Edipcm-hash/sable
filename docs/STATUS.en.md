@@ -55,19 +55,21 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 - The crates.io name **`sable` is already owned by an unrelated game engine**; this
   project cannot publish `cargo install sable` under that name.
-- The package is prepared as **`sable-cli`** with `[[bin]] name = "sable"`. Once the
-  maintainer supplies a crates.io API token, `cargo install sable-cli` (and
-  `cargo binstall sable-cli`) will install the `sable` binary.
-- Until then, working no-clone options are the release installers
-  (`install.sh` / `install.ps1`) and
+- **`sable-cli` v2.1.0 is published on crates.io** (created 27 December 2026 UTC;
+  28 December local; publish workflow run `52182405473` — success). It installs the
+  `sable` binary. Verified from crates.io: `cargo install sable-cli --version 2.1.0`
+  installed `sable 2.1.0 (Beta / Experimental)`. `cargo binstall sable-cli` was not
+  separately exercised.
+- Other no-clone options remain the release installers (`install.sh` / `install.ps1`),
+  the live Homebrew tap, and
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
 - `cargo install --path . --locked --offline` was verified locally: it installed
   `sable.exe` and reports `sable 2.1.0 (Beta / Experimental)` (v2.0.1 was also verified earlier).
 - `cargo publish --dry-run --allow-dirty` on v2.1.0 packaged 306 files and verified the
-  package (v2.0.0 dry-run: 287 files, 8.8 MiB); the real upload was not attempted
-  because no crates.io token is available. A manual, opt-in workflow
-  (`.github/workflows/publish-crates.yml`) checks/package/publishes with the
-  `CARGO_REGISTRY_TOKEN` secret; no such secret is configured.
+  package (v2.0.0 dry-run: 287 files, 8.8 MiB). The manual, opt-in workflow
+  (`.github/workflows/publish-crates.yml`) packages/publishes with the
+  `CARGO_REGISTRY_TOKEN` secret; after crates.io email verification it published
+  v2.1.0 (the first real run failed with "verified email required" before upload).
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
   (v2.1.0, macOS arm64/Intel + Linux x86_64/arm64); CI run `52120932699` passed
   `brew audit --strict --online`, installed from the tap and smoke-tested

@@ -83,17 +83,22 @@ CI'da `brew audit --strict --online` ve kurulum duman testiyle doğrulanır. Win
 manifestleri `packaging/winget/` altında hazırlanıp `winget validate` ile doğrulandı;
 henüz `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz. [packaging](packaging/README.md).
 
-**Cargo (bugün çalışır, klon gerekmez):**
+**Cargo (crates.io — v2.1.0 yayında):**
+
+```sh
+cargo install sable-cli --version 2.1.0
+# veya: cargo install sable-cli
+# veya cargo-binstall kuruluysa: cargo binstall sable-cli
+```
+
+Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
+`sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.1.0`,
+`sable 2.1.0 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 ```
-
-**crates.io:** crate **`sable-cli`** adıyla hazırlanmıştır (binary: `sable`).
-`crates.io`'daki `sable` adı ilgisiz bir oyun motoruna aittir; bu proje
-`cargo install sable` yayınlayamaz. Bakımcı bir crates.io token'ıyla yayınladıktan
-sonra `cargo install sable-cli` (ve `cargo binstall sable-cli`) kullanılabilir. Dürüst
-durum: [STATUS](docs/STATUS.md).
 
 ## Hızlı başlangıç
 

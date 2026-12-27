@@ -53,18 +53,19 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 This builds from the repository and installs the `sable` binary. Requires a Rust
 toolchain compatible with the crate's `rust-version` (currently 1.87 or newer).
 
-**crates.io:** the package is prepared as `sable-cli`. The crates.io name `sable` is
-owned by an unrelated game engine, so `cargo install sable` cannot be published by
-this project. Once the maintainer publishes with a crates.io token:
+**crates.io:** **`sable-cli` 2.1.0 is published** and installs the `sable` binary.
+The crates.io name `sable` is owned by an unrelated game engine, so `cargo install
+sable` is not this project. Verified from crates.io:
 
 ```sh
-cargo install sable-cli
-cargo binstall sable-cli   # if cargo-binstall is installed
+cargo install sable-cli --version 2.1.0
+cargo install sable-cli            # latest published
+cargo binstall sable-cli           # if cargo-binstall is installed
 ```
 
-Publication status is tracked in [STATUS](STATUS.en.md). Homebrew and winget
-manifests are templates under `packaging/` and are not yet submitted to a tap or
-`microsoft/winget-pkgs`.
+The Homebrew tap is live at https://github.com/Edipcm-hash/homebrew-sable; winget
+manifests are validated under `packaging/winget/` but not yet submitted to
+`microsoft/winget-pkgs`. Status: [STATUS](STATUS.en.md).
 
 ## From source / other platforms
 

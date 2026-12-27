@@ -85,18 +85,22 @@ and validated in CI with `brew audit --strict --online` plus an install smoke te
 Windows winget manifests are prepared and `winget validate`d under `packaging/winget/`,
 but not yet submitted to `microsoft/winget-pkgs`. See [packaging](packaging/README.md).
 
-**Cargo (works today, no clone):**
+**Cargo (crates.io — v2.1.0 published):**
+
+```sh
+cargo install sable-cli --version 2.1.0
+# or: cargo install sable-cli
+# or, with cargo-binstall: cargo binstall sable-cli
+```
+
+The crate is **`sable-cli`** and installs the `sable` binary. The crates.io name
+`sable` is owned by an unrelated game engine, so `cargo install sable` is not this
+project. Verified from crates.io: `cargo install sable-cli --version 2.1.0`
+installed `sable 2.1.0 (Beta / Experimental)`. Git fallback:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 ```
-
-**crates.io:** the crate is prepared as **`sable-cli`** (binary: `sable`). The
-`crates.io` name `sable` is already owned by an unrelated game engine, so
-`cargo install sable` cannot be published by this project; use
-`cargo install sable-cli` (and `cargo binstall sable-cli`) once the maintainer has
-published it with a crates.io token. This is tracked honestly in
-[STATUS](docs/STATUS.en.md).
 
 ## Quickstart
 

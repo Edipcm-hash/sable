@@ -70,6 +70,11 @@ SSH suite 2 is explicitly **not post-quantum**.
 - `sable-v2.1.0-macos-x86_64.zip` (Intel; added later on the same v2.1.0 release, Rosetta-tested)
 - `sable-v2.1.0-windows-x86_64-msvc.zip`
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, per-platform manifests and `sbom.cdx.json`
+- **crates.io:** `sable-cli` 2.1.0 (binary `sable`), published 27 December 2026 UTC
+  after e-mail verification; `cargo install sable-cli --version 2.1.0` verified from
+  crates.io. `cargo install sable` remains a different crate (name owned elsewhere).
+- **Homebrew:** live tap at https://github.com/Edipcm-hash/homebrew-sable
+  (`brew tap Edipcm-hash/sable`, `brew trust Edipcm-hash/sable`, `brew install sable`).
 
 No signature bundle; no code signing or SLSA provenance.
 
@@ -77,9 +82,9 @@ No signature bundle; no code signing or SLSA provenance.
 
 - SSH Ed25519 recipients are **classical-only**, no ML-KEM, no forward secrecy; no
   RSA/ECDSA or SSH certificates; no ssh-agent/hardware token.
-- Still no independent audit/external testing, OpenPGP/RFC 9980, crates.io publication
-  (no registry token; package prepared as `sable-cli`), Homebrew tap/winget submission,
-  v3 format, KMS/HSM integration, parallel chunk streaming, or production-hardened GUI.
+- Still no independent audit/external testing, OpenPGP/RFC 9980, winget catalogue
+  submission (manifests are validated but no PR was opened), v3 format, KMS/HSM
+  integration, parallel chunk streaming, or production-hardened GUI.
 - v2.0.1 remains the previous release; v2.0.0/v2.0.1 release notes keep their history.
 
 ## 6. Credits and links
