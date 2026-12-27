@@ -42,6 +42,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   üzerinden tek dosya dönüşümü (yerel biçim uyumluluğu değil; OpenPGP/RFC 9980 kapsam
   dışı). INTEROP ve ROADMAP_NEXT belgelerine işlendi.
 - CI tüm Python yardımcılarını derler ve interop yardımcısının help yolunu denetler.
+- Sable vs age 1.4 CLI karşılaştırmasını tek kullanımlık anahtarlar, rastgele dosyalar
+  ve tur doğrulamasıyla yeniden çalıştırmak için `scripts/bench_age.py` eklendi;
+  BENCHMARK belgesine işlendi.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

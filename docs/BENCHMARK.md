@@ -65,6 +65,11 @@ Farkın bir kısmı Sable'ın Argon2id kimlik açma maliyeti, bir kısmı AES-GC
 age'in ChaCha20-Poly1305 yoluna göre yavaşlığı olabilir; fcrypt ise otomatik
 thread kullanıyordu. Bu paylar ayrı ayrı ölçülmedi. Açık bir performans borcu var.
 
+Sable/age satırları `python scripts/bench_age.py --sable <yol> --age <yol>
+--sizes 64,128,1024 --runs 3` ile yeniden çalıştırılabilir; betik tek kullanımlık
+anahtarlar, rastgele dosyalar üretir ve turu doğrular. fcrypt ve pqcrypt satırları
+kendi CLI'larıyla elle ölçüldü; bu betik kapsamında değil.
+
 ### 10 GiB akış ölçeği testi
 
 Sable ile seyrek (sparse) 10 GiB sıfır dosyada tek koşu: şifreleme 15,445 sn

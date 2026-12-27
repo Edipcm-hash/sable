@@ -65,6 +65,11 @@ Part of the gap is Sable's Argon2id identity-unlock cost, part may be AES-GCM
 versus age's ChaCha20-Poly1305, and fcrypt had automatic threading. These shares
 have not been isolated. The gap is a performance debt, not a closed item.
 
+The Sable/age rows can be rerun with `python scripts/bench_age.py --sable <path>
+--age <path> --sizes 64,128,1024 --runs 3`; the script creates disposable keys,
+random files and verifies the round-trip. The fcrypt and pqcrypt rows were measured
+manually with their own CLIs and are not covered by that script.
+
 ### 10 GiB streaming scale test
 
 One Sable run on a 10 GiB sparse zero-filled file: encrypt 15.445 s (663.0 MiB/s),

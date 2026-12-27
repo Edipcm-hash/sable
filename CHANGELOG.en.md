@@ -43,6 +43,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   age 1.4 through a private temporary plaintext (not native format compatibility;
   OpenPGP/RFC 9980 is not covered). Documented in INTEROP and ROADMAP_NEXT.
 - CI compiles all Python helpers and checks the interop helper's help path.
+- Added `scripts/bench_age.py` to rerun the Sable vs age 1.4 CLI comparison with
+  disposable keys, random files and round-trip checks; documented in BENCHMARK.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

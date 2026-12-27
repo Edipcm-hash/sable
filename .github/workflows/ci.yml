@@ -39,6 +39,7 @@ jobs:
         run: |
           python3 -m compileall -q scripts
           python3 scripts/interop_age.py --help > /dev/null
+          python3 scripts/bench_age.py --help > /dev/null
 
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
