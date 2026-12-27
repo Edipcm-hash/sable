@@ -19,7 +19,7 @@ Supported: macOS arm64 (Apple Silicon) and Linux x86_64/arm64 (glibc).
 `macos-13`/`macos-14` GitHub runners were unavailable or queued out, so macOS Intel is
 not covered. The tap repository has a Linux CI workflow that runs
 `brew audit --strict --online`, installs from the tap and smoke-tests
-  `sable --version` (run `52119090841` passed after adding Linux ARM64; check the latest at
+  `sable --version` (run `52120932699` passed with macOS Intel/Linux ARM64 in the formula; check the latest at
 https://github.com/Edipcm-hash/homebrew-sable/actions.
 
 `homebrew/sable.rb.template` is kept as the in-repo reference copy of the live formula.

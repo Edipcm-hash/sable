@@ -67,7 +67,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   denenmedi. Elle tetiklenen, opt-in bir workflow (`.github/workflows/publish-crates.yml`)
   `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar; böyle bir sır yapılandırılmamıştır.
 - Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.0, macOS
-  arm64 + Linux x86_64/arm64); CI run `52119090841` `brew audit --strict --online` geçti,
+  arm64/Intel + Linux x86_64/arm64); CI run `52120932699` `brew audit --strict --online` geçti,
   tap'ten kurdu ve Linux'ta `sable 2.1.0 (Beta / Experimental)` duman testini geçti.
   Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.0 winget
   manifestleri `packaging/winget/` altında ve yerel `winget validate` geçiyor;
@@ -78,7 +78,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
   Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
   şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.0'a karşı test edildi
-  (run `52119166449`, success); artık `aarch64` üzerinde Linux ARM64, `Darwin:x86_64`
+  (run `52120961924`, success; ayrıca `52119166449`); artık `aarch64` üzerinde Linux ARM64, `Darwin:x86_64`
   üzerinde macOS Intel varlığını seçer. v2.0.1 de daha önce test edilmişti (run `52110260382`).
 
 ## Neyin içinde, neyin dışında

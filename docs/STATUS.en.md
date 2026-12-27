@@ -68,7 +68,7 @@ guarantee. Hosted and local hashes are not claimed equal. See
   (`.github/workflows/publish-crates.yml`) checks/package/publishes with the
   `CARGO_REGISTRY_TOKEN` secret; no such secret is configured.
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
-  (v2.1.0, macOS arm64 + Linux x86_64/arm64); CI run `52119090841` passed
+  (v2.1.0, macOS arm64/Intel + Linux x86_64/arm64); CI run `52120932699` passed
   `brew audit --strict --online`, installed from the tap and smoke-tested
   `sable 2.1.0 (Beta / Experimental)` on Linux. `brew trust` is required for
   third-party taps. winget manifests for `Edipcm.Sable` 2.1.0 are in
@@ -80,7 +80,8 @@ guarantee. Hosted and local hashes are not claimed equal. See
   v2.1.0 MSVC asset and installed `sable 2.1.0 (Beta / Experimental)`; the published
   v2.1.0 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
   encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.
-  `install.sh` was tested on Ubuntu against v2.1.0 (run `52119166449`, success); it now
+  `install.sh` was tested on Ubuntu against v2.1.0 (run `52120961924`, success; also
+  `52119166449`); it now
   selects Linux ARM64 on `aarch64` and macOS Intel on `Darwin:x86_64`; v2.0.1 was tested
   earlier (run `52110260382`).
 
