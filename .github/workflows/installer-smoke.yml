@@ -27,3 +27,46 @@ jobs:
           assert d['status']=='Beta / Experimental', d
           print('installer smoke OK:', d['version'], d['status'])
           PY
+
+  install-sh-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run install.sh on Linux ARM64
+        run: |
+          uname -m
+          SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          "$RUNNER_TEMP/sable-bin/sable" --version
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer arm64 OK:', d['version'], d['status'])"
+
+  install-sh-macos-arm64:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run install.sh on macOS Apple Silicon
+        run: |
+          uname -m
+          SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          "$RUNNER_TEMP/sable-bin/sable" --version
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer macos arm64 OK:', d['version'], d['status'])"
+
+  install-sh-macos-intel:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run install.sh selecting the macOS x86_64 asset (Rosetta)
+        run: |
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/uname" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            -s) echo Darwin ;;
+            -m) echo x86_64 ;;
+            *) /usr/bin/uname "$@" ;;
+          esac
+          SH
+          chmod +x "$RUNNER_TEMP/shim/uname"
+          PATH="$RUNNER_TEMP/shim:$PATH" SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          file "$RUNNER_TEMP/sable-bin/sable"
+          "$RUNNER_TEMP/sable-bin/sable" --version
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer macos intel OK:', d['version'], d['status'])"
