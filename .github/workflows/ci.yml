@@ -190,12 +190,8 @@ jobs:
   # verifies that two release builds are byte-identical.
   reproducible-windows:
     runs-on: windows-latest
-    # Hosted Windows GNU builds currently produce different hashes between the two
-    # sequential builds (observed 2026-12-27). Local controlled builds use LLVM
-    # dlltool; this job copies MSYS2 GNU dlltool, but that difference has not been
-    # isolated as the cause. Keep the job as non-blocking evidence until the
-    # linker/toolchain cause is fixed; do not treat it as a reproducibility guarantee.
-    continue-on-error: true
+    # Local controlled builds use LLVM dlltool. The runner provides llvm-dlltool;
+    # using it here avoids the MSYS2 GNU dlltool that produced differing hashes.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -204,18 +200,19 @@ jobs:
         with:
           targets: x86_64-pc-windows-gnu
 
-      - name: Set up MSYS2 (binutils dlltool)
-        id: msys2
-        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
-        with:
-          msystem: MINGW64
-          install: mingw-w64-x86_64-binutils
-
-      - name: Provide dlltool for build.ps1
+      - name: Provide LLVM dlltool for build.ps1
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force .tools\bin
-          Copy-Item (Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'mingw64\bin\dlltool.exe') .tools\bin\dlltool.exe -Force
+          $candidates = @(
+            (Get-Command llvm-dlltool.exe -ErrorAction SilentlyContinue).Source,
+            'C:\Program Files\LLVM\bin\llvm-dlltool.exe',
+            'C:\Program Files (x86)\LLVM\bin\llvm-dlltool.exe'
+          )
+          $source = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $source) { throw 'llvm-dlltool.exe not found on the runner' }
+          Write-Host "Using $source"
+          Copy-Item $source .tools\bin\dlltool.exe -Force
 
       - name: Check reproducible release build (Windows)
         run: python scripts/check_reproducible.py
