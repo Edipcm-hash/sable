@@ -76,3 +76,10 @@ later, they will be a separate work item; until then we do not say "audited" or
 - Release process updated to v1.6; it now states that v1.6 assets carry no signature
   bundle and platform-build artifacts are not release assets yet:
   [RELEASE_PROCESS](RELEASE_PROCESS.en.md).
+- `scripts/check_docs.py` checks links, versions, Test Me counts and support-table
+  consistency; it runs locally and in CI. `scripts/trust_store.py` provides checked
+  trust-store validation, export and import with a CI self-test.
+- Dependabot is configured for monthly Cargo and GitHub Actions updates. The Actions
+  update was merged (checkout v7.0.1, upload-artifact v7.0.2, osv-scanner v2.8.1);
+  major Cargo upgrades are left for a separate migration. CI cancels superseded runs
+  on the same ref; fuzz runs queue without cancelling an in-progress campaign.

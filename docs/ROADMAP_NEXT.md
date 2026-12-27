@@ -76,3 +76,10 @@ denmez.
 - Sürüm süreci belgesi v1.6'ya getirildi; v1.6 varlıklarında imza paketi olmadığı ve
   platform build artefaktlarının henüz sürüme eklenmediği yazıldı:
   [RELEASE_PROCESS](RELEASE_PROCESS.md).
+- `scripts/check_docs.py` bağlantı, sürüm, Test Me sayısı ve destek tablosu tutarlılığını
+  denetliyor; CI'da ve yerelde çalışıyor. `scripts/trust_store.py` güven deposu için
+  kontrollü doğrulama/dışa aktarma/içe aktarma sağlıyor; CI self-test'i var.
+- Dependabot aylık Cargo ve GitHub Actions güncellemeleri için yapılandırıldı.
+  Actions güncellemesi birleştirildi (checkout v7.0.1, upload-artifact v7.0.2,
+  osv-scanner v2.8.1); major Cargo güncellemeleri ayrı geçişe bırakıldı. CI aynı ref'te
+  eski koşuları iptal ediyor; fuzz koşuları çalışan kampanyayı iptal etmiyor.
