@@ -1,4 +1,4 @@
-# CLI JSON sözleşmesi — v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) (dondurulmuş)
+# CLI JSON sözleşmesi — v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) (dondurulmuş)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
@@ -103,7 +103,7 @@ Alıcı anahtarı:
   kümesini, tipleri, hex uzunluklarını ve hata çıktısı boşluğunu** dondurma testi
   olarak doğrular (v1.2'de `decrypt --json` alan kümesiyle genişletildi; v1.2'den
   beri inspect `signature_verified` tipi JSON `null` olarak assert edilir).
-- `scripts/test_me.py` (Test Me v9) aynı sözleşmeyi bağımsız dış değerlendirme
+- `scripts/test_me.py` (Test Me v10) aynı sözleşmeyi bağımsız dış değerlendirme
   smoke'unda da kontrol eder: 86 kontrol.
 - İnsan okunur çıktılar bilgilendirme amaçlıdır; otomasyon JSON kullanmalıdır.
 - Bu sözleşme biçim v1/v2'nin geriye uyumluluğunu, kriptografik doğrulamayı veya

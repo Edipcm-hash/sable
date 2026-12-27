@@ -1,10 +1,10 @@
-# Sable roadmap closure — v1.3–v1.8
+# Sable roadmap closure — v1.3–v1.9
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
 This is the closing record of the 24-week plan that followed v1.2. The plan finished
-with v1.6 on 27 December 2026; v1.7 was the first maintenance release and v1.8 is
-the dependency-migration release.
+with v1.6 on 27 December 2026; v1.7 was the first maintenance release, v1.8 the
+dependency-migration release and v1.9 the verification/prototype release.
 Independent security audit, external testing and certification were outside its
 scope; release labels and security warnings did not change.
 
@@ -18,13 +18,15 @@ scope; release labels and security warnings did not change.
 | v1.6 | Beast Boy — Decision Release | [v3 decision](V3_DECISION.en.md), v1.6 visuals, CREDITS, maintenance mode |
 | v1.7 | Aqualad — Maintenance Release | post-v1.6 CI/tooling/benchmark/docs, platform packages, Test Me v8 |
 | v1.8 | Kid Flash — Dependency Migration | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 migration, SBOM 130/131, Test Me v9 |
+| v1.9 | Speedy — Verification & Prototype Release | bounded-memory/cold-cache, pqfe benchmark, GUI prototype, fuzz rerun, blocking Windows reproducibility, Test Me v10 |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
 [v1.5](../release-notes/RELEASE_NOTES_v1.5.en.md),
 [v1.6](../release-notes/RELEASE_NOTES_v1.6.en.md),
 [v1.7](../release-notes/RELEASE_NOTES_v1.7.en.md),
-[v1.8](../release-notes/RELEASE_NOTES_v1.8.en.md).
+[v1.8](../release-notes/RELEASE_NOTES_v1.8.en.md),
+[v1.9](../release-notes/RELEASE_NOTES_v1.9.en.md).
 
 ## What came out of the plan
 
@@ -90,7 +92,10 @@ later, they will be a separate work item; until then we do not say "audited" or
 - Key management and operations guide added: [KEY_MANAGEMENT](KEY_MANAGEMENT.en.md).
 - Release process updated to v1.8: four platform packages, combined checksums,
   no signature bundle: [RELEASE_PROCESS](RELEASE_PROCESS.en.md).
-- v1.8 release notes, v1.8 visuals and Test Me v9 published; Cargo version 1.8.0.
+- v1.8 and v1.9 release notes/visuals published; Test Me v9/v10; Cargo 1.8.0/v1.9.0.
+- v1.9 adds `bench_memory.py`, `bench_pqfe.py`, `sable_gui.py` and `memory-check.yml`;
+  Windows reproducibility root cause was isolated (MSVC-host PE timestamp/PDB GUID)
+  and fixed with GNU-host Rust 1.100.0; the job is now blocking.
 - `scripts/check_docs.py` checks links, versions, Test Me counts and support-table
   consistency; it runs locally and in CI. `scripts/trust_store.py` provides checked
   trust-store validation, export and import with a CI self-test.

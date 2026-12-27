@@ -35,7 +35,7 @@ python scripts/check_docs.py
 
 ## Desteklenen sürümler ve sınırlar
 
-- Son sürüm: v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi).
+- Son sürüm: v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü).
 - Güvenlik düzeltmeleri yalnızca son sürümü hedefler; eski etiketler tarihsel sürüm
   olarak dondurulmuş kalır.
 - Bağımsız güvenlik denetimi, üretim destek sözleşmesi veya belirli bir sürede yanıt

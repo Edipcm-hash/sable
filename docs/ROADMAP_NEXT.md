@@ -1,9 +1,9 @@
-# Sable yol haritası kapanışı — v1.3–v1.8
+# Sable yol haritası kapanışı — v1.3–v1.9
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
 Bu belge, v1.2 sonrasında planlanan 24 haftalık çalışmanın kapanış kaydıdır.
-Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 ilk bakım, v1.8 ise bağımlılık geçişi sürümüdür.
+Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 ilk bakım, v1.8 bağımlılık geçişi, v1.9 doğrulama/prototip sürümüdür.
 Bağımsız güvenlik denetimi, dış test ve sertifikasyon bu planın kapsamında değildi;
 sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 
@@ -17,13 +17,15 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 | v1.6 | Beast Boy — Karar Sürümü | [v3 karar kaydı](V3_DECISION.md), v1.6 görselleri, CREDITS, bakım modu |
 | v1.7 | Aqualad — Bakım Sürümü | post-v1.6 CI/araç/benchmark/belgeler, platform paketleri, Test Me v8 |
 | v1.8 | Kid Flash — Bağımlılık Geçişi | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 geçişi, SBOM 130/131, Test Me v9 |
+| v1.9 | Speedy — Doğrulama ve Prototip Sürümü | sınırlı bellek/soğuk önbellek, pqfe benchmark, GUI prototipi, fuzz yeniden koşusu, bloklayıcı Windows reproducibility, Test Me v10 |
 
 Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.md),
 [v1.5](../release-notes/RELEASE_NOTES_v1.5.md),
 [v1.6](../release-notes/RELEASE_NOTES_v1.6.md),
 [v1.7](../release-notes/RELEASE_NOTES_v1.7.md),
-[v1.8](../release-notes/RELEASE_NOTES_v1.8.md).
+[v1.8](../release-notes/RELEASE_NOTES_v1.8.md),
+[v1.9](../release-notes/RELEASE_NOTES_v1.9.md).
 
 ## Yol haritasından çıkanlar
 
@@ -89,7 +91,10 @@ denmez.
 - Anahtar yönetimi ve operasyon rehberi eklendi: [KEY_MANAGEMENT](KEY_MANAGEMENT.md).
 - Sürüm süreci belgesi v1.8'ye getirildi: dört platform paketi, birleşik checksum'lar,
   imza paketi yok: [RELEASE_PROCESS](RELEASE_PROCESS.md).
-- v1.8 sürüm notları, v1.8 görselleri ve Test Me v9 yayınlandı; Cargo sürümü 1.8.0.
+- v1.8 ve v1.9 sürüm notları/görselleri yayınlandı; Test Me v9/v10; Cargo 1.8.0/v1.9.0.
+- v1.9 `bench_memory.py`, `bench_pqfe.py`, `sable_gui.py` ve `memory-check.yml` ekler;
+  Windows reproducibility kök nedeni (MSVC-host PE zaman damgası/PDB GUID) izole edildi
+  ve GNU-host Rust 1.100.0 ile düzeltildi; iş artık bloklayıcı.
 - `scripts/check_docs.py` bağlantı, sürüm, Test Me sayısı ve destek tablosu tutarlılığını
   denetliyor; CI'da ve yerelde çalışıyor. `scripts/trust_store.py` güven deposu için
   kontrollü doğrulama/dışa aktarma/içe aktarma sağlıyor; CI self-test'i var.

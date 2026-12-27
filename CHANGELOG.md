@@ -5,7 +5,12 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [Unreleased]
+## [v1.9.0] Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) — doğrulama — 2026-12-27
+
+- v1.8 sonrası doğrulama/prototip sürümü: tel, kimlik, CLI veya JSON değişikliği yok;
+  Cargo `1.9.0`; Test Me v10 `1.9.0` bekler; kontrollü binary `f648236a…`
+  (1.605.632 B). CI run `52096025710` artık bloklayıcı Windows reproducibility işiyle
+  yeşil; çoklu platform varlıkları sürümle yayınlanır.
 
 - `scripts/bench_memory.py` eklendi: Windows Job Object (32 MiB) ve Linux
   RLIMIT_AS (96 MiB) sınırlı bellek koşuları 256/512 MiB dosyada geçti; tepe

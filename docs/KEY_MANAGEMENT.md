@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](KEY_MANAGEMENT.en.md)
 
-**Kapsam:** Sable v1.8 (Format-Frozen, Unaudited). 27 Aralık 2026.
+**Kapsam:** Sable v1.9 (Format-Frozen, Unaudited). 27 Aralık 2026.
 
 Bu rehber Sable anahtarlarının, imzalayan parmak izlerinin ve yerel güven deposunun
 nasıl ele alınması gerektiğini anlatır. Mevcut komutları ve sınırlarını açıklar; bir
@@ -143,7 +143,7 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
 - Otomatik yeniden şifreleme, kurtarma veya `.sdrk` yedekleme.
 - Bu prosedürlerin veya uygulamanın bağımsız denetimi.
 
-Bunlar v1.8 kapsamının dışında bırakıldı. Gerekiyorsa güven deposunu kopyalayarak taklit
+Bunlar v1.9 kapsamının dışında bırakıldı. Gerekiyorsa güven deposunu kopyalayarak taklit
 edilmek yerine yeni bir tasarım kalemi olarak ele alınmalıdır.
 
 ## 8. Runbook'ta tutulması gerekenler

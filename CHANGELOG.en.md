@@ -5,7 +5,12 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
-## [Unreleased]
+## [v1.9.0] Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) — verification — 2026-12-27
+
+- Verification/prototype release after v1.8: no wire, identity, CLI or JSON changes;
+  Cargo version `1.9.0`; Test Me v10 expects `1.9.0`; controlled binary
+  `f648236a…` (1,605,632 B). CI run `52096025710` is green with the now-blocking
+  Windows reproducibility job; multi-platform artifacts are published with the release.
 
 - Added `scripts/bench_memory.py`: Windows Job Object (32 MiB) and Linux
   RLIMIT_AS (96 MiB) bounded-memory runs passed on a 256/512 MiB file; peak

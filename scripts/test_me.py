@@ -27,8 +27,8 @@ class EvalError(RuntimeError):
     pass
 
 
-TEST_ME_VERSION = 9
-EXPECTED_VERSION = "1.8.0"
+TEST_ME_VERSION = 10
+EXPECTED_VERSION = "1.9.0"
 EXPECTED_VERSION_STATUS = "Format-Frozen, Unaudited"
 VERIFY_KEYS = {"format_version", "signature_verified", "signer_fingerprint_hex", "signer_pinned"}
 INSPECT_KEYS = {
