@@ -222,8 +222,8 @@ kısıtları. CI bunu ayrı bir `deny` işi olarak çalıştırır.
 `--remap-path-prefix` ve `SOURCE_DATE_EPOCH=0` ile iki kez derleyip SHA-256'yı
 karşılaştırır. CI bunu ayrı bir `reproducible` işi olarak çalıştırır. Bu, kontrollü
 aynı makine/araç zinciri kontrolüdür; ortamlar arası garanti değildir.
-v1.1 kontrollü kontrolü `002f5404…` (1.371.648 bayt) üretti; tam hash ve kapsam
-için sürüm notlarına bakın.
+v1.6 kontrollü kontrolü `01d2f170…` (1.550.336 bayt) üretti; tam hash ve kapsam
+için v1.6 sürüm notlarına bakın.
 
 Altı keşifsel DudeCT zamanlama probu [`examples/timing_probe.rs`](examples/timing_probe.rs)
 içindedir; vB-0.7 AES-256-GCM etiket doğrulama ve Ed25519 doğrulama problarını, v1.1

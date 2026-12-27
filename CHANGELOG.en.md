@@ -5,6 +5,24 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [Unreleased] — post-v1.6 maintenance — 2026-12-27
+
+- CI: `osv-scan` now passes with justified time-limited suppressions for the dev-only
+  `dudect-bencher -> clap 2 -> atty/ansi_term` chain (`osv-scanner.toml`).
+- CI: refreshed the `msys2/setup-msys2` pin and fixed the `dlltool` path using the
+  action's install-location output; the hosted Windows GNU reproducibility check
+  still produces different hashes and is kept non-blocking (diagnostic only; local
+  controlled builds are byte-identical).
+- New `.github/workflows/platform-build.yml`: builds and smoke-tests Linux x86_64,
+  macOS native and Windows MSVC artifacts, packages them and uploads CI artifacts.
+  Run `52031746300` passed for all three platforms; release assets are unchanged.
+- Fuzz: `fuzz/deny.toml` fixed (cargo-deny passes); 180 s/target × 7 targets × 3 OS
+  run `52032046784` passed.
+- Benchmark: end-to-end comparison with age 1.4.0 (64/128 MiB, 3 runs); Sable at
+  roughly 42–47% encrypt / 39% decrypt speed; 80% target not met. See `docs/BENCHMARK`.
+- Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
+- Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
+
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**

@@ -5,6 +5,23 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [Unreleased] — v1.6 sonrası bakım — 2026-12-27
+
+- CI: `osv-scan`, geliştirme bağımlılığı `dudect-bencher -> clap 2 -> atty/ansi_term`
+  zinciri için gerekçeli ve süreli istisnalarla geçiyor (`osv-scanner.toml`).
+- CI: `msys2/setup-msys2` pini yenilendi; `dlltool` yolu action çıktısından alınıyor.
+  Hosted Windows GNU reproducibility kontrolü hâlâ farklı hash üretiyor; bağlayıcı
+  değil (tanılama). Yerel kontrollü derleme bayt-özdeş.
+- Yeni `.github/workflows/platform-build.yml`: Linux x86_64, macOS native ve Windows
+  MSVC artefaktlarını derleyip Test Me/paketleme adımından geçiriyor ve CI artefaktı
+  yüklüyor. Run `52031746300` üç platformda da geçti; sürüm varlıkları değişmedi.
+- Fuzz: `fuzz/deny.toml` düzeltildi (cargo-deny geçiyor); 180 sn/hedef × 7 hedef ×
+  3 OS run `52032046784` başarılı.
+- Benchmark: age 1.4.0 ile uçtan uca karşılaştırma (64/128 MiB, 3 koşu); Sable
+  şifrelemede ~%42–47, çözmede ~%39; %80 hedefi karşılanmadı. Bkz. `docs/BENCHMARK`.
+- `CONTRIBUTING.md` / `.tr.md`, issue ve PR şablonları eklendi.
+- Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
+
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**

@@ -46,11 +46,13 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `1.3.0`; visible name `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
-- v1.0 froze the existing format/CLI JSON contract; v1.1 and v1.2 keep it frozen. v1.2
-  changes no wire format, identity format or existing JSON field set; the only JSON
-  change is the inspect `signature_verified` value semantics (`false` → `null`). Before 1.0 no
-  backward-compatibility guarantee existed; changes to frozen formats/CLI require a new major version.
+- Cargo version: `1.6.0`; visible name `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
+- v1.0 froze the existing format/CLI JSON contract; v1.1–v1.6 keep it frozen. v1.2
+  changes no wire format, identity format or existing JSON field set; its only JSON
+  change is the inspect `signature_verified` value semantics (`false` → `null`).
+  v1.3–v1.6 add CLI commands (`doctor`, `quickstart`, `trust`, `--trusted`) without
+  changing wire formats or JSON field sets. Before 1.0 no backward-compatibility
+  guarantee existed; changes to frozen formats/CLI require a new major version.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this
   matrix; old release tags are not modified.
 - Removal/renaming should be announced in a new version, preferably with a transition
@@ -61,8 +63,9 @@ It is not a security or production-suitability claim.
 - Cryptographic primitive/parameter security, constant-time behavior and side-channel
   evaluation are outside this matrix.
 - There is no independent audit, official ACVP/FIPS certification or SLSA provenance.
-  v1.2 release artifacts are SSH-signed (`release-keys/sable-release.pub`); this is
-  integrity evidence, not code signing or SLSA.
+  v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`). The
+  current v1.6 release assets ship checksums, SBOM and manifest but no signature
+  bundle. This is not code signing or SLSA.
 - This document is not a warranty or legal commitment; see
   [ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md) and
   [THREAT_MODEL.en.md](THREAT_MODEL.en.md).

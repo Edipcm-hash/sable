@@ -217,7 +217,7 @@ restrictions. CI runs this as a separate `deny` job.
 target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
 SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
 same-machine/same-toolchain check, not a cross-environment guarantee.
-The v1.1 controlled check produced `002f5404…` (1,371,648 bytes); see the release
+The v1.6 controlled check produced `01d2f170…` (1,550,336 bytes); see the v1.6 release
 notes for the full hash and scope.
 
 Six exploratory DudeCT timing probes live in

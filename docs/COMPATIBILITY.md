@@ -46,11 +46,13 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.3.0`; görünen ad `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
-- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1 ve v1.2 bunu korur. v1.2 hiçbir tel
+- Cargo sürümü: `1.6.0`; görünen ad `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.6 bunu korur. v1.2 hiçbir tel
   biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez; tek JSON değişikliği
-  inspect `signature_verified` değer anlamıdır (`false` → `null`). 1.0 öncesi hiçbir API için geriye
-  uyumluluk garantisi yoktu; dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
+  inspect `signature_verified` değer anlamıdır (`false` → `null`). v1.3–v1.6, tel biçimi
+  veya JSON alan kümelerini değiştirmeden CLI komutları (`doctor`, `quickstart`, `trust`,
+  `--trusted`) ekler. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu;
+  dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
 - Kaldırma/yeniden adlandırma önerisi: yeni sürümde duyuru, mümkünse bir geçiş süresi
@@ -61,8 +63,9 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 - Kriptografik primitiflerin/parametrelerin güvenliği, sabit zamanlılık ve yan kanal
   değerlendirmesi bu matrisin kapsamında değildir.
 - Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA provenance yoktur. v1.2
-  release artefaktları SSH anahtarıyla imzalanır (`release-keys/sable-release.pub`);
-  bu bütünlük kanıtıdır, kod imzası veya SLSA değildir.
+  release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`).
+  Güncel v1.6 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
+  Bu, kod imzası veya SLSA değildir.
 - Bu belge bir garanti veya hukuki taahhüt değildir; ayrıntılar
   [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) ve
   [THREAT_MODEL.md](THREAT_MODEL.md) içindedir.

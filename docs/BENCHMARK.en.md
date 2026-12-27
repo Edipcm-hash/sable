@@ -1,8 +1,8 @@
-# Performance measurement — v1.5
+# Performance measurement — v1.5–v1.6
 
 > [Türkçe](BENCHMARK.md) | **English**
 
-**Date:** 27 December 2026 · **Release:** v1.5 (Cyborg)
+**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update
 
 One measurement on one development machine. Not a guarantee, and not a competitor
 comparison.
@@ -75,4 +75,5 @@ This is a performance gap, not a closed item.
    to CI.
 
 Sources: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
-[ROADMAP_NEXT](ROADMAP_NEXT.en.md), [v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md).
+[ROADMAP_NEXT](ROADMAP_NEXT.en.md), [v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md),
+[v1.6 release notes](../release-notes/RELEASE_NOTES_v1.6.en.md).

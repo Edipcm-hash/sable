@@ -10,10 +10,6 @@
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Previous release; frozen formats/APIs are preserved |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Previous release; frozen formats/APIs are preserved |
 | v1.3 Format-Frozen, Unaudited (Raven) | Previous release; frozen formats/APIs are preserved |
-| v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) | Latest release; security fixes are made only for this release |
-| v1.5 Format-Frozen, Unaudited (Cyborg) | Previous release; frozen formats/APIs are preserved |
-| v1.4 Format-Frozen, Unaudited (Starfire) | Previous release; frozen formats/APIs are preserved |
-| v1.3 Format-Frozen, Unaudited (Raven) | Previous release; frozen formats/APIs are preserved |
 | v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
 | v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
 

@@ -6,11 +6,11 @@
 
 | Sürüm | Durum |
 |---|---|
-| v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.3 Format-Frozen, Unaudited (Raven) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
+| v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
 Sable **v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)** v1.0'da dondurulan biçim/API'leri korur; dışarıdan test

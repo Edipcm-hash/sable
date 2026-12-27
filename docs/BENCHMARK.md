@@ -1,8 +1,8 @@
-# Performans ölçümü — v1.5
+# Performans ölçümü — v1.5–v1.6
 
 > **Türkçe** | [English](BENCHMARK.en.md)
 
-**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 (Cyborg)
+**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi
 
 Bu, tek bir geliştirme makinesinde bir kez alınmış bir ölçüm. Garanti değil ve rakip
 karşılaştırması değil.
@@ -74,4 +74,5 @@ borcu olduğunu gösteriyor.
 5. Sonuçlar `docs/BENCHMARK` altında arşivlenir; regresyon eşiği CI'ya eklenir.
 
 Kaynak: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
-[ROADMAP_NEXT](ROADMAP_NEXT.md), [v1.5 sürüm notları](../release-notes/RELEASE_NOTES_v1.5.md).
+[ROADMAP_NEXT](ROADMAP_NEXT.md), [v1.5 sürüm notları](../release-notes/RELEASE_NOTES_v1.5.md),
+[v1.6 sürüm notları](../release-notes/RELEASE_NOTES_v1.6.md).
