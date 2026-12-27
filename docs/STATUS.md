@@ -66,7 +66,9 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 - Yayınlanan macOS paketi Apple Silicon native derlemedir; macOS Intel veya Linux ARM
   varlığı henüz yoktur. Windows kurucusu yayınlanan v2.0.1 MSVC varlığına karşı çalıştırıldı ve
   `sable 2.0.1 (Beta / Experimental)` kurdu; v2.0.1 Windows GNU varlığı da Test Me
-  v11 (86 kontrol) ve armor varsayılan TEMP duman testini geçti.
+  v11 (86 kontrol) ve armor varsayılan TEMP duman testini geçti. `install.sh` Ubuntu
+  üzerinde test edildi (run `52110260382`): yayınlanan v2.0.1 Linux ZIP'ini doğruladı
+  ve `2.0.1 (Beta / Experimental)` bildiren binary'yi kurdu.
 
 ## Neyin içinde, neyin dışında
 

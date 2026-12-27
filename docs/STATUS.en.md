@@ -66,6 +66,8 @@ guarantee. Hosted and local hashes are not claimed equal. See
   or Linux ARM asset yet. The Windows installer was exercised against the published
   v2.0.1 MSVC asset and installed `sable 2.0.1 (Beta / Experimental)`; the v2.0.1
   Windows GNU asset also passed Test Me v11 (86 checks) and armor default-TEMP smoke.
+  `install.sh` was tested on Ubuntu (run `52110260382`): it verified the published
+  v2.0.1 Linux ZIP and installed a binary that reports `2.0.1 (Beta / Experimental)`.
 
 ## What is in and what is not
 
