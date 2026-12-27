@@ -104,7 +104,8 @@ physical-memory or RSS guarantees.
 
 ## 3. What is still not measured
 
-- jfcrypt and pqfe were not run.
+- jfcrypt and pqfe were not timed. jfcrypt's current source uses Unix fd APIs and
+  did not compile for Windows in this environment; pqfe was not evaluated.
 - Low-memory behaviour, CPU profile, contention, thermal effects and cold-cache
   behaviour were not measured. The 10 GiB result is a single run.
 - Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,

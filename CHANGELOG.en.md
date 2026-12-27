@@ -52,6 +52,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   Sable 663/684 MiB/s, age 1,286/1,382, fcrypt 1,437/1,100, pqcrypt 1,344/1,303).
 - Documented that local reproducible builds use LLVM dlltool while the hosted Windows
   job uses GNU dlltool; the difference has not been isolated as the hash-variance cause.
+- Tried jfcrypt 1.0.0 for an extra benchmark row; its current source uses Unix fd APIs
+  and did not compile for Windows, so it remains unmeasured alongside pqfe.
 - Enabled GitHub private vulnerability reporting and linked it from SECURITY.md/.en.md.
 - Added `scripts/README.md` / `.tr.md`, an index of validation, trust-store, interop,
   benchmark, SBOM and release helper scripts.

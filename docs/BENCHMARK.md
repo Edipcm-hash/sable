@@ -104,7 +104,8 @@ bellek veya RSS garantisi değildir.
 
 ## 3. Henüz ölçülmeyenler
 
-- jfcrypt ve pqfe çalıştırılmadı.
+- jfcrypt ve pqfe zamanlanmadı. jfcrypt'in mevcut kaynağı Unix fd API'leri kullanıyor
+  ve bu ortamda Windows için derlenmedi; pqfe değerlendirilmedi.
 - Düşük bellek davranışı, CPU profili, çekişme, ısınma ve soğuk önbellek davranışı
   ölçülmedi. 10 GiB sonucu tek koşu.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
