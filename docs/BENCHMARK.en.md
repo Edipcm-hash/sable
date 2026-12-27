@@ -85,32 +85,28 @@ Size and first/last 4 KiB matched for each round-trip. Sable's output was
 10,740,860,115 bytes. This is one run each on cached/sparse input, not a
 representative random-file or low-memory measurement.
 
-### Sampled memory at 1 GiB
+### Peak working set at 1 GiB and 10 GiB
 
-Working set was sampled every 5 ms with PowerShell `Start-Process` /
-`WorkingSet64` during the 1 GiB runs. These are lower-bound samples, not an exact
-peak-RSS measurement or a memory-limit test.
+Windows `GetProcessMemoryInfo` / `PeakWorkingSetSize` was read while each process
+ran (polled every 2 ms; the peak is maintained by the OS). The table is the
+OS-reported peak working set, not a memory-limit test.
 
-| Operation | Sampled working set |
-|---|---:|
-| Sable encrypt | 6.9 MiB |
-| Sable decrypt (includes Argon2id identity unlock) | 24.8 MiB |
-| age encrypt | 8.5 MiB |
-| age decrypt | 8.5 MiB |
+| Operation | 1 GiB | 10 GiB |
+|---|---:|---:|
+| Sable encrypt | 7.1 MiB | 7.1 MiB |
+| Sable decrypt (includes Argon2id identity unlock) | 24.8 MiB | 24.8 MiB |
+| age encrypt | 8.7 MiB | 8.7 MiB |
+| age decrypt | 8.7 MiB | 8.7 MiB |
 
-The Sable encrypt sample is lower than the Sable decrypt sample; the difference is
-consistent with the Argon2id identity cost on decrypt.
-
-The same 5 ms sampling at 10 GiB gave: Sable encrypt 6.9 MiB, Sable decrypt 24.8 MiB,
-age encrypt 8.8 MiB, age decrypt 8.7 MiB. These are also lower-bound samples; no
-enforced memory limit or low-memory run was made.
+The Sable decrypt peak is consistent with the Argon2id identity cost. No enforced
+memory limit, low-memory run or 10 GiB cold-cache run was made; these are not
+physical-memory or RSS guarantees.
 
 ## 3. What is still not measured
 
 - jfcrypt and pqfe were not run.
-- Exact peak RSS (only 5 ms working-set samples at 1 and 10 GiB), low-memory
-  behaviour, CPU profile, contention and thermal effects were not measured. The
-  10 GiB result is a single run.
+- Low-memory behaviour, CPU profile, contention, thermal effects and cold-cache
+  behaviour were not measured. The 10 GiB result is a single run.
 - Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,
   Ed25519/ML-DSA-65 verification and Windows DACL checks were not timed here.
 - The 10 GiB test used a sparse zero file; random-data throughput and cold-cache
@@ -123,9 +119,9 @@ enforced memory limit or low-memory run was made.
    (Done for the 64/128 MiB and 1 GiB runs above; not for 10 GiB.)
 2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
    parameters recorded. (1 GiB: all four, 3 runs; 10 GiB: all four, one run.)
-3. End-to-end CLI: keygen, encrypt, decrypt, verify; exact peak RSS and time.
-4. Logged low-memory scenario and cold-cache run; no errors. Sampled 1 GiB working set
-   exists, but no enforced memory limit was tested.
+3. End-to-end CLI: keygen, encrypt, decrypt, verify; peak working set and time.
+   (OS-reported peak working set measured at 1 and 10 GiB; no enforced memory limit.)
+4. Logged low-memory scenario and cold-cache run; no errors.
 5. Results archived under `docs/BENCHMARK` per release; a regression threshold
    added to CI.
 

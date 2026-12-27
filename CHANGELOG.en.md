@@ -45,9 +45,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - CI compiles all Python helpers and checks the interop helper's help path.
 - Added `scripts/bench_age.py` to rerun the Sable vs age 1.4 CLI comparison with
   disposable keys, random files and round-trip checks; documented in BENCHMARK.
-- Documented 1 GiB sampled working set (5 ms polling; lower bound): Sable encrypt
-  6.9 MiB, Sable decrypt 24.8 MiB, age 8.5 MiB. Same sampling at 10 GiB: Sable
-  6.9/24.8 MiB, age 8.8/8.7 MiB. Exact peak RSS remains open.
+- Documented OS-reported peak working set from `GetProcessMemoryInfo`: at 1 and
+  10 GiB, Sable encrypt 7.1 MiB, decrypt 24.8 MiB; age 8.7 MiB. No memory-limit or
+  cold-cache test.
 - Completed one-run 10 GiB measurements for all four CLI tools (same sparse file;
   Sable 663/684 MiB/s, age 1,286/1,382, fcrypt 1,437/1,100, pqcrypt 1,344/1,303).
 - Documented that local reproducible builds use LLVM dlltool while the hosted Windows

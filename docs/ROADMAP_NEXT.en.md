@@ -43,10 +43,10 @@ These were on the plan but are not complete as of v1.6:
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
   speed and the 80% target was not met. All four were also run once at 10 GiB;
-  jfcrypt, pqfe and exact peak RSS were not measured. See
+  jfcrypt and pqfe were not measured. See
   [BENCHMARK](BENCHMARK.en.md).
-- Parallel chunk streaming; a one-run 10 GiB scale check and sampled 1 GiB working
-  set exist; exact peak RSS, low-memory and cold-cache tests do not.
+- Parallel chunk streaming; a one-run 10 GiB scale check and OS-reported peak working
+  set at 1 and 10 GiB exist; low-memory and cold-cache tests do not.
 - v3 format. Reasons and reopening conditions: [V3_DECISION](V3_DECISION.en.md).
 
 ## Next

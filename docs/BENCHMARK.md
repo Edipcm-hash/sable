@@ -85,31 +85,28 @@ Her turda boyut ve ilk/son 4 KiB eşleşti. Sable çıktısı 10.740.860.115 bay
 önbellekteki/seyrek girdide her araç için tek koşu; rastgele dosya veya düşük bellek
 ölçümü değil.
 
-### 1 GiB'ta örneklenen bellek
+### 1 GiB ve 10 GiB tepe çalışma kümesi
 
-1 GiB koşularında çalışma kümesi PowerShell `Start-Process` / `WorkingSet64` ile 5 ms
-aralıkla örneklendi. Bunlar alt sınır örnekleri; kesin tepe RSS ölçümü veya bellek
-limiti testi değil.
+Süreç çalışırken Windows `GetProcessMemoryInfo` / `PeakWorkingSetSize` okundu (2 ms
+aralıkla sorgulandı; tepe değeri işletim sistemi tutar). Tablo, işletim sisteminin
+bildirdiği tepe çalışma kümesidir; bellek limiti testi değil.
 
-| İşlem | Örneklenen çalışma kümesi |
-|---|---:|
-| Sable şifreleme | 6,9 MiB |
-| Sable çözme (Argon2id kimlik açma dahil) | 24,8 MiB |
-| age şifreleme | 8,5 MiB |
-| age çözme | 8,5 MiB |
+| İşlem | 1 GiB | 10 GiB |
+|---|---:|---:|
+| Sable şifreleme | 7,1 MiB | 7,1 MiB |
+| Sable çözme (Argon2id kimlik açma dahil) | 24,8 MiB | 24,8 MiB |
+| age şifreleme | 8,7 MiB | 8,7 MiB |
+| age çözme | 8,7 MiB | 8,7 MiB |
 
-Sable şifreleme örneği çözme örneğinden düşüktür; fark Argon2id kimlik maliyetiyle
-uyumludur.
-
-Aynı 5 ms örnekleme 10 GiB'ta şunu verdi: Sable şifreleme 6,9 MiB, Sable çözme
-24,8 MiB, age şifreleme 8,8 MiB, age çözme 8,7 MiB. Bunlar da alt sınır örnekleri;
-zorlanmış bellek limiti veya düşük bellek koşusu yapılmadı.
+Sable çözme tepesi Argon2id kimlik maliyetiyle uyumludur. Zorlanmış bellek limiti,
+düşük bellek koşusu veya 10 GiB soğuk önbellek koşusu yapılmadı; bunlar fiziksel
+bellek veya RSS garantisi değildir.
 
 ## 3. Henüz ölçülmeyenler
 
 - jfcrypt ve pqfe çalıştırılmadı.
-- Kesin tepe RSS (yalnızca 1 ve 10 GiB'ta 5 ms çalışma kümesi örnekleri), düşük bellek
-  davranışı, CPU profili, çekişme ve ısınma etkileri ölçülmedi. 10 GiB sonucu tek koşu.
+- Düşük bellek davranışı, CPU profili, çekişme, ısınma ve soğuk önbellek davranışı
+  ölçülmedi. 10 GiB sonucu tek koşu.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
   Ed25519/ML-DSA-65 doğrulama ve Windows DACL kontrolleri burada zamanlanmadı.
 - 10 GiB testi seyrek sıfır dosya kullandı; rastgele veri ve soğuk önbellek
@@ -122,9 +119,10 @@ zorlanmış bellek limiti veya düşük bellek koşusu yapılmadı.
    (Yukarıdaki 64/128 MiB ve 1 GiB koşuları için yapıldı; 10 GiB için yapılmadı.)
 2. Aynı makinede tüm araçlarla 1 GiB ve 10 GiB ölçümü; sürüm ve parametreler
 kayıtlı. (1 GiB: dört araç, 3 koşu; 10 GiB: dört araç, tek koşu.)
-3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; kesin tepe RSS ve süre.
-4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok. 1 GiB için
-   örneklenmiş çalışma kümesi var; zorlanmış bellek limiti denenmedi.
+3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; tepe çalışma kümesi ve süre.
+   (1 ve 10 GiB'ta işletim sistemi bildirimli tepe çalışma kümesi ölçüldü; zorlanmış
+   bellek limiti yok.)
+4. Kayıtlı düşük bellek senaryosu ve soğuk önbellek koşusu; hata yok.
 5. Sonuçlar sürüm başına `docs/BENCHMARK` altında arşivlenir; CI'ya regresyon
    eşiği eklenir.
 
