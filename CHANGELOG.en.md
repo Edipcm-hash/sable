@@ -26,6 +26,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   versions, Test Me count mentions, support-table duplicates and README hash claims.
 - Added `docs/KEY_MANAGEMENT.md` / `.en.md`: key files, fingerprints, local trust store,
   rotation, revocation, recovery, and what is not provided (KMS/HSM/TPM/PKI).
+- Updated `docs/RELEASE_PROCESS.md` / `.en.md` from v1.1 to v1.6: current verification
+  steps, v1.6 assets (no signature bundle), platform-build artifacts, hosted Windows
+  reproducibility caveat.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

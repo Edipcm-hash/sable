@@ -73,3 +73,6 @@ later, they will be a separate work item; until then we do not say "audited" or
   one-run check: [BENCHMARK](BENCHMARK.en.md).
 - `CONTRIBUTING` and issue/PR templates were added.
 - Key management and operations guide added: [KEY_MANAGEMENT](KEY_MANAGEMENT.en.md).
+- Release process updated to v1.6; it now states that v1.6 assets carry no signature
+  bundle and platform-build artifacts are not release assets yet:
+  [RELEASE_PROCESS](RELEASE_PROCESS.en.md).

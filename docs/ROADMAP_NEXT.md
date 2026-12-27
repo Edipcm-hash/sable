@@ -73,3 +73,6 @@ denmez.
   [BENCHMARK](BENCHMARK.md).
 - `CONTRIBUTING`, issue/PR şablonları eklendi.
 - Anahtar yönetimi ve operasyon rehberi eklendi: [KEY_MANAGEMENT](KEY_MANAGEMENT.md).
+- Sürüm süreci belgesi v1.6'ya getirildi; v1.6 varlıklarında imza paketi olmadığı ve
+  platform build artefaktlarının henüz sürüme eklenmediği yazıldı:
+  [RELEASE_PROCESS](RELEASE_PROCESS.md).
