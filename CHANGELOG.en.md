@@ -37,6 +37,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Merged the Dependabot GitHub Actions update (checkout v7.0.1, upload-artifact
   v7.0.2, osv-scanner v2.8.1). Major Cargo updates are left for a separate migration;
   a grouped rand 0.10/aes 0.9 PR failed to compile and was closed with a note.
+- CI now cancels superseded runs on the same ref; fuzz runs queue without cancelling
+  an in-progress campaign. Formal README now states v1.6 applicability.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

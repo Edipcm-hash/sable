@@ -36,6 +36,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - Dependabot GitHub Actions güncellemesi birleştirildi (checkout v7.0.1,
   upload-artifact v7.0.2, osv-scanner v2.8.1). Büyük Cargo güncellemeleri ayrı
   geçişe bırakıldı; gruplu rand 0.10/aes 0.9 PR'ı derlenemedi ve notla kapatıldı.
+- CI aynı ref'te eski koşuları iptal eder; fuzz koşuları çalışan kampanyayı iptal
+  etmeden sıraya girer. Formal README v1.6 geçerliliğini belirtir.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

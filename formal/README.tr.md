@@ -2,8 +2,10 @@
 
 > **Türkçe** | [English](README.md)
 
-v1.1, `src/container.rs` içinde kullanılan parça çerçeveleme aritmetiği ve alan ayrımı
-için model düzeyinde SMT kanıtları ekler. Kontrol betiği `scripts/check_formal.py`,
+**Durum:** v1.6 için geçerlidir; yedi kontrol v1.1'de eklenmiştir ve değişmemiştir.
+
+Kontrol betiği, `src/container.rs` içinde kullanılan parça çerçeveleme aritmetiği ve alan ayrımı
+için model düzeyinde SMT kanıtları sağlar. Betik `scripts/check_formal.py`,
 Z3 (`z3-solver==5.5.0.0`, isteğe bağlı Python paketi) kullanır; CI bunu `formal` işinde
 çalıştırır.
 

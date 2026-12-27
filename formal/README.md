@@ -2,7 +2,9 @@
 
 > **English** | [Türkçe](README.tr.md)
 
-v1.1 adds model-level SMT proofs for the chunk-framing arithmetic and domain separation
+**Status:** applies to v1.6; the seven checks were added in v1.1 and are unchanged.
+
+The checker provides model-level SMT proofs for the chunk-framing arithmetic and domain separation
 used by `src/container.rs`. The checker is `scripts/check_formal.py`, using Z3
 (`z3-solver==5.5.0.0`, optional Python package); CI runs it in the `formal` job.
 

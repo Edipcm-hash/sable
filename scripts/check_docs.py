@@ -56,6 +56,8 @@ CURRENT_DOCS = [
     "docs/THREAT_MODEL.en.md",
     "docs/V3_DECISION.md",
     "docs/V3_DECISION.en.md",
+    "formal/README.md",
+    "formal/README.tr.md",
     "fuzz/README.md",
     "fuzz/README.tr.md",
 ]
