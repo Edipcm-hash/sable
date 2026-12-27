@@ -165,7 +165,7 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | 180 sn/hedef × 7 hedef × 3 OS |
+| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.1.0; Ubuntu, Windows, macOS-15) |
 | SBOM | 142 bileşen / 143 düğüm |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:

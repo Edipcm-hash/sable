@@ -52,7 +52,7 @@ imzası (`--sign`) normal hibrit Ed25519 + ML-DSA-65 v2 footer'ı olarak kalır.
 | Rust testleri | **71 Windows / 73 Unix** (2 SSH birim testi eklenir) |
 | Test Me v11 | **86 kontrol**, PASS |
 | ACVP / SMT | 115 / 7 (değişmedi) |
-| Fuzz | 180 sn/hedef × 7 hedef × 3 OS run `52090590125` geçti (v1.8 bağımlılıkları) |
+| Fuzz | v2.1.0: Ubuntu + Windows'da 120 sn/hedef × 7 hedef (run `52119427857`), macOS-15'te (run `52123744570`) — hepsi geçti; eski 180 sn × 3 OS run `52090590125` (v1.8 bağımlılıkları) |
 | SSH akışı | Ed25519 pub→X25519, parola korumalı SSH anahtarı, imzalı+armorlu şifrele → doğrula → çöz; RSA/ECDSA ayrıştırıcı testlerinde reddedilir |
 | Linux ARM64 paketi | `aarch64-unknown-linux-gnu` cross derleme; QEMU altında Test Me v11; run `52118810566` geçti |
 | macOS Intel paketi | `macos-15` üzerinde `x86_64-apple-darwin` cross derleme; Rosetta duman testi + Test Me v11; run `52119437025` geçti |

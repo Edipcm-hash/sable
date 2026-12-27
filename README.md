@@ -169,7 +169,7 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
-| Fuzz campaign | 180 s/target × 7 targets × 3 OS |
+| Fuzz campaign | 120 s/target × 7 targets × 3 OS (v2.1.0; Ubuntu, Windows, macOS-15) |
 | SBOM | 142 components / 143 nodes |
 
 Full history, release table and how to reproduce these numbers:

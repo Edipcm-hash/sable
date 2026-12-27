@@ -16,6 +16,10 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Added `ssh-key 0.7.1` (`ed25519` + `encryption`); SBOM 142 components / 143 nodes.
 - Added a cross-built Linux ARM64 (`aarch64-unknown-linux-gnu`) ZIP on the same v2.1.0
   release; Test Me v11 runs under QEMU, and `install.sh` selects it on aarch64.
+- Added macOS Intel (`x86_64-apple-darwin`) ZIP, cross-built on macOS 15 and smoke/Test
+  Me-tested under Rosetta; `install.sh` selects it on `Darwin:x86_64`.
+- v2.1.0 fuzz campaign: 120 s/target × 7 targets passed on Ubuntu + Windows (run
+  `52119427857`) and macOS-15 (run `52123744570`); macos-latest queue was cancelled.
 - Cargo version `2.1.0`; Test Me v11 expects `2.1.0`; controlled binary `f505ad50…`
   (1,922,560 B); 71 Windows / 73 Unix Rust tests (adds 2 SSH unit tests).
 

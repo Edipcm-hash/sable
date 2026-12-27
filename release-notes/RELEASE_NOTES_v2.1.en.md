@@ -51,7 +51,7 @@ Sable `.sdrpub` recipients remain hybrid X25519 + ML-KEM-768 (suite 1).
 | Rust tests | **71 Windows / 73 Unix** (adds 2 SSH unit tests) |
 | Test Me v11 | **86 checks**, PASS |
 | ACVP / SMT | 115 / 7 (unchanged) |
-| Fuzz | 180 s/target × 7 targets × 3 OS run `52090590125` passed (v1.8 deps) |
+| Fuzz | v2.1.0: 120 s/target × 7 targets on Ubuntu + Windows (run `52119427857`) and macOS-15 (run `52123744570`) — all passed; older 180 s × 3 OS run `52090590125` (v1.8 deps) |
 | SSH flow | Ed25519 pub→X25519, encrypted SSH key with passphrase, signed+armored encrypt → verify → decrypt; negative RSA/ECDSA rejected by parser tests |
 | Linux ARM64 package | cross-built `aarch64-unknown-linux-gnu`; Test Me v11 under QEMU; run `52118810566` passed |
 | macOS Intel package | cross-built `x86_64-apple-darwin` on `macos-15`; Rosetta smoke + Test Me v11; run `52119437025` passed |

@@ -18,7 +18,8 @@ engineering evidence and release history that used to sit in the README.
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 partial NIST projections (not a certification) |
 | SMT framing checks | 7 (Z3 model level) |
-| Fuzz | 180 s/target × 7 targets × 3 OS; run `52090590125` passed (v1.8 deps) |
+| Fuzz v2.1.0 | 120 s/target × 7 targets; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — all passed |
+| Fuzz (v1.8 deps) | 180 s/target × 7 targets × 3 OS; run `52090590125` passed |
 | SBOM | CycloneDX 1.5, root `sable-cli@2.1.0`, 142 components / 143 nodes |
 | Controlled local binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1,922,560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |

@@ -18,7 +18,8 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
-| Fuzz | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti (v1.8 bağımlılıkları) |
+| Fuzz v2.1.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — hepsi geçti |
+| Fuzz (v1.8 bağımlılıkları) | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti |
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.1.0`, 142 bileşen / 143 düğüm |
 | Kontrollü yerel binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
