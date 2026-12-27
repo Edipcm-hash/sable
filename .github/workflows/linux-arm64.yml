@@ -18,20 +18,17 @@ jobs:
         run: |
           rustup target add aarch64-unknown-linux-gnu
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gcc-aarch64-linux-gnu qemu-user-static
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu qemu-user
       - name: Build release
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: cargo build --release --locked --target aarch64-unknown-linux-gnu
-      - name: Test Me under QEMU
+      - name: Smoke and Test Me under QEMU
         run: |
-          qemu-aarch64-static -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/sable --version
-          python3 scripts/test_me.py --binary target/aarch64-unknown-linux-gnu/release/sable || {
-            echo "direct execution failed; retrying through QEMU wrapper";
-            printf '#!/bin/sh\nexec qemu-aarch64-static -L /usr/aarch64-linux-gnu "%s" "$@"\n' "$PWD/target/aarch64-unknown-linux-gnu/release/sable" > /tmp/sable-qemu;
-            chmod +x /tmp/sable-qemu;
-            python3 scripts/test_me.py --binary /tmp/sable-qemu;
-          }
+          qemu-aarch64 -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/sable --version
+          printf '#!/bin/sh\nexec qemu-aarch64 -L /usr/aarch64-linux-gnu "%s" "$@"\n' "$PWD/target/aarch64-unknown-linux-gnu/release/sable" > /tmp/sable-qemu
+          chmod +x /tmp/sable-qemu
+          python3 scripts/test_me.py --binary /tmp/sable-qemu
       - name: Validate SBOM
         run: python3 scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
