@@ -8,7 +8,7 @@ use only for evaluation. The crate name is `sable-cli`; the installed command is
 
 ## One-line release installer
 
-Linux x86_64/ARM64 / macOS Apple Silicon:
+Linux x86_64/ARM64 / macOS Apple Silicon/Intel:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
@@ -24,7 +24,8 @@ The scripts resolve the latest GitHub release, choose the platform asset, downlo
 `SHA256SUMS`, verify the ZIP hash, and install `sable` to `~/.local/bin` (Linux/macOS)
 or `%LOCALAPPDATA%\Programs\Sable\bin` (Windows; added to user PATH). Override with
 `SABLE_INSTALL_DIR` / `-InstallDir`, `SABLE_VERSION` / `-Version`, or
-`SABLE_REPO` / `-Repo`. Windows accepts `-Variant gnu` as well as the default `msvc`.
+`SABLE_REPO` / `-Repo`. Windows accepts `-Variant gnu` as well as the default `msvc`;
+ARM64 is MSVC-only and `install.ps1` auto-detects it (`-Architecture auto|x64|arm64`).
 The macOS binary is not notarised; Gatekeeper may require an explicit allow. The
 installer verifies the download hash only, not a publisher signature.
 
@@ -37,9 +38,10 @@ Every release attaches:
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
 | `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.1+) |
 | `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.1+ |
-| `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner build (not universal; no Intel binary yet) |
+| `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner build (separate Intel ZIP exists) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (controlled reproducible package) |
+| `sable-vX.Y.Z-windows-aarch64-msvc.zip` | Windows ARM64 MSVC (v2.1.1+) |
 | `SHA256SUMS`, manifests, `sbom.cdx.json` | Integrity metadata |
 
 Browse: [GitHub Releases](https://github.com/Edipcm-hash/sable/releases).

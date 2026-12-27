@@ -1,6 +1,6 @@
 # Packaging and distribution status
 
-**v2.1.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)**.
+**v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)**.
 Release assets and checksums live at https://github.com/Edipcm-hash/sable/releases/tag/v2.1.1.
 
 ## Homebrew — live tap
@@ -15,51 +15,53 @@ brew install sable
 sable --version                # sable 2.1.1 (Beta / Experimental)
 ```
 
-Supported: macOS arm64 (Apple Silicon) and Linux x86_64/arm64 (glibc).
-`macos-13`/`macos-14` GitHub runners were unavailable or queued out, so macOS Intel is
-not covered. The tap repository has a Linux CI workflow that runs
-`brew audit --strict --online`, installs from the tap and smoke-tests
-  `sable --version` (run `52120932699` passed with macOS Intel/Linux ARM64 in the formula; check the latest at
-https://github.com/Edipcm-hash/homebrew-sable/actions.
+Supported: macOS arm64 (Apple Silicon), macOS Intel, and Linux x86_64/arm64 (glibc).
+The tap repository runs `brew audit --strict --online` + tap install + smoke on Linux
+(run `52185375955`) and macOS 15 Apple Silicon (run `52185375921`), both passed for
+v2.1.1. Check the latest at https://github.com/Edipcm-hash/homebrew-sable/actions.
 
 `homebrew/sable.rb.template` is kept as the in-repo reference copy of the live formula.
 
-## winget — manifests validated, not submitted
+## winget — PR open, waiting for CLA
 
 `winget/manifests/e/Edipcm/Sable/2.1.1/` contains the three-file manifest for
-`Edipcm.Sable` (x64 portable from the Windows MSVC ZIP). It was checked locally with:
+`Edipcm.Sable` (x64 and ARM64 portable ZIPs). It was checked locally with:
 
 ```sh
 winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.1
 # Manifest validation succeeded.
 ```
 
-No PR has been opened to `microsoft/winget-pkgs`. To submit, copy the `manifests/`
-tree into a fork and open a PR; install-test first with
-`winget install --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.1`.
-No Windows ARM64 binary is published, so only the x64 installer entry exists.
+The manifest is open as **https://github.com/microsoft/winget-pkgs/pull/519238**.
+It is not merged: Microsoft's CLA bot is waiting for the contributor to comment
+`@microsoft-github-policy-service agree` on the PR. After CLA/validation, winget
+will list `Edipcm.Sable`.
 
-## Linux ARM64 and macOS Intel
+## Linux ARM64, macOS Intel and Windows ARM64
 
 v2.1.1 includes `sable-v2.1.1-linux-aarch64-gnu.zip`, cross-built on Ubuntu with
-`gcc-aarch64-linux-gnu`; GitHub Actions run `52118810566` passed Test Me v11 under
+`gcc-aarch64-linux-gnu`; GitHub Actions run `52184299153` passed Test Me v11 under
 QEMU. It also includes `sable-v2.1.1-macos-x86_64.zip`, cross-built on `macos-15`
-with run `52119437025` (Rosetta smoke + Test Me v11). `install.sh` selects them on
-`Linux:aarch64` and `Darwin:x86_64`; both were added to the v2.1.1 release after its
-initial assets. Windows ARM64 remains unpublished.
+with run `52184345322` (Rosetta smoke + Test Me v11), and
+`sable-v2.1.1-windows-aarch64-msvc.zip` built on `windows-11-arm` (run
+`52184331351`, Test Me v11). `install.sh` selects Linux ARM64/macOS Intel;
+`install.ps1` auto-selects Windows x64/ARM64. Installer smoke run `52184264942`
+passed all six jobs.
 
 ## crates.io
 
 **`sable-cli` 2.1.1 is published on crates.io** (binary `sable`; created 27 December
 2026 UTC). `cargo install sable-cli --version 2.1.1` was verified from crates.io and
-installed `sable 2.1.1 (Beta / Experimental)`; `cargo binstall sable-cli` was not
-separately exercised. The crates.io name `sable` is owned by an unrelated game
+installed `sable 2.1.1 (Beta / Experimental)`. `cargo binstall sable-cli --version
+2.1.1` used the release-ZIP metadata and installed the binary in 3.1 s without
+compiling. The crates.io name `sable` is owned by an unrelated game
 engine, so `cargo install sable` is not this project.
 
 The manual, opt-in workflow `.github/workflows/publish-crates.yml` packages and
 publishes with the `CARGO_REGISTRY_TOKEN` repository secret. The first real run
 failed before upload because the crates.io account e-mail was unverified; after
-verification, run `52182405473` published v2.1.1.
+verification, run `52182405473` published v2.1.0 and run `52184790171` published
+v2.1.1.
 
 ## Release checklist
 

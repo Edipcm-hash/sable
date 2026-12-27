@@ -67,12 +67,12 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 ```
 
 The installers fetch the latest [GitHub release](https://github.com/Edipcm-hash/sable/releases),
-pick the right binary for Linux x86_64/ARM64, macOS Apple Silicon or Windows, verify it against
+pick the right binary for Linux x86_64/ARM64, macOS Apple Silicon/Intel or Windows x64/ARM64, verify it against
 `SHA256SUMS` and put `sable` on your PATH. Release ZIPs are also attached directly to
-every release. (Linux ARM64 and macOS Intel packages were added to v2.1.1 after its
-initial assets; all Linux/macOS architectures are now covered.)
+every release. (Windows ARM64 is included from v2.1.1; Linux ARM64 and macOS Intel
+were added to v2.1.0 after its initial assets.)
 
-**Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
+**Homebrew (macOS Apple Silicon/Intel, Linux x86_64/ARM64):**
 
 ```sh
 brew tap Edipcm-hash/sable
@@ -81,9 +81,10 @@ brew install sable
 ```
 
 The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable)
-and validated in CI with `brew audit --strict --online` plus an install smoke test.
-Windows winget manifests are prepared and `winget validate`d under `packaging/winget/`,
-but not yet submitted to `microsoft/winget-pkgs`. See [packaging](packaging/README.md).
+and validated in CI on Linux and macOS 15 with `brew audit --strict --online` plus an
+install smoke test. Windows winget manifest for 2.1.1 is open as
+[microsoft/winget-pkgs#519238](https://github.com/microsoft/winget-pkgs/pull/519238)
+and waits for the contributor CLA. See [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.1.1 published):**
 

@@ -65,12 +65,12 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 ```
 
 Kurucular en son [GitHub sürümünü](https://github.com/Edipcm-hash/sable/releases) alır,
-Linux x86_64/ARM64 / macOS Apple Silicon / Windows için doğru binary'yi seçer, `SHA256SUMS`
+Linux x86_64/ARM64 / macOS Apple Silicon/Intel / Windows x64/ARM64 için doğru binary'yi seçer, `SHA256SUMS`
 ile doğrular ve `sable`'ı PATH'e ekler. Sürüm ZIP'leri her sürüme doğrudan eklenir.
-(Linux ARM64 ve macOS Intel paketleri v2.1.1'a ilk varlıklardan sonra eklendi; tüm
-Linux/macOS mimarileri artık kapsanıyor.)
+(Windows ARM64 v2.1.1'den itibaren dahil; Linux ARM64 ve macOS Intel v2.1.0'a ilk
+varlıklardan sonra eklendi.)
 
-**Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
+**Homebrew (macOS Apple Silicon/Intel, Linux x86_64/ARM64):**
 
 ```sh
 brew tap Edipcm-hash/sable
@@ -79,9 +79,10 @@ brew install sable
 ```
 
 Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
-CI'da `brew audit --strict --online` ve kurulum duman testiyle doğrulanır. Windows winget
-manifestleri `packaging/winget/` altında hazırlanıp `winget validate` ile doğrulandı;
-henüz `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz. [packaging](packaging/README.md).
+Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
+doğrulanır. Windows winget manifesti 2.1.1 için
+[microsoft/winget-pkgs#519238](https://github.com/microsoft/winget-pkgs/pull/519238)
+olarak açık ve katkıcı CLA'sını bekliyor. Bkz. [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.1.1 yayında):**
 

@@ -24,6 +24,7 @@ engineering evidence and release history that used to sit in the README.
 | Controlled local binary | `9e36cce368d304cc96b91d48d399385b75841e01b72e64037e815727732951de` — 1,922,560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
+| v2.1.1 main CI | run `52184299250` success (includes `cargo-deny`, tests and blocking Windows reproducibility) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross-built, Test Me v11 under QEMU) |
 | macOS Intel v2.1 | run `52119437025` success (x86_64-apple-darwin on macos-15, Rosetta smoke + Test Me v11) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
@@ -55,38 +56,38 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 - The crates.io name **`sable` is already owned by an unrelated game engine**; this
   project cannot publish `cargo install sable` under that name.
-- **`sable-cli` v2.1.1 is published on crates.io** (created 27 December 2026 UTC;
-  28 December local; publish workflow run `52182405473` — success). It installs the
-  `sable` binary. Verified from crates.io: `cargo install sable-cli --version 2.1.1`
-  installed `sable 2.1.1 (Beta / Experimental)`. `cargo binstall sable-cli` was not
-  separately exercised.
+- **`sable-cli` v2.1.1 is published on crates.io** (publish workflow run
+  `52184790171` — success; v2.1.0 was published earlier in run `52182405473`). It
+  installs the `sable` binary. Verified from crates.io: `cargo install sable-cli
+  --version 2.1.1` installed `sable 2.1.1 (Beta / Experimental)`.
+- `cargo binstall sable-cli --version 2.1.1` used the new GitHub-release metadata and
+  installed the prebuilt ZIP in 3.1 s (no source compile). The v2.1.0 binstall run
+  fell back to source because that version had no binstall metadata.
 - Other no-clone options remain the release installers (`install.sh` / `install.ps1`),
   the live Homebrew tap, and
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
 - `cargo install --path . --locked --offline` was verified locally: it installed
   `sable.exe` and reports `sable 2.1.1 (Beta / Experimental)` (v2.0.1 was also verified earlier).
-- `cargo publish --dry-run --allow-dirty` on v2.1.1 packaged 306 files and verified the
+- `cargo publish --dry-run --allow-dirty` on v2.1.0 packaged 306 files and verified the
   package (v2.0.0 dry-run: 287 files, 8.8 MiB). The manual, opt-in workflow
   (`.github/workflows/publish-crates.yml`) packages/publishes with the
-  `CARGO_REGISTRY_TOKEN` secret; after crates.io email verification it published
-  v2.1.1 (the first real run failed with "verified email required" before upload).
+  `CARGO_REGISTRY_TOKEN` secret; v2.1.0 and v2.1.1 were published through it after
+  crates.io e-mail verification (the first real run failed with "verified email
+  required" before upload).
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
-  (v2.1.1, macOS arm64/Intel + Linux x86_64/arm64); CI run `52120932699` passed
-  `brew audit --strict --online`, installed from the tap and smoke-tested
-  `sable 2.1.1 (Beta / Experimental)` on Linux. `brew trust` is required for
-  third-party taps. winget manifests for `Edipcm.Sable` 2.1.1 are in
-  `packaging/winget/` and pass local `winget validate`; **not submitted** to
-  `microsoft/winget-pkgs` yet. See [packaging](../packaging/README.md).
-- Both macOS Apple Silicon and macOS Intel packages are now published (Intel cross-built
-  and Rosetta-tested, run `52119437025`), as is Linux ARM64 (run `52118810566`). The
-  Windows installer was exercised against the published
-  v2.1.1 MSVC asset and installed `sable 2.1.1 (Beta / Experimental)`; the published
-  v2.1.1 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
-  encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.
-  `install.sh` was tested on Ubuntu against v2.1.1 (run `52120961924`, success; also
-  `52119166449`); it now
-  selects Linux ARM64 on `aarch64` and macOS Intel on `Darwin:x86_64`; v2.0.1 was tested
-  earlier (run `52110260382`).
+  (v2.1.1, macOS arm64/Intel + Linux x86_64/arm64). v2.1.1 tap CI passed on Linux
+  (`52185375955`) and macOS 15 Apple Silicon (`52185375921`): `brew audit --strict
+  --online`/install/smoke. `brew trust` is required for third-party taps.
+- winget manifests for `Edipcm.Sable` 2.1.1 are in `packaging/winget/`, pass local
+  `winget validate`, and are open as **microsoft/winget-pkgs#519238**. The PR is
+  waiting for the contributor CLA; it is **not merged** yet.
+- All seven packages are published: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
+  Windows x64 MSVC/GNU and Windows ARM64 MSVC. v2.1.1 builds: platform
+  `52184264537`; Linux ARM64 `52184299153`; Windows ARM64 `52184331351`; macOS
+  arm64 + Intel `52184345322`. Installer smoke run `52184264942` passed all six jobs:
+  `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows
+  x64/ARM64. The published v2.1.1 binary passed Test Me v11 (86 checks) and the
+  signed+armored SSH recipient flow.
 
 ## What is in and what is not
 

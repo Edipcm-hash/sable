@@ -24,6 +24,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Kontrollü yerel binary | `9e36cce368d304cc96b91d48d399385b75841e01b72e64037e815727732951de` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
+| v2.1.1 main CI | run `52184299250` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross derleme, QEMU altında Test Me v11) |
 | macOS Intel v2.1 | run `52119437025` success (`macos-15` üzerinde `x86_64-apple-darwin`, Rosetta duman testi + Test Me v11) |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
@@ -55,34 +56,36 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- **`sable-cli` v2.1.1 crates.io'da yayında** (27 Aralık 2026 UTC; 28 Aralık yerel;
-  yayın workflow run `52182405473` — success). `sable` binary'sini kurar. crates.io'dan
-  doğrulandı: `cargo install sable-cli --version 2.1.1`, `sable 2.1.1 (Beta /
-  Experimental)` kurdu. `cargo binstall sable-cli` ayrıca denenmedi.
+- **`sable-cli` v2.1.1 crates.io'da yayında** (yayın workflow run `52184790171` —
+  success; v2.1.0 daha önce `52182405473` ile yayınlanmıştı). `sable` binary'sini kurar.
+  crates.io'dan doğrulandı: `cargo install sable-cli --version 2.1.1`, `sable 2.1.1
+  (Beta / Experimental)` kurdu.
+- `cargo binstall sable-cli --version 2.1.1` yeni GitHub-release metadata'sını kullanıp
+  hazır ZIP'i 3,1 sn'de kurdu (kaynaktan derleme yok). v2.1.0 binstall koşusu metadata
+  olmadığı için kaynaktan derleme yedeğine düşmüştü.
 - Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
   Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
   ve `sable 2.1.1 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
-- v2.1.1 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
+- v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
   (v2.0.0 dry-run: 287 dosya, 8,8 MiB). Elle tetiklenen, opt-in workflow
   (`.github/workflows/publish-crates.yml`) `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip
-  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.1 yayınlandı (ilk gerçek koşu
-  yüklemeden önce "verified email required" hatasıyla durdu).
+  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.0 ve v2.1.1 yayınlandı (ilk
+  gerçek koşu yüklemeden önce "verified email required" hatasıyla durdu).
 - Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.1, macOS
-  arm64/Intel + Linux x86_64/arm64); CI run `52120932699` `brew audit --strict --online` geçti,
-  tap'ten kurdu ve Linux'ta `sable 2.1.1 (Beta / Experimental)` duman testini geçti.
-  Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.1 winget
-  manifestleri `packaging/winget/` altında ve yerel `winget validate` geçiyor;
-  `microsoft/winget-pkgs` deposuna **gönderilmedi**. Bkz. [packaging](../packaging/README.md).
-- Artık hem macOS Apple Silicon hem macOS Intel paketleri yayınlanıyor (Intel cross
-  derleme ve Rosetta testi, run `52119437025`); Linux ARM64 de yayında (run
-  `52118810566`). Windows kurucusu yayınlanan v2.1.1 MSVC varlığına karşı
-  çalıştırıldı ve `sable 2.1.1 (Beta / Experimental)` kurdu; yayınlanan v2.1.1 binary'si
-  Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
-  şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.1'a karşı test edildi
-  (run `52120961924`, success; ayrıca `52119166449`); artık `aarch64` üzerinde Linux ARM64, `Darwin:x86_64`
-  üzerinde macOS Intel varlığını seçer. v2.0.1 de daha önce test edilmişti (run `52110260382`).
+  arm64/Intel + Linux x86_64/arm64). v2.1.1 tap CI'ı Linux (`52185375955`) ve macOS 15
+  Apple Silicon (`52185375921`) üzerinde geçti: `brew audit --strict --online`/kurulum/
+  smoke. Üçüncü taraf tap'leri için `brew trust` gerekir.
+- `Edipcm.Sable` 2.1.1 winget manifestleri `packaging/winget/` altında, yerel
+  `winget validate` geçiyor ve **microsoft/winget-pkgs#519238** olarak açık. PR katkıcı
+  CLA'sını bekliyor; **henüz birleştirilmedi**.
+- Yedi paket de yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
+  MSVC/GNU ve Windows ARM64 MSVC. v2.1.1 derlemeleri: platform `52184264537`; Linux
+  ARM64 `52184299153`; Windows ARM64 `52184331351`; macOS arm64 + Intel `52184345322`.
+  Installer smoke run `52184264942` altı işi de geçti: `install.sh` Linux x86_64/ARM64
+  ve macOS arm64/Intel; `install.ps1` Windows x64/ARM64. Yayınlanan v2.1.1 binary'si
+  Test Me v11 (86) ve imzalı+armorlu SSH alıcı akışını geçti.
 
 ## Neyin içinde, neyin dışında
 

@@ -30,9 +30,11 @@ v2.1.1, v2.1.0 üzerine tel biçimi veya CLI seçeneği değiştirmeyen bir yama
 | Test Me v11 | 86 kontrol, PASS |
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.1.1`, 142 bileşen / 143 düğüm |
 | Tekrarlanabilir binary (kontrollü yerel) | `9e36cce368d304cc96b91d48d399385b75841e01b72e64037e815727732951de` — **1.922.560 B** |
-| Windows ARM64 derleme | run `52183280964` — success (`windows-11-arm`, Test Me v11) |
-| Homebrew macOS kurulumu | run `52183004600` — success (macOS 15 Apple Silicon'da `brew audit`/kurulum/smoke) |
-| Installer smoke | `52183046236` içinde Linux x86_64 + ARM64 ve macOS arm64/Intel işleri |
+| Windows ARM64 derleme | run `52184331351` — success (`windows-11-arm`, Test Me v11) |
+| Platform derlemeleri (Linux x86_64, Windows MSVC, macOS) | run `52184264537` — success; Linux ARM64 `52184299153`; macOS arm64 + Intel `52184345322` |
+| Homebrew v2.1.1 tap | Linux run `52185375955` + macOS 15 Apple Silicon run `52185375921` — success (`brew audit`/kurulum/smoke) |
+| Installer smoke | run `52184264942` — altı iş de geçti: Linux x86_64/ARM64, macOS arm64/Intel, Windows x64/ARM64 |
+| cargo-binstall | `cargo binstall sable-cli --version 2.1.1` yeni metadata ile GitHub release ZIP'ini indirdi ve `sable 2.1.1`'i 3,1 sn'de kurdu (kaynaktan derleme yok) |
 
 Bağımsız güvenlik denetimi veya dış test yok; SSH `-R` alıcıları classical-only
 (X25519, ML-KEM yok, ileri gizlilik yok) kalır.
@@ -48,7 +50,7 @@ Bağımsız güvenlik denetimi veya dış test yok; SSH `-R` alıcıları classi
 - `sable-v2.1.1-windows-aarch64-msvc.zip` (yeni)
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, platform manifestleri ve `sbom.cdx.json`
 
-crates.io: `sable-cli` 2.1.1. Homebrew tap'i 2.1.1'e güncellenir; 2.1.0 winget manifesti
+crates.io: `sable-cli` 2.1.1. Homebrew tap'i 2.1.1; 2.1.1 winget manifestleri
 microsoft/winget-pkgs#519238 olarak açıktır ve katkıcı CLA'sını bekler.
 
 ## 4. Sınırlar / teslim edilmeyenler

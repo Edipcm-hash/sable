@@ -7,7 +7,7 @@ yalnız değerlendirme için kullanın. Crate adı `sable-cli`; kurulan komut `s
 
 ## Tek satırlık sürüm kurucusu
 
-Linux x86_64/ARM64 / macOS Apple Silicon:
+Linux x86_64/ARM64 / macOS Apple Silicon/Intel:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
@@ -24,7 +24,8 @@ ZIP hash'ini doğrular ve `sable`'ı `~/.local/bin` (Linux/macOS) veya
 `%LOCALAPPDATA%\Programs\Sable\bin` (Windows; kullanıcı PATH'ine eklenir) altına kurar.
 `SABLE_INSTALL_DIR` / `-InstallDir`, `SABLE_VERSION` / `-Version` veya
 `SABLE_REPO` / `-Repo` ile değiştirilebilir. Windows'ta varsayılan `msvc` yanında
-`-Variant gnu` kabul edilir. macOS binary'si noter onaylı değildir; Gatekeeper açık izin
+`-Variant gnu` kabul edilir; ARM64 yalnız MSVC'dir ve `install.ps1` tarafından otomatik
+algılanır (`-Architecture auto|x64|arm64`). macOS binary'si noter onaylı değildir; Gatekeeper açık izin
 isteyebilir. Kurucu yalnız indirme hash'ini doğrular, yayıncı imzasını değil.
 
 ## GitHub sürüm varlıkları
@@ -36,9 +37,10 @@ Her sürüme eklenir:
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
 | `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.1+) |
 | `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.1+ |
-| `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner derlemesi (universal değil; Intel binary henüz yok) |
+| `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner derlemesi (ayrı Intel ZIP'i var) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (kontrollü tekrarlanabilir paket) |
+| `sable-vX.Y.Z-windows-aarch64-msvc.zip` | Windows ARM64 MSVC (v2.1.1+) |
 | `SHA256SUMS`, manifestler, `sbom.cdx.json` | Bütünlük üst verisi |
 
 Gözat: [GitHub Releases](https://github.com/Edipcm-hash/sable/releases).

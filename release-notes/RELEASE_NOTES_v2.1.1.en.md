@@ -30,9 +30,11 @@ v2.1.1 is a patch release over v2.1.0 with no wire-format or CLI-option change:
 | Test Me v11 | 86 checks, PASS |
 | SBOM | CycloneDX 1.5, root `sable-cli@2.1.1`, 142 components / 143 nodes |
 | Reproducible binary (controlled local) | `9e36cce368d304cc96b91d48d399385b75841e01b72e64037e815727732951de` — **1,922,560 B** |
-| Windows ARM64 build | run `52183280964` — success (`windows-11-arm`, Test Me v11) |
-| Homebrew macOS install | run `52183004600` — success (`brew audit`/install/smoke on macOS 15 Apple Silicon) |
-| Installer smoke | Linux x86_64 + ARM64 and macOS arm64/Intel jobs in `52183046236` |
+| Windows ARM64 build | run `52184331351` — success (`windows-11-arm`, Test Me v11) |
+| Platform builds (Linux x86_64, Windows MSVC, macOS) | run `52184264537` — success; Linux ARM64 `52184299153`; macOS arm64 + Intel `52184345322` |
+| Homebrew v2.1.1 tap | Linux run `52185375955` + macOS 15 Apple Silicon run `52185375921` — success (`brew audit`/install/smoke) |
+| Installer smoke | run `52184264942` — all six jobs passed: Linux x86_64/ARM64, macOS arm64/Intel, Windows x64/ARM64 |
+| cargo-binstall | `cargo binstall sable-cli --version 2.1.1` fetched the GitHub release ZIP using the new metadata and installed `sable 2.1.1` in 3.1 s (no source compile) |
 
 No independent security audit or external testing; SSH `-R` recipients remain
 classical-only (X25519, no ML-KEM, no forward secrecy).
@@ -48,8 +50,8 @@ classical-only (X25519, no ML-KEM, no forward secrecy).
 - `sable-v2.1.1-windows-aarch64-msvc.zip` (new)
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, per-platform manifests and `sbom.cdx.json`
 
-crates.io: `sable-cli` 2.1.1. Homebrew tap is updated to 2.1.1; winget manifest for
-2.1.0 is open as microsoft/winget-pkgs#519238 and awaits the contributor CLA.
+crates.io: `sable-cli` 2.1.1. Homebrew tap is updated to 2.1.1; winget manifests for
+2.1.1 are open as microsoft/winget-pkgs#519238 and await the contributor CLA.
 
 ## 4. Limits / not delivered
 
