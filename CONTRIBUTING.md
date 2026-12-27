@@ -57,5 +57,7 @@ release notes.
 
 ## Questions
 
-Open a GitHub issue or use the contact information in the repository profile. There
-is no paid support and no security audit service attached to this project.
+For support scope and where to ask, see [SUPPORT.md](SUPPORT.md). Helper scripts
+for validation, trust stores, interop and benchmarks are listed in
+[scripts/README.md](scripts/README.md). There is no paid support and no security
+audit service attached to this project.

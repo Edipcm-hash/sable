@@ -56,5 +56,7 @@ sürüm notlarını bakımcılar yönetir.
 
 ## Sorular
 
-GitHub issue aç veya depo profilindeki iletişim bilgilerini kullan. Bu projeye bağlı
-ücretli destek ya da güvenlik denetimi hizmeti yoktur.
+Destek kapsamı ve nereden sorulacağı için [SUPPORT.tr.md](SUPPORT.tr.md) belgesine
+bak. Doğrulama, güven deposu, interop ve benchmark yardımcı betikleri
+[scripts/README.tr.md](scripts/README.tr.md) dizinindedir. Bu projeye bağlı ücretli
+destek ya da güvenlik denetimi hizmeti yoktur.

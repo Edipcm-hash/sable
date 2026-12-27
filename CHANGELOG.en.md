@@ -57,6 +57,7 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   benchmark, SBOM and release helper scripts.
 - Added `SUPPORT.md` / `.tr.md` and issue-template contact links (private security
   report, Test Me, support scope).
+- Contributing guides now link to SUPPORT and the scripts index.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

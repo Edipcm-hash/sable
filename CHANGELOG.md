@@ -58,6 +58,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   dizini eklendi: `scripts/README.md` / `.tr.md`.
 - `SUPPORT.md` / `.tr.md` ve issue şablonu iletişim bağlantıları eklendi (özel güvenlik
   bildirimi, Test Me, destek kapsamı).
+- Katkı rehberleri SUPPORT ve betik dizinine bağlandı.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
