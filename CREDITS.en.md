@@ -5,6 +5,7 @@
 ## Team
 
 - **Team Lead:** **Edipcm** — [GitHub: Edipcm-hash](https://github.com/Edipcm-hash)
+- **Development support:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
 - **Development and maintenance:** Sable contributors
 - **Independent audit/external testing:** none (out of scope for this release; see [SECURITY.md](SECURITY.md))
 
@@ -12,8 +13,11 @@
 
 Thank you to everyone who tries, tests, documents, reports bugs against and gives feedback
 on Sable. This project is built on the open-source cryptography community, RustCrypto
-dependencies, the age/OpenPGP ecosystems and NIST post-quantum work. Apart from the
-release-name muses below, no unverified person is listed as a contributor.
+dependencies, the age/OpenPGP ecosystems and NIST post-quantum work.
+
+Thanks to **Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar and IstariDAT** for
+development support. The release-name muses below are fictional characters; do not
+confuse them with the contributor and development-support list.
 
 ## Release-name muses — 21 fictional characters
 
