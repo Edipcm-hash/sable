@@ -4,11 +4,11 @@
 
 Sable is a file encryption tool and Rust library built from hybrid post-quantum
 primitives. It encrypts files for recipients and can optionally sign a container so
-recipients can verify the sender. This is the v1.7 maintenance release (Aqualad —
-Maintenance Release), under the Format-Frozen, Unaudited label. The v1.0 formats and APIs stay
+recipients can verify the sender. This is the v1.8 dependency migration release
+(Kid Flash — Dependency Migration), under the Format-Frozen, Unaudited label. The v1.0 formats and APIs stay
 frozen; the release has not been externally tested or independently audited.
 
-> **Status: v1.7, Format-Frozen, Unaudited (Aqualad — Maintenance Release).**
+> **Status: v1.8, Format-Frozen, Unaudited (Kid Flash — Dependency Migration).**
 > Formats and APIs are frozen; no external testing or independent audit has been done.
 > Don't use it for production data or real secrets. See [Security policy](SECURITY.en.md)
 > and [Threat model](docs/THREAT_MODEL.en.md).
@@ -69,7 +69,7 @@ frozen; the release has not been externally tested or independently audited.
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.7; the v2 wire format itself is unchanged.
+The diagram is current for v1.8; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -104,7 +104,7 @@ On Windows GNU toolchains, `scripts/build.ps1` configures the local `dlltool` an
 paths: `.\scripts\build.ps1 build --release --offline`.
 
 The `Platform builds` workflow builds and smoke-tests Linux x86_64 GNU, macOS native
-and Windows MSVC packages (`sable-build-*`). v1.7 publishes those packages alongside
+and Windows MSVC packages (`sable-build-*`). v1.8 publishes those packages alongside
 the Windows x86_64 GNU release package.
 
 ## Quick start
@@ -151,7 +151,7 @@ as command-line arguments.
 
 ## Security notes
 
-- This is the v1.7 maintenance release. There is no independent cryptographic or security audit or external testing;
+- This is the v1.8 dependency migration release. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -179,7 +179,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.7 tree has **67 production tests on Windows and 69 on Unix** (three
+The v1.8 tree has **67 production tests on Windows and 69 on Unix** (three
 Unix-only permission tests): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests), official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases),
@@ -187,7 +187,7 @@ independent primitive vectors (RFC 5869 HKDF-SHA-256, RFC 7748 X25519, RFC 8032
 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM; [`tests/primitive_vectors.rs`](tests/primitive_vectors.rs)),
 a truncation matrix ([`tests/truncation_matrix.rs`](tests/truncation_matrix.rs)) and
 parameter/guard limits ([`tests/guards.rs`](tests/guards.rs)).
-The Test Me v8 smoke adds **86 checks**. The separate
+The Test Me v9 smoke adds **86 checks**. The separate
 [Sable Lab](https://github.com/Edipcm-hash/sable-lab) `sl128` research crate has 19
 tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations`,
 `valid_structural`) live in
@@ -220,7 +220,7 @@ restrictions. CI runs this as a separate `deny` job.
 target directories with `--remap-path-prefix` and `SOURCE_DATE_EPOCH=0`, then compares
 SHA-256. CI runs this as a separate `reproducible` job. This is a controlled,
 same-machine/same-toolchain check, not a cross-environment guarantee.
-The v1.7 controlled check produced `98aaab70…` (1,550,336 bytes); see the v1.7 release
+The v1.8 controlled check produced `d6fe3df8…` (1,605,632 bytes); see the v1.8 release
 notes for the full hash and scope.
 
 Six exploratory DudeCT timing probes live in
@@ -238,7 +238,7 @@ proof or a side-channel audit.
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Key management and operations](docs/KEY_MANAGEMENT.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
-- [Roadmap closure (v1.3–v1.7)](docs/ROADMAP_NEXT.en.md)
+- [Roadmap closure (v1.3–v1.8)](docs/ROADMAP_NEXT.en.md)
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)
 - [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 - [Release process and checksums](docs/RELEASE_PROCESS.en.md)
@@ -258,7 +258,7 @@ proof or a side-channel audit.
 - [Security policy](SECURITY.en.md)
 - [Support](SUPPORT.md)
 - [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.en.md) and release notes: [v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)](release-notes/RELEASE_NOTES_v1.7.en.md), [v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)](release-notes/RELEASE_NOTES_v1.6.en.md), [v1.5 Format-Frozen, Unaudited (Cyborg)](release-notes/RELEASE_NOTES_v1.5.en.md), [v1.4 Format-Frozen, Unaudited (Starfire)](release-notes/RELEASE_NOTES_v1.4.en.md), [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.en.md), [v1.2 Format-Frozen, Unaudited (Buttercup — Security Update)](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested (Robin)](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
+- [Changelog](CHANGELOG.en.md) and release notes: [v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)](release-notes/RELEASE_NOTES_v1.8.en.md), [v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)](release-notes/RELEASE_NOTES_v1.7.en.md), [v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)](release-notes/RELEASE_NOTES_v1.6.en.md), [v1.5 Format-Frozen, Unaudited (Cyborg)](release-notes/RELEASE_NOTES_v1.5.en.md), [v1.4 Format-Frozen, Unaudited (Starfire)](release-notes/RELEASE_NOTES_v1.4.en.md), [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.en.md), [v1.2 Format-Frozen, Unaudited (Buttercup — Security Update)](release-notes/RELEASE_NOTES_v1.2.en.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.en.md), [v1.0 Stable Untested (Robin)](release-notes/RELEASE_NOTES_v1.0.en.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.en.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.en.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.en.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.en.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.en.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.en.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.en.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.en.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.en.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md) — [all release notes](release-notes/README.en.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md) — experimental cryptography research, separate from production Sable and not used by it.
 
 Sable Lab is an independent repository of research and educational material, not part
@@ -277,19 +277,19 @@ python scripts/test_me.py --binary target/release/sable.exe
 ```
 
 It creates disposable synthetic identities/files in a temporary directory and runs
-the **Test Me v8** smoke: 86 checks including exact JSON field sets and error-output
+the **Test Me v9** smoke: 86 checks including exact JSON field sets and error-output
 shape. It is a smoke test, not an audit; use only synthetic or expendable data,
 never real secrets. The [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 describes the v1.0 entry gate and post-v1.0 path.
 
 ## Test snapshot
 
-![Sable v1.7 test snapshot: 67/69 Rust tests, 86 Test Me checks (v8), 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.7.en.png)
+![Sable v1.8 test snapshot: 67/69 Rust tests, 86 Test Me checks (v8), 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.8.en.png)
 
-![Sable v1.7 fuzz map: seven libFuzzer targets](docs/assets/fuzz-targets-v1.7.en.png)
+![Sable v1.8 fuzz map: seven libFuzzer targets](docs/assets/fuzz-targets-v1.8.en.png)
 
-These are v1.7 engineering snapshots, not a security proof or independent audit.
-Sources: [v1.7 release notes](release-notes/RELEASE_NOTES_v1.7.en.md),
+These are v1.8 engineering snapshots, not a security proof or independent audit.
+Sources: [v1.8 release notes](release-notes/RELEASE_NOTES_v1.8.en.md),
 [v3 decision](docs/V3_DECISION.en.md) and [Test Me roadmap](docs/TEST_ME.en.md).
 
 ## Release names
@@ -322,6 +322,7 @@ Sources: [v1.7 release notes](release-notes/RELEASE_NOTES_v1.7.en.md),
 | v1.5 Format-Frozen, Unaudited | Cyborg |
 | v1.6 Format-Frozen, Unaudited | Beast Boy — Decision Release |
 | v1.7 Format-Frozen, Unaudited | Aqualad — Maintenance Release |
+| v1.8 Format-Frozen, Unaudited | Kid Flash — Dependency Migration |
 
 Release nicknames are fan-chosen Cartoon Network character names. No affiliation with
 or endorsement by Cartoon Network or Warner Bros. Discovery is implied.

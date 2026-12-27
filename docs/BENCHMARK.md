@@ -1,11 +1,12 @@
-# Performans ölçümleri — v1.5–v1.6
+# Performans ölçümleri — v1.5–v1.8
 
 > **Türkçe** | [English](BENCHMARK.en.md)
 
-**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi
+**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi, v1.8 yeniden ölçümü
 
-Aşağıdaki ölçümler Sable 1.6.0 ile alındı. v1.7 tel biçimi veya yük kodunu değiştirmez;
-ikilisi 1.7.0 bildirir ancak yeni bir yük benchmark koşusu değildir.
+Bölüm 2–4, Sable 1.6.0 ölçümlerini tarihsel olarak kaydeder. v1.8 kripto
+bağımlılıklarını geçirir ve hızı artırır; v1.8 rakamları §1a'dadır ve yayınlanan
+v1.8.0 binary'si ile ölçülmüştür.
 
 Tek bir geliştirme makinesindeki ölçümler. Garanti değil; araçlar arasında
 özellik-eşit bir karşılaştırma da değil. Aşağıdaki CLI koşullarının ortamı:
@@ -27,6 +28,33 @@ cargo run --release --offline --example transform_bench
 | 32 MiB | 895,0 MiB/s | 886,4 MiB/s | 33.566.419 B |
 
 Tek koşu. CPU frekansı, arka plan yükü ve derleme ortamı sonucu etkiler.
+
+## 1a. v1.8 bağımlılık geçişi yeniden ölçümü
+
+Sable 1.8.0 (`d6fe3df82961e35c77a09f84eb1e50487c9111041391948f3dae3027b26268ef`,
+1.605.632 B) aynı Windows 11 Pro makinesinde age 1.4.0 ile yeniden ölçüldü (x86_64 GNU,
+Intel Core Ultra 7 265F, Rust 1.100.0). 64 MiB ve 128 MiB 3'er koşu (medyan); 1 GiB
+3 koşu. Sable varsayılan `keygen` Argon2id ayarlarını (19 MiB, t=2) kullandı ve
+`decrypt` kimlik kilidi açmayı içerir; age korumasız kimlik kullandı. Süreler dosya
+G/Ç ve süreç başlangıcını içerir. Bu uçtan uca karşılaştırmadır, ilkel düzeyde
+benzer özellikli bir benchmark değildir.
+
+| Girdi | Sable şifreleme | Sable çözme | age şifreleme | age çözme | age'in yüzdesi olarak Sable (şifrele/çöz) |
+|---:|---:|---:|---:|---:|---:|
+| 64 MiB | 0,070 sn — 908,1 MiB/s | 0,085 sn — 752,3 MiB/s | 0,055 sn — 1169,4 MiB/s | 0,054 sn — 1195,5 MiB/s | %77,7 / %62,9 |
+| 128 MiB | 0,131 sn — 978,0 MiB/s | 0,148 sn — 867,1 MiB/s | 0,101 sn — 1263,1 MiB/s | 0,097 sn — 1313,1 MiB/s | %77,4 / %66,0 |
+| 1024 MiB | 1,033 sn — 991,3 MiB/s | 1,007 sn — 1017,0 MiB/s | 0,774 sn — 1323,8 MiB/s | 0,750 sn — 1365,9 MiB/s | %74,9 / %74,5 |
+
+v1.8, Sable şifreleme hızını aşağıdaki v1.6 satırlarındaki age'in yaklaşık %42–47'sinden
+64 / 128 / 1024 MiB için **%77,7 / %77,4 / %74,9**'a, çözme hızını **%62,9 / %66,0 /
+%74,5**'e yükseltir. 1 GiB için "age 1.4 hızının en az %80'i" hedefi hâlâ
+**karşılanmadı**.
+
+Ayrı tek koşuluk 10 GiB önbellekli/seyrek kontrol v1.8 için Sable'ı **7,365 sn —
+1.390,4 MiB/s şifreleme** ve **6,580 sn — 1.556,3 MiB/s çözme** ölçtü; age 1.4.0
+7,236 sn — 1.415,2 MiB/s ve 7,635 sn — 1.341,2 MiB/s ölçtü. Bu, önbellekli/seyrek
+girdide tek koşudur; temsili rastgele dosya veya düşük bellek ölçümü değildir. Aşağıdaki
+v1.6 satırları tarihsel olarak korunur.
 
 ## 2. Uçtan uca CLI karşılaştırması
 

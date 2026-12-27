@@ -36,7 +36,7 @@ python scripts/check_docs.py
 
 ## Supported versions and limits
 
-- Latest release: v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release).
+- Latest release: v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration).
 - Security fixes target the latest release only; older tags stay frozen as historical
   releases.
 - There is no independent security audit, no production support contract, and no

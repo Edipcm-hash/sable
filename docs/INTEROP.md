@@ -2,14 +2,14 @@
 
 > **Türkçe** | [English](INTEROP.en.md)
 
-**Durum:** v1.5'te yazıldı, v1.7'de geçerli. 27 Aralık 2026.
+**Durum:** v1.5'te yazıldı, v1.8'de geçerli. 27 Aralık 2026.
 
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi
 köprülerin yapılmadığını anlatır. Bir uyumluluk taahhüdü değildir.
 
 ## Kısa karar
 
-Sable v1.7 itibarıyla age 1.4 veya OpenPGP/RFC 9980 dosyalarını doğrudan açmaz ve
+Sable v1.8 itibarıyla age 1.4 veya OpenPGP/RFC 9980 dosyalarını doğrudan açmaz ve
 onların okuyacağı dosya üretmez. v1/v2 biçimleri dondurulmuş durumda. Tam köprü yeni
 bir biçim ve uygulama yüzeyi gerektiriyor; bu dönemde ertelendi. Sable'ın odağı
 imzalı ve alıcıya özel dosya teslimi.

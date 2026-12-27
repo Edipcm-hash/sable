@@ -29,7 +29,7 @@ Garnet (v0.5), Ben Tennyson (v0.6), Steven Universe (v0.7), Jake the Dog (v0.8),
 Bubbles (v0.9), Mordecai (vB-0.1), Rigby (vB-0.2), Darwin Watterson (vB-0.3), Benson
 (vB-0.4), Courage (vB-0.5), Bloo (vB-0.6), Ed (vB-0.7), Edd (vB-0.8), Johnny Bravo
 (vB-0.9), Robin (v1.0, retroactive), Blossom (v1.1), Buttercup (v1.2), Raven (v1.3),
-Starfire (v1.4), Cyborg (v1.5), Beast Boy (v1.6), Aqualad (v1.7).
+Starfire (v1.4), Cyborg (v1.5), Beast Boy (v1.6), Aqualad (v1.7), Kid Flash (v1.8).
 
 For the real contributor list, see the repository commit history and
 [GitHub contributors](https://github.com/Edipcm-hash/sable/graphs/contributors).

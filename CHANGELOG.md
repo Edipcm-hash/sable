@@ -5,6 +5,26 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) — bağımlılıklar — 2026-12-27
+
+- v1.7 sonrası bağımlılık geçişi sürümü: tel, kimlik, CLI veya JSON değişikliği yok;
+  v3 ertelenmiş kalır. Cargo sürümü `1.8.0`; Test Me v9 `1.8.0` bekler; kontrollü
+  binary hash'i `d6fe3df8…` (1.605.632 B). Çoklu platform varlıkları sürümle yayınlanır.
+- Kripto/RNG bağımlılıkları güncellendi: `rand 0.10.5`, `aes 0.9.4`, `aes-gcm 0.11.1`,
+  `argon2 0.6.0`, `ghash 0.6.0`, `polyval 0.7.3`; `Rng`/`TryRng` + `TryCryptoRng`,
+  `UnwrapErr` üzerinden `SysRng`, `AeadInOut`/`InOutBuf` ve `From`/`TryFrom`
+  nonce/tag dönüşümlerine geçildi.
+- Deterministik KAT'ler değişmedi; 66 Rust testi + doküman testi + 115 ACVP + 7 SMT
+  geçer; clippy `-D warnings` ve `cargo deny check` atlama uyarısı olmadan geçer.
+- SBOM 140 bileşen / 141 düğüm'den **130 bileşen / 131 düğüm**'e küçüldü; eski çift
+  sürüm muafiyetleri `deny.toml` ve `fuzz/deny.toml`'dan çıkarıldı.
+- Benchmark yenilendi (v1.8, 64/128/1024 MiB ×3 medyan): Sable şifreleme
+  908,1/978,0/991,3 MiB/s, çözme 752,3/867,1/1017,0 MiB/s; age şifrelemenin
+  %77,7/%77,4/%74,9'u, çözmenin %62,9/%66,0/%74,5'i. Tek koşu 10 GiB
+  önbellekli/seyrek: 1.390,4/1.556,3 MiB/s. 1 GiB için %80 hedefi karşılanmadı.
+- Bu bağımlılık güncellemesi için yeni fuzz kampanyası koşulmadı; v1.7'deki
+  180 sn/hedef × 7 hedef × 3 OS koşusu bundan öncedir.
+
 ## [v1.7.0] Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) — bakım — 2026-12-27
 
 - v1.6 sonrası bakım sürümü: tel, kimlik, CLI veya JSON değişikliği yok; v3 ertelenmiş

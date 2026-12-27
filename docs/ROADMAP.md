@@ -5,7 +5,7 @@
 > Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
 > Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 >
-> **Yeni:** v1.3–v1.7 yol haritası kapanışı:
+> **Yeni:** v1.3–v1.8 yol haritası kapanışı:
 > [ROADMAP_NEXT.md](ROADMAP_NEXT.md).
 
 ## Durum özeti
@@ -38,6 +38,7 @@
 | **v1.5 Format-Frozen, Unaudited (Cyborg)** | ✅ **Birlikte çalışabilirlik/karar hazırlığı: INTEROP notu (age 1.4/RFC 9980/SAFE eşlemesi, doğrudan uyumluluk yok), gösterge BENCHMARK temeli, Test Me v6 (86 kontrol); KMS/GUI/paralel/köprü ertelendi** |
 | **v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)** | ✅ **Karar sürümü: v3 ertelendi; v1/v2 donduruldu; görsel yenileme (test özeti, fuzz haritası, konteyner); CREDITS; bakım modu; Test Me v7 (86)** |
 | **v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü)** | ✅ **Bakım sürümü: post-v1.6 CI/araç/benchmark/belge çalışmaları; dört platform paketi; Test Me v8 (86); tel/CLI/JSON değişikliği yok** |
+| **v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi)** | ✅ **Bağımlılık geçişi: rand 0.10, aes 0.9, aes-gcm 0.11, argon2 0.6, ghash 0.6, polyval 0.7; SBOM 130/131; Test Me v9 (86); tel/CLI/JSON değişikliği yok** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

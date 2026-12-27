@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release). No independent audit. This document describes the design; it
+> Status: v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -190,7 +190,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)
+## 6. Deliberately out of scope — v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -236,7 +236,7 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - Usability: `sable inspect <file> --json` writes the header summary as stable JSON
   fields; `signature_verified` is `null` because inspect does not verify signatures
   (use `verify --json` / `decrypt --json` for a verified result).
-- Evaluation: `scripts/test_me.py` (Test Me v8) runs a black-box smoke in a temporary
+- Evaluation: `scripts/test_me.py` (Test Me v9) runs a black-box smoke in a temporary
   folder with synthetic data (86 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
   evaluators; CI also runs this smoke script. Release notes are collected in
   `release-notes/`.

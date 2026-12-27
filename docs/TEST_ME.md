@@ -4,7 +4,7 @@
 
 Bu sayfa Sable'ı kendi ortamında denemek, kırmaya çalışmak veya bağımsız olarak
 değerlendirmek isteyenler içindir. Bir güvenlik denetimi raporu değildir; bir **davet
-ve yol haritasıdır**. Sable v1.7 Format-Frozen, Unaudited, bağımsız bir dış denetimden
+ve yol haritasıdır**. Sable v1.8 Format-Frozen, Unaudited, bağımsız bir dış denetimden
 geçmemiştir.
 
 > **Güvenlik notu:** Yalnızca sentetik/yedeklenmiş verilerle ve izole bir ortamda test
@@ -12,7 +12,7 @@ geçmemiştir.
 > kullanmayın. Bir açık bulursanız herkese açık ayrıntı paylaşmadan önce
 > [SECURITY.md](../SECURITY.md) sürecini izleyin.
 
-## 0. Hızlı başlangıç: Test Me v8 smoke
+## 0. Hızlı başlangıç: Test Me v9 smoke
 
 Depo kökünden:
 
@@ -35,7 +35,7 @@ alanları. v3; yardım/sürüm durumunu, pinsiz verify'ı, v1 inspect'i, eksik g
 biçimini ve `--force` altında dizin çıktısının reddini eklemişti. v4; `doctor` (JSON, insan
 çıktısı, parola dosyası, sürüm/durum), tam `quickstart` turu ve yardımda komut görünürlüğünü
 eklemişti. v5; yerel güven deposunu (`trust add/list/check/remove`), `--trusted` ile
-bilinmeyen imzalayan reddini ve trusted verify/decrypt roundtrip'ini ekler. v6 beklenen sürümü 1.5.0'a güncellemişti; v7 1.6.0'a güncellemişti; v8 1.7.0'a günceller. Kontrol sayısı değişmez. v2'nin JSON tam alan kümeleri, tipleri, hex uzunlukları ve hata çıktısı kontrolleri
+bilinmeyen imzalayan reddini ve trusted verify/decrypt roundtrip'ini ekler. v6 beklenen sürümü 1.5.0'a güncellemişti; v7 1.6.0'a güncellemişti; v8 1.7.0'a güncellemişti; v9 1.8.0'a günceller. Kontrol sayısı değişmez. v2'nin JSON tam alan kümeleri, tipleri, hex uzunlukları ve hata çıktısı kontrolleri
 korunur. Bu **dar bir duman testidir**; tüm API'leri, fuzz'i, yan kanalı veya tedarik
 zincirini kapsamaz.
 

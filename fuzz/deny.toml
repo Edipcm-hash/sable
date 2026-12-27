@@ -39,18 +39,6 @@ multiple-versions = "deny"
 wildcards = "warn"
 skip = [
     # Same legitimate splits as the root policy (see /deny.toml).
-    { name = "block-buffer", version = "0.10.4" },
-    { name = "block-buffer", version = "0.12.3" },
-    { name = "crypto-common", version = "0.1.7" },
-    { name = "crypto-common", version = "0.2.2" },
-    { name = "digest", version = "0.10.7" },
-    { name = "digest", version = "0.11.3" },
-    { name = "cpufeatures", version = "0.2.17" },
-    { name = "cpufeatures", version = "0.3.2" },
-    { name = "getrandom", version = "0.2.17" },
-    { name = "getrandom", version = "0.4.4" },
-    { name = "rand_core", version = "0.6.4" },
-    { name = "rand_core", version = "0.10.1" },
     { name = "syn", version = "2.0.119" },
     { name = "syn", version = "3.0.10" },
     { name = "windows-link", version = "0.2.1" },

@@ -5,6 +5,28 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Dependency Migration) — dependencies — 2026-12-27
+
+- Dependency-migration release after v1.7: no wire, identity, CLI or JSON changes;
+  v3 remains deferred. Cargo version is `1.8.0`; Test Me v9 expects `1.8.0`; the
+  controlled binary hash is `d6fe3df8…` (1,605,632 B). Multi-platform artifacts are
+  published with the release.
+- Updated crypto/RNG dependencies: `rand 0.10.5`, `aes 0.9.4`, `aes-gcm 0.11.1`,
+  `argon2 0.6.0`, `ghash 0.6.0`, `polyval 0.7.3`; migrated to `Rng`/`TryRng` +
+  `TryCryptoRng`, `SysRng` through `UnwrapErr`, `AeadInOut`/`InOutBuf` and
+  `From`/`TryFrom` nonce/tag conversions.
+- Deterministic KATs unchanged; 66 Rust tests + doc test + 115 ACVP + 7 SMT pass;
+  clippy `-D warnings` and `cargo deny check` pass without skip warnings.
+- SBOM shrinks from 140 components / 141 nodes to **130 components / 131 nodes**;
+  obsolete duplicate-version exemptions were removed from `deny.toml` and
+  `fuzz/deny.toml`.
+- Benchmark re-run (v1.8, 64/128/1024 MiB ×3 medians): Sable 908.1/978.0/991.3 MiB/s
+  encrypt and 752.3/867.1/1017.0 MiB/s decrypt; 77.7/77.4/74.9% of age encrypt and
+  62.9/66.0/74.5% decrypt. One-run 10 GiB cached/sparse: 1,390.4/1,556.3 MiB/s.
+  The 1 GiB 80%-of-age target remains unmet.
+- No new fuzz campaign was run for this dependency update; the v1.7 180 s/target × 7
+  targets × 3 OS run predates it.
+
 ## [v1.7.0] Format-Frozen, Unaudited (Aqualad — Maintenance Release) — maintenance — 2026-12-27
 
 - Maintenance release after v1.6: no wire, identity, CLI or JSON changes; v3 remains

@@ -1,9 +1,9 @@
-# Sable yol haritası kapanışı — v1.3–v1.7
+# Sable yol haritası kapanışı — v1.3–v1.8
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
 Bu belge, v1.2 sonrasında planlanan 24 haftalık çalışmanın kapanış kaydıdır.
-Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 bunun ardından ilk bakım sürümüdür.
+Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 ilk bakım, v1.8 ise bağımlılık geçişi sürümüdür.
 Bağımsız güvenlik denetimi, dış test ve sertifikasyon bu planın kapsamında değildi;
 sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 
@@ -16,12 +16,14 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 | v1.5 | Cyborg | [INTEROP](INTEROP.md) karar notu, [BENCHMARK](BENCHMARK.md) temeli, Test Me v6 |
 | v1.6 | Beast Boy — Karar Sürümü | [v3 karar kaydı](V3_DECISION.md), v1.6 görselleri, CREDITS, bakım modu |
 | v1.7 | Aqualad — Bakım Sürümü | post-v1.6 CI/araç/benchmark/belgeler, platform paketleri, Test Me v8 |
+| v1.8 | Kid Flash — Bağımlılık Geçişi | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 geçişi, SBOM 130/131, Test Me v9 |
 
 Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.md),
 [v1.5](../release-notes/RELEASE_NOTES_v1.5.md),
 [v1.6](../release-notes/RELEASE_NOTES_v1.6.md),
-[v1.7](../release-notes/RELEASE_NOTES_v1.7.md).
+[v1.7](../release-notes/RELEASE_NOTES_v1.7.md),
+[v1.8](../release-notes/RELEASE_NOTES_v1.8.md).
 
 ## Yol haritasından çıkanlar
 
@@ -36,7 +38,7 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 
 ## Yapılmayanlar
 
-Bunlar yol haritasında vardı; v1.7 itibarıyla tamamlanmadı:
+Bunlar yol haritasında vardı; v1.8 itibarıyla tamamlanmadı:
 
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Karar ve seçenekler:
   [INTEROP](INTEROP.md). age 1.4 için yardımcı dönüşüm
@@ -54,7 +56,7 @@ Bunlar yol haritasında vardı; v1.7 itibarıyla tamamlanmadı:
 
 ## Sonraki adım
 
-v1.6 sonrası proje bakım modunda; v1.7 ilk bakım sürümüdür. Öncelik; bağımlılık ve güvenlik düzeltmeleri, hata
+v1.6 sonrası proje bakım modunda; v1.7 ilk bakım, v1.8 ise bağımlılık geçişi sürümüdür. Öncelik; bağımlılık ve güvenlik düzeltmeleri, hata
 raporları, belge düzeltmeleri ve mevcut kullanıcı geri bildirimleri. Yeni özellik
 talebi gelirse ayrı bir karar kaydı açılır; v1/v2 biçimleri düzenli bakım dışında
 değiştirilmez.
@@ -70,16 +72,16 @@ denmez.
   `llvm-dlltool` aracını kullanıyor; ikisi de farklı hash üretti, iş non-blocking/
   tanılama olarak kaldı. Yerel kontrollü derleme bayt-özdeş.
 - `Platform builds` Linux x86_64 GNU, macOS native ve Windows MSVC paketlerini
-  üretiyor; v1.7 bu paketleri sürüm varlığı olarak yayınlıyor.
+  üretiyor; v1.8 bu paketleri sürüm varlığı olarak yayınlıyor.
 - 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).
 - age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0 ile uçtan uca karşılaştırma yapıldı;
   Sable age'in ~%39–47 hızında ve %80 hedefi karşılanmadı; 10 GiB dört araç tek koşu:
   [BENCHMARK](BENCHMARK.md).
 - `CONTRIBUTING`, issue/PR şablonları eklendi.
 - Anahtar yönetimi ve operasyon rehberi eklendi: [KEY_MANAGEMENT](KEY_MANAGEMENT.md).
-- Sürüm süreci belgesi v1.7'ye getirildi: dört platform paketi, birleşik checksum'lar,
+- Sürüm süreci belgesi v1.8'ye getirildi: dört platform paketi, birleşik checksum'lar,
   imza paketi yok: [RELEASE_PROCESS](RELEASE_PROCESS.md).
-- v1.7 sürüm notları, v1.7 görselleri ve Test Me v8 yayınlandı; Cargo sürümü 1.7.0.
+- v1.8 sürüm notları, v1.8 görselleri ve Test Me v9 yayınlandı; Cargo sürümü 1.8.0.
 - `scripts/check_docs.py` bağlantı, sürüm, Test Me sayısı ve destek tablosu tutarlılığını
   denetliyor; CI'da ve yerelde çalışıyor. `scripts/trust_store.py` güven deposu için
   kontrollü doğrulama/dışa aktarma/içe aktarma sağlıyor; CI self-test'i var.

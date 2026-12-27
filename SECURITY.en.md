@@ -6,7 +6,8 @@
 
 | Version | Status |
 |---|---|
-| v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Latest release; security fixes are made only for this release |
+| v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Latest release; security fixes are made only for this release |
+| v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Previous release; frozen formats/APIs are preserved |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) | Previous release; frozen formats/APIs are preserved |
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Previous release; frozen formats/APIs are preserved |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Previous release; frozen formats/APIs are preserved |
@@ -14,7 +15,7 @@
 | v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
 | v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
 
-Sable **v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)** keeps the formats/APIs frozen in v1.0 but has not
+Sable **v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)** keeps the formats/APIs frozen in v1.0 but has not
 undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
@@ -69,7 +70,7 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
 - Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen since v1.0 and are
-  preserved in v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release); this is a compatibility target, not a security or
+  preserved in v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration); this is a compatibility target, not a security or
   production-suitability claim. SL-128 is experimental research in the separate Sable Lab
   repository.
 - Windows ACL hardening is partial: `--passphrase-file` DACL checks and `.sdrk`/

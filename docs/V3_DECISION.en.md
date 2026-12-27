@@ -3,11 +3,11 @@
 > [Türkçe](V3_DECISION.md) | **English**
 
 **Date:** 27 December 2026
-**Release:** v1.7 (Aqualad — Maintenance Release)
+**Release:** v1.8 (Kid Flash — Dependency Migration)
 **Decision:** Wire format v3 will not be implemented now. v1/v2 stay frozen.
 **Review:** when independent evaluation or sufficient external demand exists.
 
-Sable v1.7 leaves the v1 and v2 wire formats unchanged. These v3 candidates were not
+Sable v1.8 leaves the v1 and v2 wire formats unchanged. These v3 candidates were not
 implemented: metadata privacy (file names, recipient identifiers), key commitment,
 multi-factor recipients, anti-replay/freshness, forward secrecy, algorithm agility and
 a direct bridge to age 1.4 or OpenPGP/RFC 9980.
@@ -46,11 +46,11 @@ migration plan. No code first.
 
 ## Afterwards
 
-v1.6 moves the project to maintenance mode, and v1.7 is its first maintenance release:
+v1.6 moves the project to maintenance mode, and v1.8 is its first maintenance release:
 dependency and security fixes,
 documentation, bug reports. An age-plugin, OpenPGP/RFC 9980 bridge, KMS/HSM, GUI,
 hardware key or independent evaluation would be separate work. An exception to this
 decision needs a new decision record.
 
 Sources: [ROADMAP_NEXT](ROADMAP_NEXT.en.md), [INTEROP](INTEROP.en.md),
-[BENCHMARK](BENCHMARK.en.md), [v1.7 release notes](../release-notes/RELEASE_NOTES_v1.7.en.md).
+[BENCHMARK](BENCHMARK.en.md), [v1.8 release notes](../release-notes/RELEASE_NOTES_v1.8.en.md).

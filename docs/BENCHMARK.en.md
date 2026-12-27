@@ -1,11 +1,12 @@
-# Performance measurements — v1.5–v1.6
+# Performance measurements — v1.5–v1.8
 
 > [Türkçe](BENCHMARK.md) | **English**
 
-**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update
+**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update, v1.8 re-measurement
 
-The measurements below were taken with Sable 1.6.0. v1.7 changes no wire format or
-payload code; its binary reports 1.7.0 but is not a new payload benchmark run.
+Sections 2–4 record the v1.6.0 measurements for history. v1.8 migrates the crypto
+dependencies and improves throughput; the v1.8 numbers are in §1a, measured with the
+v1.8.0 released binary.
 
 Measurements from one development machine. They are not a guarantee and not a
 same-feature comparison between tools. Environment for the CLI runs below:
@@ -27,6 +28,32 @@ cargo run --release --offline --example transform_bench
 | 32 MiB | 895.0 MiB/s | 886.4 MiB/s | 33,566,419 B |
 
 One run. CPU frequency, background load and build environment affect the result.
+
+## 1a. v1.8 dependency-migration re-measurement
+
+Sable 1.8.0 (`d6fe3df82961e35c77a09f84eb1e50487c9111041391948f3dae3027b26268ef`,
+1,605,632 B) was re-measured against age 1.4.0 on the same Windows 11 Pro machine
+(x86_64 GNU, Intel Core Ultra 7 265F, Rust 1.100.0). 64 MiB and 128 MiB were processed
+in 3 runs each (medians); 1 GiB in 3 runs. Sable used default `keygen` Argon2id
+settings (19 MiB, t=2) and `decrypt` includes identity unlock; age used an unprotected
+identity. Times include file I/O and process startup. This is an end-to-end comparison,
+not a like-for-like primitive benchmark.
+
+| Input | Sable encrypt | Sable decrypt | age encrypt | age decrypt | Sable % of age (enc/dec) |
+|---:|---:|---:|---:|---:|---:|
+| 64 MiB | 0.070 s — 908.1 MiB/s | 0.085 s — 752.3 MiB/s | 0.055 s — 1169.4 MiB/s | 0.054 s — 1195.5 MiB/s | 77.7% / 62.9% |
+| 128 MiB | 0.131 s — 978.0 MiB/s | 0.148 s — 867.1 MiB/s | 0.101 s — 1263.1 MiB/s | 0.097 s — 1313.1 MiB/s | 77.4% / 66.0% |
+| 1024 MiB | 1.033 s — 991.3 MiB/s | 1.007 s — 1017.0 MiB/s | 0.774 s — 1323.8 MiB/s | 0.750 s — 1365.9 MiB/s | 74.9% / 74.5% |
+
+v1.8 improves Sable encrypt throughput from roughly 42–47% of age (v1.6 rows below)
+to **77.7% / 77.4% / 74.9%** at 64 / 128 / 1024 MiB, and decrypt to **62.9% / 66.0% /
+74.5%** of age. The 1 GiB "at least 80% of age 1.4" target is still **not met**.
+
+A separate one-run 10 GiB cached/sparse check with v1.8 measured Sable at
+**7.365 s — 1,390.4 MiB/s encrypt** and **6.580 s — 1,556.3 MiB/s decrypt**; age 1.4.0
+measured 7.236 s — 1,415.2 MiB/s and 7.635 s — 1,341.2 MiB/s. This is one run on
+cached/sparse input, not a representative random-file or low-memory measurement. The
+v1.6 rows below are retained for history.
 
 ## 2. End-to-end CLI comparison
 

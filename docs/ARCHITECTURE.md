@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -182,7 +182,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)
+## 6. Bilinçli olarak kapsam dışı — v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -228,7 +228,7 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 - Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
   alanlarıyla yazar; `signature_verified` `null`'dır çünkü inspect imza doğrulamaz
   (doğrulanmış sonuç için `verify --json` / `decrypt --json` kullanın).
-- Değerlendirme: `scripts/test_me.py` (Test Me v8) geçici klasörde sentetik veriyle
+- Değerlendirme: `scripts/test_me.py` (Test Me v9) geçici klasörde sentetik veriyle
   black-box smoke çalıştırır (86 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
   haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`
   klasöründe toplanır.

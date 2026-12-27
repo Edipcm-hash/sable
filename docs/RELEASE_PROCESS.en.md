@@ -1,4 +1,4 @@
-# Sable release process — v1.7 (Aqualad — Maintenance Release)
+# Sable release process — v1.8 (Kid Flash — Dependency Migration)
 
 > [Türkçe](RELEASE_PROCESS.md) | **English**
 
@@ -9,12 +9,12 @@ assets are not code-signed; see §4.
 
 ## 1. Release identity and source state
 
-- Visible name: `v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
-  Earlier names remain in historical notes (v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire,
+- Visible name: `v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)`.
+  Earlier names remain in historical notes (v1.7 Aqualad, v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire,
   v1.3 Raven, v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
-- Git tag: `v1.7.0`; the release commit and tag must point to the same commit.
-- Cargo version: `1.7.0`; `package_release.py` checks the tag mapping.
-- Release notes: `release-notes/RELEASE_NOTES_v1.7.md` and `.en.md`; index
+- Git tag: `v1.8.0`; the release commit and tag must point to the same commit.
+- Cargo version: `1.8.0`; `package_release.py` checks the tag mapping.
+- Release notes: `release-notes/RELEASE_NOTES_v1.8.md` and `.en.md`; index
   `release-notes/README(.en).md`.
 - The working tree must be clean. Build from a checked-out tag or a commit whose
   `Cargo.toml` version matches the tag.
@@ -67,11 +67,11 @@ python scripts/test_me.py --binary target/release/sable.exe
 **Windows x86_64 GNU (primary package, controlled local build):**
 
 ```powershell
-python scripts/package_release.py --tag v1.7.0 `
+python scripts/package_release.py --tag v1.8.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-Outputs under `target/release-artifacts/`: `sable-v1.7.0-windows-x86_64-gnu.zip`,
+Outputs under `target/release-artifacts/`: `sable-v1.8.0-windows-x86_64-gnu.zip`,
 `RELEASE_MANIFEST.json`, `sbom.cdx.json` and `SHA256SUMS`. The ZIP contains
 `sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY
 (TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` and the release notes.
@@ -79,12 +79,12 @@ Outputs under `target/release-artifacts/`: `sable-v1.7.0-windows-x86_64-gnu.zip`
 **Other platforms (CI artifacts):**
 
 ```powershell
-gh workflow run platform-build.yml --ref v1.7.0 -f release_tag=v1.7.0
+gh workflow run platform-build.yml --ref v1.8.0 -f release_tag=v1.8.0
 ```
 
 Each artifact directory (`sable-build-linux-x86_64-gnu`, `sable-build-macos-native`,
 `sable-build-windows-x86_64-msvc`) contains its own
-`sable-v1.7.0-<target>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` and
+`sable-v1.8.0-<target>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` and
 `SHA256SUMS`. Each package has the same layout as the Windows GNU ZIP.
 
 **Release assets:** attach all four ZIPs, the Windows GNU `RELEASE_MANIFEST.json`,
@@ -96,24 +96,24 @@ CI smoke builds; `--allow-dirty` is only for local trials and is recorded as
 
 **Signing status:** v1.2 release artifacts were SSH-signed with
 `release-keys/sable-release.pub`; that was integrity evidence for that release, not
-code signing or SLSA. The v1.7 assets include no signature bundle. Do not describe them
+code signing or SLSA. The v1.8 assets include no signature bundle. Do not describe them
 as SSH-signed, code-signed or SLSA-attested.
 
 ## 4. Publishing the GitHub release
 
-1. Push the release commit and annotated tag `v1.7.0`.
+1. Push the release commit and annotated tag `v1.8.0`.
 2. Wait until required CI jobs are green.
-3. Dispatch `platform-build.yml` at `v1.7.0` with `release_tag=v1.7.0`; download the
+3. Dispatch `platform-build.yml` at `v1.8.0` with `release_tag=v1.8.0`; download the
    three platform artifacts and build the Windows GNU package locally at the tag.
-4. Create the normal (not prerelease) v1.7 release from
-   `release-notes/RELEASE_NOTES_v1.7.md`; the title includes
-   `Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
+4. Create the normal (not prerelease) v1.8 release from
+   `release-notes/RELEASE_NOTES_v1.8.md`; the title includes
+   `Format-Frozen, Unaudited (Kid Flash — Dependency Migration)`.
 5. Attach the four ZIPs, manifests, `sbom.cdx.json` and combined `SHA256SUMS`.
 6. Verify:
 
 ```powershell
-gh release view v1.7.0 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.7.0-windows-x86_64-gnu.zip
+gh release view v1.8.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v1.8.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
@@ -123,7 +123,7 @@ before uploading, and verify downloaded assets again.
 
 ## 5. Scope and limits
 
-- v1.7 publishes four packages: Windows x86_64 GNU, Linux x86_64 GNU, macOS native and
+- v1.8 publishes four packages: Windows x86_64 GNU, Linux x86_64 GNU, macOS native and
   Windows x86_64 MSVC. The Windows GNU package is built in the controlled local
   environment; the other three are built by GitHub Actions on their respective
   runners.
@@ -139,12 +139,12 @@ before uploading, and verify downloaded assets again.
 - macOS artifacts are native (`macos-native`) runner builds and are not universal
   binaries. Windows MSVC is not the controlled reproducible GNU package.
 
-## 6. Relation to v1.6 / v1.7
+## 6. Relation to v1.6 / v1.8
 
 v1.6 closed the 24-week plan: v1/v2 formats stay frozen, v3 is deferred and the
-project moved to maintenance mode. v1.7 is the first maintenance release after it and
-adds no wire, identity, CLI or JSON changes; it packages the post-v1.6 CI, tooling,
-benchmark, documentation and platform work. The v3 reopening conditions are in
+project moved to maintenance mode. v1.7 was the first maintenance release; v1.8
+migrates the crypto and RNG dependencies (rand 0.10, aes 0.9, aes-gcm 0.11, argon2
+0.6, ghash 0.6, polyval 0.7). Neither adds wire, identity, CLI or JSON changes. The v3 reopening conditions are in
 [V3_DECISION.en.md](V3_DECISION.en.md) and [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 External audit, comprehensive external testing and expert review remain absent;
 `Format-Frozen, Unaudited` does not cover them.

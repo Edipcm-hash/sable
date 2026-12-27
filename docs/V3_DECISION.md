@@ -3,11 +3,11 @@
 > **Türkçe** | [English](V3_DECISION.en.md)
 
 **Tarih:** 27 Aralık 2026
-**Sürüm:** v1.7 (Aqualad — Bakım Sürümü)
+**Sürüm:** v1.8 (Kid Flash — Bağımlılık Geçişi)
 **Karar:** Biçim v3 bu aşamada uygulanmayacak. v1/v2 dondurulmuş kalıyor.
 **Yeniden inceleme:** bağımsız değerlendirme veya yeterli dış kullanıcı talebi olduğunda.
 
-Sable v1.7 ile v1 ve v2 tel biçimleri değişmedi. v3 için konuşulan şu başlıklar
+Sable v1.8 ile v1 ve v2 tel biçimleri değişmedi. v3 için konuşulan şu başlıklar
 uygulanmadı: metadata gizliliği (dosya adı, alıcı kimlikleri), key commitment, çok
 faktörlü alıcı, geri oynatma/tazelik, ileri gizlilik, algoritma çevikliği ve age 1.4
 ya da OpenPGP/RFC 9980 ile doğrudan köprü.
@@ -47,11 +47,11 @@ göç planı olur. Doğrudan kod yazılmaz.
 
 ## Sonrası
 
-v1.6 sonrası proje bakım modunda; v1.7 ilk bakım sürümüdür: bağımlılık ve güvenlik
+v1.6 sonrası proje bakım modunda; v1.8 ilk bakım sürümüdür: bağımlılık ve güvenlik
 düzeltmeleri, belge
 düzeltmeleri, hata bildirimleri. age-plugin, OpenPGP/RFC 9980 köprüsü, KMS/HSM, GUI,
 donanım anahtarı veya bağımsız değerlendirme istenirse ayrı iş olarak ele alınır.
 Bu kararın istisnası yeni bir karar kaydıyla yapılır.
 
 Kaynaklar: [ROADMAP_NEXT](ROADMAP_NEXT.md), [INTEROP](INTEROP.md),
-[BENCHMARK](BENCHMARK.md), [v1.7 sürüm notları](../release-notes/RELEASE_NOTES_v1.7.md).
+[BENCHMARK](BENCHMARK.md), [v1.8 sürüm notları](../release-notes/RELEASE_NOTES_v1.8.md).

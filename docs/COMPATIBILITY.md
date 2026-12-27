@@ -1,8 +1,8 @@
-# Uyumluluk matrisi — v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) (dondurulmuş)
+# Uyumluluk matrisi — v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) (dondurulmuş)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
+Bu belge **v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
 özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
 JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
 listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
@@ -46,13 +46,15 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `1.7.0`; görünen ad `v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release)`.
-- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.7 bunu korur. v1.2 hiçbir tel
+- Cargo sürümü: `1.8.0`; görünen ad `v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)`.
+- v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.8 bunu korur. v1.2 hiçbir tel
   biçimi, kimlik biçimi veya mevcut JSON alan kümesini değiştirmez; tek JSON değişikliği
   inspect `signature_verified` değer anlamıdır (`false` → `null`). v1.3–v1.6, tel biçimi
   veya JSON alan kümelerini değiştirmeden CLI komutları (`doctor`, `quickstart`, `trust`,
-  `--trusted`) ekler. v1.7 tel, CLI veya JSON değişikliği getirmez; post-v1.6
-  betik, CI, belge ve platform artefaktlarını paketler. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu;
+  `--trusted`) ekler. v1.7 tel, CLI veya JSON değişikliği getirmez; post-v1.6 betik,
+  CI, belge ve platform artefaktlarını paketler. v1.8 kripto ve RNG bağımlılıklarını
+  günceller (rand 0.10, aes 0.9, aes-gcm 0.11, argon2 0.6, ghash 0.6, polyval 0.7);
+  tel biçimi, CLI komutları ve JSON alan kümeleri değişmez. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu;
   dondurulmuş biçim/CLI değişikliği yeni bir major sürüm gerektirir.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
@@ -65,7 +67,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   değerlendirmesi bu matrisin kapsamında değildir.
 - Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA provenance yoktur. v1.2
   release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`).
-  Güncel v1.7 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
+  Güncel v1.8 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
   Bu, kod imzası veya SLSA değildir.
 - Bu belge bir garanti veya hukuki taahhüt değildir; ayrıntılar
   [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) ve

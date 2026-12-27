@@ -1,9 +1,10 @@
-# Sable roadmap closure — v1.3–v1.7
+# Sable roadmap closure — v1.3–v1.8
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
 This is the closing record of the 24-week plan that followed v1.2. The plan finished
-with v1.6 on 27 December 2026; v1.7 is the first maintenance release after it.
+with v1.6 on 27 December 2026; v1.7 was the first maintenance release and v1.8 is
+the dependency-migration release.
 Independent security audit, external testing and certification were outside its
 scope; release labels and security warnings did not change.
 
@@ -16,12 +17,14 @@ scope; release labels and security warnings did not change.
 | v1.5 | Cyborg | [INTEROP](INTEROP.en.md) decision note, [BENCHMARK](BENCHMARK.en.md) baseline, Test Me v6 |
 | v1.6 | Beast Boy — Decision Release | [v3 decision](V3_DECISION.en.md), v1.6 visuals, CREDITS, maintenance mode |
 | v1.7 | Aqualad — Maintenance Release | post-v1.6 CI/tooling/benchmark/docs, platform packages, Test Me v8 |
+| v1.8 | Kid Flash — Dependency Migration | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 migration, SBOM 130/131, Test Me v9 |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
 [v1.5](../release-notes/RELEASE_NOTES_v1.5.en.md),
 [v1.6](../release-notes/RELEASE_NOTES_v1.6.en.md),
-[v1.7](../release-notes/RELEASE_NOTES_v1.7.en.md).
+[v1.7](../release-notes/RELEASE_NOTES_v1.7.en.md),
+[v1.8](../release-notes/RELEASE_NOTES_v1.8.en.md).
 
 ## What came out of the plan
 
@@ -35,7 +38,7 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 
 ## Not done
 
-These were on the plan but are not complete as of v1.7:
+These were on the plan but are not complete as of v1.8:
 
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. Options and decision:
   [INTEROP](INTEROP.en.md). An assisted age 1.4 converter
@@ -53,7 +56,8 @@ These were on the plan but are not complete as of v1.7:
 
 ## Next
 
-v1.6 moved the project to maintenance mode; v1.7 is the first maintenance release. Priorities are dependency and security
+v1.6 moved the project to maintenance mode; v1.7 was the first maintenance release
+and v1.8 is the dependency-migration release. Priorities are dependency and security
 fixes, bug reports, documentation corrections and feedback from existing users. A new
 feature request gets its own decision record; v1/v2 formats stay unchanged outside
 routine maintenance.
@@ -69,16 +73,16 @@ later, they will be a separate work item; until then we do not say "audited" or
   instead of MSYS2 GNU dlltool; both produced differing hashes, so the job remains
   non-blocking/diagnostic. Local controlled builds are byte-identical.
 - `Platform builds` builds Linux x86_64 GNU, macOS native and Windows MSVC packages
-  and runs Test Me and packaging; v1.7 publishes those packages as release assets.
+  and runs Test Me and packaging; v1.8 publishes those packages as release assets.
 - 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).
 - End-to-end comparison with age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0: Sable reaches
   roughly 39–47% of age's speed and the 80% target was not met; 10 GiB is a one-run
   four-tool check: [BENCHMARK](BENCHMARK.en.md).
 - `CONTRIBUTING` and issue/PR templates were added.
 - Key management and operations guide added: [KEY_MANAGEMENT](KEY_MANAGEMENT.en.md).
-- Release process updated to v1.7: four platform packages, combined checksums,
+- Release process updated to v1.8: four platform packages, combined checksums,
   no signature bundle: [RELEASE_PROCESS](RELEASE_PROCESS.en.md).
-- v1.7 release notes, v1.7 visuals and Test Me v8 published; Cargo version 1.7.0.
+- v1.8 release notes, v1.8 visuals and Test Me v9 published; Cargo version 1.8.0.
 - `scripts/check_docs.py` checks links, versions, Test Me counts and support-table
   consistency; it runs locally and in CI. `scripts/trust_store.py` provides checked
   trust-store validation, export and import with a CI self-test.
