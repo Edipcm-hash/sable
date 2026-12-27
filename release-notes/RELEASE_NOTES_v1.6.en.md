@@ -18,14 +18,14 @@ Wire format, v1/v2 containers, identity format and the CLI JSON contract are unc
   is implied.
 - Previous names: v1.5 **Cyborg**, v1.4 **Starfire**, v1.3 **Raven**, v1.2 **Buttercup**, v1.1 **Blossom**.
 
-## 1. Decision: v3 is not implemented in this horizon
+## 1. Decision: v3 is not implemented in this period
 
 Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
 [Türkçe](../docs/V3_DECISION.md).
 
 - **Decision:** v3 features (metadata privacy, key commitment, multi-factor recipients,
   anti-replay/freshness, algorithm agility, age/OpenPGP bridge) are **not implemented**
-  in this horizon.
+  in this period.
 - **Rationale:** independent testing/audit is out of scope; a new envelope requires a
   spec + KAT + migration/rollback plan + independent format review; concrete external
   demand is not yet demonstrated; v1/v2 maintenance and security have higher priority;
@@ -51,7 +51,7 @@ Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
   - v1.6 / Beast Boy / 27 December 2026 badge and footer
 - README (EN/TR) "Test snapshot" sections now point to v1.6 visuals.
 
-## 3. What was delivered in this horizon?
+## 3. What was delivered in this period?
 
 | Release | Name | Contribution |
 |---|---|---|
@@ -65,7 +65,7 @@ Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
 - Reproducible binary (this environment): `01d2f1709fd86a25640de791e8fd0b812d29397d05ae484877b45ef0a09142c3`
   — **1,550,336 B**.
 
-## 4. Not delivered (honest closure)
+## 4. Not delivered
 
 - age 1.4 / RFC 9980 bridge: **none** (v1.5 decision note; deferred).
 - KMS/HSM, hardware keys, GUI prototype, parallel streaming, 10 GiB tests: **none**.
@@ -83,9 +83,9 @@ Full decision record: [docs/V3_DECISION.en.md](../docs/V3_DECISION.en.md) /
 - **Team Lead:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - **Development support:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
 - **Additional development support:** DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker
-- The 21 English names are explicitly labelled **release-name muses**; they are not
-  project developers and carry no claim of real contribution. The real contributor list
-  is limited to commit history and GitHub contributions.
+- The 21 English names are kept separate as release-name muses; they are not project
+  developers and carry no claim of real contribution. The real contributor list is
+  limited to commit history and GitHub contributions.
 
 ## 6. Verification summary
 

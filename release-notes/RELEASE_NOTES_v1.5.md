@@ -30,7 +30,7 @@ güven deposu ve `--trusted` akışları korunur.
 - **Karar:** v1.5'te age veya OpenPGP/RFC 9980 ile doğrudan dosya uyumluluğu **yoktur**;
   tam köprü yeni biçim/uygulama yüzeyi gerektirdiği için **ertelendi**. "age uyumlu" veya
   "OpenPGP uyumlu" denmez; resmi test vektörleri olmadan bu iddia yapılamaz.
-- **SAFE:** benzer tasarımlı IETF taslağı; olgun uygulaması yok, bu ufukta uygulanmaz.
+- **SAFE:** benzer tasarımlı IETF taslağı; olgun uygulaması yok, bu dönemde uygulanmaz.
 
 ## 2. Yeni belge: gösterge niteliğinde benchmark
 
@@ -47,7 +47,7 @@ güven deposu ve `--trusted` akışları korunur.
 
 Bu sürümde **yeni CLI komutu yoktur**; `trust`, `doctor`, `quickstart` ve `--trusted`
 v1.4'ten devam eder. Test Me **v6** (86 kontrol) yalnızca sürüm beklentisini günceller.
-KMS/HSM, donanım anahtarı, GUI prototipi ve tam benchmark karşılaştırması bu ufukta
+KMS/HSM, donanım anahtarı, GUI prototipi ve tam benchmark karşılaştırması bu dönemde
 **yapılmadı**; bunlar v1.6 karar sürümünün girdileri/ertelenen işleridir.
 
 - **Tamamlanan:** INTEROP karar notu, BENCHMARK temel ölçümü, v1.5 sürümü.

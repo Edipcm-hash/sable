@@ -4,11 +4,14 @@
 
 Sable, hibrit kuantum sonrası primitifler üzerine kurulu bir dosya şifreleme aracı ve
 Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse konteyneri imzalayarak
-alıcıların göndereni doğrulamasını sağlar. v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü), v1.0'da dondurulmuş biçim/API'leri korur; teslim yardımcıları (`doctor`, `quickstart`), yerel imzalayan güven deposu, birlikte çalışabilirlik/benchmark karar notları ve Test Me v7 ekler; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
+alıcıların göndereni doğrulamasını sağlar. Bu, v1.6 sürümü (Beast Boy — Karar Sürümü);
+etiket `Format-Frozen, Unaudited`. v1.0 biçim ve API'leri dondurulmuş durumda;
+sürüm dışarıdan test edilmedi ve bağımsız denetlenmedi.
 
-> **Durum: v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
-> sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
-> [Tehdit modeli](docs/THREAT_MODEL.md).
+> **Durum: v1.6, Format-Frozen, Unaudited (Beast Boy — Karar Sürümü).**
+> Biçim ve API'ler donduruldu; dış test veya bağımsız denetim yapılmadı. Üretim
+> verileri veya gerçek sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md)
+> ve [Tehdit modeli](docs/THREAT_MODEL.md).
 
 ## Özellikler
 
@@ -18,8 +21,13 @@ alıcıların göndereni doğrulamasını sağlar. v1.6 Format-Frozen, Unaudited
 - **İsteğe bağlı gönderen imzası (v2):** Ed25519 (RFC 8032) + ML-DSA-65 (FIPS 204);
   iki imza da doğrulanır. İmza; başlık, alıcı girdileri ve tüm şifreli parçaları kapsar.
 - **Birden fazla alıcı:** her alıcı için taze hibrit kapsülleme.
-- **Teslim yardımcıları (v1.3):** `sable doctor [--json]` sürüm/platform/geçici dizin/parola dosyası izinlerini denetler; `sable quickstart` geçici bir klasörde imzalı şifrele → doğrula → çöz turu çalıştırır.
-- **Yerel imzalayan güveni (v1.4):** `sable trust add/list/check/remove` SHA-256 imzalayan parmak izlerini yerel bir TSV deposunda yönetir; `verify --trusted` ve `decrypt --trusted` imzalayanın parmak izinin depoda olmasını zorunlu kılar. `--from` açık anahtar pinleme olarak kalır.
+- **Teslim yardımcıları:** `sable doctor [--json]` sürüm, platform, geçici dizin ve
+  parola dosyası izinlerini denetler; `sable quickstart` geçici bir klasörde imzalı
+  şifrele → doğrula → çöz turu çalıştırır.
+- **Yerel imzalayan güveni:** `sable trust add/list/check/remove` SHA-256 imzalayan
+  parmak izlerini yerel bir TSV deposunda yönetir. `verify --trusted` ve
+  `decrypt --trusted` imzalayanın parmak izinin depoda olmasını zorunlu kılar;
+  `--from` açık anahtar pinleme olarak kalır.
 - **Parola korumalı kimlik:** Argon2id + AES-256-GCM; şifreleme açık anahtarı
   (`.sdrpub`) ve imza açık anahtarı (`.sigpub`) ayrı dosyalardır.
 - **Güvenli dosya işlemleri:** çözüm geçici dosyaya yazılır, yalnızca başarıda yayımlanır;
@@ -62,7 +70,7 @@ alıcıların göndereni doğrulamasını sağlar. v1.6 Format-Frozen, Unaudited
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
-Görsel v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) için günceldir; v2 tel biçimi değişmemiştir.
+Görsel v1.6 için günceldir; v2 tel biçimi değişmemiştir.
 
 `sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
@@ -140,7 +148,7 @@ argümanı olarak vermekten kaçının.
 
 ## Güvenlik notları
 
-- Bu **v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
+- Bu v1.6 sürümüdür. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
   hedefleri ve keşifsel zamanlama probları vardır ancak kapsamlı fuzzing kampanyası,
   yan kanal denetimi ve resmi FIPS/ACVP doğrulaması yoktur.
 - **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
@@ -169,7 +177,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) ağacında **Windows'ta 67, Unix'te 69 üretim testi** vardır (üç Unix'e
+v1.6 ağacında **Windows'ta 67, Unix'te 69 üretim testi** vardır (üç Unix'e
 özel izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet),
 resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka), bağımsız ilkel
@@ -225,7 +233,7 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Tel biçimi](docs/FORMAT.md)
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Yol haritası](docs/ROADMAP.md)
-- [Sonraki yol haritası — bağımsız test dışı](docs/ROADMAP_NEXT.md)
+- [Yol haritası kapanışı (v1.3–v1.6)](docs/ROADMAP_NEXT.md)
 - [Test Me — test etme ve değerlendirme yol haritası](docs/TEST_ME.md)
 - [v1.0 Stable Untested yol haritası](docs/ROADMAP_v1.0_STABLE_UNTESTED.md)
 - [Sürüm süreci ve checksum'lar](docs/RELEASE_PROCESS.md)
@@ -268,12 +276,12 @@ v1.0 giriş kapısını ve v1.0 sonrası yolu anlatır.
 
 ## Test özeti
 
-![Sable v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) test özeti: 67/69 Rust testi, 86 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.6.tr.png)
+![Sable v1.6 test özeti: 67/69 Rust testi, 86 Test Me kontrolü, 115 ACVP vakası, 19/19 Lab testi](docs/assets/test-summary-v1.6.tr.png)
 
-![Sable v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) fuzz haritası: yedi libFuzzer hedefi](docs/assets/fuzz-targets-v1.6.tr.png)
+![Sable v1.6 fuzz haritası: yedi libFuzzer hedefi](docs/assets/fuzz-targets-v1.6.tr.png)
 
-Bunlar v1.6 karar sürümü mühendislik anlık görüntüleridir; güvenlik kanıtı veya
-bağımsız denetim değildir. Kaynaklar: [v1.6 sürüm notları](release-notes/RELEASE_NOTES_v1.6.md),
+Bunlar v1.6 mühendislik anlık görüntüleridir; güvenlik kanıtı veya bağımsız denetim
+değildir. Kaynaklar: [v1.6 sürüm notları](release-notes/RELEASE_NOTES_v1.6.md),
 [v3 karar kaydı](docs/V3_DECISION.md) ve [Test Me yol haritası](docs/TEST_ME.md).
 
 ## Sürüm adları

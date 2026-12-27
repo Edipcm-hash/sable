@@ -2,13 +2,16 @@
 
 **[English](README.md)** | [Türkçe](README.tr.md)
 
-Sable is a file encryption tool and Rust library built from hybrid
-post-quantum primitives. It encrypts files for recipients and can optionally sign a
-container so recipients can verify the sender. v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) keeps the frozen v1.0 formats and APIs, adds delivery helpers (`doctor`, `quickstart`), a local signer trust store, interop/benchmark decision notes and Test Me v7; it has not been externally tested or audited.
+Sable is a file encryption tool and Rust library built from hybrid post-quantum
+primitives. It encrypts files for recipients and can optionally sign a container so
+recipients can verify the sender. This is the v1.6 release (Beast Boy — Decision
+Release), under the Format-Frozen, Unaudited label. The v1.0 formats and APIs stay
+frozen; the release has not been externally tested or independently audited.
 
-> **Status: v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) — formats and APIs frozen; not independently audited or externally tested.** Do not use it for
-> production data or real secrets. See [Security policy](SECURITY.en.md) and
-> [Threat model](docs/THREAT_MODEL.en.md).
+> **Status: v1.6, Format-Frozen, Unaudited (Beast Boy — Decision Release).**
+> Formats and APIs are frozen; no external testing or independent audit has been done.
+> Don't use it for production data or real secrets. See [Security policy](SECURITY.en.md)
+> and [Threat model](docs/THREAT_MODEL.en.md).
 
 ## Features
 
@@ -19,8 +22,12 @@ container so recipients can verify the sender. v1.6 Format-Frozen, Unaudited (Be
   both signatures must verify. The signature covers the header, recipient entries and
   every encrypted chunk.
 - **Multiple recipients:** each recipient gets a fresh hybrid encapsulation.
-- **Delivery helpers (v1.3):** `sable doctor [--json]` checks version/platform/temp-dir/passphrase-file permissions; `sable quickstart` runs a disposable signed encrypt → verify → decrypt tour.
-- **Local signer trust (v1.4):** `sable trust add/list/check/remove` manages SHA-256 signer fingerprints in a local TSV store; `verify --trusted` and `decrypt --trusted` require the signer fingerprint to be present. `--from` remains explicit-key pinning.
+- **Delivery helpers:** `sable doctor [--json]` checks version, platform, temp-dir and
+  passphrase-file permissions; `sable quickstart` runs a disposable signed
+  encrypt → verify → decrypt tour.
+- **Local signer trust:** `sable trust add/list/check/remove` manages SHA-256 signer
+  fingerprints in a local TSV store. `verify --trusted` and `decrypt --trusted` require
+  the signer fingerprint to be present; `--from` still pins an explicit key.
 - **Password-protected identities:** Argon2id + AES-256-GCM; public encryption key
   (`.sdrpub`) and public signing key (`.sigpub`) are separate files.
 - **Safe file handling:** decrypt writes to a temporary file and publishes it only on
@@ -62,7 +69,7 @@ container so recipients can verify the sender. v1.6 Format-Frozen, Unaudited (Be
 ![Sable v2 container layout: header, recipient entries, encrypted chunks and signature footer](docs/assets/sable-container-v2.en.svg)
 
 The byte-level specification is in [docs/FORMAT.en.md](docs/FORMAT.en.md).
-The diagram is current for v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release); the v2 wire format itself is unchanged.
+The diagram is current for v1.6; the v2 wire format itself is unchanged.
 
 `sable inspect <file> --json` prints `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (objects with `recipient_id_hex`), `signature_present` and
@@ -140,7 +147,7 @@ as command-line arguments.
 
 ## Security notes
 
-- This is **v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)**. There is no independent cryptographic or security audit or external testing;
+- This is the v1.6 release. There is no independent cryptographic or security audit or external testing;
   fuzz targets and exploratory timing probes exist, but there is no comprehensive
   fuzzing campaign, side-channel audit or official FIPS/ACVP validation.
 - **Sender signatures are optional.** If `--sign` is not used, anyone who knows a
@@ -168,7 +175,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-The v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) tree has **67 production tests on Windows and 69 on Unix** (three
+The v1.6 tree has **67 production tests on Windows and 69 on Unix** (three
 Unix-only permission tests): unit, round-trip, signed-container, CLI,
 documentation, deterministic robustness, deterministic container known-answer tests
 (3 golden digests), official NIST ACVP vector tests (115 ML-KEM-768/ML-DSA-65 cases),
@@ -222,7 +229,7 @@ proof or a side-channel audit.
 - [Wire format](docs/FORMAT.en.md)
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Roadmap](docs/ROADMAP.en.md)
-- [Next roadmap — without independent testing](docs/ROADMAP_NEXT.en.md)
+- [Roadmap closure (v1.3–v1.6)](docs/ROADMAP_NEXT.en.md)
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)
 - [v1.0 Stable Untested roadmap](docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)
 - [Release process and checksums](docs/RELEASE_PROCESS.en.md)
@@ -265,12 +272,12 @@ describes the v1.0 entry gate and post-v1.0 path.
 
 ## Test snapshot
 
-![Sable v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) test snapshot: 67/69 Rust tests, 86 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.6.en.png)
+![Sable v1.6 test snapshot: 67/69 Rust tests, 86 Test Me checks, 115 ACVP cases, 19/19 Lab tests](docs/assets/test-summary-v1.6.en.png)
 
-![Sable v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) fuzz map: seven libFuzzer targets](docs/assets/fuzz-targets-v1.6.en.png)
+![Sable v1.6 fuzz map: seven libFuzzer targets](docs/assets/fuzz-targets-v1.6.en.png)
 
-These are v1.6 decision-release engineering snapshots, not a security proof or an
-independent audit. Sources: [v1.6 release notes](release-notes/RELEASE_NOTES_v1.6.en.md),
+These are v1.6 engineering snapshots, not a security proof or independent audit.
+Sources: [v1.6 release notes](release-notes/RELEASE_NOTES_v1.6.en.md),
 [v3 decision](docs/V3_DECISION.en.md) and [Test Me roadmap](docs/TEST_ME.en.md).
 
 ## Release names

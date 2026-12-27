@@ -5,7 +5,7 @@
 > Current status of Sable, completed work and pre-production requirements.
 > Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
 >
-> **New:** Growth and competition roadmap without independent testing:
+> **New:** Roadmap closure for v1.3–v1.6:
 > [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 
 ## Status summary

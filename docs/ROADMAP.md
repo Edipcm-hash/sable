@@ -5,7 +5,7 @@
 > Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
 > Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 >
-> **Yeni:** Bağımsız test dışı büyüme ve rekabet yol haritası:
+> **Yeni:** v1.3–v1.6 yol haritası kapanışı:
 > [ROADMAP_NEXT.md](ROADMAP_NEXT.md).
 
 ## Durum özeti

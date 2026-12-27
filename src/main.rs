@@ -1,4 +1,4 @@
-//! Sable komut satırı arayüzü (v1.0 Stable Untested).
+//! Sable komut satırı arayüzü.
 
 #![forbid(unsafe_code)]
 

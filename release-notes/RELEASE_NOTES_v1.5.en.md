@@ -32,7 +32,7 @@ v1.4 `doctor`, `quickstart`, trust store and `--trusted` flows are preserved.
 - **Decision:** no direct file interoperability with age or OpenPGP/RFC 9980 in v1.5;
   a full bridge requires a new format/application surface and is **deferred**. We do not
   say "age-compatible" or "OpenPGP-compatible" without official test-vector verification.
-- **SAFE:** similar-design IETF draft; no mature implementation, not built in this horizon.
+- **SAFE:** similar-design IETF draft; no mature implementation, not built in this period.
 
 ## 2. New document: indicative benchmark
 
@@ -50,7 +50,7 @@ v1.4 `doctor`, `quickstart`, trust store and `--trusted` flows are preserved.
 There is **no new CLI command** in this release; `trust`, `doctor`, `quickstart` and
 `--trusted` continue from v1.4. Test Me **v6** (86 checks) only updates the version
 expectation. KMS/HSM, hardware keys, a GUI prototype and the full benchmark comparison
-were **not implemented** in this horizon; they are inputs/deferred items for the v1.6
+were **not implemented** in this period; they are inputs/deferred items for the v1.6
 decision release.
 
 - **Completed:** INTEROP decision note, BENCHMARK baseline, v1.5 release.

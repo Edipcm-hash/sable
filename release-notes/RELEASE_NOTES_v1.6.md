@@ -17,13 +17,13 @@ v1/v2 konteynerleri, kimlik biçimi ve CLI JSON sözleşmesi değişmedi.
 - Hayran seçimidir; DC Comics/Warner Bros. Discovery ile ortaklık veya onay ima etmez.
 - Önceki adlar: v1.5 **Cyborg**, v1.4 **Starfire**, v1.3 **Raven**, v1.2 **Buttercup**, v1.1 **Blossom**.
 
-## 1. Karar: v3 bu ufukta uygulanmıyor
+## 1. Karar: v3 bu dönemde uygulanmıyor
 
 Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
 [English](../docs/V3_DECISION.en.md).
 
 - **Karar:** v3 biçimi (metadata gizliliği, key commitment, çok faktörlü alıcı, geri
-  oynatma/tazelik, algoritma çevikliği, age/OpenPGP köprüsü) bu ufukta **uygulanmayacak**.
+  oynatma/tazelik, algoritma çevikliği, age/OpenPGP köprüsü) bu dönemde **uygulanmayacak**.
 - **Gerekçe:** bağımsız test/denetim kapsam dışı; yeni zarf spesifikasyon + KAT + göç/geri
   alma planı + bağımsız biçim incelemesi ister; somut dış kullanıcı talebi henüz yok;
   v1/v2'nin bakımı ve güvenliği daha yüksek öncelikli; interop ayrı bir entegrasyon kararı.
@@ -48,7 +48,7 @@ Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
   - v1.6 / Beast Boy / 27 Aralık 2026 rozet ve alt bilgisi
 - README (TR/EN) “Test snapshot / Test özeti” bölümü v1.6 görsellerine bağlandı.
 
-## 3. Bu ufukta ne yapıldı?
+## 3. Bu dönemde ne yapıldı?
 
 | Sürüm | Ad | Katkı |
 |---|---|---|
@@ -62,7 +62,7 @@ Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
 - Tekrarlanabilir binary (bu ortam): `01d2f1709fd86a25640de791e8fd0b812d29397d05ae484877b45ef0a09142c3`
   — **1.550.336 B**.
 
-## 4. Yapılmayanlar (dürüst kapanış)
+## 4. Yapılmayanlar
 
 - age 1.4 / RFC 9980 köprüsü **yok** (v1.5 karar notu; ertelendi).
 - KMS/HSM, donanım anahtarı, GUI prototipi, paralel akış, 10 GiB testleri **yok**.
@@ -79,9 +79,9 @@ Ayrıntılı karar kaydı: [docs/V3_DECISION.md](../docs/V3_DECISION.md) /
 - **Takım Lideri:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
 - **Geliştirme desteği:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT
 - **Ek geliştirme desteği:** DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker
-- 21 İngilizce ad, **sürüm adı ilhamı** olarak açıkça etiketlendi; proje geliştiricisi
-  değildir ve gerçek katkı iddiası taşımaz. Gerçek katkıcı listesi commit geçmişi ve
-  GitHub katkılarıyla sınırlıdır.
+- 21 İngilizce ad sürüm adı ilhamı olarak ayrı tutuldu; proje geliştiricisi değildir ve
+  gerçek katkı iddiası taşımaz. Gerçek katkıcı listesi commit geçmişi ve GitHub
+  katkılarıyla sınırlıdır.
 
 ## 6. Doğrulama özeti
 
