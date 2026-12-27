@@ -20,11 +20,15 @@ production SLA.
 
 ## Reporting a vulnerability
 
-This repository is a private/early-stage project. If you have found a security vulnerability, please:
+This repository uses **GitHub private vulnerability reporting**. If you have found a
+security vulnerability, please:
 
 - do not open a public issue/PR;
-- share it with the project owner over a private communication channel (if the project owner has published a security
-  address/channel, use that).
+- submit it privately at
+  [github.com/Edipcm-hash/sable/security/advisories/new](https://github.com/Edipcm-hash/sable/security/advisories/new);
+- if that page is unavailable, contact the project owner through a private channel.
+
+Do not include real secrets or production data in the report.
 
 If possible, include the following in your report: affected version/commit, attack scenario,
 reproduction steps or a conceptual proof of concept (PoC), expected impact and, if available, a suggested fix.

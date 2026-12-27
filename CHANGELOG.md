@@ -52,6 +52,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   Sable 663/684 MiB/s, age 1.286/1.382, fcrypt 1.437/1.100, pqcrypt 1.344/1.303).
 - Yerel reproducible derlemenin LLVM dlltool, hosted Windows işinin GNU dlltool
   kullandığı; bu farkın hash sapmasının nedeni olarak izole edilmediği belgelendi.
+- GitHub özel güvenlik açığı bildirimi etkinleştirildi ve SECURITY.md/.en.md içinden
+  bağlantı verildi.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

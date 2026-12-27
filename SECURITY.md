@@ -20,11 +20,16 @@ SLA'sı değildir.
 
 ## Güvenlik açığı bildirimi
 
-Bu depo özel/erken aşama bir projedir. Bir güvenlik açığı bulduysanız lütfen:
+Bu depo **GitHub özel güvenlik açığı bildirimi** kullanır. Bir güvenlik açığı
+bulduysanız lütfen:
 
 - genel bir issue/PR açmayın;
-- proje sahibiyle özel bir iletişim kanalından paylaşın (proje sahibi bir güvenlik
-  adresi/kanalı yayımladıysa onu kullanın).
+- özel olarak
+  [github.com/Edipcm-hash/sable/security/advisories/new](https://github.com/Edipcm-hash/sable/security/advisories/new)
+  adresinden bildirin;
+- bu sayfa kullanılamıyorsa proje sahibiyle özel bir kanaldan iletişime geçin.
+
+Gerçek sırları veya üretim verilerini rapora eklemeyin.
 
 Bildiriminizde mümkünse şunları ekleyin: etkilenen sürüm/commit, saldırı senaryosu,
 tekrar adımları veya kavramsal kanıt (PoC), beklenen etki ve varsa önerilen düzeltme.
