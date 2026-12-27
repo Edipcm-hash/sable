@@ -38,8 +38,9 @@ These were on the plan but are not complete as of v1.6:
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. Options and decision:
   [INTEROP](INTEROP.en.md).
 - KMS/HSM, hardware keys, GUI prototype.
-- Comparative benchmark against age/jfcrypt/fcrypt/pqfe/pqcrypt. Only the in-memory
-  `transform_bench` measurement exists: [BENCHMARK](BENCHMARK.en.md).
+- Full comparative benchmark set: the first end-to-end comparison with age 1.4 is
+  done (Sable at roughly 39–47% of its speed; the 80% target was not met). jfcrypt,
+  fcrypt, pqfe and pqcrypt were not measured. See [BENCHMARK](BENCHMARK.en.md).
 - Parallel chunk streaming and 10 GiB tests.
 - v3 format. Reasons and reopening conditions: [V3_DECISION](V3_DECISION.en.md).
 

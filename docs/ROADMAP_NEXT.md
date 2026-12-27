@@ -39,8 +39,9 @@ Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Karar ve seçenekler:
   [INTEROP](INTEROP.md).
 - KMS/HSM, donanım anahtarı, GUI prototipi.
-- age/jfcrypt/fcrypt/pqfe/pqcrypt ile karşılaştırmalı benchmark. Elde yalnızca
-  bellek içi `transform_bench` ölçümü var: [BENCHMARK](BENCHMARK.md).
+- Tam karşılaştırmalı benchmark seti: age 1.4 ile ilk uçtan uca karşılaştırma
+  yapıldı (Sable ~%39–47 hızında; %80 hedefi karşılanmadı); jfcrypt, fcrypt, pqfe
+  ve pqcrypt ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
 - Paralel parça akışı ve 10 GiB testleri.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).
 

@@ -183,6 +183,7 @@ jobs:
           targets: x86_64-pc-windows-gnu
 
       - name: Set up MSYS2 (binutils dlltool)
+        id: msys2
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: MINGW64
@@ -192,7 +193,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force .tools\bin
-          Copy-Item C:\msys64\mingw64\bin\dlltool.exe .tools\bin\dlltool.exe -Force
+          Copy-Item (Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'mingw64\bin\dlltool.exe') .tools\bin\dlltool.exe -Force
 
       - name: Check reproducible release build (Windows)
         run: python scripts/check_reproducible.py

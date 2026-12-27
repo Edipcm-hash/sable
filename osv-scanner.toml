@@ -9,20 +9,20 @@
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2021-0139"
-ignoreUntil = "2027-06-30"
+ignoreUntil = "2027-06-30T00:00:00Z"
 reason = "Dev-only timing_probe example via dudect-bencher -> clap 2.34 -> ansi_term 0.12.1; not in sable binary/library. Remove on timing-probe rewrite."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2021-0145"
-ignoreUntil = "2027-06-30"
+ignoreUntil = "2027-06-30T00:00:00Z"
 reason = "Dev-only timing_probe example via dudect-bencher -> clap 2.34 -> atty 0.2.14; not in sable binary/library. Remove on timing-probe rewrite."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0375"
-ignoreUntil = "2027-06-30"
+ignoreUntil = "2027-06-30T00:00:00Z"
 reason = "Dev-only timing_probe example via dudect-bencher -> clap 2.34 -> atty 0.2.14; not in sable binary/library. Remove on timing-probe rewrite."
 
 [[IgnoredVulns]]
 id = "GHSA-g98v-hv3f-hcfr"
-ignoreUntil = "2027-06-30"
+ignoreUntil = "2027-06-30T00:00:00Z"
 reason = "Alias of the dev-only timing_probe/dudect-bencher/atty advisory; not in sable binary/library. Remove on timing-probe rewrite."
