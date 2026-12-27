@@ -44,7 +44,8 @@ These were on the plan but are not complete as of v1.8:
   [INTEROP](INTEROP.en.md). An assisted age 1.4 converter
   ([scripts/interop_age.py](../scripts/interop_age.py)) exists; it is not a direct
   format bridge or OpenPGP support.
-- KMS/HSM, hardware keys, GUI prototype.
+- KMS/HSM and hardware keys. A Tkinter GUI prototype now exists
+  (`scripts/sable_gui.py`); it is unaudited and not packaged.
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
   speed and the 80% target was not met. All four were also run once at 10 GiB;

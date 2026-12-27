@@ -44,7 +44,8 @@ Bunlar yol haritasında vardı; v1.8 itibarıyla tamamlanmadı:
   [INTEROP](INTEROP.md). age 1.4 için yardımcı dönüşüm
   ([scripts/interop_age.py](../scripts/interop_age.py)) var; doğrudan biçim köprüsü
   veya OpenPGP desteği değil.
-- KMS/HSM, donanım anahtarı, GUI prototipi.
+- KMS/HSM ve donanım anahtarı. Artık bir Tkinter GUI prototipi var
+  (`scripts/sable_gui.py`); denetlenmedi ve paketlenmiyor.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
   karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt (Windows derlemesi

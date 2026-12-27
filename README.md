@@ -237,6 +237,7 @@ proof or a side-channel audit.
 - [Wire format](docs/FORMAT.en.md)
 - [Threat model](docs/THREAT_MODEL.en.md)
 - [Key management and operations](docs/KEY_MANAGEMENT.en.md)
+- [GUI prototype](docs/GUI_PROTOTYPE.en.md) — Tkinter prototype, not audited
 - [Roadmap](docs/ROADMAP.en.md)
 - [Roadmap closure (v1.3–v1.8)](docs/ROADMAP_NEXT.en.md)
 - [Test Me — testing and evaluation roadmap](docs/TEST_ME.en.md)

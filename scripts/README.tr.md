@@ -15,6 +15,7 @@ ve Rust testlerinin yerine geçmez. Depo kökünden Python 3 ile çalıştırın
 | `bench_age.py` | Yeniden çalıştırılabilir Sable vs age 1.4 CLI benchmark'ı |
 | `bench_memory.py` | Sınırlı bellek (Job Object / RLIMIT_AS) ve POSIX soğuk önbellek CLI kontrolü |
 | `bench_pqfe.py` | Yeniden çalıştırılabilir parola konteyneri pqfe 1.7.x CLI benchmark'ı |
+| `sable_gui.py` | keygen/encrypt/decrypt/verify için Tkinter prototipi; denetlenmedi |
 | `check_formal.py` | Z3 model düzeyi çerçeveleme/alan kontrolleri; `z3-solver` gerekir |
 | `generate_sbom.py` | Cargo metadata'sından `sbom.cdx.json` üretir |
 | `validate_sbom.py` | Yapısal ve isteğe bağlı CycloneDX JSON-Schema doğrulaması |
