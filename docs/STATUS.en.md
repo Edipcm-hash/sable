@@ -22,6 +22,7 @@ engineering evidence and release history that used to sit in the README.
 | SBOM | CycloneDX 1.5, root `sable-cli@2.1.0`, 142 components / 143 nodes |
 | Controlled local binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1,922,560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
+| v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -64,10 +65,11 @@ guarantee. Hosted and local hashes are not claimed equal. See
   not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
 - The published macOS package is an Apple Silicon native build; there is no macOS Intel
   or Linux ARM asset yet. The Windows installer was exercised against the published
-  v2.0.1 MSVC asset and installed `sable 2.0.1 (Beta / Experimental)`; the v2.0.1
-  Windows GNU asset also passed Test Me v11 (86 checks) and armor default-TEMP smoke.
-  `install.sh` was tested on Ubuntu (run `52110260382`): it verified the published
-  v2.0.1 Linux ZIP and installed a binary that reports `2.0.1 (Beta / Experimental)`.
+  v2.1.0 MSVC asset and installed `sable 2.1.0 (Beta / Experimental)`; the published
+  v2.1.0 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
+  encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.
+  `install.sh` was tested on Ubuntu earlier (run `52110260382`) against v2.0.1; its
+  asset naming/verification path is unchanged for v2.1.0.
 
 ## What is in and what is not
 

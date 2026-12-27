@@ -22,6 +22,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.1.0`, 142 bileşen / 143 düğüm |
 | Kontrollü yerel binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
+| v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -64,11 +65,12 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
   [INSTALL](INSTALL.md).
 - Yayınlanan macOS paketi Apple Silicon native derlemedir; macOS Intel veya Linux ARM
-  varlığı henüz yoktur. Windows kurucusu yayınlanan v2.0.1 MSVC varlığına karşı çalıştırıldı ve
-  `sable 2.0.1 (Beta / Experimental)` kurdu; v2.0.1 Windows GNU varlığı da Test Me
-  v11 (86 kontrol) ve armor varsayılan TEMP duman testini geçti. `install.sh` Ubuntu
-  üzerinde test edildi (run `52110260382`): yayınlanan v2.0.1 Linux ZIP'ini doğruladı
-  ve `2.0.1 (Beta / Experimental)` bildiren binary'yi kurdu.
+  varlığı henüz yoktur. Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
+  çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
+  Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
+  şifrele → doğrula → çöz akışını geçti. `install.sh` daha önce Ubuntu'da (run
+  `52110260382`) v2.0.1'e karşı test edildi; varlık adlandırma/doğrulama yolu v2.1.0
+  için aynıdır.
 
 ## Neyin içinde, neyin dışında
 
