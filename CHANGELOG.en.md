@@ -30,6 +30,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Updated `docs/RELEASE_PROCESS.md` / `.en.md` from v1.1 to v1.6: current verification
   steps, v1.6 assets (no signature bundle), platform-build artifacts, hosted Windows
   reproducibility caveat.
+- Added monthly Dependabot configuration for the root Cargo workspace, the fuzz
+  workspace and GitHub Actions; added the repository URL to `Cargo.toml`.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

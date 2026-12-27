@@ -29,6 +29,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
 - `docs/RELEASE_PROCESS.md` / `.en.md` v1.1'den v1.6'ya getirildi: güncel doğrulama
   adımları, v1.6 varlıkları (imza paketi yok), platform build artefaktları, hosted
   Windows reproducibility çekincesi.
+- Kök Cargo workspace, fuzz workspace ve GitHub Actions için aylık Dependabot
+  yapılandırması eklendi; `Cargo.toml` içine depo URL'si eklendi.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
