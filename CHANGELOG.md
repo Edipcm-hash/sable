@@ -21,6 +21,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   uca karşılaştırma; Sable age'in ~%39–47'si, %80 hedefi karşılanmadı. Tek
   koşu 10 GiB Sable ölçeği. Bkz. `docs/BENCHMARK`.
 - `CONTRIBUTING.md` / `.tr.md`, issue ve PR şablonları eklendi.
+- Yerel bağlantılar, Cargo/SBOM/Test Me sürümleri, Test Me sayı ifadeleri, destek
+  tablosu yineleneleri ve README hash iddiaları için `scripts/check_docs.py` eklendi
+  (CI'da çalışır).
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

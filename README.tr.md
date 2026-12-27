@@ -204,6 +204,8 @@ continue-on-error), `reproducible-windows` işini (windows-latest, GNU hedefi, m
 binutils dlltool; hosted runner hash'leri farklı çıktığı için şu an bağlayıcı değil,
 yalnızca tanılama amaçlı) ve `osv-scan` işini (google/osv-scanner-action, depo kökü
 taraması) çalıştırır.
+Test işi ayrıca yerel bağlantı, sürüm, Test Me sayısı ve destek tablosu tutarlılığı
+için `scripts/check_docs.py` çalıştırır.
 
 ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;
 kaynak ve özetler [`tests/vectors/README.tr.md`](tests/vectors/README.tr.md) dosyasındadır.

@@ -22,6 +22,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   (64/128/1024 MiB); Sable at roughly 39–47% of age speed, 80% target not
   met. One-run 10 GiB Sable scale check. See `docs/BENCHMARK`.
 - Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
+- Added `scripts/check_docs.py` (run in CI) for local links, Cargo/SBOM/Test Me
+  versions, Test Me count mentions, support-table duplicates and README hash claims.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

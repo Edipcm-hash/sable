@@ -200,6 +200,8 @@ tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identi
 `reproducible-windows` job (windows-latest, GNU target, msys2 binutils dlltool; currently
 non-blocking because hosted-runner hashes have differed, so it is diagnostic only) and
 the `osv-scan` job (google/osv-scanner-action, repository-root scan).
+The test job also runs `scripts/check_docs.py` for local-link, version, Test Me
+count and support-table consistency.
 
 The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
 provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).

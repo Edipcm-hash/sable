@@ -22,6 +22,7 @@ cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --all-targets --locked
 cargo test --doc --locked
+python3 scripts/check_docs.py
 ```
 
 Windows GNU araç zincirinde `scripts/build.ps1` kullanılır; ayrıntılar README'de.

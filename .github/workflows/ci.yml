@@ -25,6 +25,9 @@ jobs:
       - name: Format check
         run: cargo fmt --check
 
+      - name: Documentation consistency
+        run: python3 scripts/check_docs.py
+
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
