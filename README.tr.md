@@ -201,8 +201,9 @@ hedef, haftalık varsayılan 180 s/hedef)
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml) altındadır.
 CI ayrıca göstergesel `timing-probes` işini (altı dudect probu, her biri 300 sn,
 continue-on-error), `reproducible-windows` işini (windows-latest, GNU hedefi, msys2
-binutils dlltool) ve `osv-scan` işini (google/osv-scanner-action, depo kökü taraması)
-çalıştırır.
+binutils dlltool; hosted runner hash'leri farklı çıktığı için şu an bağlayıcı değil,
+yalnızca tanılama amaçlı) ve `osv-scan` işini (google/osv-scanner-action, depo kökü
+taraması) çalıştırır.
 
 ACVP vektörleri resmi NIST ACVP-Server internal projection verilerinden filtrelenmiştir;
 kaynak ve özetler [`tests/vectors/README.tr.md`](tests/vectors/README.tr.md) dosyasındadır.

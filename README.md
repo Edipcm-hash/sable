@@ -197,8 +197,9 @@ tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identi
 `fuzz/corpus_seed/`, 180 s/target weekly default) is in
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml). CI also runs the indicative
 `timing-probes` job (six dudect probes, 300 s each, continue-on-error), the
-`reproducible-windows` job (windows-latest, GNU target, msys2 binutils dlltool) and the
-`osv-scan` job (google/osv-scanner-action, repository-root scan).
+`reproducible-windows` job (windows-latest, GNU target, msys2 binutils dlltool; currently
+non-blocking because hosted-runner hashes have differed, so it is diagnostic only) and
+the `osv-scan` job (google/osv-scanner-action, repository-root scan).
 
 The ACVP vectors are filtered from the official NIST ACVP-Server internal projections;
 provenance and hashes are in [`tests/vectors/README.md`](tests/vectors/README.md).
