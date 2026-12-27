@@ -62,16 +62,21 @@ guarantee. Hosted and local hashes are not claimed equal. See
 - `cargo install --path . --locked --offline` was verified locally: it installed
   `sable.exe` and reports `sable 2.1.0 (Beta / Experimental)` (v2.0.1 was also verified earlier).
 - `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
-- Homebrew and winget manifests are prepared as templates under `packaging/`; they are
-  not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
+- The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
+  (v2.1.0, macOS arm64 + Linux x86_64/arm64); CI run `52119090841` passed
+  `brew audit --strict --online`, installed from the tap and smoke-tested
+  `sable 2.1.0 (Beta / Experimental)` on Linux. `brew trust` is required for
+  third-party taps. winget manifests for `Edipcm.Sable` 2.1.0 are in
+  `packaging/winget/` and pass local `winget validate`; **not submitted** to
+  `microsoft/winget-pkgs` yet. See [packaging](../packaging/README.md).
 - The published macOS package is an Apple Silicon native build; Linux ARM64 is now also
   published (cross-built, Test Me v11 under QEMU, run `52118810566`); there is no macOS
   Intel asset yet. The Windows installer was exercised against the published
   v2.1.0 MSVC asset and installed `sable 2.1.0 (Beta / Experimental)`; the published
   v2.1.0 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
   encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.
-  `install.sh` was tested on Ubuntu earlier (run `52110260382`) against v2.0.1; its
-  asset naming/verification path is unchanged for v2.1.0.
+  `install.sh` was tested on Ubuntu against v2.1.0 (run `52119166449`, success) and
+  selects the Linux ARM64 asset on `aarch64`; v2.0.1 was tested earlier (run `52110260382`).
 
 ## What is in and what is not
 

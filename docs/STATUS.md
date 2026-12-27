@@ -62,17 +62,20 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
   ve `sable 2.1.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
 - `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
-- Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
-  henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
-  [INSTALL](INSTALL.md).
+- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.1.0, macOS
+  arm64 + Linux x86_64/arm64); CI run `52119090841` `brew audit --strict --online` geçti,
+  tap'ten kurdu ve Linux'ta `sable 2.1.0 (Beta / Experimental)` duman testini geçti.
+  Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.0 winget
+  manifestleri `packaging/winget/` altında ve yerel `winget validate` geçiyor;
+  `microsoft/winget-pkgs` deposuna **gönderilmedi**. Bkz. [packaging](../packaging/README.md).
 - Yayınlanan macOS paketi Apple Silicon native derlemedir; Linux ARM64 artık yayınlanıyor
   (cross derleme, QEMU altında Test Me v11, run `52118810566`); macOS Intel varlığı henüz
   yoktur. Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
   çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
   Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
-  şifrele → doğrula → çöz akışını geçti. `install.sh` daha önce Ubuntu'da (run
-  `52110260382`) v2.0.1'e karşı test edildi; varlık adlandırma/doğrulama yolu v2.1.0
-  için aynıdır.
+  şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.0'a karşı test edildi
+  (run `52119166449`, success); `aarch64` üzerinde Linux ARM64 varlığını seçer. v2.0.1 de
+  daha önce test edilmişti (run `52110260382`).
 
 ## Neyin içinde, neyin dışında
 

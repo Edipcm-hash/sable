@@ -71,6 +71,19 @@ pick the right binary for Linux x86_64/ARM64, macOS Apple Silicon or Windows, ve
 `SHA256SUMS` and put `sable` on your PATH. Release ZIPs are also attached directly to
 every release. (macOS Intel binaries are not published yet; Linux ARM64 is published from v2.1.0.)
 
+**Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
+
+```sh
+brew tap Edipcm-hash/sable
+brew trust Edipcm-hash/sable
+brew install sable
+```
+
+The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable)
+and validated in CI with `brew audit --strict --online` plus an install smoke test.
+Windows winget manifests are prepared and `winget validate`d under `packaging/winget/`,
+but not yet submitted to `microsoft/winget-pkgs`. See [packaging](packaging/README.md).
+
 **Cargo (works today, no clone):**
 
 ```sh

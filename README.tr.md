@@ -69,6 +69,19 @@ Linux x86_64/ARM64 / macOS Apple Silicon / Windows için doğru binary'yi seçer
 ile doğrular ve `sable`'ı PATH'e ekler. Sürüm ZIP'leri her sürüme doğrudan eklenir.
 (macOS Intel binary'leri henüz yayınlanmıyor; Linux ARM64 v2.1.0'dan itibaren yayınlanıyor.)
 
+**Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
+
+```sh
+brew tap Edipcm-hash/sable
+brew trust Edipcm-hash/sable
+brew install sable
+```
+
+Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
+CI'da `brew audit --strict --online` ve kurulum duman testiyle doğrulanır. Windows winget
+manifestleri `packaging/winget/` altında hazırlanıp `winget validate` ile doğrulandı;
+henüz `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz. [packaging](packaging/README.md).
+
 **Cargo (bugün çalışır, klon gerekmez):**
 
 ```sh
