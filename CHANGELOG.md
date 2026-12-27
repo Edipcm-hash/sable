@@ -22,6 +22,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   macOS-15'te (run `52123744570`) geçti; macos-latest kuyruğu iptal edildi.
 - `scripts/bench_v21.py` ve BENCHMARK §1b eklendi: hibrit vs SSH klasik, imzasız vs
   imzalı, 64/128 MiB medyanları (tek makine; age karşılaştırması veya primitif benchmark değil).
+- BENCHMARK §1c: taze v2.1.0 vs age 1.4.0 ölçümü (64/128/1024 MiB, 3 koşu medyanı);
+  Sable şifrelemede age'in %73–79'u, çözmede %61–77'si; %80 hedefi hâlâ karşılanmıyor.
 - Cargo `2.1.0`; Test Me v11 `2.1.0` bekler; kontrollü binary `f505ad50…`
   (1.922.560 B); 71 Windows / 73 Unix Rust testi (2 SSH birim testi eklenir).
 

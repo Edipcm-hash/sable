@@ -8,8 +8,8 @@ Bölüm 2–4, Sable 1.6.0 ölçümlerini tarihsel olarak kaydeder. v1.8 kripto
 bağımlılıklarını geçirir ve hızı artırır; v1.8 rakamları §1a'dadır ve yayınlanan
 v1.8.0 binary'si ile ölçülmüştür.
 
-`§1b`, hibrit ile klasik SSH alıcılarını ve imza ek yükünü v2.1.0 üzerinde ölçer.
-Bu prob için age yeniden kurulmadı; yeni bir age karşılaştırması iddia edilmiyor.
+`§1b`, hibrit ile klasik SSH alıcılarını ve imza ek yükünü v2.1.0 üzerinde ölçer;
+`§1c`, önbellekteki age binary'siyle taze bir v2.1.0–age 1.4.0 karşılaştırması ekler.
 
 Tek bir geliştirme makinesindeki ölçümler. Garanti değil; araçlar arasında
 özellik-eşit bir karşılaştırma da değil. Aşağıdaki CLI koşullarının ortamı:
@@ -92,6 +92,25 @@ gönderen imzası maliyete hâkim oldu (imzalayan kilidi açma + Ed25519 + ML-DS
 işlem başına yaklaşık 0.07–0.15 sn), bu boyutlarda etkin hızı kabaca yarıya indirdi.
 Bunlar gösterge niteliğinde mühendislik sayılarıdır; regresyon, güvenlik veya yan kanal
 iddiası değildir ve var olmayan bağımsız denetimin yerine geçmez.
+
+## 1c. v2.1.0 vs age 1.4.0 yeniden ölçümü
+
+§1a ile aynı yöntem: Sable 2.1.0 (`f505ad50…`, 1.922.560 B) varsayılan Argon2id kimlik
+korumasıyla (çözme kilidi açmayı içerir), age 1.4.0 ise korumasız kimlikle; rastgele
+64/128/1024 MiB girdi, her biri 3 koşu, medyanlar; süreç başlatma ve dosya G/Ç'si dahil.
+Tek makine/oturum; özellik-eşit primitif benchmark değildir.
+
+| Girdi | Sable şifreleme | Sable çözme | age şifreleme | age çözme | Sable'ın age yüzdesi (şifre/çöz) |
+|---:|---:|---:|---:|---:|---:|
+| 64 MiB | 0.069 sn — 933.6 MiB/s | 0.083 sn — 766.8 MiB/s | 0.054 sn — 1,188.7 MiB/s | 0.051 sn — 1,251.4 MiB/s | 78.5% / 61.3% |
+| 128 MiB | 0.130 sn — 985.1 MiB/s | 0.140 sn — 914.6 MiB/s | 0.095 sn — 1,345.5 MiB/s | 0.093 sn — 1,371.2 MiB/s | 73.2% / 66.7% |
+| 1024 MiB | 0.974 sn — 1,051.5 MiB/s | 0.998 sn — 1,026.4 MiB/s | 0.733 sn — 1,397.6 MiB/s | 0.772 sn — 1,326.3 MiB/s | 75.2% / 77.4% |
+
+v1.8'e (§1a) göre v2.1 hızı koşu gürültüsü içinde aynı aralıktadır (şifreleme age'in
+%78.5 / %73.2 / %75.2'si; çözme %61.3 / %66.7 / %77.4'ü). Önceki "1 GiB'de age 1.4'ün en
+az %80'i" hedefi şifrelemede ve küçük boyutlarda hâlâ **karşılanmıyor**. SSH `-R`
+(classical-only) ve hibrit/SSH probu §1b'dedir; bu age satırları yalnız normal hibrit
+Sable alıcı yolunu kapsar.
 
 ## 2. Uçtan uca CLI karşılaştırması
 

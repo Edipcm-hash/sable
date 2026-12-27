@@ -8,8 +8,8 @@ Sections 2–4 record the v1.6.0 measurements for history. v1.8 migrates the cry
 dependencies and improves throughput; the v1.8 numbers are in §1a, measured with the
 v1.8.0 released binary.
 
-`§1b` adds a v2.1.0 probe of hybrid vs classical SSH recipients and signing overhead.
-age was not re-installed for that probe, so no fresh age comparison is claimed.
+`§1b` adds a v2.1.0 probe of hybrid vs classical SSH recipients and signing overhead;
+`§1c` adds a fresh v2.1.0 vs age 1.4.0 comparison using the cached age binary.
 
 Measurements from one development machine. They are not a guarantee and not a
 same-feature comparison between tools. Environment for the CLI runs below:
@@ -92,6 +92,25 @@ Argon2id unlock); adding a sender signature dominated cost in these runs (about
 halving effective throughput at these sizes. Treat these as indicative engineering
 numbers, not a regression, security or side-channel claim, and not a substitute for the
 independent audit that does not exist.
+
+## 1c. v2.1.0 vs age 1.4.0 re-measurement
+
+Same method as §1a: Sable 2.1.0 (`f505ad50…`, 1,922,560 B) with default Argon2id
+identity protection (decrypt includes unlock) against age 1.4.0 with an unprotected
+identity; random 64/128/1024 MiB inputs, 3 runs each, medians; process startup and file
+I/O included. One machine/session, not a like-for-like primitive benchmark.
+
+| Input | Sable encrypt | Sable decrypt | age encrypt | age decrypt | Sable % of age (enc/dec) |
+|---:|---:|---:|---:|---:|---:|
+| 64 MiB | 0.069 s — 933.6 MiB/s | 0.083 s — 766.8 MiB/s | 0.054 s — 1,188.7 MiB/s | 0.051 s — 1,251.4 MiB/s | 78.5% / 61.3% |
+| 128 MiB | 0.130 s — 985.1 MiB/s | 0.140 s — 914.6 MiB/s | 0.095 s — 1,345.5 MiB/s | 0.093 s — 1,371.2 MiB/s | 73.2% / 66.7% |
+| 1024 MiB | 0.974 s — 1,051.5 MiB/s | 0.998 s — 1,026.4 MiB/s | 0.733 s — 1,397.6 MiB/s | 0.772 s — 1,326.3 MiB/s | 75.2% / 77.4% |
+
+Against v1.8 (§1a), v2.1 throughput is in the same range within run-to-run noise
+(encrypt 78.5% / 73.2% / 75.2% of age; decrypt 61.3% / 66.7% / 77.4%). The earlier
+"at least 80% of age 1.4 at 1 GiB" target is still **not met** for encryption and the
+smaller sizes. SSH `-R` (classical-only) and hybrid SSH/hybrid probe numbers are in
+§1b; these age rows cover the normal hybrid Sable recipient path only.
 
 ## 2. End-to-end CLI comparison
 

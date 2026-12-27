@@ -22,6 +22,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   `52119427857`) and macOS-15 (run `52123744570`); macos-latest queue was cancelled.
 - Added `scripts/bench_v21.py` and BENCHMARK §1b: hybrid vs SSH classical, unsigned vs
   signed, 64/128 MiB medians (one machine; not an age comparison or primitive benchmark).
+- BENCHMARK §1c: fresh v2.1.0 vs age 1.4.0 re-measurement (64/128/1024 MiB, 3-run
+  medians); Sable 73–79% of age encrypt and 61–77% decrypt; 80% target still not met.
 - Cargo version `2.1.0`; Test Me v11 expects `2.1.0`; controlled binary `f505ad50…`
   (1,922,560 B); 71 Windows / 73 Unix Rust tests (adds 2 SSH unit tests).
 
