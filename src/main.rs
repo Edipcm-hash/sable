@@ -787,7 +787,7 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
     {
         let input_file = File::open(&args.input)?;
         let mut reader = BufReader::new(input_file);
-        let mut writer = BufWriter::new(tmp.as_file_mut());
+        let mut writer = BufWriter::with_capacity(1024 * 1024, tmp.as_file_mut());
         if let Some(identity) = signer_identity.as_ref() {
             let signer = identity
                 .signing_identity()
@@ -941,7 +941,7 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
 
     let info = {
         let (mut reader, _armor_tmp) = open_container(&args.input)?;
-        let mut writer = tmp.as_file_mut();
+        let mut writer = BufWriter::with_capacity(1024 * 1024, tmp.as_file_mut());
         let info = if let Some(ssh) = &ssh_key {
             sable::decrypt_ssh_with_info(&mut reader, &mut writer, ssh)?
         } else {

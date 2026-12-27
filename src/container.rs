@@ -806,6 +806,7 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
         .map(|_| LockedBuffer::zeroed(chunk_len))
         .collect();
     let mut metas: Vec<EncChunkMeta> = Vec::with_capacity(batch_cap);
+    let mut out_buf: Vec<u8> = Vec::with_capacity(batch_cap * (chunk_len + 5 + TAG_LEN));
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
     let mut remaining_chunks = true;
@@ -898,6 +899,7 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
             }
         };
         let tags = tags?;
+        out_buf.clear();
         for ((meta, tag), buf) in metas
             .iter()
             .zip(tags.iter())
@@ -908,15 +910,16 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
             let mut frame = [0u8; 5];
             frame[..4].copy_from_slice(&ct_len.to_le_bytes());
             frame[4] = u8::from(meta.is_final);
-            output.write_all(&frame)?;
-            output.write_all(&buf[..meta.n])?;
-            output.write_all(tag)?;
+            out_buf.extend_from_slice(&frame);
+            out_buf.extend_from_slice(&buf[..meta.n]);
+            out_buf.extend_from_slice(tag);
             if let Some(hasher) = sign_hasher.as_mut() {
                 hasher.update(frame);
                 hasher.update(&buf[..meta.n]);
                 hasher.update(tag);
             }
         }
+        output.write_all(&out_buf)?;
         if batch_has_final {
             remaining_chunks = false;
         }
