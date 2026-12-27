@@ -64,6 +64,7 @@
 
 use std::collections::HashSet;
 use std::io::{self, Read, Seek, SeekFrom, Write};
+use std::sync::OnceLock;
 
 use aes_gcm::aead::inout::InOutBuf;
 use aes_gcm::aead::{Aead, AeadInOut, KeyInit, Payload};
@@ -71,6 +72,8 @@ use aes_gcm::{Aes256Gcm, Nonce, Tag};
 use hkdf::Hkdf;
 use ml_kem::kem::Encapsulate;
 use rand::CryptoRng;
+use rayon::prelude::*;
+use rayon::ThreadPool;
 use sha2::{Digest, Sha256, Sha512};
 use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::Zeroize;
@@ -580,6 +583,65 @@ fn fill_chunk_aad(
     aad.push(u8::from(is_final));
 }
 
+/// Bounded worker pool for chunk processing. At most 8 workers and small stacks
+/// keep the memory footprint within the existing 32 MiB Job Object / 96 MiB
+/// RLIMIT_AS operational checks; the thread pool is created once per process.
+fn chunk_pool() -> Option<&'static ThreadPool> {
+    static POOL: OnceLock<Option<ThreadPool>> = OnceLock::new();
+    POOL.get_or_init(|| {
+        // `SABLE_THREADS` is an explicit operational cap (1 disables the pool).
+        // Keep the default bounded: more than 8 chunk workers did not help and
+        // increased memory/latency on the reference machine.
+        let configured = std::env::var("SABLE_THREADS")
+            .ok()
+            .and_then(|value| value.parse::<usize>().ok());
+        let threads = configured
+            .unwrap_or_else(|| {
+                std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(1)
+            })
+            .clamp(1, 32)
+            .min(8);
+        if threads <= 1 {
+            return None;
+        }
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .stack_size(256 * 1024)
+            .build()
+            .ok()
+    })
+    .as_ref()
+}
+
+/// Number of 64 KiB chunks processed per batch. One chunk per worker (clamped
+/// to 4..=16) keeps about 512 KiB of plaintext in flight and amortizes scheduling.
+fn chunk_batch_size(pool: Option<&ThreadPool>) -> usize {
+    let threads = pool.map(|p| p.current_num_threads()).unwrap_or(1);
+    let configured = std::env::var("SABLE_BATCH_CHUNKS")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok());
+    configured
+        .unwrap_or_else(|| threads.clamp(4, 16))
+        .clamp(1, 64)
+}
+
+#[derive(Clone, Copy)]
+struct EncChunkMeta {
+    n: usize,
+    is_final: bool,
+    counter: u32,
+}
+
+#[derive(Clone, Copy)]
+struct DecChunkMeta {
+    plaintext_len: usize,
+    is_final: bool,
+    counter: u32,
+    tag: [u8; TAG_LEN],
+}
+
 /// İmza footer'ının imzalanan açık kısmı: sihir, sürüm, suite ve açık anahtarlar.
 fn signature_footer_prefix(public: &SignerPublic) -> Vec<u8> {
     let public_bytes = public.to_bytes();
@@ -736,73 +798,128 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let chunk_len = CHUNK_SIZE as usize;
-    // Zeroizing: hata ile erken dönüşte de düz metin tamponu sıfırlanır.
-    let mut buffer = LockedBuffer::zeroed(chunk_len);
-    let mut aad = Vec::with_capacity(
-        header_raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5,
-    );
+    let pool = chunk_pool();
+    let batch_cap = chunk_batch_size(pool);
+    // Each slot is a locked 64 KiB buffer. A small bounded batch keeps about
+    // 1 MiB in flight while allowing independent AES-GCM calls to run in parallel.
+    let mut buffers: Vec<LockedBuffer> = (0..batch_cap)
+        .map(|_| LockedBuffer::zeroed(chunk_len))
+        .collect();
+    let mut metas: Vec<EncChunkMeta> = Vec::with_capacity(batch_cap);
     let mut pending: Option<u8> = None;
     let mut counter: u32 = 0;
+    let mut remaining_chunks = true;
 
-    loop {
-        let mut n = 0usize;
-        if let Some(byte) = pending.take() {
-            buffer[0] = byte;
-            n = 1;
-        }
-        while n < buffer.len() {
-            let read = input.read(&mut buffer[n..])?;
-            if read == 0 {
-                break;
+    while remaining_chunks {
+        metas.clear();
+        let mut batch_has_final = false;
+        for buf in buffers.iter_mut().take(batch_cap) {
+            let mut n = 0usize;
+            if let Some(byte) = pending.take() {
+                buf[0] = byte;
+                n = 1;
             }
-            n += read;
-        }
+            while n < chunk_len {
+                let read = input.read(&mut buf[n..])?;
+                if read == 0 {
+                    break;
+                }
+                n += read;
+            }
 
-        let is_final = if n < buffer.len() {
-            true
-        } else {
-            let mut one = [0u8; 1];
-            let read = input.read(&mut one)?;
-            if read == 0 {
+            let is_final = if n < chunk_len {
                 true
             } else {
-                pending = Some(one[0]);
-                false
+                let mut one = [0u8; 1];
+                let read = input.read(&mut one)?;
+                if read == 0 {
+                    true
+                } else {
+                    pending = Some(one[0]);
+                    false
+                }
+            };
+
+            if !is_final && counter == u32::MAX {
+                return Err(Error::Format("parça sayacı tükendi; dosya çok büyük"));
+            }
+            metas.push(EncChunkMeta {
+                n,
+                is_final,
+                counter,
+            });
+            if is_final {
+                batch_has_final = true;
+                break;
+            }
+            counter = counter
+                .checked_add(1)
+                .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
+        }
+
+        let batch_count = metas.len();
+        let aad_cap =
+            header_raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5;
+        let encrypt_chunk = |buf: &mut LockedBuffer,
+                             meta: &EncChunkMeta,
+                             aad: &mut Vec<u8>|
+         -> Result<[u8; TAG_LEN]> {
+            let nonce = chunk_nonce(&nonce_prefix, meta.counter);
+            fill_chunk_aad(version, &header_raw, meta.counter, meta.is_final, aad);
+            let tag = cipher
+                .encrypt_inout_detached(
+                    &Nonce::from(nonce),
+                    aad,
+                    InOutBuf::from(&mut buf[..meta.n]),
+                )
+                .map_err(|_| Error::Crypto("AES-256-GCM parça şifreleme başarısız"))?;
+            let mut tag_bytes = [0u8; TAG_LEN];
+            tag_bytes.copy_from_slice(tag.as_slice());
+            Ok(tag_bytes)
+        };
+        let tags: Result<Vec<[u8; TAG_LEN]>> = match pool {
+            Some(pool) => pool.install(|| {
+                buffers[..batch_count]
+                    .par_iter_mut()
+                    .zip(metas.par_iter())
+                    .map_init(
+                        || Vec::with_capacity(aad_cap),
+                        |aad, (buf, meta)| encrypt_chunk(buf, meta, aad),
+                    )
+                    .collect()
+            }),
+            None => {
+                let mut aad = Vec::with_capacity(aad_cap);
+                buffers[..batch_count]
+                    .iter_mut()
+                    .zip(metas.iter())
+                    .map(|(buf, meta)| encrypt_chunk(buf, meta, &mut aad))
+                    .collect()
             }
         };
-
-        if !is_final && counter == u32::MAX {
-            return Err(Error::Format("parça sayacı tükendi; dosya çok büyük"));
+        let tags = tags?;
+        for ((meta, tag), buf) in metas
+            .iter()
+            .zip(tags.iter())
+            .zip(buffers[..batch_count].iter_mut())
+        {
+            let ct_len = u32::try_from(meta.n + TAG_LEN)
+                .map_err(|_| Error::Crypto("parça şifreli metni u32 sınırını aşıyor"))?;
+            let mut frame = [0u8; 5];
+            frame[..4].copy_from_slice(&ct_len.to_le_bytes());
+            frame[4] = u8::from(meta.is_final);
+            output.write_all(&frame)?;
+            output.write_all(&buf[..meta.n])?;
+            output.write_all(tag)?;
+            if let Some(hasher) = sign_hasher.as_mut() {
+                hasher.update(frame);
+                hasher.update(&buf[..meta.n]);
+                hasher.update(tag);
+            }
         }
-
-        let nonce = chunk_nonce(&nonce_prefix, counter);
-        fill_chunk_aad(version, &header_raw, counter, is_final, &mut aad);
-        // Encrypt in place in the locked chunk buffer. The tag is kept in a
-        // small stack array; no plaintext-to-ciphertext heap copy is needed.
-        let tag = cipher
-            .encrypt_inout_detached(&Nonce::from(nonce), &aad, InOutBuf::from(&mut buffer[..n]))
-            .map_err(|_| Error::Crypto("AES-256-GCM parça şifreleme başarısız"))?;
-
-        let ct_len = u32::try_from(n + TAG_LEN)
-            .map_err(|_| Error::Crypto("parça şifreli metni u32 sınırını aşıyor"))?;
-        let mut frame = [0u8; 5];
-        frame[..4].copy_from_slice(&ct_len.to_le_bytes());
-        frame[4] = u8::from(is_final);
-        output.write_all(&frame)?;
-        output.write_all(&buffer[..n])?;
-        output.write_all(tag.as_slice())?;
-        if let Some(hasher) = sign_hasher.as_mut() {
-            hasher.update(frame);
-            hasher.update(&buffer[..n]);
-            hasher.update(tag.as_slice());
+        if batch_has_final {
+            remaining_chunks = false;
         }
-
-        if is_final {
-            break;
-        }
-        counter = counter
-            .checked_add(1)
-            .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
     }
 
     if let Some(signer) = signer {
@@ -1058,14 +1175,14 @@ fn decrypt_after_cek<R: Read, W: Write>(
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;
-    let mut aad = Vec::with_capacity(
-        header.raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5,
-    );
-    // Reuse one locked plaintext buffer for every chunk. Allocating, zeroing and
-    // page-locking a fresh 64 KiB buffer per chunk dominated decryption time and
-    // provided no extra protection: each chunk is authenticated and written
-    // before the buffer is reused, and the final Drop still zeroizes it.
-    let mut plaintext = LockedBuffer::zeroed(CHUNK_SIZE as usize);
+    let pool = chunk_pool();
+    let batch_cap = chunk_batch_size(pool);
+    // Reuse a bounded set of locked buffers across batches; each chunk is
+    // authenticated in parallel and only written after its tag verifies.
+    let mut buffers: Vec<LockedBuffer> = (0..batch_cap)
+        .map(|_| LockedBuffer::zeroed(CHUNK_SIZE as usize))
+        .collect();
+    let mut metas: Vec<DecChunkMeta> = Vec::with_capacity(batch_cap);
     let mut counter: u32 = 0;
     let mut signer: Option<SignerPublic> = None;
     let mut sign_hasher = if header.version == SIGNED_FORMAT_VERSION {
@@ -1073,92 +1190,158 @@ fn decrypt_after_cek<R: Read, W: Write>(
     } else {
         None
     };
+    let mut done = false;
 
-    loop {
-        let mut frame = [0u8; 5];
-        if let Err(e) = input.read_exact(&mut frame) {
-            return Err(match e.kind() {
-                io::ErrorKind::UnexpectedEof => {
-                    Error::Format("şifreli gövde beklenmedik şekilde kesilmiş")
-                }
-                _ => Error::Io(e),
+    while !done {
+        metas.clear();
+        for buf in buffers.iter_mut().take(batch_cap) {
+            let mut frame = [0u8; 5];
+            if let Err(e) = input.read_exact(&mut frame) {
+                return Err(match e.kind() {
+                    io::ErrorKind::UnexpectedEof => {
+                        Error::Format("şifreli gövde beklenmedik şekilde kesilmiş")
+                    }
+                    _ => Error::Io(e),
+                });
+            }
+            let ct_len = u32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]) as usize;
+            let final_flag = frame[4];
+            if final_flag > 1 {
+                return Err(Error::Format("parça son-parça bayrağı geçersiz"));
+            }
+            let is_final = final_flag == 1;
+            if ct_len < TAG_LEN || ct_len > max_ct_len {
+                return Err(Error::Format("parça şifreli metin uzunluğu geçersiz"));
+            }
+            let plaintext_len = ct_len - TAG_LEN;
+            if !is_final && plaintext_len != CHUNK_SIZE as usize {
+                return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
+            }
+
+            let message = &mut buf.as_mut_slice()[..plaintext_len];
+            if let Err(e) = input.read_exact(message) {
+                return Err(match e.kind() {
+                    io::ErrorKind::UnexpectedEof => {
+                        Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
+                    }
+                    _ => Error::Io(e),
+                });
+            }
+            let mut tag_storage = [0u8; TAG_LEN];
+            if let Err(e) = input.read_exact(&mut tag_storage) {
+                return Err(match e.kind() {
+                    io::ErrorKind::UnexpectedEof => {
+                        Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
+                    }
+                    _ => Error::Io(e),
+                });
+            }
+            if let Some(hasher) = sign_hasher.as_mut() {
+                hasher.update(frame);
+                hasher.update(&message[..]);
+                hasher.update(tag_storage);
+            }
+            metas.push(DecChunkMeta {
+                plaintext_len,
+                is_final,
+                counter,
+                tag: tag_storage,
             });
-        }
-        let ct_len = u32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]) as usize;
-        let final_flag = frame[4];
-        if final_flag > 1 {
-            return Err(Error::Format("parça son-parça bayrağı geçersiz"));
-        }
-        let is_final = final_flag == 1;
-        if ct_len < TAG_LEN || ct_len > max_ct_len {
-            return Err(Error::Format("parça şifreli metin uzunluğu geçersiz"));
-        }
-        let plaintext_len = ct_len - TAG_LEN;
-        if !is_final && plaintext_len != CHUNK_SIZE as usize {
-            return Err(Error::Format("son olmayan parça tam parça boyutunda değil"));
+            if is_final {
+                done = true;
+                break;
+            }
+            counter = counter
+                .checked_add(1)
+                .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
         }
 
-        // Decrypt directly in the reused locked buffer: plaintext never lives
-        // in an ordinary heap Vec, and there is no extra copy on success.
-        let message = &mut plaintext.as_mut_slice()[..plaintext_len];
-        if let Err(e) = input.read_exact(message) {
-            return Err(match e.kind() {
-                io::ErrorKind::UnexpectedEof => {
-                    Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
+        let batch_count = metas.len();
+        // The final chunk is authenticated sequentially after the earlier
+        // chunks in the batch have been written. This preserves the documented
+        // partial-output behaviour (a tampered final chunk leaves prior chunks
+        // written; the CLI still discards its temporary output on error).
+        let has_final = metas.last().is_some_and(|m| m.is_final);
+        let parallel_count = if has_final {
+            batch_count - 1
+        } else {
+            batch_count
+        };
+        let aad_cap =
+            header.raw.len() + CHUNK_AAD_DOMAIN_V2.len().max(CHUNK_AAD_DOMAIN_V1.len()) + 5;
+        let decrypt_chunk =
+            |buf: &mut LockedBuffer, meta: &DecChunkMeta, aad: &mut Vec<u8>| -> Result<()> {
+                let nonce = chunk_nonce(&header.nonce_prefix, meta.counter);
+                fill_chunk_aad(
+                    header.version,
+                    &header.raw,
+                    meta.counter,
+                    meta.is_final,
+                    aad,
+                );
+                let tag = Tag::from(meta.tag);
+                cipher
+                    .decrypt_inout_detached(
+                        &Nonce::from(nonce),
+                        aad,
+                        InOutBuf::from(&mut buf[..meta.plaintext_len]),
+                        &tag,
+                    )
+                    .map_err(|_| Error::Authentication)?;
+                Ok(())
+            };
+        match pool {
+            Some(pool) => {
+                pool.install(|| -> Result<()> {
+                    buffers[..parallel_count]
+                        .par_iter_mut()
+                        .zip(metas[..parallel_count].par_iter())
+                        .map_init(
+                            || Vec::with_capacity(aad_cap),
+                            |aad, (buf, meta)| decrypt_chunk(buf, meta, aad),
+                        )
+                        .collect::<Result<Vec<()>>>()?;
+                    Ok(())
+                })?;
+            }
+            None => {
+                let mut aad = Vec::with_capacity(aad_cap);
+                for (buf, meta) in buffers[..parallel_count]
+                    .iter_mut()
+                    .zip(metas[..parallel_count].iter())
+                {
+                    decrypt_chunk(buf, meta, &mut aad)?;
                 }
-                _ => Error::Io(e),
-            });
+            }
         }
-        let mut tag_storage = [0u8; TAG_LEN];
-        if let Err(e) = input.read_exact(&mut tag_storage) {
-            return Err(match e.kind() {
-                io::ErrorKind::UnexpectedEof => {
-                    Error::Format("şifreli parça beklenmedik şekilde kesilmiş")
-                }
-                _ => Error::Io(e),
-            });
-        }
-        if let Some(hasher) = sign_hasher.as_mut() {
-            hasher.update(frame);
-            hasher.update(&message[..]);
-            hasher.update(tag_storage);
-        }
-
-        let nonce = chunk_nonce(&header.nonce_prefix, counter);
-        fill_chunk_aad(header.version, &header.raw, counter, is_final, &mut aad);
-        let tag = Tag::from(tag_storage);
-        if cipher
-            .decrypt_inout_detached(
-                &Nonce::from(nonce),
-                &aad,
-                InOutBuf::from(&mut *message),
-                &tag,
-            )
-            .is_err()
+        for (meta, buf) in metas
+            .iter()
+            .take(parallel_count)
+            .zip(buffers[..parallel_count].iter_mut())
         {
-            return Err(Error::Authentication);
+            output.write_all(&buf[..meta.plaintext_len])?;
         }
-        output.write_all(message)?;
+        if has_final {
+            let meta = &metas[batch_count - 1];
+            let buf = &mut buffers[batch_count - 1];
+            let mut aad = Vec::with_capacity(aad_cap);
+            decrypt_chunk(buf, meta, &mut aad)?;
+            output.write_all(&buf[..meta.plaintext_len])?;
+        }
+    }
 
-        if is_final {
-            if header.version == SIGNED_FORMAT_VERSION {
-                let (public, signatures, footer_prefix) = read_signature_footer(input)?;
-                let mut hasher = sign_hasher.take().expect("v2 için hash vardır");
-                hasher.update(&footer_prefix);
-                let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
-                public.verify_digest(&digest, &signatures.ed25519, &signatures.ml_dsa)?;
-                signer = Some(public);
-            }
-            let mut extra = [0u8; 1];
-            let read = input.read(&mut extra)?;
-            if read != 0 {
-                return Err(Error::Format("son parçadan sonra fazladan veri var"));
-            }
-            break;
-        }
-        counter = counter
-            .checked_add(1)
-            .ok_or(Error::Format("parça sayacı tükendi; dosya çok büyük"))?;
+    if header.version == SIGNED_FORMAT_VERSION {
+        let (public, signatures, footer_prefix) = read_signature_footer(input)?;
+        let mut hasher = sign_hasher.take().expect("v2 için hash vardır");
+        hasher.update(&footer_prefix);
+        let digest: [u8; SIGNING_DIGEST_LEN] = hasher.finalize().into();
+        public.verify_digest(&digest, &signatures.ed25519, &signatures.ml_dsa)?;
+        signer = Some(public);
+    }
+    let mut extra = [0u8; 1];
+    let read = input.read(&mut extra)?;
+    if read != 0 {
+        return Err(Error::Format("son parçadan sonra fazladan veri var"));
     }
     Ok(DecryptionInfo {
         format_version: header.version,
