@@ -78,7 +78,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   Apple Silicon (`52185375921`) üzerinde geçti: `brew audit --strict --online`/kurulum/
   smoke. Üçüncü taraf tap'leri için `brew trust` gerekir.
 - `Edipcm.Sable` 2.1.1 winget manifestleri `packaging/winget/` altında, yerel
-  `winget validate` geçiyor ve **microsoft/winget-pkgs#519238** olarak açık. PR katkıcı
+  `winget validate` geçiyor ve **microsoft/winget-pkgs#519258** olarak açık. PR katkıcı
   CLA'sını bekliyor; **henüz birleştirilmedi**.
 - Yedi paket de yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
   MSVC/GNU ve Windows ARM64 MSVC. v2.1.1 derlemeleri: platform `52184264537`; Linux

@@ -83,7 +83,7 @@ brew install sable
 The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable)
 and validated in CI on Linux and macOS 15 with `brew audit --strict --online` plus an
 install smoke test. Windows winget manifest for 2.1.1 is open as
-[microsoft/winget-pkgs#519238](https://github.com/microsoft/winget-pkgs/pull/519238)
+[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519238)
 and waits for the contributor CLA. See [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.1.1 published):**

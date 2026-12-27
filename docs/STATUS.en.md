@@ -79,7 +79,7 @@ guarantee. Hosted and local hashes are not claimed equal. See
   (`52185375955`) and macOS 15 Apple Silicon (`52185375921`): `brew audit --strict
   --online`/install/smoke. `brew trust` is required for third-party taps.
 - winget manifests for `Edipcm.Sable` 2.1.1 are in `packaging/winget/`, pass local
-  `winget validate`, and are open as **microsoft/winget-pkgs#519238**. The PR is
+  `winget validate`, and are open as **microsoft/winget-pkgs#519258**. The PR is
   waiting for the contributor CLA; it is **not merged** yet.
 - All seven packages are published: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
   Windows x64 MSVC/GNU and Windows ARM64 MSVC. v2.1.1 builds: platform

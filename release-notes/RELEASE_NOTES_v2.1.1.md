@@ -51,7 +51,7 @@ Bağımsız güvenlik denetimi veya dış test yok; SSH `-R` alıcıları classi
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, platform manifestleri ve `sbom.cdx.json`
 
 crates.io: `sable-cli` 2.1.1. Homebrew tap'i 2.1.1; 2.1.1 winget manifestleri
-microsoft/winget-pkgs#519238 olarak açıktır ve katkıcı CLA'sını bekler.
+microsoft/winget-pkgs#519258 olarak açıktır ve katkıcı CLA'sını bekler.
 
 ## 4. Sınırlar / teslim edilmeyenler
 

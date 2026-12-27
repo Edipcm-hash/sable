@@ -51,7 +51,7 @@ classical-only (X25519, no ML-KEM, no forward secrecy).
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, per-platform manifests and `sbom.cdx.json`
 
 crates.io: `sable-cli` 2.1.1. Homebrew tap is updated to 2.1.1; winget manifests for
-2.1.1 are open as microsoft/winget-pkgs#519238 and await the contributor CLA.
+2.1.1 are open as microsoft/winget-pkgs#519258 and await the contributor CLA.
 
 ## 4. Limits / not delivered
 
