@@ -69,7 +69,8 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 The installers fetch the latest [GitHub release](https://github.com/Edipcm-hash/sable/releases),
 pick the right binary for Linux x86_64/ARM64, macOS Apple Silicon or Windows, verify it against
 `SHA256SUMS` and put `sable` on your PATH. Release ZIPs are also attached directly to
-every release. (macOS Intel binaries are not published yet; Linux ARM64 is published from v2.1.0.)
+every release. (Linux ARM64 and macOS Intel packages were added to v2.1.0 after its
+initial assets; all Linux/macOS architectures are now covered.)
 
 **Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
 

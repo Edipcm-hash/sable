@@ -67,7 +67,8 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 Kurucular en son [GitHub sürümünü](https://github.com/Edipcm-hash/sable/releases) alır,
 Linux x86_64/ARM64 / macOS Apple Silicon / Windows için doğru binary'yi seçer, `SHA256SUMS`
 ile doğrular ve `sable`'ı PATH'e ekler. Sürüm ZIP'leri her sürüme doğrudan eklenir.
-(macOS Intel binary'leri henüz yayınlanmıyor; Linux ARM64 v2.1.0'dan itibaren yayınlanıyor.)
+(Linux ARM64 ve macOS Intel paketleri v2.1.0'a ilk varlıklardan sonra eklendi; tüm
+Linux/macOS mimarileri artık kapsanıyor.)
 
 **Homebrew (Apple Silicon macOS, Linux x86_64/ARM64):**
 

@@ -24,6 +24,7 @@ engineering evidence and release history that used to sit in the README.
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross-built, Test Me v11 under QEMU) |
+| macOS Intel v2.1 | run `52119437025` success (x86_64-apple-darwin on macos-15, Rosetta smoke + Test Me v11) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -73,14 +74,15 @@ guarantee. Hosted and local hashes are not claimed equal. See
   third-party taps. winget manifests for `Edipcm.Sable` 2.1.0 are in
   `packaging/winget/` and pass local `winget validate`; **not submitted** to
   `microsoft/winget-pkgs` yet. See [packaging](../packaging/README.md).
-- The published macOS package is an Apple Silicon native build; Linux ARM64 is now also
-  published (cross-built, Test Me v11 under QEMU, run `52118810566`); there is no macOS
-  Intel asset yet. The Windows installer was exercised against the published
+- Both macOS Apple Silicon and macOS Intel packages are now published (Intel cross-built
+  and Rosetta-tested, run `52119437025`), as is Linux ARM64 (run `52118810566`). The
+  Windows installer was exercised against the published
   v2.1.0 MSVC asset and installed `sable 2.1.0 (Beta / Experimental)`; the published
   v2.1.0 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
   encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.
-  `install.sh` was tested on Ubuntu against v2.1.0 (run `52119166449`, success) and
-  selects the Linux ARM64 asset on `aarch64`; v2.0.1 was tested earlier (run `52110260382`).
+  `install.sh` was tested on Ubuntu against v2.1.0 (run `52119166449`, success); it now
+  selects Linux ARM64 on `aarch64` and macOS Intel on `Darwin:x86_64`; v2.0.1 was tested
+  earlier (run `52110260382`).
 
 ## What is in and what is not
 

@@ -54,6 +54,7 @@ Sable `.sdrpub` recipients remain hybrid X25519 + ML-KEM-768 (suite 1).
 | Fuzz | 180 s/target × 7 targets × 3 OS run `52090590125` passed (v1.8 deps) |
 | SSH flow | Ed25519 pub→X25519, encrypted SSH key with passphrase, signed+armored encrypt → verify → decrypt; negative RSA/ECDSA rejected by parser tests |
 | Linux ARM64 package | cross-built `aarch64-unknown-linux-gnu`; Test Me v11 under QEMU; run `52118810566` passed |
+| macOS Intel package | cross-built `x86_64-apple-darwin` on `macos-15`; Rosetta smoke + Test Me v11; run `52119437025` passed |
 | SBOM | CycloneDX 1.5, root `sable-cli@2.1.0`, 142 components / 143 nodes |
 | Reproducible binary (controlled local) | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — **1,922,560 B** |
 
@@ -66,11 +67,11 @@ SSH suite 2 is explicitly **not post-quantum**.
 - `sable-v2.1.0-linux-x86_64-gnu.zip`
 - `sable-v2.1.0-linux-aarch64-gnu.zip` (added later on the same v2.1.0 release; cross-built, QEMU smoke-tested)
 - `sable-v2.1.0-macos-native.zip` (Apple Silicon)
+- `sable-v2.1.0-macos-x86_64.zip` (Intel; added later on the same v2.1.0 release, Rosetta-tested)
 - `sable-v2.1.0-windows-x86_64-msvc.zip`
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, per-platform manifests and `sbom.cdx.json`
 
-No signature bundle; no code signing or SLSA provenance. macOS Intel binaries are not
-published yet.
+No signature bundle; no code signing or SLSA provenance.
 
 ## 5. Limits / not delivered
 
@@ -78,8 +79,7 @@ published yet.
   RSA/ECDSA or SSH certificates; no ssh-agent/hardware token.
 - Still no independent audit/external testing, OpenPGP/RFC 9980, crates.io publication
   (no registry token; package prepared as `sable-cli`), Homebrew tap/winget submission,
-  v3 format, KMS/HSM integration, parallel chunk streaming, macOS Intel binaries, or
-  production-hardened GUI.
+  v3 format, KMS/HSM integration, parallel chunk streaming, or production-hardened GUI.
 - v2.0.1 remains the previous release; v2.0.0/v2.0.1 release notes keep their history.
 
 ## 6. Credits and links

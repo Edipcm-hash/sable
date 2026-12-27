@@ -35,6 +35,7 @@ Her sürüme eklenir:
 |---|---|
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
 | `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.0+) |
+| `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.0+ |
 | `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner derlemesi (universal değil; Intel binary henüz yok) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (kontrollü tekrarlanabilir paket) |

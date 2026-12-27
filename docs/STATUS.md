@@ -24,6 +24,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross derleme, QEMU altında Test Me v11) |
+| macOS Intel v2.1 | run `52119437025` success (`macos-15` üzerinde `x86_64-apple-darwin`, Rosetta duman testi + Test Me v11) |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -71,14 +72,14 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   Üçüncü taraf tap'leri için `brew trust` gerekir. `Edipcm.Sable` 2.1.0 winget
   manifestleri `packaging/winget/` altında ve yerel `winget validate` geçiyor;
   `microsoft/winget-pkgs` deposuna **gönderilmedi**. Bkz. [packaging](../packaging/README.md).
-- Yayınlanan macOS paketi Apple Silicon native derlemedir; Linux ARM64 artık yayınlanıyor
-  (cross derleme, QEMU altında Test Me v11, run `52118810566`); macOS Intel varlığı henüz
-  yoktur. Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
+- Artık hem macOS Apple Silicon hem macOS Intel paketleri yayınlanıyor (Intel cross
+  derleme ve Rosetta testi, run `52119437025`); Linux ARM64 de yayında (run
+  `52118810566`). Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
   çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
   Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
   şifrele → doğrula → çöz akışını geçti. `install.sh` Ubuntu'da v2.1.0'a karşı test edildi
-  (run `52119166449`, success); `aarch64` üzerinde Linux ARM64 varlığını seçer. v2.0.1 de
-  daha önce test edilmişti (run `52110260382`).
+  (run `52119166449`, success); artık `aarch64` üzerinde Linux ARM64, `Darwin:x86_64`
+  üzerinde macOS Intel varlığını seçer. v2.0.1 de daha önce test edilmişti (run `52110260382`).
 
 ## Neyin içinde, neyin dışında
 

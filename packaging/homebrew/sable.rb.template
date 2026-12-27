@@ -8,6 +8,10 @@ class Sable < Formula
       url "https://github.com/Edipcm-hash/sable/releases/download/v2.1.0/sable-v2.1.0-macos-native.zip"
       sha256 "562fc22d2c0d34c15fd8aa807244fd767283d9856a03eedc703333708f5de585"
     end
+    on_intel do
+      url "https://github.com/Edipcm-hash/sable/releases/download/v2.1.0/sable-v2.1.0-macos-x86_64.zip"
+      sha256 "dd008a0371a0b158416caeb111787d5d932b291bb89feab6f07b593853da06fd"
+    end
   end
 
   on_linux do
