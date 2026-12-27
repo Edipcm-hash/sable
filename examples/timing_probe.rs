@@ -12,7 +12,8 @@
 
 use std::hint::black_box;
 
-use aes_gcm::aead::AeadInPlace;
+use aes_gcm::aead::inout::InOutBuf;
+use aes_gcm::aead::AeadInOut;
 use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
 use dudect_bencher::rand::{Rng, RngExt};
 use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
@@ -95,7 +96,7 @@ fn aes256gcm_tag_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
     let aad = b"sable/timing-probe/aead";
     let mut sealed = vec![0x5Au8; 64];
     let tag = cipher
-        .encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut sealed)
+        .encrypt_inout_detached(&Nonce::from(nonce), aad, InOutBuf::from(&mut sealed[..]))
         .expect("encrypt probe");
     let mut invalid = tag;
     invalid[0] ^= 0x01;
@@ -114,8 +115,12 @@ fn aes256gcm_tag_valid_vs_invalid(runner: &mut CtRunner, rng: &mut BenchRng) {
     for (tag, class) in inputs.into_iter().zip(classes) {
         runner.run_one(class, || {
             let mut buffer = sealed.clone();
-            let result =
-                cipher.decrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut buffer, &tag);
+            let result = cipher.decrypt_inout_detached(
+                &Nonce::from(nonce),
+                aad,
+                InOutBuf::from(&mut buffer[..]),
+                &tag,
+            );
             black_box(result.is_ok());
         });
     }
@@ -171,7 +176,11 @@ fn aes256gcm_key_bit(runner: &mut CtRunner, rng: &mut BenchRng) {
         runner.run_one(class, || {
             let cipher = if use_left { &left } else { &right };
             let mut buffer = plaintext;
-            let tag = cipher.encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, &mut buffer);
+            let tag = cipher.encrypt_inout_detached(
+                &Nonce::from(nonce),
+                aad,
+                InOutBuf::from(&mut buffer[..]),
+            );
             black_box(tag.is_ok());
         });
     }

@@ -492,7 +492,7 @@ fn load_recipients(paths: &[PathBuf]) -> CliResult<Vec<RecipientPublic>> {
 }
 
 fn backup_path_for(out: &Path) -> PathBuf {
-    use rand::RngCore;
+    use rand::Rng;
     let parent = out.parent().unwrap_or_else(|| Path::new("."));
     let name = out
         .file_name()
@@ -501,7 +501,7 @@ fn backup_path_for(out: &Path) -> PathBuf {
     let mut last = parent.join(format!(".{name}.sable-backup-"));
     for _ in 0..5 {
         let mut suffix = [0u8; 8];
-        rand::rngs::OsRng.fill_bytes(&mut suffix);
+        rand::rng().fill_bytes(&mut suffix);
         last = parent.join(format!(".{name}.sable-backup-{}", hex::encode(suffix)));
         if !last.exists() {
             return last;

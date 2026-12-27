@@ -65,12 +65,12 @@
 use std::collections::HashSet;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 
-use aes_gcm::aead::{Aead, AeadInPlace, KeyInit, Payload};
+use aes_gcm::aead::inout::InOutBuf;
+use aes_gcm::aead::{Aead, AeadInOut, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce, Tag};
 use hkdf::Hkdf;
 use ml_kem::kem::Encapsulate;
-use rand::rngs::OsRng;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use sha2::{Digest, Sha256, Sha512};
 use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::Zeroize;
@@ -403,7 +403,7 @@ fn derive_kek(
 
 /// Tek bir alıcı için taze geçici X25519 anahtarı ve ML-KEM kapsüllemesi
 /// kullanarak CEK'yi sarar.
-fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
+fn wrap_cek_for_recipient<R: CryptoRng>(
     version: u16,
     recipient: &RecipientPublic,
     file_id: &[u8; FILE_ID_LEN],
@@ -467,7 +467,7 @@ fn wrap_cek_for_recipient<R: RngCore + CryptoRng>(
         .map_err(|_| Error::Crypto("CEK sarma anahtarı AES-256-GCM için geçersiz"))?;
     let wrapped = cipher
         .encrypt(
-            Nonce::from_slice(&wrap_nonce),
+            &Nonce::from(wrap_nonce),
             Payload {
                 msg: cek,
                 aad: &aad,
@@ -581,7 +581,7 @@ fn read_signature_footer<R: Read>(reader: &mut R) -> Result<(SignerPublic, Signa
 /// `recipients` boş olamaz; aynı alıcı kimliği birden fazla kez verilemez.
 /// Bellek kullanımı parça boyutuyla (64 KiB) sınırlıdır. Çıktı ikili Sable
 /// konteyneridir.
-pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
+pub fn encrypt_with_rng<R: Read, W: Write, G: CryptoRng>(
     input: &mut R,
     output: &mut W,
     recipients: &[RecipientPublic],
@@ -592,7 +592,7 @@ pub fn encrypt_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
 
 /// Verilen RNG ile **imzalı** (v2) konteyner üretir. Gönderen hem Ed25519 hem
 /// ML-DSA-65 ile imzalar; alıcılar her iki imzayı da doğrulamak zorundadır.
-pub fn encrypt_signed_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
+pub fn encrypt_signed_with_rng<R: Read, W: Write, G: CryptoRng>(
     input: &mut R,
     output: &mut W,
     recipients: &[RecipientPublic],
@@ -602,7 +602,7 @@ pub fn encrypt_signed_with_rng<R: Read, W: Write, G: RngCore + CryptoRng>(
     encrypt_inner(input, output, recipients, Some(signer), rng)
 }
 
-fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
+fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
     input: &mut R,
     output: &mut W,
     recipients: &[RecipientPublic],
@@ -704,7 +704,7 @@ fn encrypt_inner<R: Read, W: Write, G: RngCore + CryptoRng>(
         // Encrypt in place in the locked chunk buffer. The tag is kept in a
         // small stack array; no plaintext-to-ciphertext heap copy is needed.
         let tag = cipher
-            .encrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, &mut buffer[..n])
+            .encrypt_inout_detached(&Nonce::from(nonce), &aad, InOutBuf::from(&mut buffer[..n]))
             .map_err(|_| Error::Crypto("AES-256-GCM parça şifreleme başarısız"))?;
 
         let ct_len = u32::try_from(n + TAG_LEN)
@@ -753,7 +753,7 @@ pub fn encrypt<R: Read, W: Write>(
     output: &mut W,
     recipients: &[RecipientPublic],
 ) -> Result<()> {
-    let mut rng = OsRng;
+    let mut rng = crate::rng_bridge::os_rng();
     encrypt_with_rng(input, output, recipients, &mut rng)
 }
 
@@ -764,7 +764,7 @@ pub fn encrypt_signed<R: Read, W: Write>(
     recipients: &[RecipientPublic],
     signer: &SigningIdentity,
 ) -> Result<()> {
-    let mut rng = OsRng;
+    let mut rng = crate::rng_bridge::os_rng();
     encrypt_signed_with_rng(input, output, recipients, signer, &mut rng)
 }
 
@@ -813,7 +813,7 @@ fn try_unwrap_cek(
     let cipher = Aes256Gcm::new_from_slice(&kek[..])
         .map_err(|_| Error::Crypto("KEK AES-256-GCM için geçersiz"))?;
     let opened = cipher.decrypt(
-        Nonce::from_slice(&entry.wrap_nonce),
+        &Nonce::from(entry.wrap_nonce),
         Payload {
             msg: &entry.wrapped_cek,
             aad: &aad,
@@ -957,9 +957,14 @@ pub fn decrypt_with_info<R: Read, W: Write>(
 
         let nonce = chunk_nonce(&header.nonce_prefix, counter);
         fill_chunk_aad(header.version, &header.raw, counter, is_final, &mut aad);
-        let tag = Tag::from_slice(&tag_storage);
+        let tag = Tag::from(tag_storage);
         if cipher
-            .decrypt_in_place_detached(Nonce::from_slice(&nonce), &aad, message, tag)
+            .decrypt_inout_detached(
+                &Nonce::from(nonce),
+                &aad,
+                InOutBuf::from(&mut *message),
+                &tag,
+            )
             .is_err()
         {
             return Err(Error::Authentication);

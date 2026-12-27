@@ -1,10 +1,9 @@
-//! `rand` 0.8 → `rand_core` 0.10 köprüsü.
+//! `rand` 0.10 → `rand_core` 0.10 köprüsü.
 //!
-//! `ml-kem 0.3.x` (kem 0.3.0 üzerinden) `rand_core` 0.10'un `CryptoRng`
-//! sınırını isterken Sable'ın genel API yüzeyi ve testleri `rand` 0.8
-//! (`rand_core` 0.6) ekosistemindedir. Bu sarmalayıcı, Sable'ın RNG'lerini
-//! ml-kem'in beklediği sınıra, hiçbir unsafe kullanmadan uyarlar: içerideki
-//! `RngCore` çağrıları birebir iletilir, rastgelelik kaynağı değişmez.
+//! Sable'ın genel API yüzeyi ve testleri `rand` 0.10 (`rand_core` 0.10)
+//! ekosistemindedir. Bu sarmalayıcı, Sable'ın RNG'lerini ml-kem/ml-dsa'nın
+//! beklediği sınıra, hiçbir unsafe kullanmadan uyarlar: `Rng` çağrıları birebir
+//! iletilir, rastgelelik kaynağı değişmez.
 
 use core::convert::Infallible;
 
@@ -13,7 +12,7 @@ pub(crate) struct Rng010<'a, R>(pub(crate) &'a mut R);
 
 impl<R> rand_core::TryRng for Rng010<'_, R>
 where
-    R: rand::RngCore + rand::CryptoRng,
+    R: rand::CryptoRng,
 {
     type Error = Infallible;
 
@@ -31,4 +30,9 @@ where
     }
 }
 
-impl<R> rand_core::TryCryptoRng for Rng010<'_, R> where R: rand::RngCore + rand::CryptoRng {}
+impl<R> rand_core::TryCryptoRng for Rng010<'_, R> where R: rand::CryptoRng {}
+
+/// Infallible OS-entropy adapter used by the CLI/library key paths.
+pub(crate) fn os_rng() -> rand::rand_core::UnwrapErr<rand::rngs::SysRng> {
+    rand::rand_core::UnwrapErr(rand::rngs::SysRng)
+}

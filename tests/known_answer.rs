@@ -5,7 +5,8 @@
 //! dependency. These are Sable-layer regression vectors; ACVP vector tests for
 //! ML-KEM/ML-DSA continue to live in `tests/acvp.rs`.
 
-use rand::{CryptoRng, Error as RandError, RngCore};
+use core::convert::Infallible;
+use rand::{TryCryptoRng, TryRng};
 use sable::container::{
     decrypt, encrypt_signed_with_rng, encrypt_with_rng, inspect, verify_signature, CHUNK_SIZE,
 };
@@ -44,29 +45,27 @@ impl SplitMix64 {
     }
 }
 
-impl RngCore for SplitMix64 {
-    fn next_u32(&mut self) -> u32 {
-        self.next_u64_inner() as u32
+impl TryRng for SplitMix64 {
+    type Error = Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        Ok(self.next_u64_inner() as u32)
     }
 
-    fn next_u64(&mut self) -> u64 {
-        self.next_u64_inner()
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        Ok(self.next_u64_inner())
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         for chunk in dest.chunks_mut(8) {
             let bytes = self.next_u64_inner().to_le_bytes();
             chunk.copy_from_slice(&bytes[..chunk.len()]);
         }
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), RandError> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl CryptoRng for SplitMix64 {}
+impl TryCryptoRng for SplitMix64 {}
 
 fn digest_hex(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))

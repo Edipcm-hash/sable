@@ -8,7 +8,8 @@
 //! RFC 5869 (HKDF), RFC 7748 §5.2 (X25519), RFC 8032 §7.1 (Ed25519),
 //! RFC 9106 §5.3 (Argon2id) ve McGrew-Viega/NIST SP 800-38D Ek B (AES-GCM).
 
-use aes_gcm::aead::{AeadInPlace, KeyInit};
+use aes_gcm::aead::inout::InOutBuf;
+use aes_gcm::aead::{AeadInOut, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
 use argon2::{Algorithm, Argon2, AssociatedData, Params, ParamsBuilder, Version};
 use ed25519_dalek::{Signature as EdSignature, VerifyingKey as EdVerifyingKey};
@@ -212,13 +213,13 @@ fn aes256_gcm_mcgrew_viega_test_cases_16_and_17() {
     // McGrew-Viega / NIST SP 800-38D Ek B: 256 bit sıfır anahtar, 96 bit sıfır
     // nonce, boş AAD.
     let key = [0u8; 32];
-    let nonce = Nonce::from_slice(&[0u8; 12]);
+    let nonce = Nonce::from([0u8; 12]);
     let cipher = Aes256Gcm::new_from_slice(&key).expect("anahtar boyutu geçerli");
 
     // Test Case 16: boş düz metin; yalnızca etiket üretilir.
     let mut empty: [u8; 0] = [];
     let tag16 = cipher
-        .encrypt_in_place_detached(nonce, &[], &mut empty)
+        .encrypt_inout_detached(&nonce, &[], InOutBuf::from(&mut empty[..]))
         .expect("GCM şifreleme başarısız");
     assert_eq!(
         hex::encode(tag16),
@@ -229,7 +230,7 @@ fn aes256_gcm_mcgrew_viega_test_cases_16_and_17() {
     // Test Case 17: 16 bayt sıfır düz metin.
     let mut buf = [0u8; 16];
     let tag17 = cipher
-        .encrypt_in_place_detached(nonce, &[], &mut buf)
+        .encrypt_inout_detached(&nonce, &[], InOutBuf::from(&mut buf[..]))
         .expect("GCM şifreleme başarısız");
     assert_eq!(
         hex::encode(buf),
@@ -246,7 +247,7 @@ fn aes256_gcm_mcgrew_viega_test_cases_16_and_17() {
     let ciphertext = buf;
     let mut recovered = ciphertext;
     cipher
-        .decrypt_in_place_detached(nonce, &[], &mut recovered, &tag17)
+        .decrypt_inout_detached(&nonce, &[], InOutBuf::from(&mut recovered[..]), &tag17)
         .expect("doğru etiketle çözme başarılı olmalı");
     assert_eq!(
         recovered, [0u8; 16],
@@ -259,7 +260,7 @@ fn aes256_gcm_mcgrew_viega_test_cases_16_and_17() {
     let mut ct = ciphertext;
     assert!(
         cipher
-            .decrypt_in_place_detached(nonce, &[], &mut ct, &bad_tag)
+            .decrypt_inout_detached(&nonce, &[], InOutBuf::from(&mut ct[..]), &bad_tag)
             .is_err(),
         "yanlış etiketle çözme hata döndürmeli"
     );

@@ -48,8 +48,7 @@ use aes_gcm::{Aes256Gcm, Nonce};
 use argon2::{Algorithm, Argon2, Block, Params, Version};
 use ml_kem::kem::Decapsulate;
 use ml_kem::{DecapsulationKey, EncapsulationKey, Kem, KeyExport, MlKem768};
-use rand::rngs::OsRng;
-use rand::{CryptoRng, RngCore};
+use rand::{CryptoRng, Rng};
 use sha2::{Digest, Sha256};
 use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
@@ -252,12 +251,12 @@ impl Identity {
     /// İşletim sisteminin CSPRNG'si ile yeni bir v2 kimlik üretir (şifreleme +
     /// imza anahtarları).
     pub fn generate() -> Result<Self> {
-        let mut rng = OsRng;
+        let mut rng = crate::rng_bridge::os_rng();
         Self::generate_with_rng(&mut rng)
     }
 
     /// Verilen kriptografik RNG ile yeni bir v2 kimlik üretir.
-    pub fn generate_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
+    pub fn generate_with_rng<R: CryptoRng>(rng: &mut R) -> Result<Self> {
         let mut x_bytes = [0u8; X25519_SECRET_LEN];
         rng.fill_bytes(&mut x_bytes);
         let x25519 = StaticSecret::from(x_bytes);
@@ -275,12 +274,12 @@ impl Identity {
     /// Geriye uyumluluk testleri içindir; yeni kimlikler [`Identity::generate`]
     /// ile imza anahtarlarıyla birlikte üretilmelidir.
     pub fn generate_encryption_only() -> Result<Self> {
-        let mut rng = OsRng;
+        let mut rng = crate::rng_bridge::os_rng();
         Self::generate_encryption_only_with_rng(&mut rng)
     }
 
     /// Verilen RNG ile yalnızca şifreleme anahtarları içeren (v1) kimlik üretir.
-    pub fn generate_encryption_only_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
+    pub fn generate_encryption_only_with_rng<R: CryptoRng>(rng: &mut R) -> Result<Self> {
         let mut x_bytes = [0u8; X25519_SECRET_LEN];
         rng.fill_bytes(&mut x_bytes);
         let x25519 = StaticSecret::from(x_bytes);
@@ -525,7 +524,7 @@ pub fn seal_identity(
 
     let mut salt = [0u8; SALT_LEN];
     let mut nonce = [0u8; AEAD_NONCE_LEN];
-    let mut rng = OsRng;
+    let mut rng = crate::rng_bridge::os_rng();
     rng.fill_bytes(&mut salt);
     rng.fill_bytes(&mut nonce);
 
@@ -544,7 +543,7 @@ pub fn seal_identity(
     drop(secret_source);
     let ciphertext = cipher
         .encrypt(
-            Nonce::from_slice(&nonce),
+            &Nonce::from(nonce),
             Payload {
                 msg: secret.as_slice(),
                 aad: &header,
@@ -611,7 +610,7 @@ pub fn open_identity(bytes: &[u8], passphrase: &str) -> Result<Identity> {
     let plaintext_source = Zeroizing::new(
         cipher
             .decrypt(
-                Nonce::from_slice(&nonce),
+                &Nonce::from(nonce),
                 Payload {
                     msg: ciphertext,
                     aad: header,

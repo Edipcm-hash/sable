@@ -27,8 +27,7 @@ use ml_dsa::{
     Keypair as _, MlDsa65, Signature as MlSignature, SigningKey as MlSigningKey,
     VerifyingKey as MlVerifyingKey,
 };
-use rand::rngs::OsRng;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -219,12 +218,12 @@ impl fmt::Debug for SigningIdentity {
 impl SigningIdentity {
     /// İşletim sisteminin CSPRNG'siyle yeni imza anahtarları üretir.
     pub fn generate() -> Result<Self> {
-        let mut rng = OsRng;
+        let mut rng = crate::rng_bridge::os_rng();
         Self::generate_with_rng(&mut rng)
     }
 
     /// Verilen kriptografik RNG ile yeni imza anahtarları üretir.
-    pub fn generate_with_rng<R: RngCore + CryptoRng>(rng: &mut R) -> Result<Self> {
+    pub fn generate_with_rng<R: CryptoRng>(rng: &mut R) -> Result<Self> {
         let mut ed_seed = [0u8; 32];
         let mut ml_seed = [0u8; 32];
         rng.fill_bytes(&mut ed_seed);
@@ -288,7 +287,7 @@ impl SigningIdentity {
     /// ML-DSA-65, FIPS 204 varsayılanı olan hedged (rastgeleleştirilmiş)
     /// varyantla imzalanır; Ed25519 ise RFC 8032 gereği deterministiktir.
     pub fn sign_digest(&self, digest: &[u8; SIGNING_DIGEST_LEN]) -> Result<Signatures> {
-        let mut os_rng = OsRng;
+        let mut os_rng = crate::rng_bridge::os_rng();
         self.sign_digest_with_rng(digest, &mut os_rng)
     }
 
@@ -298,7 +297,7 @@ impl SigningIdentity {
     pub(crate) fn sign_digest_with_rng(
         &self,
         digest: &[u8; SIGNING_DIGEST_LEN],
-        rng: &mut (impl rand::RngCore + rand::CryptoRng),
+        rng: &mut impl rand::CryptoRng,
     ) -> Result<Signatures> {
         let ed_sig = ed25519_dalek::Signer::try_sign(&self.ed25519, digest)
             .map_err(|_| Error::Signature("Ed25519 imzalama başarısız"))?;
