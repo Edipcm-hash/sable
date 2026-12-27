@@ -54,6 +54,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   kullandığı; bu farkın hash sapmasının nedeni olarak izole edilmediği belgelendi.
 - GitHub özel güvenlik açığı bildirimi etkinleştirildi ve SECURITY.md/.en.md içinden
   bağlantı verildi.
+- Doğrulama, güven deposu, interop, benchmark, SBOM ve sürüm yardımcı betiklerinin
+  dizini eklendi: `scripts/README.md` / `.tr.md`.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27

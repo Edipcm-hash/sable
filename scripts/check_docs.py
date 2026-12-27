@@ -60,6 +60,8 @@ CURRENT_DOCS = [
     "formal/README.tr.md",
     "fuzz/README.md",
     "fuzz/README.tr.md",
+    "scripts/README.md",
+    "scripts/README.tr.md",
 ]
 
 SKIP_DIRS = {"target", ".git", "node_modules", "dist", "vendor"}

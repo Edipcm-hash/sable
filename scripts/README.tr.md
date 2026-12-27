@@ -1,0 +1,43 @@
+# Betikler
+
+> [English](README.md) | **Türkçe**
+
+Doğrulama, paketleme ve operasyon için yardımcı betikler. Bunlar bir denetim değildir
+ve Rust testlerinin yerine geçmez. Depo kökünden Python 3 ile çalıştırın.
+
+| Betik | Amaç |
+|---|---|
+| `build.ps1` | Windows geliştirme yardımcısı: yerel `dlltool`/PATH/temp ayarlayıp Cargo çalıştırır |
+| `test_me.py` | Siyah kutu Test Me v7 smoke: sürüm ikilisine 86 kontrol |
+| `check_docs.py` | Yerel Markdown bağlantıları, sürüm/Test Me sayıları, destek tabloları ve README hash iddiası |
+| `trust_store.py` | Yerel imzalayan güven deposunu doğrula, dışa aktar veya içe aktar; `--self-test` |
+| `interop_age.py` | Tek dosya için yardımcı Sable ↔ age 1.4 dönüşümü; yerel uyumluluk değil |
+| `bench_age.py` | Yeniden çalıştırılabilir Sable vs age 1.4 CLI benchmark'ı |
+| `check_formal.py` | Z3 model düzeyi çerçeveleme/alan kontrolleri; `z3-solver` gerekir |
+| `generate_sbom.py` | Cargo metadata'sından `sbom.cdx.json` üretir |
+| `validate_sbom.py` | Yapısal ve isteğe bağlı CycloneDX JSON-Schema doğrulaması |
+| `check_reproducible.py` | İki kontrollü sürüm derlemesini karşılaştırır; isteğe bağlı paket kontrolü |
+| `package_release.py` | Sürüm ZIP'i, manifest ve `SHA256SUMS` üretir |
+
+Yaygın komutlar:
+
+```powershell
+python scripts/test_me.py --binary target/release/sable.exe
+python scripts/check_docs.py
+python scripts/trust_store.py --self-test
+python scripts/interop_age.py --help
+python scripts/bench_age.py --help
+python scripts/check_reproducible.py --offline
+python scripts/validate_sbom.py --sbom sbom.cdx.json
+```
+
+Notlar:
+
+- `interop_age.py` ve `bench_age.py` harici Sable/age ikilileri ister ve CI'da
+  çalışmaz. Özel bir dizinde geçici düz metin/anahtar yazabilir ve temizler;
+  `--temp-dir` / `--work-dir` ve `--keep` seçeneklerini bilinçli kullanın.
+- `trust_store.py` yalnızca parmak izi ve etiket işler; özel anahtarlara dokunmaz.
+- Sürüm varlıkları, imza durumu ve tekrarlanabilirlik sınırları
+  [docs/RELEASE_PROCESS.md](../docs/RELEASE_PROCESS.md) içindedir.
+- `build.ps1` geliştirme ortamına özgü yollar içerir (örneğin Android NDK LLVM
+  araçları); başka makinede düz `cargo` kullanın veya `SABLE_LLVM_BIN` ayarlayın.

@@ -257,6 +257,7 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [Fuzz hedefleri](fuzz/README.tr.md)
 - [Yan kanal probları](docs/SIDE_CHANNEL.md)
 - [CLI JSON sözleşmesi](docs/JSON_CONTRACT.md)
+- [Betik dizini](scripts/README.tr.md)
 - [Uyumluluk matrisi](docs/COMPATIBILITY.md)
 - [Güvenlik politikası](SECURITY.md)
 - [Katkı rehberi](CONTRIBUTING.tr.md)

@@ -53,6 +53,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
 - Documented that local reproducible builds use LLVM dlltool while the hosted Windows
   job uses GNU dlltool; the difference has not been isolated as the hash-variance cause.
 - Enabled GitHub private vulnerability reporting and linked it from SECURITY.md/.en.md.
+- Added `scripts/README.md` / `.tr.md`, an index of validation, trust-store, interop,
+  benchmark, SBOM and release helper scripts.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 
 ## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27

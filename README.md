@@ -253,6 +253,7 @@ proof or a side-channel audit.
 - [Fuzz targets](fuzz/README.md)
 - [Side-channel probes](docs/SIDE_CHANNEL.en.md)
 - [CLI JSON contract](docs/JSON_CONTRACT.en.md)
+- [Scripts index](scripts/README.md)
 - [Compatibility matrix](docs/COMPATIBILITY.en.md)
 - [Security policy](SECURITY.en.md)
 - [Contributing](CONTRIBUTING.md)
