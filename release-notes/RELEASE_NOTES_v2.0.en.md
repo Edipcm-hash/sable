@@ -75,7 +75,7 @@ checks, not a security proof.
 
 - `sable-v2.0.0-windows-x86_64-gnu.zip` (primary Windows GNU package)
 - `sable-v2.0.0-linux-x86_64-gnu.zip`
-- `sable-v2.0.0-macos-native.zip`
+- `sable-v2.0.0-macos-native.zip` (Apple Silicon)
 - `sable-v2.0.0-windows-x86_64-msvc.zip`
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, per-platform manifests and `sbom.cdx.json`
 

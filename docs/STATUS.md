@@ -22,6 +22,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.0.0`, 131 bileşen / 132 düğüm |
 | Kontrollü yerel binary | `55af2ed309585aa5c864cfed02d0a9911115224dd43726c46ae8e1e786127e27` — 1.636.352 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
+| v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
 v2.0 kontrollü kontrolü `55af2ed3…` (1.636.352 bayt) üretti; tam hash yukarıdaki
@@ -55,10 +56,15 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 - O zamana kadar çalışan klonsuz seçenekler sürüm kurucuları
   (`install.sh` / `install.ps1`) ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
+- `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
+  ve `sable 2.0.0 (Beta / Experimental)` bildirdi.
 - `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
 - Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
   [INSTALL](INSTALL.md).
+- Yayınlanan macOS paketi Apple Silicon native derlemedir; macOS Intel veya Linux ARM
+  varlığı henüz yoktur. Windows kurucusu, v2.0 sürümünden önce yayınlanan v1.9
+  varlıklarına karşı (aynı varlık adlandırma/doğrulama yoluyla) çalıştırıldı.
 
 ## Neyin içinde, neyin dışında
 

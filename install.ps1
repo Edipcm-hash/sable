@@ -9,7 +9,8 @@ param(
     [string]$InstallDir = "",
     [ValidateSet("msvc", "gnu")]
     [string]$Variant = "msvc",
-    [string]$Repo = "Edipcm-hash/sable"
+    [string]$Repo = "Edipcm-hash/sable",
+    [switch]$NoPath
 )
 $ErrorActionPreference = "Stop"
 if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\Sable\bin" }
@@ -41,10 +42,12 @@ try {
     Copy-Item -LiteralPath $exe -Destination (Join-Path $InstallDir "sable.exe") -Force
     Write-Host "Installed: $(Join-Path $InstallDir 'sable.exe')"
     Write-Host ("Version:   " + (& (Join-Path $InstallDir "sable.exe") --version))
-    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-    if (($userPath -split ";") -notcontains $InstallDir) {
-        [Environment]::SetEnvironmentVariable("Path", ((@($userPath, $InstallDir) | Where-Object { $_ }) -join ";"), "User")
-        Write-Host "Added $InstallDir to the user PATH. Open a new terminal to use sable."
+    if (-not $NoPath) {
+        $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+        if (($userPath -split ";") -notcontains $InstallDir) {
+            [Environment]::SetEnvironmentVariable("Path", ((@($userPath, $InstallDir) | Where-Object { $_ }) -join ";"), "User")
+            Write-Host "Added $InstallDir to the user PATH. Open a new terminal to use sable."
+        }
     }
 } finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue

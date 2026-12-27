@@ -22,6 +22,7 @@ engineering evidence and release history that used to sit in the README.
 | SBOM | CycloneDX 1.5, root `sable-cli@2.0.0`, 131 components / 132 nodes |
 | Controlled local binary | `55af2ed309585aa5c864cfed02d0a9911115224dd43726c46ae8e1e786127e27` — 1,636,352 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
+| v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
 
 The v2.0 controlled check produced `55af2ed3…` (1,636,352 bytes); the full hash is in
@@ -55,9 +56,14 @@ guarantee. Hosted and local hashes are not claimed equal. See
 - Until then, working no-clone options are the release installers
   (`install.sh` / `install.ps1`) and
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
+- `cargo install --path . --locked --offline` was verified locally: it installed
+  `sable.exe` and reports `sable 2.0.0 (Beta / Experimental)`.
 - `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
 - Homebrew and winget manifests are prepared as templates under `packaging/`; they are
   not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
+- The published macOS package is an Apple Silicon native build; there is no macOS Intel
+  or Linux ARM asset yet. The Windows installer was exercised against the published
+  v1.9 assets (same asset naming/verification path) before the v2.0 release.
 
 ## What is in and what is not
 
