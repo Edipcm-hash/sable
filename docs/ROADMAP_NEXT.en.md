@@ -48,8 +48,8 @@ These were on the plan but are not complete as of v1.8:
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
   speed and the 80% target was not met. All four were also run once at 10 GiB;
-  jfcrypt (Windows build fails on Unix fd APIs) and pqfe were not measured. See
-  [BENCHMARK](BENCHMARK.en.md).
+  jfcrypt (Windows build fails on Unix fd APIs) was not measured; pqfe 1.7.1 was
+  later measured as a passphrase container. See [BENCHMARK](BENCHMARK.en.md).
 - Parallel chunk streaming still does not exist; a one-run 10 GiB scale check and
   OS-reported peak working set at 1 and 10 GiB exist. Bounded-memory runs (32 MiB
   Windows Job Object, 96 MiB Linux RLIMIT_AS) and a best-effort Linux cold-cache run

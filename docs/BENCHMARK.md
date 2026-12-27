@@ -116,6 +116,25 @@ Her turda boyut ve ilk/son 4 KiB eşleşti. Sable çıktısı 10.740.860.115 bay
 önbellekteki/seyrek girdide her araç için tek koşu; rastgele dosya veya düşük bellek
 ölçümü değil.
 
+### pqfe 1.7.1 parola konteyneri (27 Aralık 2026)
+
+`pqfe` (PostQuantum.FileEncryption.Tool 1.7.1, .NET 10; `pqfe sample using
+PostQuantum.FileEncryption 1.7.1.0`) aynı makinede `scripts/bench_pqfe.py` ile
+`--argon2id` kullanan parola tabanlı konteyner yolu üzerinden ölçüldü. 64/128/1024
+MiB 3'er kez (medyan); 10 GiB bir kez.
+
+| Girdi | pqfe şifreleme | pqfe çözme |
+|---:|---:|---:|
+| 64 MiB | 0,201 sn — 318,2 MiB/s | 0,209 sn — 305,5 MiB/s |
+| 128 MiB | 0,287 sn — 446,5 MiB/s | 0,289 sn — 443,6 MiB/s |
+| 1024 MiB | 1,327 sn — 772,0 MiB/s | 1,374 sn — 745,2 MiB/s |
+| 10240 MiB (tek koşu) | 9,432 sn — 1.085,7 MiB/s | 9,236 sn — 1.108,7 MiB/s |
+
+Bu pqfe yolu **parola tabanlıdır ve genel anahtarlı alıcı zarfı oluşturmaz**;
+Sable'ın alıcı şifrelemesiyle benzer özellikli bir karşılaştırma değildir. Yalnızca
+araç kapsamı boşluğunu kapatır. pqfe'nin isteğe bağlı imza/hibrit API'leri
+benchmark edilmedi. 10 GiB satırı tek koşudur, garanti değildir.
+
 ### 1 GiB ve 10 GiB tepe çalışma kümesi
 
 Süreç çalışırken Windows `GetProcessMemoryInfo` / `PeakWorkingSetSize` okundu (2 ms
@@ -155,8 +174,9 @@ edilmez. Windows bu betikten sistem dosya önbelleğini boşaltamaz.
 
 ## 3. Henüz ölçülmeyenler
 
-- jfcrypt ve pqfe zamanlanmadı. jfcrypt'in mevcut kaynağı Unix fd API'leri kullanıyor
-  ve bu ortamda Windows için derlenmedi; pqfe değerlendirilmedi.
+- jfcrypt zamanlanmadı: mevcut kaynağı Unix fd API'leri kullanıyor ve bu ortamda
+  Windows için derlenmedi. pqfe 1.7.1 ayrıca parola konteyneri olarak ölçüldü (yukarıda);
+  alıcı/hibrit API'si benchmark edilmedi.
 - CPU profili, çekişme, ısınma ve Windows soğuk önbellek koşusu ölçülmedi. 10 GiB
   sonucu tek koşu ve 10 GiB soğuk önbellek koşusu yapılmadı.
 - İmza, KEM ve Argon2id maliyetleri ayrıştırılmadı. Sable'ın `--sign` yolu,
@@ -170,7 +190,8 @@ edilmez. Windows bu betikten sistem dosya önbelleğini boşaltamaz.
 1. En az 3 tekrar; medyan, min/max; CPU, derleyici ve komutlar kayıtlı.
    (Yukarıdaki 64/128 MiB ve 1 GiB koşuları için yapıldı; 10 GiB için yapılmadı.)
 2. Aynı makinede tüm araçlarla 1 GiB ve 10 GiB ölçümü; sürüm ve parametreler
-kayıtlı. (1 GiB: dört araç, 3 koşu; 10 GiB: dört araç, tek koşu.)
+kayıtlı. (1 GiB: Sable/age/fcrypt/pqcrypt, 3 koşu; 10 GiB: bu dördü, tek koşu;
+   pqfe 1.7.1 parola konteyneri ayrıca eklendi.)
 3. Uçtan uca CLI: keygen, encrypt, decrypt, verify; tepe çalışma kümesi ve süre.
    (1 ve 10 GiB'ta işletim sistemi bildirimli tepe çalışma kümesi; 32 MiB Win32 Job
    Object ve 96 MiB Linux RLIMIT_AS sınırlı koşular.)
@@ -185,6 +206,7 @@ Kaynaklar: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
 [age 1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0),
 [fcrypt 0.3.8](https://github.com/ThoisoiThree/fcrypt/releases/tag/v0.3.8),
 [pqcrypt 0.2.0](https://github.com/ewright3/pqcrypt/releases/tag/v0.2.0),
+[pqfe 1.7.1](https://www.nuget.org/packages/PostQuantum.FileEncryption.Tool),
 [v1.5 sürüm notları](../release-notes/RELEASE_NOTES_v1.5.md),
 [v1.6 sürüm notları](../release-notes/RELEASE_NOTES_v1.6.md),
 [v1.7 sürüm notları](../release-notes/RELEASE_NOTES_v1.7.md).

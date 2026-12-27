@@ -115,6 +115,25 @@ Size and first/last 4 KiB matched for each round-trip. Sable's output was
 10,740,860,115 bytes. This is one run each on cached/sparse input, not a
 representative random-file or low-memory measurement.
 
+### pqfe 1.7.1 passphrase container (27 Dec 2026)
+
+`pqfe` (PostQuantum.FileEncryption.Tool 1.7.1, .NET 10; `pqfe sample using
+PostQuantum.FileEncryption 1.7.1.0`) was measured with `scripts/bench_pqfe.py` on the
+same machine using its passphrase-based container path with `--argon2id`. 64/128/1024
+MiB were run 3 times each (medians); 10 GiB once.
+
+| Input | pqfe encrypt | pqfe decrypt |
+|---:|---:|---:|
+| 64 MiB | 0.201 s — 318.2 MiB/s | 0.209 s — 305.5 MiB/s |
+| 128 MiB | 0.287 s — 446.5 MiB/s | 0.289 s — 443.6 MiB/s |
+| 1024 MiB | 1.327 s — 772.0 MiB/s | 1.374 s — 745.2 MiB/s |
+| 10240 MiB (one run) | 9.432 s — 1,085.7 MiB/s | 9.236 s — 1,108.7 MiB/s |
+
+This pqfe path is **passphrase-based and does not create a public-key recipient
+envelope**; it is not a like-for-like comparison with Sable's recipient encryption.
+It closes the tool-coverage gap only. pqfe's optional signing/hybrid APIs were not
+benchmarked. The 10 GiB row is one cached/sparse-adjacent run, not a guarantee.
+
 ### Peak working set at 1 GiB and 10 GiB
 
 Windows `GetProcessMemoryInfo` / `PeakWorkingSetSize` was read while each process
@@ -154,8 +173,9 @@ guaranteed. Windows cannot drop the system file cache from this script.
 
 ## 3. What is still not measured
 
-- jfcrypt and pqfe were not timed. jfcrypt's current source uses Unix fd APIs and
-  did not compile for Windows in this environment; pqfe was not evaluated.
+- jfcrypt was not timed: its current source uses Unix fd APIs and did not compile
+  for Windows in this environment. pqfe 1.7.1 was measured separately as a
+  passphrase container (see above); its recipient/hybrid API was not benchmarked.
 - CPU profile, contention, thermal effects and a Windows cold-cache run were not
   measured. The 10 GiB result is a single run, and the 10 GiB cold-cache case was not
   run.
@@ -170,7 +190,8 @@ guaranteed. Windows cannot drop the system file cache from this script.
 1. At least 3 repetitions; median, min/max; CPU, compiler and commands recorded.
    (Done for the 64/128 MiB and 1 GiB runs above; not for 10 GiB.)
 2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
-   parameters recorded. (1 GiB: all four, 3 runs; 10 GiB: all four, one run.)
+   parameters recorded. (1 GiB: Sable/age/fcrypt/pqcrypt, 3 runs; 10 GiB: those four,
+   one run; pqfe 1.7.1 passphrase container added separately.)
 3. End-to-end CLI: keygen, encrypt, decrypt, verify; peak working set and time.
    (OS-reported peak working set at 1 and 10 GiB; bounded runs at 32 MiB Win32 Job
    Object and 96 MiB Linux RLIMIT_AS.)
@@ -184,6 +205,7 @@ Sources: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
 [age 1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0),
 [fcrypt 0.3.8](https://github.com/ThoisoiThree/fcrypt/releases/tag/v0.3.8),
 [pqcrypt 0.2.0](https://github.com/ewright3/pqcrypt/releases/tag/v0.2.0),
+[pqfe 1.7.1](https://www.nuget.org/packages/PostQuantum.FileEncryption.Tool),
 [v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md),
 [v1.6 release notes](../release-notes/RELEASE_NOTES_v1.6.en.md),
 [v1.7 release notes](../release-notes/RELEASE_NOTES_v1.7.en.md).

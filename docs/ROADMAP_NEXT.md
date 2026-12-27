@@ -48,8 +48,8 @@ Bunlar yol haritasında vardı; v1.8 itibarıyla tamamlanmadı:
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
   karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt (Windows derlemesi
-  Unix fd API'lerinde başarısız) ve pqfe ölçülmedi.
-  Ayrıntı: [BENCHMARK](BENCHMARK.md).
+  Unix fd API'lerinde başarısız) ölçülmedi; pqfe 1.7.1 sonradan parola konteyneri
+  olarak ölçüldü. Ayrıntı: [BENCHMARK](BENCHMARK.md).
 - Paralel parça akışı hâlâ yok; 10 GiB tek-koşu ölçeği ve 1/10 GiB işletim sistemi
   bildirimli tepe çalışma kümesi var. Sınırlı bellek koşuları (32 MiB Windows Job
   Object, 96 MiB Linux RLIMIT_AS) ve en iyi çaba Linux soğuk önbellek koşusu artık
