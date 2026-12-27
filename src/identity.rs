@@ -115,6 +115,21 @@ impl fmt::Debug for RecipientPublic {
 }
 
 impl RecipientPublic {
+    /// Builds the classical-only SSH Ed25519 recipient marker (X25519 key; no
+    /// ML-KEM component). Used only with the explicit `X25519-SSH` suite.
+    pub(crate) fn from_ssh_x25519(x25519: [u8; X25519_PUBLIC_LEN]) -> Self {
+        Self {
+            x25519,
+            mlkem_ek: [0u8; MLKEM768_EK_LEN],
+        }
+    }
+
+    /// True when this recipient is the classical-only SSH marker (zeros in the
+    /// otherwise impossible ML-KEM public-key field).
+    pub(crate) fn is_ssh_classical(&self) -> bool {
+        self.mlkem_ek.iter().all(|&byte| byte == 0)
+    }
+
     /// Ham baytlardan (32 + 1184 = 1216 bayt) açık anahtar oluşturur.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
         if bytes.len() != RECIPIENT_PUBLIC_LEN {

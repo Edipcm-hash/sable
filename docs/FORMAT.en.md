@@ -340,11 +340,38 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 - Armor is an encoding, not encryption or a signature. Its authenticity comes solely from
   the underlying container's AEAD and optional sender signature.
 
+### 3.2 SSH Ed25519 recipient suite (suite 2, classical-only)
+
+Suite id `2` (`SUITE_X25519_SSH_ED25519_AES256GCM`) is the explicit **classical-only**
+recipient path selected by `sable encrypt -R <ssh-ed25519.pub>`. It contains **no
+ML-KEM**; do not treat it as post-quantum recipient encryption. Versions 1 (unsigned)
+and 2 (signed) are both allowed; the v2 sender signature is still Ed25519 + ML-DSA-65.
+
+- Header and recipient entry sizes are unchanged. The header `suite` field MUST be `2`.
+  In each entry, `mlkem_ct` (1088 bytes) MUST be all zero; the recipient marker has
+  `x25519` = the converted Ed25519 public key and `mlkem_ek` = 1184 zero bytes.
+  `recipient_id = SHA-256("sable/v1/recipient-id" || x25519 || 1184 zero bytes)`, the
+  same function as suite 1.
+- `ephemeral_pub` is a fresh X25519 public key; `shared_x = X25519(ephemeral_secret,
+  recipient_x25519)` (reject non-contributory). There is no ML-KEM shared secret.
+- `IKM = shared_x || ephemeral_pub || recipient_x25519` (32 + 32 + 32 bytes).
+  `KEK = HKDF-SHA-256(salt=file_id, IKM, info="sable/v1/hkdf-x25519-ssh-to-kek")` for
+  container version 1 and `"sable/v2/hkdf-x25519-ssh-to-kek"` for version 2.
+  The CEK wrap (AES-256-GCM, nonce `wrap_nonce`, AAD `wrap_aad`) and chunked payload are
+  exactly as suite 1; the zero `mlkem_ct` bytes are included in the wrap AAD.
+- The private side converts the Ed25519 seed with `ed25519-dalek`'s X25519 scalar
+  contract; `ssh-key` parses OpenSSH Ed25519 public/private keys. RSA/ECDSA keys and
+  SSH certificates are rejected. Sable and SSH recipients cannot be mixed in one
+  container.
+- **Security:** recipient confidentiality is classical X25519 only. It does not
+  survive a quantum break of X25519 and has no forward secrecy. See
+  [SSH_KEYS](SSH_KEYS.en.md).
+
 ## 4. Versioning and extensibility
 
-- The `version` and `suite` fields are separate. v0.2 accepts version 1 (unsigned) and
-  version 2 (signed); both use suite 1. Unknown values are not silently interpreted; they
-  are rejected.
+- The `version` and `suite` fields are separate. Version 1 (unsigned) and version 2
+  (signed) accept suite 1 (hybrid X25519 + ML-KEM-768) or suite 2 (classical X25519-SSH).
+  Unknown values are not silently interpreted; they are rejected.
 - A new primitive or parameter set requires a new suite id. Keeping old files readable is
   a goal, but is not guaranteed while the Beta / Experimental label is active.
 - `file_id` and `nonce_prefix` in the header are random; files are encrypted with

@@ -335,11 +335,35 @@ digest           = SHA-512( ASCII "sable/v2/signature" || container_prefix || fo
 - Armor bir kodlamadır; şifreleme veya imza değildir. Gerçekliği yalnızca alttaki
   konteynerin AEAD ve isteğe bağlı gönderen imzasından gelir.
 
+### 3.2 SSH Ed25519 alıcı suite'i (suite 2, classical-only)
+
+Suite kimliği `2` (`SUITE_X25519_SSH_ED25519_AES256GCM`), `sable encrypt -R
+<ssh-ed25519.pub>` ile seçilen açıkça **classical-only** alıcı yoludur. **ML-KEM
+içermez**; kuantum sonrası alıcı şifrelemesi olarak değerlendirilmemelidir. Sürüm 1
+(imzasız) ve 2 (imzalı) kullanılabilir; v2 gönderen imzası yine Ed25519 + ML-DSA-65'tir.
+
+- Başlık ve alıcı girdisi boyutları değişmez. Başlık `suite` alanı `2` olmalıdır. Her
+  girdide `mlkem_ct` (1088 bayt) sıfır olmalıdır; alıcı işaretçisinde `x25519` =
+  dönüştürülmüş Ed25519 açık anahtarı, `mlkem_ek` = 1184 sıfır bayt. `recipient_id =
+  SHA-256("sable/v1/recipient-id" || x25519 || 1184 sıfır bayt)`, suite 1 ile aynı işlev.
+- `ephemeral_pub` taze bir X25519 açık anahtarıdır; `shared_x = X25519(ephemeral_secret,
+  recipient_x25519)` (katkısızsa reddedilir). ML-KEM paylaşılan sırrı yoktur.
+- `IKM = shared_x || ephemeral_pub || recipient_x25519` (32 + 32 + 32 bayt).
+  `KEK = HKDF-SHA-256(salt=file_id, IKM, info="sable/v1/hkdf-x25519-ssh-to-kek")` (sürüm
+  1) veya `"sable/v2/hkdf-x25519-ssh-to-kek"` (sürüm 2). CEK sarma (AES-256-GCM, nonce
+  `wrap_nonce`, AAD `wrap_aad`) ve parçalı yük suite 1 ile aynıdır; sıfır `mlkem_ct`
+  baytları wrap AAD'dedir.
+- Özel taraf Ed25519 tohumunu `ed25519-dalek`'in X25519 skaler sözleşmesiyle dönüştürür;
+  `ssh-key` OpenSSH Ed25519 açık/gizli anahtarlarını ayrıştırır. RSA/ECDSA anahtarları
+  ve SSH sertifikaları reddedilir. Sable ve SSH alıcıları tek konteynerde karıştırılamaz.
+- **Güvenlik:** alıcı gizliliği yalnız klasik X25519'dur. X25519'un kuantum kırılmasına
+  dayanmaz ve ileri gizlilik sağlamaz. Bkz. [SSH_KEYS](SSH_KEYS.md).
+
 ## 4. Sürümleme ve genişletilebilirlik
 
-- `version` ve `suite` alanları ayrı ayrıdır. v0.2'de sürüm 1 (imzasız) ve sürüm 2
-  (imzalı) kabul edilir; her ikisinde de suite 1'dir. Bilinmeyen değerler sessizce
-  yorumlanmaz, reddedilir.
+- `version` ve `suite` alanları ayrı ayrıdır. Sürüm 1 (imzasız) ve sürüm 2 (imzalı),
+  suite 1 (hibrit X25519 + ML-KEM-768) veya suite 2 (klasik X25519-SSH) kabul eder.
+  Bilinmeyen değerler sessizce yorumlanmaz, reddedilir.
 - Yeni primitif veya parametre seti yeni suite kimliği gerektirir. Eski dosyaları
   okunabilir tutmak bir hedeftir; ancak Beta / Experimental etiketi sürdükçe garanti
   edilmez.

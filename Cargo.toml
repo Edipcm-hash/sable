@@ -1,6 +1,6 @@
 [package]
 name = "sable-cli"
-version = "2.0.1"
+version = "2.1.0"
 edition = "2021"
 rust-version = "1.87"
 description = "Sable - post-quantum hybrid file encryption (X25519 + ML-KEM-768) with Ed25519 + ML-DSA-65 sender signatures, ASCII armor and distribution packaging (Beta / Experimental)"
@@ -22,6 +22,7 @@ path = "src/main.rs"
 
 [dependencies]
 base64 = "0.22.1"
+ssh-key = { version = "0.7.1", default-features = false, features = ["ed25519", "encryption", "std"] }
 aes = { version = "0.9.4", features = ["zeroize"] }
 aes-gcm = { version = "0.11.1", features = ["zeroize"] }
 argon2 = { version = "0.6.0", features = ["zeroize"] }

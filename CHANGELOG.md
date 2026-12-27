@@ -5,6 +5,18 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v2.1.0] Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) — özellik — 2026-12-27
+
+- SSH Ed25519 alıcıları eklendi: `encrypt -R/--ssh-recipient <ssh-ed25519.pub>` ve
+  `decrypt --ssh-key <OpenSSH gizli anahtarı>` (şifreli anahtarlar parolayla).
+- Yeni suite 2 (`X25519-SSH`) **classical-only: X25519, ML-KEM yok, ileri gizlilik yok**;
+  CLI, README, FORMAT §3.2 ve SSH_KEYS belgeleri bunu açıkça yazar. Gönderen `--sign`
+  hibrit Ed25519 + ML-DSA-65 kalır. Sable ve SSH alıcıları tek konteynerde
+  karıştırılamaz; RSA/ECDSA/sertifika anahtarları reddedilir.
+- `ssh-key 0.7.1` (`ed25519` + `encryption`) eklendi; SBOM 142 bileşen / 143 düğüm.
+- Cargo `2.1.0`; Test Me v11 `2.1.0` bekler; kontrollü binary `f505ad50…`
+  (1.922.560 B); 71 Windows / 73 Unix Rust testi (2 SSH birim testi eklenir).
+
 ## [v2.0.1] Beta / Experimental (Terra — ASCII Armor düzeltmesi) — yama — 2026-12-27
 
 - Süreç TEMP dizini kullanılamayan/yazılamayan sistemlerde ASCII armor okuyucuları için

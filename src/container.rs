@@ -94,6 +94,9 @@ pub const FORMAT_VERSION: u16 = 1;
 pub const SIGNED_FORMAT_VERSION: u16 = 2;
 /// Hibrit X25519 + ML-KEM-768, HKDF-SHA-256, AES-256-GCM suite kimliği.
 pub const SUITE_HYBRID_X25519_MLKEM768_AES256GCM: u16 = 1;
+/// Classical-only X25519 (converted from an SSH Ed25519 recipient), HKDF-SHA-256,
+/// AES-256-GCM suite kimliği. **ML-KEM içermez; kuantum sonrası değildir.**
+pub const SUITE_X25519_SSH_ED25519_AES256GCM: u16 = 2;
 /// Şifreleme parçası düz metin boyutu (bayt).
 pub const CHUNK_SIZE: u32 = 64 * 1024;
 /// Bir konteynerde izin verilen en fazla alıcı sayısı.
@@ -114,6 +117,8 @@ const FIXED_HEADER_RECIPIENT_COUNT_OFFSET: usize = 21;
 
 const HKDF_INFO_V1: &[u8] = b"sable/v1/hkdf-hybrid-kem-to-kek";
 const HKDF_INFO_V2: &[u8] = b"sable/v2/hkdf-hybrid-kem-to-kek";
+const HKDF_INFO_SSH_V1: &[u8] = b"sable/v1/hkdf-x25519-ssh-to-kek";
+const HKDF_INFO_SSH_V2: &[u8] = b"sable/v2/hkdf-x25519-ssh-to-kek";
 const CHUNK_AAD_DOMAIN_V1: &[u8] = b"sable/v1/chunk";
 const CHUNK_AAD_DOMAIN_V2: &[u8] = b"sable/v2/chunk";
 const SIGNATURE_DOMAIN: &[u8] = b"sable/v2/signature";
@@ -237,7 +242,9 @@ impl Header {
             return Err(Error::Unsupported("desteklenmeyen konteyner sürümü"));
         }
         let suite = u16::from_le_bytes([fixed[6], fixed[7]]);
-        if suite != SUITE_HYBRID_X25519_MLKEM768_AES256GCM {
+        if suite != SUITE_HYBRID_X25519_MLKEM768_AES256GCM
+            && suite != SUITE_X25519_SSH_ED25519_AES256GCM
+        {
             return Err(Error::Unsupported("desteklenmeyen konteyner suite kimliği"));
         }
         let chunk_size = u32::from_le_bytes([fixed[8], fixed[9], fixed[10], fixed[11]]);
@@ -309,6 +316,7 @@ impl Header {
 
 fn build_fixed_header(
     version: u16,
+    suite: u16,
     nonce_prefix: &[u8; NONCE_PREFIX_LEN],
     file_id: &[u8; FILE_ID_LEN],
     recipient_count: usize,
@@ -321,8 +329,13 @@ fn build_fixed_header(
     if version != FORMAT_VERSION && version != SIGNED_FORMAT_VERSION {
         return Err(Error::Unsupported("desteklenmeyen konteyner sürümü"));
     }
+    if suite != SUITE_HYBRID_X25519_MLKEM768_AES256GCM
+        && suite != SUITE_X25519_SSH_ED25519_AES256GCM
+    {
+        return Err(Error::Unsupported("desteklenmeyen konteyner suite kimliği"));
+    }
     fixed.extend_from_slice(&version.to_le_bytes());
-    fixed.extend_from_slice(&SUITE_HYBRID_X25519_MLKEM768_AES256GCM.to_le_bytes());
+    fixed.extend_from_slice(&suite.to_le_bytes());
     fixed.extend_from_slice(&CHUNK_SIZE.to_le_bytes());
     fixed.extend_from_slice(nonce_prefix);
     fixed.push(0); // ayrılmış
@@ -401,10 +414,46 @@ fn derive_kek(
     Ok(kek)
 }
 
+/// Derives the wrap KEK for the explicitly classical-only SSH suite. The IKM
+/// contains only the X25519 shared secret, ephemeral public key and recipient
+/// public key; there is no ML-KEM secret. Domain separation uses separate HKDF
+/// info labels so the two suites can never cross-verify.
+fn derive_kek_ssh(
+    version: u16,
+    file_id: &[u8; FILE_ID_LEN],
+    shared_x25519: &[u8],
+    eph_x25519_pub: &[u8; EPHEMERAL_PUBLIC_LEN],
+    recipient_x25519: PublicKey,
+) -> Result<LockedKey> {
+    let ikm_len = shared_x25519.len() + EPHEMERAL_PUBLIC_LEN + X25519_PUBLIC_LEN;
+    let mut ikm = LockedKey::zeroed(ikm_len);
+    let mut offset = 0usize;
+    for part in [
+        shared_x25519,
+        eph_x25519_pub.as_slice(),
+        recipient_x25519.as_bytes().as_slice(),
+    ] {
+        ikm.as_mut_slice()[offset..offset + part.len()].copy_from_slice(part);
+        offset += part.len();
+    }
+    debug_assert_eq!(offset, ikm_len);
+    let hkdf = Hkdf::<Sha256>::new(Some(file_id), ikm.as_slice());
+    let mut kek = LockedKey::zeroed(32);
+    let info = if version == SIGNED_FORMAT_VERSION {
+        HKDF_INFO_SSH_V2
+    } else {
+        HKDF_INFO_SSH_V1
+    };
+    hkdf.expand(info, &mut kek[..])
+        .map_err(|_| Error::Crypto("HKDF anahtar türetme başarısız"))?;
+    Ok(kek)
+}
+
 /// Tek bir alıcı için taze geçici X25519 anahtarı ve ML-KEM kapsüllemesi
 /// kullanarak CEK'yi sarar.
 fn wrap_cek_for_recipient<R: CryptoRng>(
     version: u16,
+    suite: u16,
     recipient: &RecipientPublic,
     file_id: &[u8; FILE_ID_LEN],
     fixed: &[u8],
@@ -430,34 +479,49 @@ fn wrap_cek_for_recipient<R: CryptoRng>(
     shared_x.copy_from_slice(&shared_x_raw);
     shared_x_raw.zeroize();
 
-    let encapsulation_key = recipient.mlkem_key()?;
-    let (ct_array, mut shared_ml_array) = encapsulation_key.encapsulate_with_rng(&mut Rng010(rng));
-    let mut mlkem_ct = [0u8; MLKEM768_CT_LEN];
-    if ct_array.len() != MLKEM768_CT_LEN {
-        return Err(Error::Crypto(
-            "ML-KEM-768 şifreli metin uzunluğu beklenmedik",
-        ));
-    }
-    mlkem_ct.copy_from_slice(ct_array.as_slice());
+    let (mlkem_ct, kek) = if suite == SUITE_X25519_SSH_ED25519_AES256GCM {
+        // Explicitly classical-only SSH recipient: no ML-KEM encapsulation.
+        let mlkem_ct = [0u8; MLKEM768_CT_LEN];
+        let kek = derive_kek_ssh(
+            version,
+            file_id,
+            shared_x.as_slice(),
+            &eph_pub,
+            recipient.x25519_public(),
+        )?;
+        (mlkem_ct, kek)
+    } else {
+        let encapsulation_key = recipient.mlkem_key()?;
+        let (ct_array, mut shared_ml_array) =
+            encapsulation_key.encapsulate_with_rng(&mut Rng010(rng));
+        let mut mlkem_ct = [0u8; MLKEM768_CT_LEN];
+        if ct_array.len() != MLKEM768_CT_LEN {
+            return Err(Error::Crypto(
+                "ML-KEM-768 şifreli metin uzunluğu beklenmedik",
+            ));
+        }
+        mlkem_ct.copy_from_slice(ct_array.as_slice());
 
-    let mut shared_ml = LockedKey::zeroed(32);
-    if shared_ml_array.len() != 32 {
-        return Err(Error::Crypto(
-            "ML-KEM-768 paylaşılan sır uzunluğu beklenmedik",
-        ));
-    }
-    shared_ml.copy_from_slice(shared_ml_array.as_slice());
-    shared_ml_array.zeroize();
+        let mut shared_ml = LockedKey::zeroed(32);
+        if shared_ml_array.len() != 32 {
+            return Err(Error::Crypto(
+                "ML-KEM-768 paylaşılan sır uzunluğu beklenmedik",
+            ));
+        }
+        shared_ml.copy_from_slice(shared_ml_array.as_slice());
+        shared_ml_array.zeroize();
 
-    let kek = derive_kek(
-        version,
-        file_id,
-        shared_x.as_slice(),
-        shared_ml.as_slice(),
-        &eph_pub,
-        &mlkem_ct,
-        recipient,
-    )?;
+        let kek = derive_kek(
+            version,
+            file_id,
+            shared_x.as_slice(),
+            shared_ml.as_slice(),
+            &eph_pub,
+            &mlkem_ct,
+            recipient,
+        )?;
+        (mlkem_ct, kek)
+    };
 
     let mut wrap_nonce = [0u8; WRAP_NONCE_LEN];
     rng.fill_bytes(&mut wrap_nonce);
@@ -616,7 +680,13 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
         return Err(Error::Key("alıcı sayısı üst sınırı aşıyor"));
     }
     let mut seen_ids = HashSet::with_capacity(recipients.len());
+    let ssh_classical = recipients[0].is_ssh_classical();
     for recipient in recipients {
+        if recipient.is_ssh_classical() != ssh_classical {
+            return Err(Error::Key(
+                "Sable ve SSH alıcıları aynı konteynerde karıştırılamaz (suite farklı)",
+            ));
+        }
         if !seen_ids.insert(recipient.recipient_id()) {
             return Err(Error::Key("aynı alıcı birden fazla kez verilmiş"));
         }
@@ -634,12 +704,18 @@ fn encrypt_inner<R: Read, W: Write, G: CryptoRng>(
     } else {
         FORMAT_VERSION
     };
-    let fixed = build_fixed_header(version, &nonce_prefix, &file_id, recipients.len())?;
+    let suite = if ssh_classical {
+        SUITE_X25519_SSH_ED25519_AES256GCM
+    } else {
+        SUITE_HYBRID_X25519_MLKEM768_AES256GCM
+    };
+    let fixed = build_fixed_header(version, suite, &nonce_prefix, &file_id, recipients.len())?;
 
     let mut entries = Vec::with_capacity(recipients.len());
     for recipient in recipients {
         entries.push(wrap_cek_for_recipient(
             version,
+            suite,
             recipient,
             &file_id,
             &fixed,
@@ -777,6 +853,9 @@ fn try_unwrap_cek(
     identity: &Identity,
     recipient_public: &RecipientPublic,
 ) -> Result<Option<LockedKey>> {
+    if header.suite != SUITE_HYBRID_X25519_MLKEM768_AES256GCM {
+        return Ok(None);
+    }
     if entry.recipient_id != recipient_public.recipient_id() {
         return Ok(None);
     }
@@ -802,6 +881,67 @@ fn try_unwrap_cek(
         &entry.eph_x25519,
         &entry.mlkem_ct,
         recipient_public,
+    )?;
+    let aad = wrap_aad(
+        fixed,
+        &entry.recipient_id,
+        &entry.eph_x25519,
+        &entry.mlkem_ct,
+        &entry.wrap_nonce,
+    );
+    let cipher = Aes256Gcm::new_from_slice(&kek[..])
+        .map_err(|_| Error::Crypto("KEK AES-256-GCM için geçersiz"))?;
+    let opened = cipher.decrypt(
+        &Nonce::from(entry.wrap_nonce),
+        Payload {
+            msg: &entry.wrapped_cek,
+            aad: &aad,
+        },
+    );
+    match opened {
+        Ok(mut plaintext) => {
+            if plaintext.len() != CEK_LEN {
+                plaintext.zeroize();
+                return Ok(None);
+            }
+            let mut cek = LockedKey::zeroed(CEK_LEN);
+            cek.copy_from_slice(&plaintext);
+            plaintext.zeroize();
+            Ok(Some(cek))
+        }
+        Err(_) => Ok(None),
+    }
+}
+
+/// Classical-only SSH recipient unwrap (suite 2): X25519 ECDH only, no ML-KEM.
+fn try_unwrap_cek_ssh(
+    header: &Header,
+    entry: &RecipientEntry,
+    ssh: &crate::ssh::SshKey,
+    recipient_public: &RecipientPublic,
+) -> Result<Option<LockedKey>> {
+    if header.suite != SUITE_X25519_SSH_ED25519_AES256GCM {
+        return Ok(None);
+    }
+    if entry.recipient_id != recipient_public.recipient_id() {
+        return Ok(None);
+    }
+    let ephemeral_public = PublicKey::from(entry.eph_x25519);
+    let x_shared = ssh.secret().diffie_hellman(&ephemeral_public);
+    if !x_shared.was_contributory() {
+        return Ok(None);
+    }
+    let mut shared_x_raw = x_shared.to_bytes();
+    let mut shared_x = LockedKey::zeroed(32);
+    shared_x.copy_from_slice(&shared_x_raw);
+    shared_x_raw.zeroize();
+    let fixed = &header.raw[..FIXED_HEADER_LEN];
+    let kek = derive_kek_ssh(
+        header.version,
+        &header.file_id,
+        shared_x.as_slice(),
+        &entry.eph_x25519,
+        recipient_public.x25519_public(),
     )?;
     let aad = wrap_aad(
         fixed,
@@ -885,7 +1025,36 @@ pub fn decrypt_with_info<R: Read, W: Write>(
         }
     }
     let cek = cek.ok_or(Error::Authentication)?;
+    decrypt_after_cek(header, cek, input, output)
+}
 
+/// Classical-only SSH recipient decryption (suite 2). The recipient's Ed25519
+/// SSH key is converted to X25519; there is no ML-KEM protection. Sender
+/// signatures, if present (v2), are the normal hybrid Ed25519 + ML-DSA-65.
+pub fn decrypt_ssh_with_info<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    ssh: &crate::ssh::SshKey,
+) -> Result<DecryptionInfo> {
+    let header = Header::read_from(input)?;
+    let recipient_public = ssh.recipient().clone();
+    let mut cek: Option<LockedKey> = None;
+    for entry in &header.recipients {
+        if let Some(opened) = try_unwrap_cek_ssh(&header, entry, ssh, &recipient_public)? {
+            cek = Some(opened);
+            break;
+        }
+    }
+    let cek = cek.ok_or(Error::Authentication)?;
+    decrypt_after_cek(header, cek, input, output)
+}
+
+fn decrypt_after_cek<R: Read, W: Write>(
+    header: Header,
+    cek: LockedKey,
+    input: &mut R,
+    output: &mut W,
+) -> Result<DecryptionInfo> {
     let cipher = Aes256Gcm::new_from_slice(&cek[..])
         .map_err(|_| Error::Crypto("içerik anahtarı AES-256-GCM için geçersiz"))?;
     let max_ct_len = CHUNK_SIZE as usize + TAG_LEN;

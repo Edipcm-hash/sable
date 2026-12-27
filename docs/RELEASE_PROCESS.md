@@ -1,4 +1,4 @@
-# Sable sürüm süreci — v2.0 (Terra — Dağıtım ve ASCII Armor Sürümü)
+# Sable sürüm süreci — v2.1 (Bumblebee — SSH Klasik Alıcı Sürümü)
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
@@ -9,12 +9,12 @@ imzalı değil; bkz. §4.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)`. Önceki adlar
+- Görünen ad: `v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)`. Önceki adlar
   tarihsel notlarda kalır (v1.8 Kid Flash, v1.7 Aqualad, v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire,
   v1.3 Raven, v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
-- Git etiketi: `v2.0.1`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
-- Cargo sürümü: `2.0.1`; `package_release.py` etiket eşlemesini kontrol eder.
-- Sürüm notları: `release-notes/RELEASE_NOTES_v2.0.md` ve `.en.md`; indeks
+- Git etiketi: `v2.1.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
+- Cargo sürümü: `2.1.0`; `package_release.py` etiket eşlemesini kontrol eder.
+- Sürüm notları: `release-notes/RELEASE_NOTES_v2.1.md` ve `.en.md`; indeks
   `release-notes/README(.en).md`.
 - Çalışma ağacı temiz olmalı. Etiketli bir commit'ten veya `Cargo.toml` sürümü
   etiketle eşleşen bir commit'ten derlenmeli.
@@ -64,11 +64,11 @@ python scripts/test_me.py --binary target/release/sable.exe
 **Windows x86_64 GNU (birincil paket, kontrollü yerel derleme):**
 
 ```powershell
-python scripts/package_release.py --tag v2.0.1 `
+python scripts/package_release.py --tag v2.1.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-`target/release-artifacts/` çıktıları: `sable-v2.0.1-windows-x86_64-gnu.zip`,
+`target/release-artifacts/` çıktıları: `sable-v2.1.0-windows-x86_64-gnu.zip`,
 `RELEASE_MANIFEST.json`, `sbom.cdx.json`, `SHA256SUMS`. ZIP şunları içerir:
 `sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY
 (TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` ve sürüm notları.
@@ -76,11 +76,11 @@ python scripts/package_release.py --tag v2.0.1 `
 **Diğer platformlar (CI artefaktları):**
 
 ```powershell
-gh workflow run platform-build.yml --ref v2.0.1 -f release_tag=v2.0.1
+gh workflow run platform-build.yml --ref v2.1.0 -f release_tag=v2.1.0
 ```
 
 Her artefakt dizini (`sable-build-linux-x86_64-gnu`, `sable-build-macos-native`,
-`sable-build-windows-x86_64-msvc`) kendi `sable-v2.0.1-<hedef>.zip`,
+`sable-build-windows-x86_64-msvc`) kendi `sable-v2.1.0-<hedef>.zip`,
 `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve `SHA256SUMS` dosyasını içerir. Her paket
 Windows GNU ZIP'iyle aynı düzendedir.
 
@@ -99,18 +99,18 @@ tanımlamayın.
 
 ## 4. GitHub sürümünü yayınlama
 
-1. Sürüm commit'ini ve `v2.0.1` annotated etiketini push et.
+1. Sürüm commit'ini ve `v2.1.0` annotated etiketini push et.
 2. Zorunlu CI işleri yeşil olana kadar bekle.
-3. `platform-build.yml` işini `v2.0.1` üzerinde `release_tag=v2.0.1` ile tetikle; üç
+3. `platform-build.yml` işini `v2.1.0` üzerinde `release_tag=v2.1.0` ile tetikle; üç
    platform artefaktını indir ve Windows GNU paketini etikette yerelde derle.
-4. Normal (prerelease olmayan) v2.0 sürümünü `release-notes/RELEASE_NOTES_v2.0.md`
+4. Normal (prerelease olmayan) v2.1 sürümünü `release-notes/RELEASE_NOTES_v2.1.md`
    ile oluştur; başlık `Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)` içerir.
 5. Dört ZIP'i, manifestleri, `sbom.cdx.json` ve birleşik `SHA256SUMS` dosyasını ekle.
 6. Doğrula:
 
 ```powershell
-gh release view v2.0.1 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v2.0.1-windows-x86_64-gnu.zip
+gh release view v2.1.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v2.1.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
@@ -120,7 +120,7 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 
 ## 5. Kapsam ve sınırlar
 
-- v2.0 dört paket yayınlar: Windows x86_64 GNU, Linux x86_64 GNU, macOS native ve
+- v2.1 dört paket yayınlar: Windows x86_64 GNU, Linux x86_64 GNU, macOS native ve
   Windows x86_64 MSVC. Windows GNU paketi kontrollü yerel ortamda; diğer üçü GitHub
   Actions'ta ilgili runner'larda derlenir.
 - Kod imzalama, SLSA/build provenance, bağımsız yeniden derleme veya dış denetim yoktur.
@@ -132,12 +132,12 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
   Rust 1.100.0 sabitler; iki derlemesi bayt-özdeştir. Önceki farklı hash'ler (24 bayt:
   PE TimeDateStamp, tekrarlanan zaman damgaları ve RSDS PDB GUID) varsayılan MSVC-host
   toolchain'in windows-gnu hedeflemesinden kaynaklanıyordu. Hosted hash (`6d62866a…`)
-  yerel kontrollü hash (`15a6646d…`) ile eşit iddia edilmez; ortamlar arası eşitlik
+  yerel kontrollü hash (`f505ad50…`) ile eşit iddia edilmez; ortamlar arası eşitlik
   iddia edilmez.
 - macOS artefaktları native (`macos-native`) runner derlemeleridir; universal binary
   değildir. Windows MSVC, kontrollü reproducible GNU paketi değildir.
 
-## 6. v1.6 / v2.0 ile ilişkisi
+## 6. v1.6 / v2.1 ile ilişkisi
 
 v1.6, 24 haftalık planı kapattı: v1/v2 biçimleri dondurulmuş kalır, v3 ertelenir ve
 proje bakım moduna geçer. v1.7 ilk bakım sürümüydü; v1.8 kripto ve RNG bağımlılıklarını

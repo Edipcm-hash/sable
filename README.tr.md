@@ -112,14 +112,23 @@ Armorlu dosya `-----BEGIN SABLE MESSAGE-----` ile başlar, `-----END SABLE MESSA
 ile biter; aynı doğrulanmış konteynerin Base64'e sarılmış halidir. Armor tek başına
 şifreleme değildir — göndereni güvenilir kanaldan doğrulayın.
 
-### SSH anahtarları
+### SSH anahtarları (classical-only)
 
-Doğrudan `-R ~/.ssh/id_ed25519.pub` alıcı desteği **v2.0'da yoktur**. SSH Ed25519 açık
-anahtarı klasik ECDH için X25519'e dönüştürülebilir, ancak ML-KEM gizli yarısı yoktur;
-bunu "kuantum sonrası" diye sunmak yanıltıcı olur. Olası tasarımlar (açıkça klasik
-X25519 suite'i, çevrimdışı SSH→Sable kimlik içe aktarımı veya age tarzı SSH stanza'sı)
-[SSH anahtarları](docs/SSH_KEYS.md) belgesindedir. Sahte bir hibrit garanti vermektense
-bunu dürüstçe yazmayı seçiyoruz.
+`-R` bir `ssh-ed25519` açık anahtarı kabul eder ve dönüştürülmüş X25519 anahtarıyla
+şifreler; `--ssh-key` eşleşen OpenSSH Ed25519 gizli anahtarıyla çözer (şifreli
+anahtarlar `--passphrase-file` veya istemle çalışır):
+
+```sh
+sable encrypt rapor.pdf -R ~/.ssh/id_ed25519.pub --sign alice.sdrk --armor -o rapor.pdf.sdr.asc
+sable verify rapor.pdf.sdr.asc --from alice.sigpub
+sable decrypt rapor.pdf.sdr.asc --ssh-key ~/.ssh/id_ed25519 --from alice.sigpub -o rapor.pdf
+```
+
+**Bu alıcı yolu açıkça classical-only'dir: suite 2 X25519 kullanır, ML-KEM yoktur.**
+Ed25519 SSH anahtarının ML-KEM gizli yarısı yoktur; alıcı gizliliği kuantum sonrası
+değildir. Gönderen imzası (`--sign`) hibrit Ed25519 + ML-DSA-65 olarak kalır. Sable
+`.sdrpub` ve SSH alıcıları tek konteynerde karıştırılamaz. RSA/ECDSA SSH anahtarları
+reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
 ## Durum ve dürüstlük
 
@@ -138,12 +147,12 @@ bunu dürüstçe yazmayı seçiyoruz.
 
 | Kontrol | v2.0 |
 |---|---:|
-| Rust testleri (Windows / Unix) | 69 / 71 (üçü Unix'e özel) |
+| Rust testleri (Windows / Unix) | 71 / 73 (üçü Unix'e özel) |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
 | Fuzz kampanyası | 180 sn/hedef × 7 hedef × 3 OS |
-| SBOM | 131 bileşen / 132 düğüm |
+| SBOM | 142 bileşen / 143 düğüm |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:
 [Mühendislik durumu](docs/STATUS.md). Benchmark: [BENCHMARK](docs/BENCHMARK.md).

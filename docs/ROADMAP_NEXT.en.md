@@ -1,4 +1,4 @@
-# Sable roadmap closure — v1.3–v2.0
+# Sable roadmap closure — v1.3–v2.1
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
@@ -21,6 +21,7 @@ scope; release labels and security warnings did not change.
 | v1.8 | Kid Flash — Dependency Migration | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 migration, SBOM 130/131, Test Me v9 |
 | v1.9 | Speedy — Verification & Prototype Release | bounded-memory/cold-cache, pqfe benchmark, GUI prototype, fuzz rerun, blocking Windows reproducibility, Test Me v10 |
 | v2.0 | Terra — Distribution & ASCII Armor Release | Beta label, user-focused README, `--armor`, installers, crate packaging prep, story/demo/thanks, Test Me v11 |
+| v2.1 | Bumblebee — SSH Classical Recipient Release | `-R`/`--ssh-key` SSH Ed25519 recipients, classical-only suite 2 (no ML-KEM), explicit security label |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
@@ -29,7 +30,8 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 [v1.7](../release-notes/RELEASE_NOTES_v1.7.en.md),
 [v1.8](../release-notes/RELEASE_NOTES_v1.8.en.md),
 [v1.9](../release-notes/RELEASE_NOTES_v1.9.en.md),
-[v2.0](../release-notes/RELEASE_NOTES_v2.0.en.md).
+[v2.0](../release-notes/RELEASE_NOTES_v2.0.en.md),
+[v2.1](../release-notes/RELEASE_NOTES_v2.1.en.md).
 
 ## What came out of the plan
 

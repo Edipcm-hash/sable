@@ -12,7 +12,7 @@ use clap::{Args, Parser, Subcommand};
 use sable::armor;
 use sable::container::{
     encrypt, encrypt_signed, inspect, verify_signature, CHUNK_SIZE, SIGNED_FORMAT_VERSION,
-    SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+    SUITE_HYBRID_X25519_MLKEM768_AES256GCM, SUITE_X25519_SSH_ED25519_AES256GCM,
 };
 use sable::identity::{
     read_identity_file, read_public_key_file, write_identity_file, write_public_key_file, Identity,
@@ -119,8 +119,11 @@ struct EncryptArgs {
     #[arg(value_name = "DOSYA")]
     input: PathBuf,
     /// Alıcı açık anahtar dosyası (.sdrpub); birden fazla alıcı için tekrarlayın
-    #[arg(long = "to", value_name = "PUBKEY", required = true)]
+    #[arg(long = "to", value_name = "PUBKEY")]
     recipients: Vec<PathBuf>,
+    /// SSH Ed25519 açık anahtarı (ör. ~/.ssh/id_ed25519.pub); yalnız klasik X25519, ML-KEM yok
+    #[arg(short = 'R', long = "ssh-recipient", value_name = "SSH_PUBKEY")]
+    ssh_recipients: Vec<PathBuf>,
     /// Çıktı dosyası (varsayılan: <girdi>.sdr)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -143,9 +146,12 @@ struct DecryptArgs {
     /// Çözülecek Sable konteyneri (.sdr)
     #[arg(value_name = "DOSYA")]
     input: PathBuf,
-    /// Gizli anahtar dosyası (.sdrk)
+    /// Gizli anahtar dosyası (.sdrk); --ssh-key ile birlikte kullanılamaz
     #[arg(long, short = 'k', value_name = "ANAHTAR")]
-    key: PathBuf,
+    key: Option<PathBuf>,
+    /// SSH Ed25519 gizli anahtarı (ör. ~/.ssh/id_ed25519); yalnız klasik X25519
+    #[arg(long = "ssh-key", value_name = "SSH_PRIVATE_KEY")]
+    ssh_key: Option<PathBuf>,
     /// Çıktı dosyası (varsayılan: .sdr uzantısı kaldırılmış ad)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -538,6 +544,54 @@ fn load_recipients(paths: &[PathBuf]) -> CliResult<Vec<RecipientPublic>> {
     Ok(recipients)
 }
 
+fn load_ssh_recipients(paths: &[PathBuf]) -> CliResult<Vec<RecipientPublic>> {
+    let mut recipients = Vec::with_capacity(paths.len());
+    for path in paths {
+        let text = fs::read_to_string(path).map_err(|e| {
+            CliError::msg(format!(
+                "SSH açık anahtarı okunamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        let public = sable::ssh::recipient_from_openssh_public(&text).map_err(|e| {
+            CliError::msg(format!(
+                "SSH açık anahtarı kullanılamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        recipients.push(public);
+    }
+    Ok(recipients)
+}
+
+fn load_ssh_private_key(
+    path: &Path,
+    passphrase_file: Option<&Path>,
+) -> CliResult<sable::ssh::SshKey> {
+    let text = fs::read_to_string(path).map_err(|e| {
+        CliError::msg(format!(
+            "SSH gizli anahtarı okunamadı ({}): {e}",
+            path.display()
+        ))
+    })?;
+    match sable::ssh::key_from_openssh_private(&text, None) {
+        Ok(key) => Ok(key),
+        Err(sable::Error::Passphrase(_)) => {
+            let passphrase = obtain_passphrase(passphrase_file, false)?;
+            sable::ssh::key_from_openssh_private(&text, Some(passphrase.as_str())).map_err(|e| {
+                CliError::msg(format!(
+                    "SSH gizli anahtarı açılamadı ({}): {e}",
+                    path.display()
+                ))
+            })
+        }
+        Err(e) => Err(CliError::msg(format!(
+            "SSH gizli anahtarı kullanılamadı ({}): {e}",
+            path.display()
+        ))),
+    }
+}
+
 fn backup_path_for(out: &Path) -> PathBuf {
     use rand::Rng;
     let parent = out.parent().unwrap_or_else(|| Path::new("."));
@@ -648,6 +702,13 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
             "çıktı dosyası bir açık anahtar dosyasının üzerine yazamaz",
         )?;
     }
+    for path in &args.ssh_recipients {
+        ensure_distinct(
+            path,
+            &output,
+            "çıktı dosyası bir SSH açık anahtarı dosyasının üzerine yazamaz",
+        )?;
+    }
     if let Some(sign_path) = &args.sign {
         ensure_distinct(
             sign_path,
@@ -668,7 +729,25 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
         )));
     }
 
-    let recipients = load_recipients(&args.recipients)?;
+    if args.recipients.is_empty() && args.ssh_recipients.is_empty() {
+        return Err(CliError::msg(
+            "en az bir alıcı gerekli: --to <PUBKEY> veya --ssh-recipient/-R <SSH_PUBKEY>",
+        ));
+    }
+    if !args.recipients.is_empty() && !args.ssh_recipients.is_empty() {
+        return Err(CliError::msg(
+            "Sable (.sdrpub) ve SSH alıcıları aynı komutta karıştırılamaz; ayrı konteynerler üretin",
+        ));
+    }
+    let ssh_classical = !args.ssh_recipients.is_empty();
+    let recipients = if ssh_classical {
+        eprintln!(
+            "UYARI: SSH Ed25519 alıcıları yalnızca X25519 (klasik) kullanır; bu konteynerde ML-KEM kuantum sonrası koruma YOKTUR."
+        );
+        load_ssh_recipients(&args.ssh_recipients)?
+    } else {
+        load_recipients(&args.recipients)?
+    };
     let signer_identity = if let Some(sign_path) = &args.sign {
         let sign_passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
         let identity = read_identity_file(sign_path, &sign_passphrase).map_err(|e| {
@@ -752,6 +831,9 @@ fn cmd_encrypt(args: EncryptArgs) -> CliResult<()> {
     if args.armor {
         println!("ASCII armor: evet (-----BEGIN SABLE MESSAGE-----)");
     }
+    if ssh_classical {
+        println!("Alıcı suite: X25519-SSH (classical-only; ML-KEM yok)");
+    }
     if let Some(fingerprint) = signer_fingerprint {
         println!("İmza: Ed25519 + ML-DSA-65 (v2)");
         println!("İmza parmak izi: {fingerprint}");
@@ -769,11 +851,20 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         })?,
     };
     ensure_distinct(&args.input, &output, "girdi ve çıktı aynı dosya olamaz")?;
-    ensure_distinct(
-        &args.key,
-        &output,
-        "çıktı dosyası gizli anahtar dosyasının üzerine yazamaz",
-    )?;
+    if let Some(key) = &args.key {
+        ensure_distinct(
+            key,
+            &output,
+            "çıktı dosyası gizli anahtar dosyasının üzerine yazamaz",
+        )?;
+    }
+    if let Some(ssh_key) = &args.ssh_key {
+        ensure_distinct(
+            ssh_key,
+            &output,
+            "çıktı dosyası SSH gizli anahtarı dosyasının üzerine yazamaz",
+        )?;
+    }
     ensure_output_replaceable(&output)?;
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
@@ -798,9 +889,27 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
         }
     }
 
-    let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
-    let identity = read_identity_file(&args.key, &passphrase)
-        .map_err(|e| CliError::msg(format!("kimlik açılamadı ({}): {e}", args.key.display())))?;
+    if args.key.is_some() == args.ssh_key.is_some() {
+        return Err(CliError::msg(
+            "tam olarak biri gerekli: --key <SABLE_KEY> veya --ssh-key <SSH_PRIVATE_KEY>",
+        ));
+    }
+    let identity = if let Some(key_path) = &args.key {
+        let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
+        Some(read_identity_file(key_path, &passphrase).map_err(|e| {
+            CliError::msg(format!("kimlik açılamadı ({}): {e}", key_path.display()))
+        })?)
+    } else {
+        None
+    };
+    let ssh_key = if let Some(ssh_path) = &args.ssh_key {
+        Some(load_ssh_private_key(
+            ssh_path,
+            args.passphrase_file.as_deref(),
+        )?)
+    } else {
+        None
+    };
     let expected_signer = if let Some(signer_path) = &args.from {
         ensure_distinct(
             signer_path,
@@ -833,7 +942,15 @@ fn cmd_decrypt(args: DecryptArgs) -> CliResult<()> {
     let info = {
         let (mut reader, _armor_tmp) = open_container(&args.input)?;
         let mut writer = tmp.as_file_mut();
-        let info = sable::decrypt_with_info(&mut reader, &mut writer, &identity)?;
+        let info = if let Some(ssh) = &ssh_key {
+            sable::decrypt_ssh_with_info(&mut reader, &mut writer, ssh)?
+        } else {
+            sable::decrypt_with_info(
+                &mut reader,
+                &mut writer,
+                identity.as_ref().expect("key veya ssh-key doğrulandı"),
+            )?
+        };
         writer.flush()?;
         info
     };
@@ -941,10 +1058,12 @@ fn cmd_inspect(input: &Path, json: bool) -> CliResult<()> {
     }
     println!("Sable konteyneri");
     println!("  Biçim sürümü   : {}", info.version);
-    println!(
-        "  Suite          : {} (X25519 + ML-KEM-768 / HKDF-SHA-256 / AES-256-GCM)",
-        info.suite
-    );
+    let suite_desc = if info.suite == SUITE_X25519_SSH_ED25519_AES256GCM {
+        "X25519 (SSH Ed25519, classical-only; no ML-KEM)"
+    } else {
+        "X25519 + ML-KEM-768 / HKDF-SHA-256 / AES-256-GCM"
+    };
+    println!("  Suite          : {} ({suite_desc})", info.suite);
     println!("  Parça boyutu   : {} bayt", info.chunk_size);
     println!("  Dosya kimliği  : {}", info.file_id_hex);
     println!("  Alıcı sayısı   : {}", info.recipients.len());
@@ -1200,6 +1319,7 @@ fn cmd_quickstart() -> CliResult<()> {
     cmd_encrypt(EncryptArgs {
         input: plain,
         recipients: vec![public],
+        ssh_recipients: Vec::new(),
         output: Some(container.clone()),
         force: false,
         sign: Some(key.clone()),
@@ -1214,7 +1334,8 @@ fn cmd_quickstart() -> CliResult<()> {
     })?;
     cmd_decrypt(DecryptArgs {
         input: container,
-        key,
+        key: Some(key),
+        ssh_key: None,
         output: Some(restored.clone()),
         force: false,
         passphrase_file: Some(passphrase),

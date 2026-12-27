@@ -5,7 +5,7 @@
 > Current status of Sable, completed work and pre-production requirements.
 > Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
 >
-> **New:** Roadmap closure for v1.3–v2.0:
+> **New:** Roadmap closure for v1.3–v2.1:
 > [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 
 ## Status summary
@@ -41,6 +41,7 @@
 | **v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration)** | ✅ **Dependency migration: rand 0.10, aes 0.9, aes-gcm 0.11, argon2 0.6, ghash 0.6, polyval 0.7; SBOM 130/131; Test Me v9 (86); no wire/CLI/JSON change** |
 | **v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)** | ✅ **Verification/prototypes: bounded-memory & cold-cache checks, pqfe benchmark, GUI prototype, fuzz rerun, blocking Windows reproducibility fix; Test Me v10 (86); no wire/CLI/JSON change** |
 | **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)** | ✅ **Beta label, user-focused README, ASCII armor (`--armor`), installers/crate packaging prep, story/demo/thanks; Test Me v11 (86); formats may change** |
+| **v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)** | ✅ **SSH Ed25519 recipients (`-R`/`--ssh-key`), classical-only suite 2 (X25519; no ML-KEM), explicit security label; Test Me v11 (86); 71 Win / 73 Unix tests** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

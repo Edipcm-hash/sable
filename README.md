@@ -116,14 +116,23 @@ The armored file starts with `-----BEGIN SABLE MESSAGE-----` and ends with
 for text channels. Armor is not encryption by itself — sign or verify the sender through
 a trusted channel.
 
-### SSH keys
+### SSH keys (classical-only)
 
-Direct `-R ~/.ssh/id_ed25519.pub` recipient support is **not in v2.0**. An SSH Ed25519
-public key can be converted to X25519 for classical ECDH, but it has no ML-KEM secret
-half; offering it as “post-quantum” would be misleading. The possible designs (an
-explicitly classical X25519 suite, an offline SSH→Sable identity import, or an
-age-style SSH stanza) are written up in [SSH keys](docs/SSH_KEYS.en.md). We would rather
-ship this honestly than fake a hybrid guarantee.
+`-R` accepts an `ssh-ed25519` public key and encrypts to it via a converted X25519 key;
+`--ssh-key` decrypts with the matching OpenSSH Ed25519 private key (encrypted keys work
+with `--passphrase-file` or a prompt):
+
+```sh
+sable encrypt report.pdf -R ~/.ssh/id_ed25519.pub --sign alice.sdrk --armor -o report.pdf.sdr.asc
+sable verify report.pdf.sdr.asc --from alice.sigpub
+sable decrypt report.pdf.sdr.asc --ssh-key ~/.ssh/id_ed25519 --from alice.sigpub -o report.pdf
+```
+
+**This recipient path is explicitly classical-only: suite 2 uses X25519, not ML-KEM.**
+An Ed25519 SSH key has no ML-KEM secret half, so recipient confidentiality is not
+post-quantum; the sender signature (`--sign`) remains hybrid Ed25519 + ML-DSA-65.
+Sable `.sdrpub` and SSH recipients cannot be mixed in one container. RSA/ECDSA SSH keys
+are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 
 ## Status and honesty
 
@@ -142,12 +151,12 @@ ship this honestly than fake a hybrid guarantee.
 
 | Check | v2.0 |
 |---|---:|
-| Rust tests (Windows / Unix) | 69 / 71 (three Unix-only) |
+| Rust tests (Windows / Unix) | 71 / 73 (three Unix-only) |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
 | Fuzz campaign | 180 s/target × 7 targets × 3 OS |
-| SBOM | 131 components / 132 nodes |
+| SBOM | 142 components / 143 nodes |
 
 Full history, release table and how to reproduce these numbers:
 [Engineering status](docs/STATUS.en.md). Benchmark numbers:

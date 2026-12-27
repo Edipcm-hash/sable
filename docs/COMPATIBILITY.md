@@ -1,10 +1,12 @@
-# Uyumluluk matrisi — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) (dondurulmuş)
+# Uyumluluk matrisi — v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) için dondurulmuş biçim ve CLI uyumluluk sözleşmesini**
-özetler. "Dondurulmuş" bir sürüm disiplini hedefidir: 1.x düzeltmeleri biçimleri ve CLI
-JSON'unu korumalıdır; bunlarda değişiklik yeni bir major sürüm gerektirir. v1.2 burada
+Bu belge **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) için güncel
+biçim ve CLI uyumluluk sözleşmesini** özetler. Format-Frozen etiketi kaldırıldı; Beta /
+Experimental etiketi sürdükçe biçim ve CLI JSON'u dış geri bildirimle değişebilir.
+v1/v2 konteynerleri burada okunur; v2.1'de tel değişikliği yalnız açıkça classical-only
+suite 2 eklemesidir. v1.2 burada
 listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
 `decrypt --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklenir; v1.2'deki tek
 bilinçli JSON sözleşmesi değişikliği `inspect --json`'daki `signature_verified`
@@ -46,7 +48,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `2.0.1`; görünen ad `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
+- Cargo sürümü: `2.1.0`; görünen ad `v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
   konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
   Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk

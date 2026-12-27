@@ -1,45 +1,70 @@
-# SSH anahtarları ve Sable alıcıları
+# SSH Ed25519 anahtarları Sable alıcısı olarak (classical-only)
 
 > **Türkçe** | [English](SSH_KEYS.en.md)
 
-**v2.0 durumu:** doğrudan `sable encrypt -R ~/.ssh/id_ed25519.pub` **uygulanmadı**.
-Bu not, bunun neden tek satırlık bir dönüşüm olmadığını ve güvenli bir tasarımın nasıl
-görüneceğini açıklar.
+**v2.1 durumu:** `sable encrypt -R ~/.ssh/id_ed25519.pub` ve
+`sable decrypt --ssh-key ~/.ssh/id_ed25519` uygulandı. **Açıkça classical-only'dir
+(suite 2): X25519 kullanılır, ML-KEM yoktur.** Bu yolu kuantum sonrası alıcı
+şifrelemesi diye tanımlamayın. `--sign` istenirse gönderen imzası normal hibrit
+Ed25519 + ML-DSA-65 v2 footer'ı olarak kalır.
 
-## Neden bir Ed25519 SSH açık anahtarı hibrit Sable alıcısı değildir?
+## Kullanım
 
-Sable'ın alıcı anahtarı **X25519 açık anahtarı + ML-KEM-768 kapsülleme anahtarı**
-çiftidir (1216 bayt). Şifreleme X25519 ECDH ve ML-KEM kapsüllemesi yapar, iki paylaşılan
-sırrı HKDF-SHA-256'da birleştirerek KEK üretir (bkz. [FORMAT](FORMAT.md)).
+```sh
+# Alice, Bob'un mevcut SSH açık anahtarına şifreler ve Sable kimliğiyle imzalar
+sable encrypt rapor.pdf -R ~/.ssh/id_ed25519.pub \
+  --sign alice.sdrk --armor -o rapor.pdf.sdr.asc
 
-`ssh-ed25519` açık anahtarı Ed25519 eğrisinde bir noktadır. Klasik ECDH için Montgomery
-X25519 açık anahtarına eşlenebilir; gizli anahtar da çözme için dönüştürülebilir. Ancak
-içinde **ML-KEM gizli yarısı yoktur**. Gönderen, yalnızca klasik açık anahtarı kullanarak
-gelecekteki kuantum saldırganına karşı korunan bir sır üretemez; gönderen tarafında
-ML-KEM anahtar çifti üretip sırrını X25519 altında sarmak da güvenliği X25519'a indirger.
+# Bob, Alice'in hibrit imzasını doğrular, sonra SSH gizli anahtarıyla çözer
+sable verify rapor.pdf.sdr.asc --from alice.sigpub
+sable decrypt rapor.pdf.sdr.asc --ssh-key ~/.ssh/id_ed25519 \
+  --from alice.sigpub -o rapor.pdf
+```
 
-Böyle bir yolu "hibrit kuantum sonrası" diye adlandırmak yanıltıcı olur. v2.0 bu yüzden
-`-R` desteği vaat etmez.
+- `-R`/`--ssh-recipient`, OpenSSH `ssh-ed25519 AAAA…` açık anahtar dosyasını alır.
+- `--ssh-key`, eşleşen OpenSSH Ed25519 gizli anahtarını alır. Şifresiz ve parola
+  korumalı OpenSSH gizli anahtarları desteklenir; otomasyon için
+  `--passphrase-file <özel-dosya>` verin veya parolayı istemde girin.
+- `--to` (Sable `.sdrpub`) ve `-R` (SSH) farklı suite'ler kullandığı için tek
+  konteynerde karıştırılamaz. Karışık alıcı kümesi için ayrı konteynerler üretin.
+- RSA, ECDSA ve SSH sertifika anahtarları reddedilir; yalnız `ssh-ed25519` desteklenir.
+  `-R`, `--armor` ve `--sign` ile çalışır.
+- `sable inspect` şunu gösterir: `Suite: 2 (X25519 (SSH Ed25519, classical-only; no ML-KEM))`.
 
-## Dürüst olacak tasarımlar
+## Yapı
 
-1. **Açıkça klasik suite.** Yalnız dönüştürülmüş X25519 anahtarını kullanan bir
-   `X25519-SSH` suite'i (ML-KEM yok). CLI `-R` kabul edebilir ama konteyner
-   `classical-only` diye etiketlenmelidir; biçim suite kimliği, KDF alan ayrımı ve
-   eşleşen bir SSH gizli anahtar yolu (`sable decrypt --ssh-key`) gerektirir. Bu,
-   OpenSSH gizli anahtarlarını (şifreliler dahil) ayrıştırmayı ve dikkatli bir geçiş
-   hikâyesini gerektirir. Kolaylıktır, PQ iddiası değildir.
-2. **Çevrimdışı SSH → Sable kimlik içe aktarımı.** Yerelde SSH anahtar tohumundan Sable
-   kimliği türetip .sdrk olarak saklamak. Bu bir anahtar yönetimi iş akışıdır; rastgele
-   alıcılar için `-R` değildir ve açık rotasyon/yedekleme rehberi ister.
-3. **age tarzı SSH stanza'sı.** age SSH alıcı kurallarını ayrı bir uyumluluk katmanı
-   olarak kullanmak; tel biçimi değişir ve v1/v2'ye yapıştırılmak yerine v3 kararıyla
-   değerlendirilmelidir.
+1. SSH Ed25519 açık anahtarı çözülür ve Montgomery X25519 açık anahtarına dönüştürülür.
+   Gizli anahtar tohumu, `ed25519-dalek`'in X25519 dönüşüm sözleşmesine göre hash/clamp
+   edilerek eşleşen X25519 sırrı elde edilir.
+2. Konteyner **suite 2** kullanır; başlık/alıcı girdisi boyutları ve sürüm alanı v1/v2
+   ile aynıdır; ML-KEM şifreli metin alanı 1088 sıfır bayt, alıcı işaretçisinin ML-KEM
+   açık anahtar yarısı 1184 sıfır bayttır.
+3. `IKM = X25519(geçici, alıcı) || eph_pub || recipient_x25519`;
+   `KEK = HKDF-SHA-256(salt=file_id, IKM, info="sable/v{1,2}/hkdf-x25519-ssh-to-kek")`.
+   CEK sarma AES-256-GCM ve aynı AAD düzeniyle; yük aynı parçalı AES-256-GCM yapısıyla.
+4. Gönderen imza doğrulaması değişmez: suite 2, v2 Ed25519 + ML-DSA-65 imza footer'ını
+   zayıflatmaz.
 
-İstenen kullanım deneyimine en yakını klasik suite'tir ve muhtemelen sonraki adımdır.
-Kuantum sonrası olarak tanımlanmamalıdır. O zamana kadar `sable keygen` ile bir Sable
-kimliği üretin (veya alıcı üretsin) ve `.sdrpub` / `.sigpub` dosyalarını güvenilir bir
-kanaldan değiştirin.
+Tam bayt düzeni: [FORMAT](FORMAT.md) §3.2.
+
+## Güvenlik sınırları — bunu okuyun
+
+- **Alıcı gizliliği kuantum sonrası değildir.** X25519'u kırmak (veya SSH gizli
+  anahtarını ele geçirmek) çözmeyi sağlar. Ed25519 SSH anahtarında ML-KEM sırrı yoktur;
+  açık anahtardan türetmek anlamsız olur.
+- **Anahtar yeniden kullanımı.** `ed25519-dalek` imza anahtarının Diffie-Hellman için
+  yeniden kullanılmasını önermez. Ayrı bir Sable kimliği (hibrit PQ) veya yalnız
+  şifreleme için ayrı SSH anahtarı tercih edin; yüksek değerli SSH anahtarını hem imza
+  hem çözme için kullanmayın.
+- **Uzun ömürlü anahtarlar.** SSH anahtarları genellikle uzun ömürlüdür; uzun ömürlü
+  anahtarla X25519 ECDH ileri gizlilik sağlamaz. Gelecek v3 tasarımı geçici alıcı
+  konularını değerlendirebilir.
+- **Gizli anahtar işleme.** OpenSSH anahtarı süreç belleğinde okunur/çözülür; parola
+  işleme diğer Sable otomasyonuyla aynı `--passphrase-file` özel dosya kontrollerini
+  izler. ssh-agent veya donanım token desteği yoktur.
+- **Kendi kriptografisi yok.** Ayrıştırma `ssh-key`; dönüşüm `ed25519-dalek`'in belgelenmiş
+  X25519 metotları; ECDH `x25519-dalek`.
+- Bağımsız denetim ve dış test hâlâ yoktur.
 
 Ayrıca bkz.: [STATUS](STATUS.md), [KEY_MANAGEMENT](KEY_MANAGEMENT.md),
-[FORMAT](FORMAT.md), [V3_DECISION](V3_DECISION.md).
+[FORMAT](FORMAT.md), [THREAT_MODEL](THREAT_MODEL.md).

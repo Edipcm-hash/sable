@@ -5,6 +5,18 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v2.1.0] Beta / Experimental (Bumblebee — SSH Classical Recipient Release) — feature — 2026-12-27
+
+- Added SSH Ed25519 recipients: `encrypt -R/--ssh-recipient <ssh-ed25519.pub>` and
+  `decrypt --ssh-key <OpenSSH private key>` (encrypted keys via passphrase).
+- New suite 2 (`X25519-SSH`) is **classical-only: X25519, no ML-KEM, no forward
+  secrecy**; the CLI, README, FORMAT §3.2 and SSH_KEYS docs say so explicitly. Sender
+  `--sign` remains hybrid Ed25519 + ML-DSA-65. Sable and SSH recipients cannot be mixed
+  in one container; RSA/ECDSA/certificate keys are rejected.
+- Added `ssh-key 0.7.1` (`ed25519` + `encryption`); SBOM 142 components / 143 nodes.
+- Cargo version `2.1.0`; Test Me v11 expects `2.1.0`; controlled binary `f505ad50…`
+  (1,922,560 B); 71 Windows / 73 Unix Rust tests (adds 2 SSH unit tests).
+
 ## [v2.0.1] Beta / Experimental (Terra — ASCII Armor hotfix) — patch — 2026-12-27
 
 - Hotfix for ASCII armor readers where the process TEMP directory is unavailable or

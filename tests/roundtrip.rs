@@ -324,11 +324,16 @@ fn header_rejects_unsupported_fields_and_excessive_counts() {
     v3[4] = 3;
     assert!(matches!(inspect(&mut &v3[..]), Err(Error::Unsupported(_))));
 
-    // Suite 2.
+    // Suite 2 artık X25519-SSH (classical-only) olarak kabul edilir.
     let mut suite2 = ciphertext.clone();
     suite2[6] = 2;
+    assert_eq!(inspect(&mut &suite2[..]).unwrap().suite, 2);
+
+    // Suite 3 desteklenmez.
+    let mut suite3 = ciphertext.clone();
+    suite3[6] = 3;
     assert!(matches!(
-        inspect(&mut &suite2[..]),
+        inspect(&mut &suite3[..]),
         Err(Error::Unsupported(_))
     ));
 

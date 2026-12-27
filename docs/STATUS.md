@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](STATUS.en.md)
 
-**Durum:** **v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)**.
+**Durum:** **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)**.
 Bağımsız denetlenmedi ve dışarıdan test edilmedi; üretim sırları için kullanmayın.
 v1.0–v1.9 "Format-Frozen, Unaudited" etiketi tarihseldir; Beta / Experimental etiketi
 sürdükçe biçim değişebilir.
@@ -10,23 +10,23 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
-## Güncel kontroller (v2.0)
+## Güncel kontroller (v2.1)
 
 | Kontrol | Sonuç |
 |---|---|
-| Rust testleri | **69 Windows / 71 Unix** (üçü Unix'e özel; 2 armor birim testi dahil) |
+| Rust testleri | **71 Windows / 73 Unix** (üçü Unix'e özel; 2 armor birim testi dahil) |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
 | Fuzz | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti (v1.8 bağımlılıkları) |
-| SBOM | CycloneDX 1.5, kök `sable-cli@2.0.1`, 131 bileşen / 132 düğüm |
-| Kontrollü yerel binary | `15a6646d447a180ff37518dd6e051c6882f0f904b9a28c5eec1bc4c72f09d256` — 1.636.864 B |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.1.0`, 142 bileşen / 143 düğüm |
+| Kontrollü yerel binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
-v2.0 kontrollü kontrolü `15a6646d…` (1.636.864 bayt) üretti; tam hash yukarıdaki
+v2.0 kontrollü kontrolü `f505ad50…` (1.922.560 bayt) üretti; tam hash yukarıdaki
 tablodadır. Tam kapsam için v2.0 sürüm notlarına bakın.
 
 Yerel doğrulama komutları:
@@ -58,7 +58,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   (`install.sh` / `install.ps1`) ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
-  ve `sable 2.0.1 (Beta / Experimental)` bildirdi.
+  ve `sable 2.1.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
 - `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
 - Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
@@ -72,21 +72,23 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 ## Neyin içinde, neyin dışında
 
-**İçinde:** hibrit kuantum sonrası alıcı şifreleme (X25519 + ML-KEM-768), hibrit
-gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması, parçalı
-AES-256-GCM, ASCII armor, yerel güven deposu, doctor/quickstart, deterministik KAT'ler,
+**İçinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 + ML-KEM-768),
+hibrit gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması, parçalı
+AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`-R` / `--ssh-key`,
+suite 2; ML-KEM yok)**, yerel güven deposu, doctor/quickstart, deterministik KAT'ler,
 fuzz hedefleri, SBOM ve çoklu platform paketleri.
 
-**v2.0'da dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, doğrudan SSH anahtarı
-alıcıları (`-R`), üst veri gizliliği/ileri gizlilik/anti-replay içeren v3 biçimi,
-KMS/HSM/TPM entegrasyonu, paralel parça akışı, anahtar kurtarma/escrow, üretim
-seviyesinde GUI. Bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md) ve
+**v2.1'de dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, üst veri gizliliği/ileri
+gizlilik/anti-replay içeren v3 biçimi, KMS/HSM/TPM entegrasyonu, paralel parça akışı,
+anahtar kurtarma/escrow, üretim seviyesinde GUI. SSH alıcıları yalnız classical-only
+suite 2'dir (ML-KEM yok); bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md) ve
 [tehdit modeli](THREAT_MODEL.md).
 
 ## Sürüm geçmişi
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.1.0 Beta / Experimental | Bumblebee — SSH Klasik Alıcı Sürümü | `-R`/`--ssh-key` classical-only X25519-SSH suite 2; `ssh-key` bağımlılığı; ML-KEM iddiası yok |
 | v2.0.1 Beta / Experimental | Terra — ASCII Armor düzeltmesi | sistem TEMP kullanılamadığında armor geçici dosya düzeltmesi |
 | v2.0.0 Beta / Experimental | Terra — Dağıtım ve ASCII Armor Sürümü | armor, Beta etiketi, kurucular, README/hikâye yenileme |
 | v1.9.0 Format-Frozen, Unaudited | Speedy — Doğrulama ve Prototip Sürümü | bellek/soğuk önbellek, pqfe, GUI prototipi, fuzz, bloklayıcı repro düzeltmesi |

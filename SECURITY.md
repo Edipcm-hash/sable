@@ -6,7 +6,8 @@
 
 | Sürüm | Durum |
 |---|---|
-| v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.1.0 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.0.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | Önceki sürüm; tarihsel Format-Frozen etiketi |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
@@ -18,7 +19,7 @@
 | v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
-Sable **v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü)** güncel sürümdür. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
+Sable **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)** güncel sürümdür. SSH Ed25519 alıcıları classical-only suite 2 (X25519, ML-KEM yok) kullanır ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
 

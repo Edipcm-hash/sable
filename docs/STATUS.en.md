@@ -2,7 +2,7 @@
 
 > [Türkçe](STATUS.md) | **English**
 
-**Status:** **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)**.
+**Status:** **v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)**.
 Not independently audited or externally tested; do not use for production secrets.
 The v1.0–v1.9 "Format-Frozen, Unaudited" label is historical; the format may change
 while the Beta / Experimental label is active.
@@ -10,23 +10,23 @@ while the Beta / Experimental label is active.
 The user-facing quickstart is in the [README](../README.md). This page is the
 engineering evidence and release history that used to sit in the README.
 
-## Current checks (v2.0)
+## Current checks (v2.1)
 
 | Check | Result |
 |---|---|
-| Rust tests | **69 Windows / 71 Unix** (three Unix-only; includes 2 armor unit tests) |
+| Rust tests | **71 Windows / 73 Unix** (three Unix-only; includes 2 armor unit tests) |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 partial NIST projections (not a certification) |
 | SMT framing checks | 7 (Z3 model level) |
 | Fuzz | 180 s/target × 7 targets × 3 OS; run `52090590125` passed (v1.8 deps) |
-| SBOM | CycloneDX 1.5, root `sable-cli@2.0.1`, 131 components / 132 nodes |
-| Controlled local binary | `15a6646d447a180ff37518dd6e051c6882f0f904b9a28c5eec1bc4c72f09d256` — 1,636,864 B |
+| SBOM | CycloneDX 1.5, root `sable-cli@2.1.0`, 142 components / 143 nodes |
+| Controlled local binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1,922,560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
 
-The v2.0 controlled check produced `15a6646d…` (1,636,864 bytes); the full hash is in
+The v2.0 controlled check produced `f505ad50…` (1,922,560 bytes); the full hash is in
 the table above. See the v2.0 release notes for the full scope.
 
 Local verification commands:
@@ -58,7 +58,7 @@ guarantee. Hosted and local hashes are not claimed equal. See
   (`install.sh` / `install.ps1`) and
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
 - `cargo install --path . --locked --offline` was verified locally: it installed
-  `sable.exe` and reports `sable 2.0.1 (Beta / Experimental)`.
+  `sable.exe` and reports `sable 2.1.0 (Beta / Experimental)` (v2.0.1 was also verified earlier).
 - `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
 - Homebrew and winget manifests are prepared as templates under `packaging/`; they are
   not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
@@ -71,21 +71,23 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 ## What is in and what is not
 
-**In:** hybrid post-quantum recipient encryption (X25519 + ML-KEM-768), hybrid sender
-signatures (Ed25519 + ML-DSA-65), Argon2id identity protection, chunked AES-256-GCM,
-ASCII armor, local trust store, doctor/quickstart, deterministic KATs, fuzz targets,
+**In:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),
+hybrid sender signatures (Ed25519 + ML-DSA-65), Argon2id identity protection, chunked
+AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 recipients (`-R` / `--ssh-key`, suite 2;
+no ML-KEM)**, local trust store, doctor/quickstart, deterministic KATs, fuzz targets,
 SBOM and multi-platform packages.
 
-**Not in v2.0:** independent audit/external testing, OpenPGP/RFC 9980, direct SSH-key
-recipients (`-R`), v3 format with metadata privacy/forward secrecy/anti-replay, KMS/HSM/
-TPM integration, parallel chunk streaming, key recovery/escrow, production-hardened
-GUI. See [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md) and the
-[threat model](THREAT_MODEL.en.md).
+**Not in v2.1:** independent audit/external testing, OpenPGP/RFC 9980, v3 format with
+metadata privacy/forward secrecy/anti-replay, KMS/HSM/TPM integration, parallel chunk
+streaming, key recovery/escrow, production-hardened GUI. SSH recipients exist only as
+classical-only suite 2 (no ML-KEM); see [SSH_KEYS](SSH_KEYS.en.md),
+[V3_DECISION](V3_DECISION.en.md) and the [threat model](THREAT_MODEL.en.md).
 
 ## Release history
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v2.1.0 Beta / Experimental | Bumblebee — SSH Classical Recipient Release | `-R`/`--ssh-key` classical-only X25519-SSH suite 2; `ssh-key` dependency; no ML-KEM claim |
 | v2.0.1 Beta / Experimental | Terra — ASCII Armor hotfix | armor temp-file fix when system TEMP is unavailable |
 | v2.0.0 Beta / Experimental | Terra — Distribution & ASCII Armor Release | armor, Beta label, installers, README/story refresh |
 | v1.9.0 Format-Frozen, Unaudited | Speedy — Verification & Prototype Release | memory/cold-cache, pqfe, GUI prototype, fuzz, blocking repro fix |

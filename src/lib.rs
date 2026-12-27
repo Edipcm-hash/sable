@@ -43,15 +43,17 @@ pub mod identity;
 mod mem;
 mod rng_bridge;
 pub mod signing;
+pub mod ssh;
 #[cfg(windows)]
 /// internal: Windows ACL sertleştirme yardımcıları (CLI bin crate'iyle paylaşılır).
 pub mod winacl;
 
 pub use container::{
-    decrypt, decrypt_checked, decrypt_with_info, encrypt, encrypt_signed, encrypt_signed_with_rng,
-    encrypt_with_rng, inspect, DecryptionInfo, HeaderInfo, RecipientSummary, CHUNK_SIZE,
-    FORMAT_VERSION, MAX_RECIPIENTS, SIGNATURE_FOOTER_LEN, SIGNED_FORMAT_VERSION,
-    SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+    decrypt, decrypt_checked, decrypt_ssh_with_info, decrypt_with_info, encrypt, encrypt_signed,
+    encrypt_signed_with_rng, encrypt_with_rng, inspect, DecryptionInfo, HeaderInfo,
+    RecipientSummary, CHUNK_SIZE, FORMAT_VERSION, MAX_RECIPIENTS, SIGNATURE_FOOTER_LEN,
+    SIGNED_FORMAT_VERSION, SUITE_HYBRID_X25519_MLKEM768_AES256GCM,
+    SUITE_X25519_SSH_ED25519_AES256GCM,
 };
 pub use error::{Error, Result};
 pub use identity::{
