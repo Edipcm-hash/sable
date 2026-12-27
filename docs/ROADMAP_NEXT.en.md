@@ -65,7 +65,8 @@ later, they will be a separate work item; until then we do not say "audited" or
 - CI: `osv-scan` passes with justified suppressions for the dev-only dependency
   chain; the MSYS2 action pin and `dlltool` path were fixed. The hosted Windows
   reproducibility job is non-blocking because it produced different hashes; the local
-  controlled build is reproducible.
+  controlled build is reproducible. Local builds use LLVM dlltool and the runner uses
+  GNU dlltool; the cause has not been isolated.
 - A new `Platform builds` workflow builds Linux x86_64, macOS native and Windows MSVC
   binaries and runs Test Me and packaging; CI artifacts are produced (run
   `52031746300`). They are not published as release assets.

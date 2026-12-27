@@ -121,7 +121,9 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Paketlemeden sonra
   yayıncıya karşı korumaz.
 - Kontrollü yerel derleme bayt-özdeştir. Hosted Windows GNU reproducibility işi GitHub
   runner'ında farklı hash üretti ve bağlayıcı olmayan tanılama olarak tutuluyor;
-  Windows'ta ortamlar arası tekrarlanabilirlik iddia edilmemeli.
+  yerel derleme LLVM dlltool, runner ise MSYS2 GNU dlltool kullanıyor; bu farkın kök
+  neden olduğu izole edilmedi. Windows'ta ortamlar arası tekrarlanabilirlik iddia
+  edilmemeli.
 
 ## 6. v1.6 ile ilişkisi
 

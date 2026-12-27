@@ -191,9 +191,10 @@ jobs:
   reproducible-windows:
     runs-on: windows-latest
     # Hosted Windows GNU builds currently produce different hashes between the two
-    # sequential builds (observed 2026-12-27). Keep the job as non-blocking evidence
-    # until the linker/toolchain cause is fixed; local controlled builds are
-    # reproducible. Do not treat this job as a reproducibility guarantee.
+    # sequential builds (observed 2026-12-27). Local controlled builds use LLVM
+    # dlltool; this job copies MSYS2 GNU dlltool, but that difference has not been
+    # isolated as the cause. Keep the job as non-blocking evidence until the
+    # linker/toolchain cause is fixed; do not treat it as a reproducibility guarantee.
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

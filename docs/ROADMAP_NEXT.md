@@ -65,7 +65,8 @@ denmez.
 - CI: `osv-scan` yalnızca geliştirme bağımlılığı zinciri için gerekçeli istisnalarla
   geçiyor; MSYS2 action pini ve `dlltool` yolu düzeltildi. Hosted Windows
   reproducibility işi farklı hash ürettiği için şu an bağlayıcı değil (yerel kontrollü
-  derleme tekrarlanabilir).
+  derleme tekrarlanabilir). Yerel derleme LLVM dlltool, runner GNU dlltool kullanıyor;
+  neden izole edilmedi.
 - Yeni `Platform builds` işi Linux x86_64, macOS native ve Windows MSVC ikililerini
   derleyip Test Me ve paketleme adımından geçiriyor; CI artefaktları üretiliyor
   (run `52031746300`). Bunlar sürüm varlığı olarak yayınlanmadı.

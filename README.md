@@ -198,7 +198,8 @@ tests and its own CI. Fuzz targets (`inspect`, `decrypt`, `public_keys`, `identi
 [`.github/workflows/fuzz.yml`](.github/workflows/fuzz.yml). CI also runs the indicative
 `timing-probes` job (six dudect probes, 300 s each, continue-on-error), the
 `reproducible-windows` job (windows-latest, GNU target, msys2 binutils dlltool; currently
-non-blocking because hosted-runner hashes have differed, so it is diagnostic only) and
+non-blocking because hosted-runner hashes have differed; local builds use LLVM dlltool,
+but the toolchain difference is not isolated, so the job is diagnostic only) and
 the `osv-scan` job (google/osv-scanner-action, repository-root scan).
 The test job also runs `scripts/check_docs.py` for local-link, version, Test Me
 count and support-table consistency.

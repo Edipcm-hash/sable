@@ -125,7 +125,9 @@ and verify downloaded assets again.
   malicious publisher.
 - A controlled local rebuild is byte-identical. The hosted Windows GNU
   reproducibility job produced different hashes on the GitHub runner and is kept
-  non-blocking; do not claim cross-environment reproducibility on Windows.
+  non-blocking. Local controlled builds use LLVM dlltool while the runner copies
+  MSYS2 GNU dlltool; that difference has not been isolated as the cause. Do not claim
+  cross-environment reproducibility on Windows.
 
 ## 6. Relation to v1.6
 
