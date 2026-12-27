@@ -36,6 +36,12 @@ cargo +nightly fuzz run valid_mutations fuzz/corpus_seed/valid_mutations
 cargo +nightly fuzz run valid_structural fuzz/corpus_seed/valid_structural
 ```
 
+## Latest run
+
+On 27 December 2026, the multi-OS workflow run `52032046784` completed all seven
+targets at **180 seconds per target** on Ubuntu, macOS and Windows. That is a timed
+run, not a continuous/long campaign; longer scheduled runs still need to accumulate.
+
 ## Seed corpus
 
 `fuzz/corpus_seed/` is a committed seed corpus with one directory per target. It was

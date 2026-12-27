@@ -36,6 +36,12 @@ cargo +nightly fuzz run valid_mutations fuzz/corpus_seed/valid_mutations
 cargo +nightly fuzz run valid_structural fuzz/corpus_seed/valid_structural
 ```
 
+## Son koşu
+
+27 Aralık 2026'da çoklu-OS workflow koşusu `52032046784`, yedi hedefin tamamını
+Ubuntu, macOS ve Windows'ta **hedef başına 180 saniye** çalıştırdı. Bu zamanlı bir
+koşu; sürekli/uzun kampanya değil. Daha uzun zamanlanmış koşuların birikmesi gerekiyor.
+
 ## Seed corpus
 
 `fuzz/corpus_seed/`, hedef başına bir dizin olacak şekilde depoya eklenmiş (commit'li)

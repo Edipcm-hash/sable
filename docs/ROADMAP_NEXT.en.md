@@ -54,3 +54,17 @@ routine maintenance.
 Claims that need independent testing/audit remain outside this plan. If they are done
 later, they will be a separate work item; until then we do not say "audited" or
 "production-ready".
+
+## Follow-up work, 27 December 2026
+
+- CI: `osv-scan` passes with justified suppressions for the dev-only dependency
+  chain; the MSYS2 action pin and `dlltool` path were fixed. The hosted Windows
+  reproducibility job is non-blocking because it produced different hashes; the local
+  controlled build is reproducible.
+- A new `Platform builds` workflow builds Linux x86_64, macOS native and Windows MSVC
+  binaries and runs Test Me and packaging; CI artifacts are produced (run
+  `52031746300`). They are not published as release assets.
+- 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).
+- End-to-end comparison with age 1.4: Sable reaches roughly 42–47% encrypt and 39%
+  decrypt speed; the 80% target was not met: [BENCHMARK](BENCHMARK.en.md).
+- `CONTRIBUTING` and issue/PR templates were added.

@@ -55,3 +55,17 @@ değiştirilmez.
 Bağımsız test/denetim gerektiren iddialar bu planın dışında. Bir gün yapılırsa ayrı
 bir iş kalemi olarak ele alınır; o zamana kadar "denetlenmiş" veya "üretime hazır"
 denmez.
+
+## 27 Aralık 2026 tamamlayıcı işler
+
+- CI: `osv-scan` yalnızca geliştirme bağımlılığı zinciri için gerekçeli istisnalarla
+  geçiyor; MSYS2 action pini ve `dlltool` yolu düzeltildi. Hosted Windows
+  reproducibility işi farklı hash ürettiği için şu an bağlayıcı değil (yerel kontrollü
+  derleme tekrarlanabilir).
+- Yeni `Platform builds` işi Linux x86_64, macOS native ve Windows MSVC ikililerini
+  derleyip Test Me ve paketleme adımından geçiriyor; CI artefaktları üretiliyor
+  (run `52031746300`). Bunlar sürüm varlığı olarak yayınlanmadı.
+- 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).
+- age 1.4 ile uçtan uca karşılaştırma yapıldı; Sable şifrelemede ~%42–47, çözmede
+  ~%39 hızında ve %80 hedefi karşılanmadı: [BENCHMARK](BENCHMARK.md).
+- `CONTRIBUTING`, issue/PR şablonları eklendi.
