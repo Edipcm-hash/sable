@@ -1,4 +1,4 @@
-# Sable v1.2 Format-Frozen, Unaudited — sürüm notları
+# Sable v1.2 Format-Frozen, Unaudited (Buttercup — Güvenlik Güncellemesi) — sürüm notları
 
 > **Türkçe** | [English](RELEASE_NOTES_v1.2.en.md)
 
@@ -6,6 +6,9 @@
 **Etiket:** `v1.2.0`
 **Cargo sürümü:** `1.2.0`
 **Durum:** **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+
+**Takma ad:** **Buttercup** (The Powerpuff Girls) — **Güvenlik Güncellemesi**. Hayran
+seçimi ad; Cartoon Network veya Warner Bros. Discovery ile ortaklık/onay ima etmez.
 
 v1.0'daki biçim/API/JSON dondurmasını koruyan güvenlik sertleştirme sürümü. Tel biçimi
 v1/v2, kimlik v1/v2 ve konteyner biçimi değişmedi. CLI'a `decrypt --json` /

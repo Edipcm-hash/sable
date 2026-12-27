@@ -1,4 +1,4 @@
-# Sable v1.2 Format-Frozen, Unaudited — release notes
+# Sable v1.2 Format-Frozen, Unaudited (Buttercup — Security Update) — release notes
 
 > [Türkçe](RELEASE_NOTES_v1.2.md) | **English**
 
@@ -6,6 +6,10 @@
 **Tag:** `v1.2.0`
 **Cargo version:** `1.2.0`
 **Status:** **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+
+**Nickname:** **Buttercup** (The Powerpuff Girls) — **Security Update**. Fan-chosen
+name; no affiliation with or endorsement by Cartoon Network or Warner Bros. Discovery
+is implied.
 
 A security-hardening release that preserves the v1.0 format/API/JSON freeze. Wire
 v1/v2, identity v1/v2 and the container format are unchanged. The CLI gained

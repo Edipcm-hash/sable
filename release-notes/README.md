@@ -11,7 +11,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Cyborg | [TR](RELEASE_NOTES_v1.5.md) · [EN](RELEASE_NOTES_v1.5.en.md) |
 | v1.4 Format-Frozen, Unaudited (Starfire) | Starfire | [TR](RELEASE_NOTES_v1.4.md) · [EN](RELEASE_NOTES_v1.4.en.md) |
 | v1.3 Format-Frozen, Unaudited (Raven) | Raven | [TR](RELEASE_NOTES_v1.3.md) · [EN](RELEASE_NOTES_v1.3.en.md) |
-| v1.2 Format-Frozen, Unaudited | — | [TR](RELEASE_NOTES_v1.2.md) · [EN](RELEASE_NOTES_v1.2.en.md) |
+| v1.2 Format-Frozen, Unaudited (Buttercup — Güvenlik Güncellemesi) | Buttercup — Güvenlik Güncellemesi | [TR](RELEASE_NOTES_v1.2.md) · [EN](RELEASE_NOTES_v1.2.en.md) |
 | v1.1 Stable Untested | Blossom | [TR](RELEASE_NOTES_v1.1.md) · [EN](RELEASE_NOTES_v1.1.en.md) |
 | v1.0 Stable Untested (Robin) | Robin (retroactive) | [TR](RELEASE_NOTES_v1.0.md) · [EN](RELEASE_NOTES_v1.0.en.md) |
 | vB-0.9 Beta | Johnny Bravo | [TR](RELEASE_NOTES_vB-0.9-beta.md) · [EN](RELEASE_NOTES_vB-0.9-beta.en.md) |

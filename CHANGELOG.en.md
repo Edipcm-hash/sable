@@ -128,7 +128,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_v1.3.en.md](release-notes/RELEASE_N
   environment): `fa4ba87bdd623b9d0067b4f7e7ee7cd31450fdca131e424b512c2438397c6ee7`
   — **1,497,600 B**.
 
-## [v1.2.0] Format-Frozen, Unaudited — security hardening — 2026-12-22
+## [v1.2.0] Format-Frozen, Unaudited (Buttercup — Security Update) — security hardening — 2026-12-22
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
 Visible name `v1.2 Format-Frozen, Unaudited`; git tag `v1.2.0`; Cargo version `1.2.0`. Detailed

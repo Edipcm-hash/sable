@@ -123,7 +123,7 @@ Ayrıntılı notlar: [release-notes/RELEASE_NOTES_v1.3.md](release-notes/RELEASE
 - SBOM kök `sable@1.3.0`, **140 bileşen / 141 düğüm**. Tekrarlanabilir binary (bu ortam):
   `fa4ba87bdd623b9d0067b4f7e7ee7cd31450fdca131e424b512c2438397c6ee7` — **1.497.600 B**.
 
-## [v1.2.0] Format-Frozen, Unaudited — güvenlik sertleştirmesi — 2026-12-22
+## [v1.2.0] Format-Frozen, Unaudited (Buttercup — Güvenlik Güncellemesi) — güvenlik sertleştirmesi — 2026-12-22
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
 Görünen ad `v1.2 Format-Frozen, Unaudited`; git etiketi `v1.2.0`; Cargo sürümü `1.2.0`. Ayrıntılı
