@@ -4,9 +4,9 @@
 
 Sable, hibrit kuantum sonrası primitifler üzerine kurulu bir dosya şifreleme aracı ve
 Rust kütüphanesidir. Dosyaları alıcılar için şifreler; istenirse konteyneri imzalayarak
-alıcıların göndereni doğrulamasını sağlar. v1.4 Format-Frozen, Unaudited (Starfire), v1.0'da dondurulmuş biçim/API'leri korur; teslim yardımcıları (`doctor`, `quickstart`), yerel imzalayan güven deposu ve Test Me v5 ekler; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
+alıcıların göndereni doğrulamasını sağlar. v1.5 Format-Frozen, Unaudited (Cyborg), v1.0'da dondurulmuş biçim/API'leri korur; teslim yardımcıları (`doctor`, `quickstart`), yerel imzalayan güven deposu, birlikte çalışabilirlik/benchmark karar notları ve Test Me v6 ekler; dışarıdan test edilmemiş veya bağımsız denetlenmemiştir.
 
-> **Durum: v1.4 Format-Frozen, Unaudited (Starfire) — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
+> **Durum: v1.5 Format-Frozen, Unaudited (Cyborg) — biçim ve API'ler donduruldu; dışarıdan test edilmedi veya bağımsız denetlenmedi.** Üretim verileri veya gerçek
 > sırlar için kullanmayın. Bkz. [Güvenlik politikası](SECURITY.md) ve
 > [Tehdit modeli](docs/THREAT_MODEL.md).
 
@@ -62,7 +62,7 @@ alıcıların göndereni doğrulamasını sağlar. v1.4 Format-Frozen, Unaudited
 ![Sable v2 konteyner düzeni: başlık, alıcı girdileri, şifreli parçalar ve imza footer'ı](docs/assets/sable-container-v2.tr.svg)
 
 Bayt düzeyindeki şartname: [docs/FORMAT.md](docs/FORMAT.md).
-Görsel v1.4 Format-Frozen, Unaudited (Starfire) için günceldir; v2 tel biçimi değişmemiştir.
+Görsel v1.5 Format-Frozen, Unaudited (Cyborg) için günceldir; v2 tel biçimi değişmemiştir.
 
 `sable inspect <dosya> --json`; `version`, `suite`, `chunk_size`, `file_id_hex`,
 `recipients` (`recipient_id_hex` nesneleri), `signature_present` ve
@@ -140,7 +140,7 @@ argümanı olarak vermekten kaçının.
 
 ## Güvenlik notları
 
-- Bu **v1.4 Format-Frozen, Unaudited (Starfire)** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
+- Bu **v1.5 Format-Frozen, Unaudited (Cyborg)** yazılımıdır. Bağımsız kriptografik veya güvenlik denetimi ya da dış test yoktur; fuzz
   hedefleri ve keşifsel zamanlama probları vardır ancak kapsamlı fuzzing kampanyası,
   yan kanal denetimi ve resmi FIPS/ACVP doğrulaması yoktur.
 - **Gönderen imzası isteğe bağlıdır.** `--sign` kullanılmazsa alıcının açık anahtarını
@@ -169,7 +169,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-v1.4 Format-Frozen, Unaudited (Starfire) ağacında **Windows'ta 67, Unix'te 69 üretim testi** vardır (üç Unix'e
+v1.5 Format-Frozen, Unaudited (Cyborg) ağacında **Windows'ta 67, Unix'te 69 üretim testi** vardır (üç Unix'e
 özel izin testi): birim, uçtan uca, imzalı konteyner, CLI, doküman,
 deterministik sağlamlık, deterministik konteyner bilinen-cevap testleri (3 altın özet),
 resmi NIST ACVP vektör testleri (ML-KEM-768/ML-DSA-65 için 115 vaka), bağımsız ilkel
@@ -232,13 +232,15 @@ bir sabit zamanlılık kanıtı veya yan kanal denetimi değildir.
 - [vB-0.9 sürüm adayı kontrol listesi](docs/RELEASE_CHECKLIST.md)
 - [v1.0 sürüm kontrol listesi ve giriş kapısı](docs/V1_RELEASE_CHECKLIST.md)
 - [v1.0 performans ve bellek notları](docs/research/v1.0-performance-notes.md)
+- [Birlikte çalışabilirlik karar notu](docs/INTEROP.md)
+- [Gösterge niteliğinde benchmark](docs/BENCHMARK.md)
 - [SMT / biçimsel çerçeveleme kontrolleri](formal/README.tr.md)
 - [Fuzz hedefleri](fuzz/README.tr.md)
 - [Yan kanal probları](docs/SIDE_CHANNEL.md)
 - [CLI JSON sözleşmesi](docs/JSON_CONTRACT.md)
 - [Uyumluluk matrisi](docs/COMPATIBILITY.md)
 - [Güvenlik politikası](SECURITY.md)
-- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v1.4 Format-Frozen, Unaudited (Starfire)](release-notes/RELEASE_NOTES_v1.4.md), [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.md), [v1.2 Format-Frozen, Unaudited](release-notes/RELEASE_NOTES_v1.2.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
+- [Değişiklik günlüğü](CHANGELOG.md) ve sürüm notları: [v1.5 Format-Frozen, Unaudited (Cyborg)](release-notes/RELEASE_NOTES_v1.5.md), [v1.4 Format-Frozen, Unaudited (Starfire)](release-notes/RELEASE_NOTES_v1.4.md), [v1.3 Format-Frozen, Unaudited (Raven)](release-notes/RELEASE_NOTES_v1.3.md), [v1.2 Format-Frozen, Unaudited](release-notes/RELEASE_NOTES_v1.2.md), [v1.1 Stable Untested (Blossom)](release-notes/RELEASE_NOTES_v1.1.md), [v1.0 Stable Untested](release-notes/RELEASE_NOTES_v1.0.md), [vB-0.9 Beta (Johnny Bravo)](release-notes/RELEASE_NOTES_vB-0.9-beta.md), [vB-0.8 Beta (Edd)](release-notes/RELEASE_NOTES_vB-0.8-beta.md), [vB-0.7 Beta (Ed)](release-notes/RELEASE_NOTES_vB-0.7-beta.md), [vB-0.6 Beta (Bloo)](release-notes/RELEASE_NOTES_vB-0.6-beta.md), [vB-0.5 Beta (Courage)](release-notes/RELEASE_NOTES_vB-0.5-beta.md), [vB-0.4 Beta (Benson)](release-notes/RELEASE_NOTES_vB-0.4-beta.md), [vB-0.3 Beta (Darwin Watterson)](release-notes/RELEASE_NOTES_vB-0.3-beta.md), [vB-0.2 Beta (Rigby)](release-notes/RELEASE_NOTES_vB-0.2-beta.md), [vB-0.1 Beta (Mordecai)](release-notes/RELEASE_NOTES_vB-0.1-beta.md), [v0.9.0-alpha.1 (Bubbles)](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md), [v0.8.0-alpha.1 (Jake the Dog)](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md), [v0.7.0-alpha.1 (Steven Universe)](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md), [v0.6.0-alpha.1 (Ben Tennyson)](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md), [v0.5.0-alpha.1 (Garnet)](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md), [v0.4.0-alpha.1 (Gumball Watterson)](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md), [v0.3.0-alpha.1 (Dexter)](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md), [v0.2.0-alpha.1 (Samurai Jack)](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md), [v0.1.0-alpha.1 (Finn the Human)](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md) — [tüm sürüm notları](release-notes/README.md)
 - [Sable Lab](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md) — deneysel kriptografi araştırması; üretim Sable'dan ayrıdır ve onun tarafından kullanılmaz.
 
 Sable Lab, şifreleme ürününün parçası olmayan bağımsız bir araştırma deposudur.
@@ -269,7 +271,7 @@ v1.0 giriş kapısını ve v1.0 sonrası yolu anlatır.
 ![Sable v1.2 Format-Frozen, Unaudited fuzz haritası: beş doğrudan hedef ve valid_mutations ile valid_structural](docs/assets/fuzz-targets-v1.2.tr.png)
 
 Aşağıdaki görseller v1.2 anlık görüntüleridir ve v1.6 karar sürümünde yenilenecektir;
-v1.4 için [v1.4 sürüm notlarına](release-notes/RELEASE_NOTES_v1.4.md) bakın.
+v1.5 için [v1.5 sürüm notlarına](release-notes/RELEASE_NOTES_v1.5.md) bakın.
 Bunlar mühendislik anlık görüntüleridir; güvenlik kanıtı veya bağımsız denetim değildir. Kaynaklar: [sürüm notları](release-notes/RELEASE_NOTES_v1.2.md) ve [Test Me yol haritası](docs/TEST_ME.md).
 
 ## Sürüm adları
@@ -299,6 +301,7 @@ Bunlar mühendislik anlık görüntüleridir; güvenlik kanıtı veya bağımsı
 | v1.2 Format-Frozen, Unaudited | Buttercup — Security Update |
 | v1.3 Format-Frozen, Unaudited | Raven |
 | v1.4 Format-Frozen, Unaudited | Starfire |
+| v1.5 Format-Frozen, Unaudited | Cyborg |
 
 Sürüm takma adları hayranlar tarafından seçilmiş Cartoon Network karakteri adlarıdır.
 Cartoon Network veya Warner Bros. Discovery ile bir bağlantı ya da onay ima edilmez.

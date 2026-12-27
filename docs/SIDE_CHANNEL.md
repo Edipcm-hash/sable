@@ -1,9 +1,9 @@
-# Yan kanal probları ve bellek kapsamı — v1.4 Format-Frozen, Unaudited (Starfire)
+# Yan kanal probları ve bellek kapsamı — v1.5 Format-Frozen, Unaudited (Cyborg)
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
-v1.4'ün bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
+v1.5'in bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.
 
 ## 1. Problar

@@ -5,8 +5,8 @@
 > **Durum:** Taslak · 27 Aralık 2026
 > **Temel:** `v1.2 Format-Frozen, Unaudited` (`2e95df8`)
 > **Ufuk:** 24 hafta / v1.3 – v1.5, v1.6 kararı v1.5 sonunda
-> **Uygulama:** v1.4 (Starfire) yayınlandı — yerel trust store, `--trusted`, Test Me v5. Sıradaki:
-> v1.5 (Cyborg) ile interop/benchmark, KMS/hardware PoC ve v3 araştırması.
+> **Uygulama:** v1.5 (Cyborg) yayınlandı — INTEROP karar notu, BENCHMARK temeli. Sıradaki:
+> v1.6 (Beast Boy) karar sürümü: v3 kararı, görsel yenileme, kapanış.
 
 Bu, Sable'ı benzer projelerin önüne geçirmek için **kendi ekibimizle**
 yürüteceğimiz ürün, mühendislik, dağıtım, birlikte çalışabilirlik ve topluluk

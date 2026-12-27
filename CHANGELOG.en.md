@@ -5,6 +5,26 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.5.0] Format-Frozen, Unaudited (Cyborg) — interop and decision groundwork — 2026-12-27
+
+**Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+Visible name `v1.5 Format-Frozen, Unaudited (Cyborg)`; git tag `v1.5.0`; Cargo version `1.5.0`.
+Detailed notes: [release-notes/RELEASE_NOTES_v1.5.en.md](release-notes/RELEASE_NOTES_v1.5.en.md).
+
+- New [docs/INTEROP.en.md](docs/INTEROP.en.md) / [Türkçe](docs/INTEROP.md): RFC 9980 and
+  age 1.4 mapping; **no direct age/OpenPGP compatibility** in v1.5; full bridge deferred;
+  SAFE draft monitored, not implemented.
+- New [docs/BENCHMARK.en.md](docs/BENCHMARK.en.md) / [Türkçe](docs/BENCHMARK.md):
+  indicative in-memory `transform_bench` measurement (4 MiB: 876.9/873.2 MiB/s;
+  32 MiB: 895.0/886.4 MiB/s); not end-to-end and not a competitor comparison.
+- No new CLI feature or wire change; `doctor`, `quickstart`, `trust` and `--trusted`
+  remain from v1.3/v1.4. KMS/HSM, hardware keys, GUI, parallel streaming and full
+  benchmark comparison are deferred to v1.6 decision inputs.
+- Test Me v6: **86 checks** (version expectation only). Tests unchanged: **67 Windows /
+  69 Unix**. SBOM root `sable@1.5.0`, 140 components / 141 nodes. Reproducible binary
+  (this environment): `0cb459808d36900bd4ee7b1531b71e0bbf1f13cfa29de50d705c38c7900171e0`
+  — **1,550,336 B**.
+
 ## [v1.4.0] Format-Frozen, Unaudited (Starfire) — trust and interop groundwork — 2026-12-27
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**

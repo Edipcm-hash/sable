@@ -5,6 +5,25 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.5.0] Format-Frozen, Unaudited (Cyborg) — birlikte çalışabilirlik ve karar hazırlığı — 2026-12-27
+
+**Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.5 Format-Frozen, Unaudited (Cyborg)`; git etiketi `v1.5.0`; Cargo sürümü `1.5.0`.
+Ayrıntılı notlar: [release-notes/RELEASE_NOTES_v1.5.md](release-notes/RELEASE_NOTES_v1.5.md).
+
+- Yeni [docs/INTEROP.md](docs/INTEROP.md) / [English](docs/INTEROP.en.md): RFC 9980 ve age 1.4
+  eşlemesi; v1.5'te **doğrudan age/OpenPGP uyumluluğu yok**; tam köprü ertelendi; SAFE
+  taslağı izlenir, uygulanmaz.
+- Yeni [docs/BENCHMARK.md](docs/BENCHMARK.md) / [English](docs/BENCHMARK.en.md): bellek içi
+  `transform_bench` göstergesi (4 MiB: 876,9/873,2 MiB/s; 32 MiB: 895,0/886,4 MiB/s);
+  uçtan uca değil, rakip karşılaştırması değil.
+- Yeni CLI özelliği veya tel değişikliği yok; `doctor`, `quickstart`, `trust`, `--trusted`
+  v1.3/v1.4'ten devam eder. KMS/HSM, donanım anahtarı, GUI, paralel akış ve tam benchmark
+  karşılaştırması v1.6 karar girdilerine/ertelenen işlere aittir.
+- Test Me v6: **86 kontrol** (yalnız sürüm beklentisi). Testler: **67 Windows / 69 Unix**.
+  SBOM kök `sable@1.5.0`, 140 bileşen / 141 düğüm. Tekrarlanabilir binary (bu ortam):
+  `0cb459808d36900bd4ee7b1531b71e0bbf1f13cfa29de50d705c38c7900171e0` — **1.550.336 B**.
+
 ## [v1.4.0] Format-Frozen, Unaudited (Starfire) — güven ve birlikte çalışabilirlik hazırlığı — 2026-12-27
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
