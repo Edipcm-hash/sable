@@ -1,79 +1,104 @@
-# Performance measurement — v1.5–v1.6
+# Performance measurements — v1.5–v1.6
 
 > [Türkçe](BENCHMARK.md) | **English**
 
 **Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update
 
-One measurement on one development machine. Not a guarantee, and not a competitor
-comparison.
+Measurements from one development machine. They are not a guarantee and not a
+same-feature comparison between tools. Environment for the CLI runs below:
+Windows 11 Pro (build 26200), x86_64 GNU, Intel Core Ultra 7 265F (20 logical
+CPUs), Rust 1.100.0. The machine was otherwise idle.
 
-## What was measured
+## 1. In-memory transform probe (v1.5 baseline)
 
-`examples/transform_bench.rs` is an in-memory transform probe. It excludes file I/O,
-KEM, signatures and CLI overhead.
+`examples/transform_bench.rs` is an in-memory AES-256-GCM transform probe. It
+excludes file I/O, KEM, signatures and CLI overhead.
 
 ```powershell
 cargo run --release --offline --example transform_bench
 ```
-
-Output on this machine:
 
 | Input | Encrypt | Decrypt | Ciphertext |
 |---:|---:|---:|---:|
 | 4 MiB | 876.9 MiB/s | 873.2 MiB/s | 4,196,883 B |
 | 32 MiB | 895.0 MiB/s | 886.4 MiB/s | 33,566,419 B |
 
-Platform: Windows x86_64 GNU, Rust release profile. Single run. CPU frequency,
-background load and build environment affect the result.
+One run. CPU frequency, background load and build environment affect the result.
 
-## What it leaves out
+## 2. End-to-end CLI comparison
 
-- Argon2id identity unlock, X25519 + ML-KEM-768 KEM, Ed25519 + ML-DSA-65 sign/verify,
-  file I/O and Windows DACL checks are not included.
-- age 1.4, jfcrypt, fcrypt, pqfe and pqcrypt were not run. A claim like "faster than
-  age" needs a same-machine, same-input comparison with documented versions and
-  commands.
-- One run only. Median/spread, 1 GiB and 10 GiB, and low-memory scenarios are not
-  measured.
-- Not a side-channel or constant-time proof.
-
-The ROADMAP target of "at least 80% of age 1.4 throughput for 1 GiB" is not verified
-by this measurement. The numbers above are only a v1.5 baseline.
-
-## Comparison with age 1.4 (27 December 2026)
-
-The first comparative run used the same Windows x86_64 machine, Sable 1.6.0
-(`01d2f170…`) and age 1.4.0. Random 64 MiB and 128 MiB files were encrypted and
-decrypted 3 times; the table shows medians. Sable used default `keygen` Argon2id
-settings (19 MiB, t=2), and its `decrypt` time includes identity unlock. age used a
-default `age1pq1` recipient with an unprotected identity file. Both tools' times
-include file I/O and process startup.
+Sable 1.6.0 (`01d2f1709fd86a25640de791e8fd0b812d29397d05ae484877b45ef0a09142c3`)
+was compared with age 1.4.0, fcrypt 0.3.8 and pqcrypt 0.2.0. Random files of
+64 MiB and 128 MiB were processed in 3 runs each; the table shows medians. Sable
+used default `keygen` Argon2id settings (19 MiB, t=2) and its `decrypt` time
+includes identity unlock. age used a default `age1pq1` recipient with an
+unprotected identity file. fcrypt used its default recipient mode and automatic
+threads; its secret-key passphrase was supplied on stdin. pqcrypt used its
+hybrid recipient with the passphrase read from a file. Times include file I/O
+and process startup. The tools differ in KEM profile, AEAD choice, threading
+and key-at-rest protection, so this is an end-to-end timing comparison, not a
+like-for-like primitive benchmark.
 
 | Input | Tool | Encrypt | Decrypt |
 |---:|---|---:|---:|
-| 64 MiB | Sable | 0.124 s — 515.9 MiB/s | 0.137 s — 468.6 MiB/s |
+| 64 MiB | Sable 1.6.0 | 0.124 s — 515.9 MiB/s | 0.137 s — 468.6 MiB/s |
 | 64 MiB | age 1.4.0 | 0.058 s — 1,094.9 MiB/s | 0.053 s — 1,205.8 MiB/s |
-| 128 MiB | Sable | 0.240 s — 533.3 MiB/s | 0.248 s — 517.1 MiB/s |
+| 64 MiB | fcrypt 0.3.8 | 0.124 s — 517.7 MiB/s | 0.159 s — 402.3 MiB/s |
+| 64 MiB | pqcrypt 0.2.0 | 0.055 s — 1,170.9 MiB/s | 0.105 s — 610.4 MiB/s |
+| 128 MiB | Sable 1.6.0 | 0.240 s — 533.3 MiB/s | 0.248 s — 517.1 MiB/s |
 | 128 MiB | age 1.4.0 | 0.100 s — 1,277.4 MiB/s | 0.097 s — 1,324.5 MiB/s |
+| 128 MiB | fcrypt 0.3.8 | 0.195 s — 656.5 MiB/s | 0.239 s — 536.2 MiB/s |
+| 1 GiB | Sable 1.6.0 | 1.877 s — 545.6 MiB/s | 1.850 s — 553.6 MiB/s |
+| 1 GiB | age 1.4.0 | 0.765 s — 1,338.1 MiB/s | 0.740 s — 1,383.5 MiB/s |
+| 1 GiB | fcrypt 0.3.8 | 1.067 s — 959.6 MiB/s | 1.232 s — 831.3 MiB/s |
+| 1 GiB | pqcrypt 0.2.0 | 0.716 s — 1,431.0 MiB/s | 0.847 s — 1,208.8 MiB/s |
 
-In this run Sable reached roughly **42–47% of age's encrypt speed** and **39% of its
-decrypt speed**. The roadmap target of 80% was not met. Part of the gap is Sable's
-Argon2id identity-unlock cost and process startup; part may be the AES-GCM path
-being slower than age's ChaCha20-Poly1305. To separate those, signature, KEM and
-Argon2id costs need their own measurements.
+Sable reached roughly **42–47% of age's encrypt speed** at 64–128 MiB and
+**40.8%** at 1 GiB; its decrypt speed was **39%** of age's at 64–128 MiB and
+**40.0%** at 1 GiB. The ROADMAP target of "at least 80% of age 1.4 throughput
+for 1 GiB" was **not met**. At 64 MiB Sable matched fcrypt's encrypt throughput
+and was faster on decrypt; it was slower than age and pqcrypt on encrypt. At
+1 GiB Sable was the slowest of the four on both operations; pqcrypt reached
+1,431.0 MiB/s encrypt and fcrypt 959.6 MiB/s.
 
-This is a performance gap, not a closed item.
+Part of the gap is Sable's Argon2id identity-unlock cost, part may be AES-GCM
+versus age's ChaCha20-Poly1305, and fcrypt had automatic threading. These shares
+have not been isolated. The gap is a performance debt, not a closed item.
 
-## Acceptance criteria for the next measurement
+### 10 GiB streaming scale test
+
+One Sable run on a 10 GiB sparse zero-filled file: encrypt 15.445 s (663.0 MiB/s),
+decrypt 14.968 s (684.1 MiB/s), output 10,740,860,115 bytes. Size and first/last
+4 KiB matched; the process returned success. This is one run on cached/sparse
+input and not a representative random-file or low-memory measurement. age,
+fcrypt and pqcrypt were not run at 10 GiB.
+
+## 3. What is still not measured
+
+- jfcrypt and pqfe were not run. age, fcrypt and pqcrypt were not run at 10 GiB.
+- Peak RSS, low-memory behaviour, CPU profile, contention and thermal effects were
+  not measured. The 10 GiB result is a single run.
+- Signature, KEM and Argon2id costs were not isolated. Sable's `--sign` path,
+  Ed25519/ML-DSA-65 verification and Windows DACL checks were not timed here.
+- The 10 GiB test used a sparse zero file; random-data throughput and cold-cache
+  behaviour may differ.
+- None of this is a side-channel or constant-time proof.
+
+## 4. Acceptance criteria for the next measurement
 
 1. At least 3 repetitions; median, min/max; CPU, compiler and commands recorded.
-2. Same-machine 64 MiB and 1 GiB measurements with the other tools; versions and
-   parameters recorded.
+   (Done for the 64/128 MiB and 1 GiB runs above; not for 10 GiB.)
+2. Same-machine 1 GiB and 10 GiB measurements with all tools; versions and
+   parameters recorded. (1 GiB done for all four; 10 GiB only Sable.)
 3. End-to-end CLI: keygen, encrypt, decrypt, verify; peak RSS and time.
-4. 10 GiB streaming and low-memory scenario; no errors.
-5. Results archived under `docs/BENCHMARK` per release; a regression threshold added
-   to CI.
+4. Low-memory scenario and cold-cache run; no errors.
+5. Results archived under `docs/BENCHMARK` per release; a regression threshold
+   added to CI.
 
 Sources: [`examples/transform_bench.rs`](../examples/transform_bench.rs),
-[ROADMAP_NEXT](ROADMAP_NEXT.en.md), [v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md),
+[ROADMAP_NEXT](ROADMAP_NEXT.en.md),
+[age 1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0),
+[fcrypt 0.3.8](https://github.com/ThoisoiThree/fcrypt/releases/tag/v0.3.8),
+[pqcrypt 0.2.0](https://github.com/ewright3/pqcrypt/releases/tag/v0.2.0),
+[v1.5 release notes](../release-notes/RELEASE_NOTES_v1.5.en.md),
 [v1.6 release notes](../release-notes/RELEASE_NOTES_v1.6.en.md).

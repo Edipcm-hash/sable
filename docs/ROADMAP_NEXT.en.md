@@ -38,10 +38,13 @@ These were on the plan but are not complete as of v1.6:
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. Options and decision:
   [INTEROP](INTEROP.en.md).
 - KMS/HSM, hardware keys, GUI prototype.
-- Full comparative benchmark set: the first end-to-end comparison with age 1.4 is
-  done (Sable at roughly 39–47% of its speed; the 80% target was not met). jfcrypt,
-  fcrypt, pqfe and pqcrypt were not measured. See [BENCHMARK](BENCHMARK.en.md).
-- Parallel chunk streaming and 10 GiB tests.
+- Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
+  (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
+  speed and the 80% target was not met. 10 GiB is Sable-only, one run; jfcrypt,
+  pqfe, 10 GiB for other tools and RSS were not measured. See
+  [BENCHMARK](BENCHMARK.en.md).
+- Parallel chunk streaming; a one-run 10 GiB scale check exists, low-memory and
+  cold-cache tests do not.
 - v3 format. Reasons and reopening conditions: [V3_DECISION](V3_DECISION.en.md).
 
 ## Next
@@ -65,6 +68,7 @@ later, they will be a separate work item; until then we do not say "audited" or
   binaries and runs Test Me and packaging; CI artifacts are produced (run
   `52031746300`). They are not published as release assets.
 - 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).
-- End-to-end comparison with age 1.4: Sable reaches roughly 42–47% encrypt and 39%
-  decrypt speed; the 80% target was not met: [BENCHMARK](BENCHMARK.en.md).
+- End-to-end comparison with age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0: Sable reaches
+  roughly 39–47% of age's speed and the 80% target was not met; 10 GiB is a Sable
+  one-run check: [BENCHMARK](BENCHMARK.en.md).
 - `CONTRIBUTING` and issue/PR templates were added.

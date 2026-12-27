@@ -17,8 +17,9 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   yüklüyor. Run `52031746300` üç platformda da geçti; sürüm varlıkları değişmedi.
 - Fuzz: `fuzz/deny.toml` düzeltildi (cargo-deny geçiyor); 180 sn/hedef × 7 hedef ×
   3 OS run `52032046784` başarılı.
-- Benchmark: age 1.4.0 ile uçtan uca karşılaştırma (64/128 MiB, 3 koşu); Sable
-  şifrelemede ~%42–47, çözmede ~%39; %80 hedefi karşılanmadı. Bkz. `docs/BENCHMARK`.
+- Benchmark: age 1.4.0, fcrypt 0.3.8 ve pqcrypt 0.2.0 (64/128/1024 MiB) ile uçtan
+  uca karşılaştırma; Sable age'in ~%39–47'si, %80 hedefi karşılanmadı. Tek
+  koşu 10 GiB Sable ölçeği. Bkz. `docs/BENCHMARK`.
 - `CONTRIBUTING.md` / `.tr.md`, issue ve PR şablonları eklendi.
 - Sürüm ifadeleri ve `Cargo.toml` açıklaması `Format-Frozen, Unaudited` olarak güncellendi.
 

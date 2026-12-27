@@ -18,8 +18,9 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   Run `52031746300` passed for all three platforms; release assets are unchanged.
 - Fuzz: `fuzz/deny.toml` fixed (cargo-deny passes); 180 s/target × 7 targets × 3 OS
   run `52032046784` passed.
-- Benchmark: end-to-end comparison with age 1.4.0 (64/128 MiB, 3 runs); Sable at
-  roughly 42–47% encrypt / 39% decrypt speed; 80% target not met. See `docs/BENCHMARK`.
+- Benchmark: end-to-end comparison with age 1.4.0, fcrypt 0.3.8 and pqcrypt 0.2.0
+  (64/128/1024 MiB); Sable at roughly 39–47% of age speed, 80% target not
+  met. One-run 10 GiB Sable scale check. See `docs/BENCHMARK`.
 - Added `CONTRIBUTING.md` / `.tr.md`, issue and PR templates.
 - Version wording and `Cargo.toml` description updated to `Format-Frozen, Unaudited`.
 

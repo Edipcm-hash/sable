@@ -39,10 +39,12 @@ Bunlar yol haritasında vardı; v1.6 itibarıyla tamamlanmadı:
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Karar ve seçenekler:
   [INTEROP](INTEROP.md).
 - KMS/HSM, donanım anahtarı, GUI prototipi.
-- Tam karşılaştırmalı benchmark seti: age 1.4 ile ilk uçtan uca karşılaştırma
-  yapıldı (Sable ~%39–47 hızında; %80 hedefi karşılanmadı); jfcrypt, fcrypt, pqfe
-  ve pqcrypt ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
-- Paralel parça akışı ve 10 GiB testleri.
+- Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
+  (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
+  karşılanmadı. 10 GiB'ta yalnızca Sable tek koşu; jfcrypt, pqfe, diğer araçların
+  10 GiB ölçümü ve RSS ölçülmedi. Ayrıntı: [BENCHMARK](BENCHMARK.md).
+- Paralel parça akışı; 10 GiB tek-koşu ölçeği yapıldı, düşük bellek/soğuk önbellek
+  testi yok.
 - v3 biçimi. Gerekçe ve yeniden açılma koşulları: [V3_DECISION](V3_DECISION.md).
 
 ## Sonraki adım
@@ -66,6 +68,7 @@ denmez.
   derleyip Test Me ve paketleme adımından geçiriyor; CI artefaktları üretiliyor
   (run `52031746300`). Bunlar sürüm varlığı olarak yayınlanmadı.
 - 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).
-- age 1.4 ile uçtan uca karşılaştırma yapıldı; Sable şifrelemede ~%42–47, çözmede
-  ~%39 hızında ve %80 hedefi karşılanmadı: [BENCHMARK](BENCHMARK.md).
+- age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0 ile uçtan uca karşılaştırma yapıldı;
+  Sable age'in ~%39–47 hızında ve %80 hedefi karşılanmadı; 10 GiB Sable tek koşu:
+  [BENCHMARK](BENCHMARK.md).
 - `CONTRIBUTING`, issue/PR şablonları eklendi.
