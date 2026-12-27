@@ -15,6 +15,7 @@ and do not replace the Rust tests. Run them from the repository root with Python
 | `bench_age.py` | Reproducible Sable vs age 1.4 CLI benchmark |
 | `bench_memory.py` | Bounded-memory (Job Object / RLIMIT_AS) and POSIX cold-cache CLI check |
 | `bench_pqfe.py` | Reproducible passphrase-container pqfe 1.7.x CLI benchmark |
+| `bench_v21.py` | v2.1 hybrid vs SSH classical, unsigned vs signed CLI probe (needs `ssh-keygen`) |
 | `sable_gui.py` | Tkinter prototype for keygen/encrypt/decrypt/verify; not audited |
 | `check_formal.py` | Z3 model-level framing/domain checks; needs `z3-solver` |
 | `generate_sbom.py` | Generate `sbom.cdx.json` from Cargo metadata |
@@ -32,6 +33,7 @@ python scripts/interop_age.py --help
 python scripts/bench_age.py --help
 python scripts/bench_memory.py --help
 python scripts/bench_pqfe.py --help
+python scripts/bench_v21.py --help
 python scripts/check_reproducible.py --offline
 python scripts/validate_sbom.py --sbom sbom.cdx.json
 ```

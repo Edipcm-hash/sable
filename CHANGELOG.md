@@ -20,6 +20,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   Intel (`x86_64-apple-darwin`) ZIP'i eklendi; `install.sh` `Darwin:x86_64` seçer.
 - v2.1.0 fuzz kampanyası: 120 sn/hedef × 7 hedef Ubuntu + Windows (run `52119427857`) ve
   macOS-15'te (run `52123744570`) geçti; macos-latest kuyruğu iptal edildi.
+- `scripts/bench_v21.py` ve BENCHMARK §1b eklendi: hibrit vs SSH klasik, imzasız vs
+  imzalı, 64/128 MiB medyanları (tek makine; age karşılaştırması veya primitif benchmark değil).
 - Cargo `2.1.0`; Test Me v11 `2.1.0` bekler; kontrollü binary `f505ad50…`
   (1.922.560 B); 71 Windows / 73 Unix Rust testi (2 SSH birim testi eklenir).
 

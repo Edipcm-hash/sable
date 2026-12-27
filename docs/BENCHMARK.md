@@ -1,12 +1,15 @@
-# Performans ölçümleri — v1.5–v1.8
+# Performans ölçümleri — v1.5–v2.1
 
 > **Türkçe** | [English](BENCHMARK.en.md)
 
-**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi, v1.8 yeniden ölçümü
+**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi, v1.8 yeniden ölçümü, v2.1 SSH/hibrit probu
 
 Bölüm 2–4, Sable 1.6.0 ölçümlerini tarihsel olarak kaydeder. v1.8 kripto
 bağımlılıklarını geçirir ve hızı artırır; v1.8 rakamları §1a'dadır ve yayınlanan
 v1.8.0 binary'si ile ölçülmüştür.
+
+`§1b`, hibrit ile klasik SSH alıcılarını ve imza ek yükünü v2.1.0 üzerinde ölçer.
+Bu prob için age yeniden kurulmadı; yeni bir age karşılaştırması iddia edilmiyor.
 
 Tek bir geliştirme makinesindeki ölçümler. Garanti değil; araçlar arasında
 özellik-eşit bir karşılaştırma da değil. Aşağıdaki CLI koşullarının ortamı:
@@ -55,6 +58,40 @@ Ayrı tek koşuluk 10 GiB önbellekli/seyrek kontrol v1.8 için Sable'ı **7,365
 7,236 sn — 1.415,2 MiB/s ve 7,635 sn — 1.341,2 MiB/s ölçtü. Bu, önbellekli/seyrek
 girdide tek koşudur; temsili rastgele dosya veya düşük bellek ölçümü değildir. Aşağıdaki
 v1.6 satırları tarihsel olarak korunur.
+
+## 1b. v2.1.0: hibrit vs SSH klasik, imzasız vs imzalı
+
+Sable 2.1.0 (`f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0`,
+1.922.560 B) ile aynı Windows 11 Pro makinesinde ölçüldü (x86_64 GNU, Intel Core Ultra 7
+265F, Rust 1.100.0). Her mod için bir ısınma, ardından **3 ölçüm koşusu**; medyanlar
+verilir. Rastgele 64/128 MiB girdi; süreler süreç başlatma ve dosya G/Ç'sini içerir.
+Hibrit modlar varsayılan Argon2id korumalı bir Sable kimliği kullanır (çözme kimlik
+açmayı içerir); SSH modları şifresiz geçici bir Ed25519 anahtarıyla çözer. İmzalı modlar
+ek olarak imzalayan kimliği açar ve Ed25519 + ML-DSA-65 ekler. Bu uçtan uca bir CLI
+probu, primitif benchmark değildir; `-R` yolu açıkça classical-only'dir (ML-KEM yok) ve
+bu sayılar kuantum sonrası korumayı temsil etmez.
+
+```powershell
+python scripts/bench_v21.py --sable target/repro-a/release/sable.exe --sizes 64,128 --runs 3
+```
+
+| Girdi | Mod | Şifreleme (medyan) | Çözme (medyan) |
+|---:|---|---:|---:|
+| 64 MiB | hibrit imzasız | 0.080 sn — 804.2 MiB/s | 0.109 sn — 587.2 MiB/s |
+| 64 MiB | hibrit imzalı | 0.157 sn — 408.3 MiB/s | 0.144 sn — 444.3 MiB/s |
+| 64 MiB | SSH klasik imzasız | 0.070 sn — 917.0 MiB/s | 0.067 sn — 960.8 MiB/s |
+| 64 MiB | SSH klasik imzalı | 0.145 sn — 441.5 MiB/s | 0.128 sn — 500.7 MiB/s |
+| 128 MiB | hibrit imzasız | 0.133 sn — 960.7 MiB/s | 0.144 sn — 891.3 MiB/s |
+| 128 MiB | hibrit imzalı | 0.278 sn — 459.8 MiB/s | 0.266 sn — 480.5 MiB/s |
+| 128 MiB | SSH klasik imzasız | 0.133 sn — 961.6 MiB/s | 0.122 sn — 1,049.6 MiB/s |
+| 128 MiB | SSH klasik imzalı | 0.263 sn — 487.7 MiB/s | 0.243 sn — 525.8 MiB/s |
+
+Bu tek makine/oturumdaki gözlem: hibrit ve SSH imzasız hızı aynı aralıktadır (SSH çözme
+şifresiz test anahtarı kullandığı için Argon2id kilidi açmayı atlar); bu koşularda
+gönderen imzası maliyete hâkim oldu (imzalayan kilidi açma + Ed25519 + ML-DSA-65 ile
+işlem başına yaklaşık 0.07–0.15 sn), bu boyutlarda etkin hızı kabaca yarıya indirdi.
+Bunlar gösterge niteliğinde mühendislik sayılarıdır; regresyon, güvenlik veya yan kanal
+iddiası değildir ve var olmayan bağımsız denetimin yerine geçmez.
 
 ## 2. Uçtan uca CLI karşılaştırması
 

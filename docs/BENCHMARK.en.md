@@ -1,12 +1,15 @@
-# Performance measurements — v1.5–v1.8
+# Performance measurements — v1.5–v2.1
 
 > [Türkçe](BENCHMARK.md) | **English**
 
-**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update, v1.8 re-measurement
+**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update, v1.8 re-measurement, v2.1 SSH/hybrid probe
 
 Sections 2–4 record the v1.6.0 measurements for history. v1.8 migrates the crypto
 dependencies and improves throughput; the v1.8 numbers are in §1a, measured with the
 v1.8.0 released binary.
+
+`§1b` adds a v2.1.0 probe of hybrid vs classical SSH recipients and signing overhead.
+age was not re-installed for that probe, so no fresh age comparison is claimed.
 
 Measurements from one development machine. They are not a guarantee and not a
 same-feature comparison between tools. Environment for the CLI runs below:
@@ -54,6 +57,41 @@ A separate one-run 10 GiB cached/sparse check with v1.8 measured Sable at
 measured 7.236 s — 1,415.2 MiB/s and 7.635 s — 1,341.2 MiB/s. This is one run on
 cached/sparse input, not a representative random-file or low-memory measurement. The
 v1.6 rows below are retained for history.
+
+## 1b. v2.1.0: hybrid vs SSH classical, unsigned vs signed
+
+Measured with Sable 2.1.0 (`f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0`,
+1,922,560 B) on the same Windows 11 Pro machine (x86_64 GNU, Intel Core Ultra 7 265F,
+Rust 1.100.0). One warm-up per mode, then **3 measured runs**, medians shown. Random
+64/128 MiB inputs; times include process startup and file I/O. Hybrid modes use a Sable
+identity with default Argon2id protection (decrypt includes unlock); SSH modes decrypt
+with an unencrypted throwaway Ed25519 key. Signed modes additionally unlock the signer
+identity and add Ed25519 + ML-DSA-65. This is an end-to-end CLI probe, not a primitive
+benchmark; the `-R` path is explicitly classical-only (no ML-KEM) and its numbers do not
+represent post-quantum protection.
+
+```powershell
+python scripts/bench_v21.py --sable target/repro-a/release/sable.exe --sizes 64,128 --runs 3
+```
+
+| Input | Mode | Encrypt (median) | Decrypt (median) |
+|---:|---|---:|---:|
+| 64 MiB | hybrid unsigned | 0.080 s — 804.2 MiB/s | 0.109 s — 587.2 MiB/s |
+| 64 MiB | hybrid signed | 0.157 s — 408.3 MiB/s | 0.144 s — 444.3 MiB/s |
+| 64 MiB | SSH classical unsigned | 0.070 s — 917.0 MiB/s | 0.067 s — 960.8 MiB/s |
+| 64 MiB | SSH classical signed | 0.145 s — 441.5 MiB/s | 0.128 s — 500.7 MiB/s |
+| 128 MiB | hybrid unsigned | 0.133 s — 960.7 MiB/s | 0.144 s — 891.3 MiB/s |
+| 128 MiB | hybrid signed | 0.278 s — 459.8 MiB/s | 0.266 s — 480.5 MiB/s |
+| 128 MiB | SSH classical unsigned | 0.133 s — 961.6 MiB/s | 0.122 s — 1,049.6 MiB/s |
+| 128 MiB | SSH classical signed | 0.263 s — 487.7 MiB/s | 0.243 s — 525.8 MiB/s |
+
+Observations from this one machine/session: hybrid and SSH unsigned throughput is in the
+same range (the SSH decrypt path used an unencrypted test key and therefore skips the
+Argon2id unlock); adding a sender signature dominated cost in these runs (about
+0.07–0.15 s per operation including signer unlock and Ed25519 + ML-DSA-65), roughly
+halving effective throughput at these sizes. Treat these as indicative engineering
+numbers, not a regression, security or side-channel claim, and not a substitute for the
+independent audit that does not exist.
 
 ## 2. End-to-end CLI comparison
 

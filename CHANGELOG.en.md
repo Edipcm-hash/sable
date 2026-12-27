@@ -20,6 +20,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   Me-tested under Rosetta; `install.sh` selects it on `Darwin:x86_64`.
 - v2.1.0 fuzz campaign: 120 s/target × 7 targets passed on Ubuntu + Windows (run
   `52119427857`) and macOS-15 (run `52123744570`); macos-latest queue was cancelled.
+- Added `scripts/bench_v21.py` and BENCHMARK §1b: hybrid vs SSH classical, unsigned vs
+  signed, 64/128 MiB medians (one machine; not an age comparison or primitive benchmark).
 - Cargo version `2.1.0`; Test Me v11 expects `2.1.0`; controlled binary `f505ad50…`
   (1,922,560 B); 71 Windows / 73 Unix Rust tests (adds 2 SSH unit tests).
 
