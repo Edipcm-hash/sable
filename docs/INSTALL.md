@@ -78,9 +78,9 @@ Windows GNU derlemeleri uyumlu bir `dlltool` ister; bkz.
 ## Doğrula ve kaldır
 
 ```sh
-sable --version        # sable 2.0.0 (Beta / Experimental)
+sable --version        # sable 2.0.1 (Beta / Experimental)
 sable doctor
-sha256sum sable-v2.0.0-linux-x86_64-gnu.zip   # sürüm SHA256SUMS ile karşılaştırın
+sha256sum sable-v2.0.1-linux-x86_64-gnu.zip   # sürüm SHA256SUMS ile karşılaştırın
 ```
 
 Kaldırma: kurulan `sable`/`sable.exe` dosyasını silin ve kurulum dizinini PATH'ten

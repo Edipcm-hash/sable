@@ -79,9 +79,9 @@ Windows GNU builds need a compatible `dlltool`; see the build notes in
 ## Verify and uninstall
 
 ```sh
-sable --version        # sable 2.0.0 (Beta / Experimental)
+sable --version        # sable 2.0.1 (Beta / Experimental)
 sable doctor
-sha256sum sable-v2.0.0-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
+sha256sum sable-v2.0.1-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
 ```
 
 Uninstall: delete the installed `sable`/`sable.exe` and remove the install directory

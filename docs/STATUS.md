@@ -19,13 +19,13 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
 | Fuzz | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti (v1.8 bağımlılıkları) |
-| SBOM | CycloneDX 1.5, kök `sable-cli@2.0.0`, 131 bileşen / 132 düğüm |
-| Kontrollü yerel binary | `55af2ed309585aa5c864cfed02d0a9911115224dd43726c46ae8e1e786127e27` — 1.636.352 B |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.0.1`, 131 bileşen / 132 düğüm |
+| Kontrollü yerel binary | `15a6646d447a180ff37518dd6e051c6882f0f904b9a28c5eec1bc4c72f09d256` — 1.636.864 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
-v2.0 kontrollü kontrolü `55af2ed3…` (1.636.352 bayt) üretti; tam hash yukarıdaki
+v2.0 kontrollü kontrolü `15a6646d…` (1.636.864 bayt) üretti; tam hash yukarıdaki
 tablodadır. Tam kapsam için v2.0 sürüm notlarına bakın.
 
 Yerel doğrulama komutları:
@@ -57,7 +57,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   (`install.sh` / `install.ps1`) ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
-  ve `sable 2.0.0 (Beta / Experimental)` bildirdi.
+  ve `sable 2.0.1 (Beta / Experimental)` bildirdi.
 - `cargo publish --dry-run --allow-dirty` 287 dosyayı (8,8 MiB) paketleyip doğruladı; gerçek yükleme crates.io token'ı olmadığı için denenmedi.
 - Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
@@ -83,6 +83,7 @@ seviyesinde GUI. Bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md) ve
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.0.1 Beta / Experimental | Terra — ASCII Armor düzeltmesi | sistem TEMP kullanılamadığında armor geçici dosya düzeltmesi |
 | v2.0.0 Beta / Experimental | Terra — Dağıtım ve ASCII Armor Sürümü | armor, Beta etiketi, kurucular, README/hikâye yenileme |
 | v1.9.0 Format-Frozen, Unaudited | Speedy — Doğrulama ve Prototip Sürümü | bellek/soğuk önbellek, pqfe, GUI prototipi, fuzz, bloklayıcı repro düzeltmesi |
 | v1.8.0 Format-Frozen, Unaudited | Kid Flash — Bağımlılık Geçişi | rand 0.10 / aes 0.9 / aes-gcm 0.11 / argon2 0.6 |

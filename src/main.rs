@@ -405,9 +405,17 @@ fn open_container(path: &Path) -> CliResult<OpenedContainer> {
     if armor::is_armored(&mut probe)
         .map_err(|e| CliError::msg(format!("ASCII armor başlığı okunamadı: {e}")))?
     {
+        // Prefer the input's directory: it avoids depending on a writable system
+        // TEMP and keeps the decoded ciphertext next to the armor file. Fall back
+        // to the system temp dir when the input directory is read-only.
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
         let mut tmp = tempfile::Builder::new()
-            .prefix("sable-armor-")
-            .tempfile()
+            .prefix(".sable-armor-")
+            .tempfile_in(parent)
+            .or_else(|_| tempfile::Builder::new().prefix("sable-armor-").tempfile())
             .map_err(|e| CliError::msg(format!("ASCII armor için geçici dosya açılamadı: {e}")))?;
         armor::decode(&mut probe, tmp.as_file_mut()).map_err(|e| {
             CliError::msg(format!("ASCII armor çözülemedi ({}): {e}", path.display()))

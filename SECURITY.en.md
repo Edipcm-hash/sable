@@ -6,7 +6,8 @@
 
 | Version | Status |
 |---|---|
-| v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Latest release; security fixes are made only for this release |
+| v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Latest release; security fixes are made only for this release |
+| v2.0.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Previous release; historical Beta / Experimental label |
 | v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Previous release; historical Format-Frozen label |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Previous release; frozen formats/APIs are preserved |
 | v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Previous release; frozen formats/APIs are preserved |

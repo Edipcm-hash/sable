@@ -46,7 +46,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `2.0.0`; görünen ad `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
+- Cargo sürümü: `2.0.1`; görünen ad `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
   konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
   Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk

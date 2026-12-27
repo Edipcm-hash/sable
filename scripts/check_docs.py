@@ -184,16 +184,27 @@ def check_security_versions() -> int:
 def check_reproducible_claim(cargo_version: str) -> None:
     errors = []
     minor = "v" + ".".join(cargo_version.split(".")[:2])
+    versioned = "v" + cargo_version
+    en_notes = (
+        f"release-notes/RELEASE_NOTES_{versioned}.en.md"
+        if (ROOT / f"release-notes/RELEASE_NOTES_{versioned}.en.md").is_file()
+        else f"release-notes/RELEASE_NOTES_{minor}.en.md"
+    )
+    tr_notes = (
+        f"release-notes/RELEASE_NOTES_{versioned}.md"
+        if (ROOT / f"release-notes/RELEASE_NOTES_{versioned}.md").is_file()
+        else f"release-notes/RELEASE_NOTES_{minor}.md"
+    )
     for readme_rel, notes_rel, verb, label in [
         (
             "docs/STATUS.en.md",
-            f"release-notes/RELEASE_NOTES_{minor}.en.md",
+            en_notes,
             "controlled check produced",
             "Reproducible binary",
         ),
         (
             "docs/STATUS.md",
-            f"release-notes/RELEASE_NOTES_{minor}.md",
+            tr_notes,
             "kontrollü kontrolü",
             "Tekrarlanabilir binary",
         ),

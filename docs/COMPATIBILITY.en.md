@@ -46,7 +46,7 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `2.0.0`; visible name `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
+- Cargo version: `2.0.1`; visible name `v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1–v1.9 kept it frozen and the
   v1/v2 containers remain readable in v2.0. v2.0 retires **Format-Frozen** and adopts
   **Beta / Experimental**: backward compatibility of the wire format and JSON is no

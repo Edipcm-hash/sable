@@ -5,6 +5,14 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v2.0.1] Beta / Experimental (Terra — ASCII Armor hotfix) — patch — 2026-12-27
+
+- Hotfix for ASCII armor readers where the process TEMP directory is unavailable or
+  not writable: the decoded temporary container is created in the armor input's
+  directory (falling back to system temp only if that fails).
+- Cargo version `2.0.1`; Test Me v11 expects `2.0.1`; controlled binary
+  `15a6646d…` (1,636,864 B). No wire, CLI option or JSON field change since v2.0.0.
+
 ## [v2.0.0] Beta / Experimental (Terra — Distribution & ASCII Armor Release) — distribution — 2026-12-27
 
 - Major focus and distribution release. The **Format-Frozen, Unaudited** label is

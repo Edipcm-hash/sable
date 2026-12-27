@@ -6,7 +6,8 @@
 
 | Sürüm | Durum |
 |---|---|
-| v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.0.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | Önceki sürüm; tarihsel Format-Frozen etiketi |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |

@@ -5,6 +5,14 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v2.0.1] Beta / Experimental (Terra — ASCII Armor düzeltmesi) — yama — 2026-12-27
+
+- Süreç TEMP dizini kullanılamayan/yazılamayan sistemlerde ASCII armor okuyucuları için
+  düzeltme: çözülen geçici konteyner armor girdisinin dizininde oluşturulur (bu
+  başarısız olursa sistem temp dizinine düşer).
+- Cargo sürümü `2.0.1`; Test Me v11 `2.0.1` bekler; kontrollü binary `15a6646d…`
+  (1.636.864 B). v2.0.0'a göre tel, CLI seçeneği veya JSON alanı değişmedi.
+
 ## [v2.0.0] Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) — dağıtım — 2026-12-27
 
 - Odak ve dağıtım sürümü. Güncel belgeler ve binary'de **Format-Frozen, Unaudited**

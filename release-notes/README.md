@@ -7,6 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Terra — ASCII Armor hotfix | [EN](RELEASE_NOTES_v2.0.1.en.md) · [TR](RELEASE_NOTES_v2.0.1.md) |
 | v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Terra — Distribution & ASCII Armor Release | [EN](RELEASE_NOTES_v2.0.en.md) · [TR](RELEASE_NOTES_v2.0.md) |
 | v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Speedy — Verification & Prototype Release | [EN](RELEASE_NOTES_v1.9.en.md) · [TR](RELEASE_NOTES_v1.9.md) |
 | v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Kid Flash — Dependency Migration | [EN](RELEASE_NOTES_v1.8.en.md) · [TR](RELEASE_NOTES_v1.8.md) |
