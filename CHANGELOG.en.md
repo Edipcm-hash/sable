@@ -5,6 +5,28 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [Unreleased]
+
+- Added `scripts/bench_memory.py`: Windows Job Object (32 MiB) and Linux
+  RLIMIT_AS (96 MiB) bounded-memory runs passed on a 256/512 MiB file; peak
+  working sets were 6.8/24.7 MiB (Windows) and 3.6/22.2 MiB (Linux). An 8 MiB
+  limit failed decrypt at the expected 19 MiB Argon2id allocation. Linux
+  best-effort cold-cache (`posix_fadvise DONTNEED`) was measured at
+  256.4/197.2 MiB/s; Windows cold-cache was not run.
+- Added `scripts/bench_pqfe.py` and measured pqfe 1.7.1's passphrase container
+  (Argon2id): 318.2/446.5/772.0 MiB/s encrypt and 305.5/443.6/745.2 MiB/s decrypt
+  at 64/128/1024 MiB; 1,085.7/1,108.7 MiB/s for one 10 GiB run. This is a
+  passphrase path, not a public-key recipient envelope.
+- Added a Tkinter GUI prototype (`scripts/sable_gui.py`,
+  `docs/GUI_PROTOTYPE(.en).md`): keygen, encrypt, decrypt, verify; passphrase via
+  a private temporary file (POSIX 0600 / Windows current-user ACL); not audited
+  or packaged. Offscreen keygen→encrypt→decrypt smoke passed.
+- Re-ran the 180 s/target × 7 targets × 3 OS fuzz campaign on the migrated
+  dependencies; run `52090590125` passed on Ubuntu, Windows and macOS.
+- Diagnosed the hosted Windows reproducibility difference: 24 differing bytes
+  (PE TimeDateStamp, three repeated timestamps, RSDS PDB GUID). Toolchain pinning
+  experiments are in the workflow history; the non-blocking job remains diagnostic.
+
 ## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Dependency Migration) — dependencies — 2026-12-27
 
 - Dependency-migration release after v1.7: no wire, identity, CLI or JSON changes;

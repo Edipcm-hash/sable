@@ -76,7 +76,8 @@ denmez.
   tanılama olarak kaldı. Yerel kontrollü derleme bayt-özdeş.
 - `Platform builds` Linux x86_64 GNU, macOS native ve Windows MSVC paketlerini
   üretiyor; v1.8 bu paketleri sürüm varlığı olarak yayınlıyor.
-- 180 s/hedef × 7 hedef × 3 OS fuzz koşusu başarılı (run `52032046784`).
+- 180 s/hedef × 7 hedef × 3 OS fuzz koşuları başarılı: v1.7 `52032046784`;
+  v1.8 bağımlılık geçişi sonrası `52090590125` (Ubuntu, Windows, macOS).
 - age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0 ile uçtan uca karşılaştırma yapıldı;
   v1.6 koşusu age'in ~%39–47 hızındaydı. v1.8 bağımlılık geçişi Sable'ı 64/128/1024 MiB
   için age şifrelemenin %77,7/%77,4/%74,9'u, çözmenin %62,9/%66,0/%74,5'i olarak

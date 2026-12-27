@@ -5,6 +5,28 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [Unreleased]
+
+- `scripts/bench_memory.py` eklendi: Windows Job Object (32 MiB) ve Linux
+  RLIMIT_AS (96 MiB) sınırlı bellek koşuları 256/512 MiB dosyada geçti; tepe
+  çalışma kümeleri 6,8/24,7 MiB (Windows), 3,6/22,2 MiB (Linux). 8 MiB sınırı
+  çözmeyi beklenen 19 MiB Argon2id tahsisinde durdurdu. Linux en iyi çaba soğuk
+  önbellek (`posix_fadvise DONTNEED`) 256,4/197,2 MiB/s ölçüldü; Windows soğuk
+  önbellek koşulmadı.
+- `scripts/bench_pqfe.py` eklendi; pqfe 1.7.1 parola konteyneri (Argon2id)
+  64/128/1024 MiB'ta 318,2/446,5/772,0 MiB/s şifreleme, 305,5/443,6/745,2 MiB/s
+  çözme; tek 10 GiB koşu 1.085,7/1.108,7 MiB/s. Bu genel anahtarlı alıcı zarfı
+  değil, parola yoludur.
+- Tkinter GUI prototipi eklendi (`scripts/sable_gui.py`,
+  `docs/GUI_PROTOTYPE(.en).md`): anahtar üret, şifrele, çöz, doğrula; parola özel
+  geçici dosyayla (POSIX 0600 / Windows kullanıcı ACL'si); denetlenmedi ve
+  paketlenmiyor. Ekran dışı anahtar→şifrele→çöz duman testi geçti.
+- 180 sn/hedef × 7 hedef × 3 OS fuzz kampanyası geçiş yapılmış bağımlılıklarla
+  yeniden koşuldu; `52090590125` Ubuntu, Windows ve macOS'ta geçti.
+- Hosted Windows reproducibility farkı tanılandı: 24 farklı bayt (PE TimeDateStamp,
+  üç tekrarlanan zaman damgası, RSDS PDB GUID). Toolchain sabitleme denemeleri
+  workflow geçmişindedir; non-blocking iş tanılama olarak kalır.
+
 ## [v1.8.0] Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) — bağımlılıklar — 2026-12-27
 
 - v1.7 sonrası bağımlılık geçişi sürümü: tel, kimlik, CLI veya JSON değişikliği yok;

@@ -77,7 +77,8 @@ later, they will be a separate work item; until then we do not say "audited" or
   non-blocking/diagnostic. Local controlled builds are byte-identical.
 - `Platform builds` builds Linux x86_64 GNU, macOS native and Windows MSVC packages
   and runs Test Me and packaging; v1.8 publishes those packages as release assets.
-- 180 s/target × 7 targets × 3 OS fuzz run passed (run `52032046784`).
+- 180 s/target × 7 targets × 3 OS fuzz runs passed: v1.7 run `52032046784`;
+  v1.8 migrated-dependency run `52090590125` (Ubuntu, Windows, macOS).
 - End-to-end comparison with age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0: the v1.6 run
   reached roughly 39–47% of age's speed. The v1.8 dependency migration re-measured
   Sable at 77.7/77.4/74.9% of age encrypt and 62.9/66.0/74.5% decrypt at
