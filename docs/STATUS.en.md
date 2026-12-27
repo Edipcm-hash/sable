@@ -22,6 +22,7 @@ engineering evidence and release history that used to sit in the README.
 | SBOM | CycloneDX 1.5, root `sable-cli@2.0.1`, 131 components / 132 nodes |
 | Controlled local binary | `15a6646d447a180ff37518dd6e051c6882f0f904b9a28c5eec1bc4c72f09d256` — 1,636,864 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
+| v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
 
@@ -63,7 +64,8 @@ guarantee. Hosted and local hashes are not claimed equal. See
   not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
 - The published macOS package is an Apple Silicon native build; there is no macOS Intel
   or Linux ARM asset yet. The Windows installer was exercised against the published
-  v1.9 assets (same asset naming/verification path) before the v2.0 release.
+  v2.0.1 MSVC asset and installed `sable 2.0.1 (Beta / Experimental)`; the v2.0.1
+  Windows GNU asset also passed Test Me v11 (86 checks) and armor default-TEMP smoke.
 
 ## What is in and what is not
 

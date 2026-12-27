@@ -22,6 +22,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.0.1`, 131 bileşen / 132 düğüm |
 | Kontrollü yerel binary | `15a6646d447a180ff37518dd6e051c6882f0f904b9a28c5eec1bc4c72f09d256` — 1.636.864 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
+| v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
@@ -63,8 +64,9 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
   [INSTALL](INSTALL.md).
 - Yayınlanan macOS paketi Apple Silicon native derlemedir; macOS Intel veya Linux ARM
-  varlığı henüz yoktur. Windows kurucusu, v2.0 sürümünden önce yayınlanan v1.9
-  varlıklarına karşı (aynı varlık adlandırma/doğrulama yoluyla) çalıştırıldı.
+  varlığı henüz yoktur. Windows kurucusu yayınlanan v2.0.1 MSVC varlığına karşı çalıştırıldı ve
+  `sable 2.0.1 (Beta / Experimental)` kurdu; v2.0.1 Windows GNU varlığı da Test Me
+  v11 (86 kontrol) ve armor varsayılan TEMP duman testini geçti.
 
 ## Neyin içinde, neyin dışında
 
