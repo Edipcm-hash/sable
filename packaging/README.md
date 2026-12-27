@@ -1,30 +1,65 @@
-# Packaging templates
+# Packaging and distribution status
 
-These files are **templates**, not published package-manager entries. v2.0 ships the
-GitHub release binaries, `install.sh`/`install.ps1` and the prepared `sable-cli`
-Cargo package; Homebrew and winget submissions are follow-up work.
+**v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)**.
+Release assets and checksums live at https://github.com/Edipcm-hash/sable/releases/tag/v2.1.0.
 
-- `homebrew/sable.rb.template`: formula skeleton for a future tap. It needs the real
-  source URLs, SHA-256 values and macOS architecture verification before use.
-- `winget`: no manifest is submitted yet. To submit, create the multi-file manifest
-  for `Edipcm.Sable` (version `2.0.0`, installer type `zip`, `Installers` entries for
-  `windows-x86_64-msvc.zip` with `NestedInstallerType: portable`, `Commands: [sable]`)
-  and open a PR to `microsoft/winget-pkgs`. Validate with `winget validate` and
-  `winget install --manifest` first.
+## Homebrew — live tap
+
+The tap is published at https://github.com/Edipcm-hash/homebrew-sable
+(`Formula/sable.rb`), pinned to the v2.1.0 ZIP SHA-256 values:
+
+```sh
+brew tap Edipcm-hash/sable
+brew trust Edipcm-hash/sable   # Homebrew requires trusting third-party taps
+brew install sable
+sable --version                # sable 2.1.0 (Beta / Experimental)
+```
+
+Supported: macOS arm64 (Apple Silicon) and Linux x86_64/arm64 (glibc).
+`macos-13`/`macos-14` GitHub runners were unavailable or queued out, so macOS Intel is
+not covered. The tap repository has a Linux CI workflow that runs
+`brew audit --strict --online`, installs from the tap and smoke-tests
+`sable --version`; check the latest run at
+https://github.com/Edipcm-hash/homebrew-sable/actions.
+
+`homebrew/sable.rb.template` is kept as the in-repo reference copy of the live formula.
+
+## winget — manifests validated, not submitted
+
+`winget/manifests/e/Edipcm/Sable/2.1.0/` contains the three-file manifest for
+`Edipcm.Sable` (x64 portable from the Windows MSVC ZIP). It was checked locally with:
+
+```sh
+winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.0
+# Manifest validation succeeded.
+```
+
+No PR has been opened to `microsoft/winget-pkgs`. To submit, copy the `manifests/`
+tree into a fork and open a PR; install-test first with
+`winget install --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.0`.
+No Windows ARM64 binary is published, so only the x64 installer entry exists.
+
+## Linux ARM64
+
+v2.1.0 includes `sable-v2.1.0-linux-aarch64-gnu.zip`, cross-built on Ubuntu with
+`gcc-aarch64-linux-gnu`; GitHub Actions run `52118810566` passed Test Me v11 under
+QEMU. `install.sh` selects it on `Linux:aarch64`. macOS Intel remains unpublished.
 
 ## crates.io
 
-The Cargo package is prepared as `sable-cli` (binary `sable`) because the crates.io
-name `sable` is already owned by an unrelated game engine. A maintainer with a
-crates.io API token must run `cargo publish`; no token was available in this
-environment, so publication has **not** happened. `install.sh`/`install.ps1`
-remain the working one-line installers until then.
+The package is prepared as **`sable-cli`** (binary `sable`) because the crates.io name
+`sable` is owned by an unrelated game engine. No crates.io token exists in this
+environment, so the real upload has **not** happened. The last dry-run was on v2.0.0
+(287 files, 8.8 MiB); re-run `cargo publish --dry-run --allow-dirty` after version
+bumps. Once a maintainer publishes, update README from "prepared" to "available":
+`cargo install sable-cli` / `cargo binstall sable-cli`.
 
 ## Release checklist
 
-1. Tag `vX.Y.Z`, build local Windows GNU + dispatch `platform-build.yml` with
-   `release_tag=vX.Y.Z`.
-2. Attach the four ZIPs, manifests, `sbom.cdx.json` and combined `SHA256SUMS`.
-3. Verify `install.sh` and `install.ps1` against the published release.
-4. Only after a successful crates.io publish, update the README wording from
-   "prepared" to "available" and fill the Homebrew/winget checksums.
+1. Tag `vX.Y.Z`, build local Windows GNU and dispatch `platform-build.yml` with
+   `release_tag=vX.Y.Z`; build macOS on `macos-15` and Linux ARM64 with its workflow.
+2. Attach ZIPs, manifests, `sbom.cdx.json` and combined `SHA256SUMS`; verify all hashes.
+3. Verify `install.sh` and `install.ps1` against the published release; update the tap
+   `Formula/sable.rb` checksums and winget manifest hashes.
+4. Never describe Beta / Experimental as audited or production-ready. SSH `-R`
+   recipients are classical-only (X25519, no ML-KEM).

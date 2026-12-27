@@ -1,8 +1,8 @@
 #!/bin/sh
-# Sable one-line installer for Linux x86_64 and macOS.
+# Sable one-line installer for Linux x86_64/ARM64 and macOS Apple Silicon.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
-#   SABLE_VERSION=v2.0.0 SABLE_INSTALL_DIR="$HOME/bin" sh install.sh
+#   SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$HOME/bin" sh install.sh
 # Downloads the matching GitHub release ZIP, verifies it against SHA256SUMS,
 # and installs the `sable` binary. Temporary files are removed on exit.
 set -eu
@@ -28,6 +28,7 @@ os="$(uname -s 2>/dev/null || true)"
 arch="$(uname -m 2>/dev/null || true)"
 case "$os:$arch" in
   Linux:x86_64|Linux:amd64) target="linux-x86_64-gnu" ;;
+  Linux:aarch64|Linux:arm64) target="linux-aarch64-gnu" ;;
   Darwin:arm64) target="macos-native" ;;
   Darwin:x86_64) die "macOS Intel binaries are not published yet (macOS asset is Apple Silicon); use cargo install --git https://github.com/$REPO --locked --bin sable" ;;
   *) die "unsupported platform $os/$arch; use cargo install --git https://github.com/$REPO --locked --bin sable" ;;

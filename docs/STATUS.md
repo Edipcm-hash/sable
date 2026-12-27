@@ -23,6 +23,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Kontrollü yerel binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1.922.560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
+| Linux ARM64 v2.1 | run `52118810566` success (cross derleme, QEMU altında Test Me v11) |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -64,8 +65,9 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 - Homebrew ve winget manifestleri `packaging/` altında şablon olarak hazırlanmıştır;
   henüz bir tap veya `microsoft/winget-pkgs` deposuna gönderilmedi. Bkz.
   [INSTALL](INSTALL.md).
-- Yayınlanan macOS paketi Apple Silicon native derlemedir; macOS Intel veya Linux ARM
-  varlığı henüz yoktur. Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
+- Yayınlanan macOS paketi Apple Silicon native derlemedir; Linux ARM64 artık yayınlanıyor
+  (cross derleme, QEMU altında Test Me v11, run `52118810566`); macOS Intel varlığı henüz
+  yoktur. Windows kurucusu yayınlanan v2.1.0 MSVC varlığına karşı
   çalıştırıldı ve `sable 2.1.0 (Beta / Experimental)` kurdu; yayınlanan v2.1.0 binary'si
   Test Me v11 (86 kontrol) ve `--ssh-key` ile imzalı+armorlu SSH alıcılı
   şifrele → doğrula → çöz akışını geçti. `install.sh` daha önce Ubuntu'da (run

@@ -14,6 +14,8 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   `--sign` remains hybrid Ed25519 + ML-DSA-65. Sable and SSH recipients cannot be mixed
   in one container; RSA/ECDSA/certificate keys are rejected.
 - Added `ssh-key 0.7.1` (`ed25519` + `encryption`); SBOM 142 components / 143 nodes.
+- Added a cross-built Linux ARM64 (`aarch64-unknown-linux-gnu`) ZIP on the same v2.1.0
+  release; Test Me v11 runs under QEMU, and `install.sh` selects it on aarch64.
 - Cargo version `2.1.0`; Test Me v11 expects `2.1.0`; controlled binary `f505ad50…`
   (1,922,560 B); 71 Windows / 73 Unix Rust tests (adds 2 SSH unit tests).
 

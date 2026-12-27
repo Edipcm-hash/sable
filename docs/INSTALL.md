@@ -7,7 +7,7 @@ yalnız değerlendirme için kullanın. Crate adı `sable-cli`; kurulan komut `s
 
 ## Tek satırlık sürüm kurucusu
 
-Linux x86_64 / macOS Apple Silicon:
+Linux x86_64/ARM64 / macOS Apple Silicon:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
@@ -34,6 +34,7 @@ Her sürüme eklenir:
 | Varlık | Platform |
 |---|---|
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
+| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.0+) |
 | `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner derlemesi (universal değil; Intel binary henüz yok) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (kontrollü tekrarlanabilir paket) |

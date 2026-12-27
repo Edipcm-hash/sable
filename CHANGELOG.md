@@ -14,6 +14,8 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   hibrit Ed25519 + ML-DSA-65 kalır. Sable ve SSH alıcıları tek konteynerde
   karıştırılamaz; RSA/ECDSA/sertifika anahtarları reddedilir.
 - `ssh-key 0.7.1` (`ed25519` + `encryption`) eklendi; SBOM 142 bileşen / 143 düğüm.
+- Aynı v2.1.0 sürümüne cross derlenmiş Linux ARM64 (`aarch64-unknown-linux-gnu`) ZIP'i
+  eklendi; Test Me v11 QEMU altında koşar, `install.sh` aarch64'te onu seçer.
 - Cargo `2.1.0`; Test Me v11 `2.1.0` bekler; kontrollü binary `f505ad50…`
   (1.922.560 B); 71 Windows / 73 Unix Rust testi (2 SSH birim testi eklenir).
 

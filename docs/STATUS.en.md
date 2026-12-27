@@ -23,6 +23,7 @@ engineering evidence and release history that used to sit in the README.
 | Controlled local binary | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — 1,922,560 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
+| Linux ARM64 v2.1 | run `52118810566` success (cross-built, Test Me v11 under QEMU) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -63,8 +64,9 @@ guarantee. Hosted and local hashes are not claimed equal. See
 - `cargo publish --dry-run --allow-dirty` packaged 287 files (8.8 MiB) and verified the package; the real upload was not attempted because no crates.io token is available.
 - Homebrew and winget manifests are prepared as templates under `packaging/`; they are
   not submitted to a tap or `microsoft/winget-pkgs` yet. See [INSTALL](INSTALL.en.md).
-- The published macOS package is an Apple Silicon native build; there is no macOS Intel
-  or Linux ARM asset yet. The Windows installer was exercised against the published
+- The published macOS package is an Apple Silicon native build; Linux ARM64 is now also
+  published (cross-built, Test Me v11 under QEMU, run `52118810566`); there is no macOS
+  Intel asset yet. The Windows installer was exercised against the published
   v2.1.0 MSVC asset and installed `sable 2.1.0 (Beta / Experimental)`; the published
   v2.1.0 binary passed Test Me v11 (86 checks) and a signed+armored SSH recipient
   encrypt → verify → decrypt flow with `--ssh-key` and `ssh-keygen`-generated Ed25519 keys.

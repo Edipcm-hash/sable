@@ -54,6 +54,7 @@ imzası (`--sign`) normal hibrit Ed25519 + ML-DSA-65 v2 footer'ı olarak kalır.
 | ACVP / SMT | 115 / 7 (değişmedi) |
 | Fuzz | 180 sn/hedef × 7 hedef × 3 OS run `52090590125` geçti (v1.8 bağımlılıkları) |
 | SSH akışı | Ed25519 pub→X25519, parola korumalı SSH anahtarı, imzalı+armorlu şifrele → doğrula → çöz; RSA/ECDSA ayrıştırıcı testlerinde reddedilir |
+| Linux ARM64 paketi | `aarch64-unknown-linux-gnu` cross derleme; QEMU altında Test Me v11; run `52118810566` geçti |
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.1.0`, 142 bileşen / 143 düğüm |
 | Tekrarlanabilir binary (kontrollü yerel) | `f505ad5057fc8805a4e03fa25eb27ea39a8d9ee72bb394e49c666c094f0edaf0` — **1.922.560 B** |
 
@@ -64,12 +65,13 @@ Bağımsız güvenlik denetimi, dış test veya sertifikasyon yoktur. SSH suite 
 
 - `sable-v2.1.0-windows-x86_64-gnu.zip` (birincil Windows GNU paketi)
 - `sable-v2.1.0-linux-x86_64-gnu.zip`
+- `sable-v2.1.0-linux-aarch64-gnu.zip` (aynı v2.1.0 sürümüne sonradan eklendi; cross derleme, QEMU duman testi)
 - `sable-v2.1.0-macos-native.zip` (Apple Silicon)
 - `sable-v2.1.0-windows-x86_64-msvc.zip`
 - `SHA256SUMS`, `RELEASE_MANIFEST.json`, platform manifestleri ve `sbom.cdx.json`
 
-İmza paketi yoktur; kod imzalama veya SLSA provenance yoktur. macOS Intel ve Linux ARM
-binary'leri henüz yayınlanmıyor.
+İmza paketi yoktur; kod imzalama veya SLSA provenance yoktur. macOS Intel binary'leri
+henüz yayınlanmıyor.
 
 ## 5. Sınırlar / teslim edilmeyenler
 
@@ -77,8 +79,8 @@ binary'leri henüz yayınlanmıyor.
   veya SSH sertifikaları yok; ssh-agent/donanım token desteği yok.
 - Bağımsız denetim/dış test, OpenPGP/RFC 9980, crates.io yayını (registry token'ı yok;
   paket `sable-cli` olarak hazır), Homebrew tap/winget gönderimi, v3 biçimi, KMS/HSM
-  entegrasyonu, paralel parça akışı, macOS Intel/Linux ARM binary'leri ve üretim
-  seviyesinde GUI hâlâ yok.
+  entegrasyonu, paralel parça akışı, macOS Intel binary'leri ve üretim seviyesinde GUI
+  hâlâ yok.
 - v2.0.1 önceki sürümdür; v2.0.0/v2.0.1 sürüm notları tarihini korur.
 
 ## 6. Katkıda bulunanlar ve bağlantılar

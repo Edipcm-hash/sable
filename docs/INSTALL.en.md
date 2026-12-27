@@ -8,7 +8,7 @@ use only for evaluation. The crate name is `sable-cli`; the installed command is
 
 ## One-line release installer
 
-Linux x86_64 / macOS Apple Silicon:
+Linux x86_64/ARM64 / macOS Apple Silicon:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
@@ -35,6 +35,7 @@ Every release attaches:
 | Asset | Platform |
 |---|---|
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
+| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.0+) |
 | `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner build (not universal; no Intel binary yet) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (controlled reproducible package) |
