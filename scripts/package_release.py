@@ -160,6 +160,8 @@ def main() -> int:
         ("README.tr.md", (ROOT / "README.tr.md").read_bytes(), 0o644),
         ("SECURITY.md", (ROOT / "SECURITY.md").read_bytes(), 0o644),
         ("SECURITY.en.md", (ROOT / "SECURITY.en.md").read_bytes(), 0o644),
+        ("CREDITS.md", (ROOT / "CREDITS.md").read_bytes(), 0o644),
+        ("CREDITS.en.md", (ROOT / "CREDITS.en.md").read_bytes(), 0o644),
         ("LICENSE-MIT", (ROOT / "LICENSE-MIT").read_bytes(), 0o644),
         ("LICENSE-APACHE", (ROOT / "LICENSE-APACHE").read_bytes(), 0o644),
     ]

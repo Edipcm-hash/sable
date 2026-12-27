@@ -5,6 +5,29 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
+## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Decision Release) — decision and closure — 2026-12-27
+
+**Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**
+Visible name `v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)`; git tag `v1.6.0`;
+Cargo version `1.6.0`. Detailed notes: [release-notes/RELEASE_NOTES_v1.6.en.md](release-notes/RELEASE_NOTES_v1.6.en.md).
+
+- **v3 decision recorded** in [docs/V3_DECISION.en.md](docs/V3_DECISION.en.md) / [Türkçe](docs/V3_DECISION.md):
+  no v3 format this horizon (metadata privacy, key commitment, multi-factor recipients,
+  anti-replay/freshness, algorithm agility, age/OpenPGP bridge); v1/v2 stay frozen. Reopen
+  only on independent evaluation, concrete external demand, mandatory integration, new
+  standard or unacceptable v1/v2 finding. Next horizon: maintenance mode.
+- **Visuals refreshed for v1.6**: `test-summary-v1.6.{en,tr}.png` (67 Windows / 69 Unix,
+  Test Me 86, ACVP 115, Lab 19/19, SBOM 140/141, 7 SMT, 7 fuzz targets, 1,550,336 B),
+  `fuzz-targets-v1.6.{en,tr}.png` (7 targets), and `sable-container-v2.{en,tr}.{svg,png}`
+  (v1.6 / Beast Boy / 27 Dec 2026). README points to the v1.6 visuals.
+- **Credits:** [CREDITS.en.md](CREDITS.en.md) / [Türkçe](CREDITS.md): Team Lead Edipcm
+  (Edipcm-hash); the 20 English names are explicitly labelled fictional release-name
+  muses, not project developers.
+- Test Me v7: 86 checks (version expectation only); tests unchanged (67 Windows / 69 Unix).
+  SBOM root `sable@1.6.0`, 140/141. Reproducible binary (this environment):
+  `01d2f1709fd86a25640de791e8fd0b812d29397d05ae484877b45ef0a09142c3` — 1,550,336 B.
+- Package archive now also includes `CREDITS.md` and `CREDITS.en.md`.
+
 ## [v1.5.0] Format-Frozen, Unaudited (Cyborg) — interop and decision groundwork — 2026-12-27
 
 **Format-Frozen, Unaudited — not externally tested or independently audited; do not use in production.**

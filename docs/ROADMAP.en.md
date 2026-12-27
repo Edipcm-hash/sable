@@ -36,6 +36,7 @@
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Delivery UX: `sable doctor` (JSON/passphrase-file), `sable quickstart` disposable signed flow, Test Me v4 (70 checks), delivery tests (65 Windows / 67 Unix), roadmap-next publication** |
 | **v1.4 Format-Frozen, Unaudited (Starfire)** | ✅ **Trust & interop groundwork: local signer trust store (`trust add/list/check/remove`), `verify/decrypt --trusted`, fail-closed store parsing, Test Me v5 (86 checks), trust tests (67 Windows / 69 Unix)** |
 | **v1.5 Format-Frozen, Unaudited (Cyborg)** | ✅ **Interop/decision groundwork: INTEROP note (age 1.4/RFC 9980/SAFE mapping, no direct compatibility), indicative BENCHMARK baseline, Test Me v6 (86 checks); KMS/GUI/parallel/bridge deferred** |
+| **v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release)** | ✅ **Decision release: v3 deferred; v1/v2 frozen; visual refresh (test summary, fuzz map, container); CREDITS; maintenance mode; Test Me v7 (86)** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

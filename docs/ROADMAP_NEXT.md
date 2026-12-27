@@ -5,8 +5,7 @@
 > **Durum:** Taslak · 27 Aralık 2026
 > **Temel:** `v1.2 Format-Frozen, Unaudited` (`2e95df8`)
 > **Ufuk:** 24 hafta / v1.3 – v1.5, v1.6 kararı v1.5 sonunda
-> **Uygulama:** v1.5 (Cyborg) yayınlandı — INTEROP karar notu, BENCHMARK temeli. Sıradaki:
-> v1.6 (Beast Boy) karar sürümü: v3 kararı, görsel yenileme, kapanış.
+> **Uygulama:** v1.6 (Beast Boy — Karar Sürümü) yayınlandı — v3 ertelendi, görseller yenilendi, bakım modu. 24 haftalık ufuk kapandı.
 
 Bu, Sable'ı benzer projelerin önüne geçirmek için **kendi ekibimizle**
 yürüteceğimiz ürün, mühendislik, dağıtım, birlikte çalışabilirlik ve topluluk

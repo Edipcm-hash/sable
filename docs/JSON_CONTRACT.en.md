@@ -1,4 +1,4 @@
-# CLI JSON contract — v1.5 Format-Frozen, Unaudited (Cyborg) (frozen)
+# CLI JSON contract — v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) (frozen)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 

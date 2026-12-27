@@ -36,6 +36,7 @@
 | **v1.3 Format-Frozen, Unaudited (Raven)** | ✅ **Teslim UX: `sable doctor` (JSON/parola dosyası), `sable quickstart` geçici imzalı tur, Test Me v4 (70 kontrol), teslim testleri (65 Windows / 67 Unix), sonraki yol haritası yayını** |
 | **v1.4 Format-Frozen, Unaudited (Starfire)** | ✅ **Güven ve birlikte çalışabilirlik hazırlığı: yerel imzalayan güven deposu (`trust add/list/check/remove`), `verify/decrypt --trusted`, fail-closed depo ayrıştırma, Test Me v5 (86 kontrol), trust testleri (67 Windows / 69 Unix)** |
 | **v1.5 Format-Frozen, Unaudited (Cyborg)** | ✅ **Birlikte çalışabilirlik/karar hazırlığı: INTEROP notu (age 1.4/RFC 9980/SAFE eşlemesi, doğrudan uyumluluk yok), gösterge BENCHMARK temeli, Test Me v6 (86 kontrol); KMS/GUI/paralel/köprü ertelendi** |
+| **v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)** | ✅ **Karar sürümü: v3 ertelendi; v1/v2 donduruldu; görsel yenileme (test özeti, fuzz haritası, konteyner); CREDITS; bakım modu; Test Me v7 (86)** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

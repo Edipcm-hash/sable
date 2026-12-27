@@ -5,8 +5,7 @@
 > **Status:** Draft · 27 December 2026
 > **Baseline:** `v1.2 Format-Frozen, Unaudited` (`2e95df8`)
 > **Horizon:** 24 weeks / v1.3 – v1.5; v1.6 decision at the end of v1.5
-> **Implementation:** v1.5 (Cyborg) shipped — INTEROP decision note, BENCHMARK baseline. Next:
-> v1.6 (Beast Boy) decision release: v3 decision, visuals refresh, closure.
+> **Implementation:** v1.6 (Beast Boy — Decision Release) shipped — v3 deferred, visuals refreshed, maintenance mode. The 24-week horizon is closed.
 
 This is the product, engineering, distribution, interoperability and community
 roadmap we will execute **with our own team** to move Sable ahead of similar

@@ -5,6 +5,29 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
+## [v1.6.0] Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) — karar ve kapanış — 2026-12-27
+
+**Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
+Görünen ad `v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü)`; git etiketi `v1.6.0`;
+Cargo sürümü `1.6.0`. Ayrıntılı notlar: [release-notes/RELEASE_NOTES_v1.6.md](release-notes/RELEASE_NOTES_v1.6.md).
+
+- **v3 kararı kaydedildi** — [docs/V3_DECISION.md](docs/V3_DECISION.md) / [English](docs/V3_DECISION.en.md):
+  bu ufukta v3 biçimi yok (metadata gizliliği, key commitment, çok faktörlü alıcı, geri
+  oynatma/tazelik, algoritma çevikliği, age/OpenPGP köprüsü); v1/v2 dondurulmuş kalır.
+  Yalnızca bağımsız değerlendirme, somut dış talep, zorunlu entegrasyon, yeni standart veya
+  kabul edilemez v1/v2 bulgusunda yeniden açılır. Sonraki ufuk: bakım modu.
+- **Görseller v1.6 için yenilendi**: `test-summary-v1.6.{en,tr}.png` (67 Windows / 69 Unix,
+  Test Me 86, ACVP 115, Lab 19/19, SBOM 140/141, 7 SMT, 7 fuzz hedefi, 1.550.336 B),
+  `fuzz-targets-v1.6.{en,tr}.png` (7 hedef) ve `sable-container-v2.{en,tr}.{svg,png}`
+  (v1.6 / Beast Boy / 27 Aralık 2026). README v1.6 görsellerine bağlandı.
+- **Credits:** [CREDITS.md](CREDITS.md) / [English](CREDITS.en.md): Takım Lideri Edipcm
+  (Edipcm-hash); 20 İngilizce ad açıkça kurgusal “sürüm adı ilhamı” olarak etiketlendi,
+  proje geliştiricisi değildir.
+- Test Me v7: 86 kontrol (yalnız sürüm beklentisi); testler değişmedi (67 Windows / 69 Unix).
+  SBOM kök `sable@1.6.0`, 140/141. Tekrarlanabilir binary (bu ortam):
+  `01d2f1709fd86a25640de791e8fd0b812d29397d05ae484877b45ef0a09142c3` — 1.550.336 B.
+- Paket arşivine `CREDITS.md` ve `CREDITS.en.md` de eklendi.
+
 ## [v1.5.0] Format-Frozen, Unaudited (Cyborg) — birlikte çalışabilirlik ve karar hazırlığı — 2026-12-27
 
 **Format-Frozen, Unaudited — dışarıdan test edilmedi veya bağımsız denetlenmedi; üretimde kullanmayın.**
