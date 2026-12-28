@@ -17,7 +17,10 @@ imzalı değildir; bkz. §4.
 - Git etiketi: `v2.6.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
 - Cargo sürümü: `2.6.0`; `package_release.py` etiket eşlemesini denetler.
 - Sürüm notları: `release-notes/RELEASE_NOTES_v2.6.0.md` ve `.en.md`; dizin
-  `release-notes/README(.en).md`.
+  `release-notes/README(.en).md` tüm sürümlerin sıralı kataloğudur (v2.x, v1.x, ardından
+  vB-0.x-beta beta'ları ve v0.x.0-alpha.1 alpha'ları). GitHub Releases sayfası
+  sürümleri anlamsal sürüme göre değil tag'in oluşturulma tarihine göre listeler;
+  API'de sıralama denetimi yoktur ve release'i yeniden oluşturmak bu sırayı değiştirmez.
 - Çalışma ağacı temiz olmalıdır. Etiketli bir checkout'tan veya `Cargo.toml` sürümü
   etiketle eşleşen bir commit'ten derleyin.
 

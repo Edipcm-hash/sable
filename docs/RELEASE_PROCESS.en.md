@@ -17,7 +17,10 @@ assets are not code-signed; see §4.
 - Git tag: `v2.6.0`; the release commit and tag must point to the same commit.
 - Cargo version: `2.6.0`; `package_release.py` checks the tag mapping.
 - Release notes: `release-notes/RELEASE_NOTES_v2.6.0.md` and `.en.md`; index
-  `release-notes/README(.en).md`.
+  `release-notes/README(.en).md` is the ordered catalog of every release (v2.x, v1.x,
+  then the vB-0.x-beta betas and v0.x.0-alpha.1 alphas). GitHub's Releases page lists
+  releases by the tag's creation date, not by semantic version, and the API has no
+  reorder control; recreating a release does not change that order.
 - The working tree must be clean. Build from a checked-out tag or a commit whose
   `Cargo.toml` version matches the tag.
 

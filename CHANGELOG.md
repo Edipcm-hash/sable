@@ -614,7 +614,7 @@ notes: [release-notes/RELEASE_NOTES_v1.0.en.md](release-notes/RELEASE_NOTES_v1.0
   TPM/HSM.
 - v1.0 Stable Untested is not a security approval or production-readiness claim.
 
-### [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
+### [vB-0.9-beta] (Johnny Bravo) — 2026-12-21
 
 **BETA / release candidate — not independently audited, do not use in production.**
 Visible name `vB-0.9 Beta`; git tag `vB-0.9-beta`; Cargo version `0.9.0-beta.1`.
@@ -648,7 +648,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
 - Sable Rust tests unchanged: **38 on Windows, 39 on Unix**; Test Me v2 **43 checks**;
   Lab **19/19**; ACVP **115 cases**. SBOM root `0.9.0-beta.1`.
 
-### [vB-0.8 Beta] (Edd) — 2026-12-21
+### [vB-0.8-beta] (Edd) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.8 Beta`; git tag `vB-0.8-beta`; Cargo version `0.8.0-beta.1`. Detailed notes:
@@ -681,7 +681,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
 - Sable Rust tests: **38 on Windows, 39 on Unix**; Test Me v2 **43 checks**;
   Lab **19/19**; ACVP **115 cases**. SBOM root `0.8.0-beta.1`.
 
-### [vB-0.7 Beta] (Ed) — 2026-12-21
+### [vB-0.7-beta] (Ed) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.7 Beta`; git tag `vB-0.7-beta`; Cargo version `0.7.0-beta.1`. Detailed notes:
@@ -714,7 +714,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
 - Sable Rust tests unchanged: **37 on Windows, 38 on Unix**. Test Me smoke **43 checks**;
   Lab **18/18**; ACVP **115 cases**.
 
-### [vB-0.6 Beta] (Bloo) — 2026-12-21
+### [vB-0.6-beta] (Bloo) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.6 Beta`; git tag `vB-0.6-beta`; Cargo version `0.6.0-beta.1`. Detailed notes:
@@ -760,7 +760,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
 - Sable Rust tests unchanged: **37 on Windows**, **38 on Unix** (12 unit + 1 KAT).
   Test Me smoke **43 checks**; Lab **17/17**. ACVP **115 cases**.
 
-### [vB-0.5 Beta] (Courage) — 2026-12-21
+### [vB-0.5-beta] (Courage) — 2026-12-21
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.5 Beta`; git tag `vB-0.5-beta`; Cargo version `0.5.0-beta.1`. Detailed notes:
@@ -799,7 +799,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
   `docs/assets/fuzz-targets-vB-0.5.*.png`; README embeds them in the
   `Test snapshot/Test özeti` section.
 
-### [vB-0.4 Beta] (Benson) — 2026-12-20
+### [vB-0.4-beta] (Benson) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.4 Beta`; git tag `vB-0.4-beta`; Cargo version `0.4.0-beta.1`. Detailed notes:
@@ -831,7 +831,7 @@ Detailed notes: [release-notes/RELEASE_NOTES_vB-0.9-beta.en.md](release-notes/RE
 - Sable Rust tests unchanged: **37 on Windows**, **38 on Unix** (12 unit + 1 KAT).
   New Test Me smoke: **43 checks**. Lab: **15/15**.
 
-### [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
+### [vB-0.3-beta] (Darwin Watterson) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.3 Beta`; git tag `vB-0.3-beta`; Cargo version `0.3.0-beta.1`. Detailed notes:
@@ -862,7 +862,7 @@ cryptographic construction are unchanged.
 
 - Test count: **37 on Windows**, **38 on Unix** (12 unit + 1 deterministic KAT test).
 
-### [vB-0.2 Beta] (Rigby) — 2026-12-20
+### [vB-0.2-beta] (Rigby) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** Visible name
 `vB-0.2 Beta`; git tag `vB-0.2-beta`; Cargo version `0.2.0-beta.1`. Detailed notes:
@@ -886,7 +886,7 @@ cryptographic construction are unchanged.
 
 - vB-0.2 Beta → **Rigby** (Regular Show). Previous beta/alpha names and tags are preserved.
 
-### [vB-0.1 Beta] (Mordecai) — 2026-12-20
+### [vB-0.1-beta] (Mordecai) — 2026-12-20
 
 **BETA — not independently audited, do not use in production.** The first beta release:
 visible name `vB-0.1 Beta`; git tag `vB-0.1-beta`; Cargo version `0.1.0-beta.1`.
@@ -918,7 +918,7 @@ The wire format and cryptographic construction are unchanged.
 - Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); optimized paths
   are covered by existing tests.
 
-### [0.9.0-alpha.1] (Bubbles) — 2026-12-20
+### [v0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.9.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.en.md). The wire
@@ -949,7 +949,7 @@ coverage are added.
 - Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); JSON assertions
   were added to existing CLI tests.
 
-### [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
+### [v0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.8.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.en.md). The wire
@@ -977,7 +977,7 @@ decryption is added.
 - Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); verify
   assertions were added to existing CLI and signing tests.
 
-### [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
+### [v0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.7.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.en.md). The wire
@@ -1003,7 +1003,7 @@ format, cryptographic construction and existing CLI commands are unchanged.
 - Test count unchanged: **35 on Windows**, **36 on Unix** (11 unit); JSON field
   assertions were added to existing CLI tests.
 
-### [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
+### [v0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.6.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.en.md). This release
@@ -1030,7 +1030,7 @@ and identity-header fuzz coverage.
 - Test count: **35 on Windows**, **36 on Unix** (11 unit; includes the new direct
   header-parser test).
 
-### [0.5.0-alpha.1] (Garnet) — 2026-12-20
+### [v0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.5.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.en.md). This release
@@ -1058,7 +1058,7 @@ a starting point for side-channel measurement.
   proof.
 - Test count: **34 on Windows**, **35 on Unix**.
 
-### [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
+### [v0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.4.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.en.md). This release
@@ -1089,7 +1089,7 @@ documentation, SBOM and a file-permission regression.
   (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows ACL hardening is still absent.
 - Test count is **31 on Windows** and **32 on Unix** (one Unix-only permission test).
 
-### [0.3.0-alpha.1] (Dexter) — 2026-12-20
+### [v0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.3.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.en.md). This release does not
@@ -1140,7 +1140,7 @@ infrastructure.
   `RELEASE_NOTES_v0.3.0-alpha.1.en.md` were updated.
 - `fuzz/README.md`, `tests/vectors/README.md` added.
 
-### [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
+### [v0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — no independent audit, do not use in production.** Detailed release notes:
 [RELEASE_NOTES_v0.2.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.en.md). This release
@@ -1192,7 +1192,7 @@ fix to the lab side.
   `README.tr.md` (Turkish). Meta-documents carrying naming, old plan, and process
   details were removed.
 
-### [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
+### [v0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **First ALPHA release — no independent audit, do not use in production.** Detailed
 release notes: [RELEASE_NOTES_v0.1.0-alpha.1.en.md](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.en.md).
@@ -1889,7 +1889,7 @@ notlar: [release-notes/RELEASE_NOTES_v1.0.md](release-notes/RELEASE_NOTES_v1.0.m
   uzun fuzz/SMT, kapsamlı yan kanal/maskeleme, Windows ACL/DPAPI/TPM/HSM yok.
 - v1.0 Stable Untested bir güvenlik onayı veya üretime hazırlık iddiası değildir.
 
-### [vB-0.9 Beta] (Johnny Bravo) — 2026-12-21
+### [vB-0.9-beta] (Johnny Bravo) — 2026-12-21
 
 **BETA / sürüm adayı — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad
 `vB-0.9 Beta`; git etiketi `vB-0.9-beta`; Cargo sürümü `0.9.0-beta.1`. Ayrıntılı
@@ -1923,7 +1923,7 @@ notlar: [release-notes/RELEASE_NOTES_vB-0.9-beta.md](release-notes/RELEASE_NOTES
 - Sable Rust testleri değişmedi: Windows'ta **38**, Unix'te **39**; Test Me v2
   **43 kontrol**; Lab **19/19**; ACVP **115 vaka**. SBOM kökü `0.9.0-beta.1`.
 
-### [vB-0.8 Beta] (Edd) — 2026-12-21
+### [vB-0.8-beta] (Edd) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.8 Beta`;
 git etiketi `vB-0.8-beta`; Cargo sürümü `0.8.0-beta.1`. Ayrıntılı notlar:
@@ -1957,7 +1957,7 @@ git etiketi `vB-0.8-beta`; Cargo sürümü `0.8.0-beta.1`. Ayrıntılı notlar:
 - Sable Rust testleri: Windows'ta **38**, Unix'te **39**; Test Me v2 **43 kontrol**;
   Lab **19/19**; ACVP **115 vaka**. SBOM kökü `0.8.0-beta.1`.
 
-### [vB-0.7 Beta] (Ed) — 2026-12-21
+### [vB-0.7-beta] (Ed) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.7 Beta`;
 git etiketi `vB-0.7-beta`; Cargo sürümü `0.7.0-beta.1`. Ayrıntılı notlar:
@@ -1991,7 +1991,7 @@ git etiketi `vB-0.7-beta`; Cargo sürümü `0.7.0-beta.1`. Ayrıntılı notlar:
 - Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38**. Test Me smoke
   **43 kontrol**; Lab **18/18**; ACVP **115 vaka**.
 
-### [vB-0.6 Beta] (Bloo) — 2026-12-21
+### [vB-0.6-beta] (Bloo) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.6 Beta`;
 git etiketi `vB-0.6-beta`; Cargo sürümü `0.6.0-beta.1`. Ayrıntılı notlar:
@@ -2038,7 +2038,7 @@ git etiketi `vB-0.6-beta`; Cargo sürümü `0.6.0-beta.1`. Ayrıntılı notlar:
 - Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38** (12 birim + 1 KAT).
   Test Me smoke **43 kontrol**; Lab **17/17**. ACVP **115 vaka**.
 
-### [vB-0.5 Beta] (Courage) — 2026-12-21
+### [vB-0.5-beta] (Courage) — 2026-12-21
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.5 Beta`;
 git etiketi `vB-0.5-beta`; Cargo sürümü `0.5.0-beta.1`. Ayrıntılı notlar:
@@ -2076,7 +2076,7 @@ git etiketi `vB-0.5-beta`; Cargo sürümü `0.5.0-beta.1`. Ayrıntılı notlar:
   `docs/assets/fuzz-targets-vB-0.5.*.png`; README bunları `Test snapshot/Test özeti`
   bölümünde gömüyor.
 
-### [vB-0.4 Beta] (Benson) — 2026-12-20
+### [vB-0.4-beta] (Benson) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.4 Beta`;
 git etiketi `vB-0.4-beta`; Cargo sürümü `0.4.0-beta.1`. Ayrıntılı notlar:
@@ -2108,7 +2108,7 @@ git etiketi `vB-0.4-beta`; Cargo sürümü `0.4.0-beta.1`. Ayrıntılı notlar:
 - Sable Rust testleri değişmedi: Windows'ta **37**, Unix'te **38** (12 birim + 1 KAT).
   Yeni Test Me smoke: **43 kontrol**. Lab: **15/15**.
 
-### [vB-0.3 Beta] (Darwin Watterson) — 2026-12-20
+### [vB-0.3-beta] (Darwin Watterson) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.3 Beta`;
 git etiketi `vB-0.3-beta`; Cargo sürümü `0.3.0-beta.1`. Ayrıntılı notlar:
@@ -2139,7 +2139,7 @@ kriptografik yapı değişmez.
 
 - Test sayısı: Windows'ta **37**, Unix'te **38** (12 birim + 1 deterministik KAT testi).
 
-### [vB-0.2 Beta] (Rigby) — 2026-12-20
+### [vB-0.2-beta] (Rigby) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Görünen ad `vB-0.2 Beta`;
 git etiketi `vB-0.2-beta`; Cargo sürümü `0.2.0-beta.1`. Ayrıntılı notlar:
@@ -2162,7 +2162,7 @@ kriptografik yapı değişmez.
 
 - vB-0.2 Beta → **Rigby** (Regular Show). Eski beta/alpha adları ve etiketleri korunur.
 
-### [vB-0.1 Beta] (Mordecai) — 2026-12-20
+### [vB-0.1-beta] (Mordecai) — 2026-12-20
 
 **BETA — bağımsız denetim yok, üretimde kullanmayın.** Beta serisinin ilk sürümü:
 görünen ad `vB-0.1 Beta`; git etiketi `vB-0.1-beta`; Cargo sürümü `0.1.0-beta.1`.
@@ -2194,7 +2194,7 @@ Tel biçimi ve kriptografik yapı değişmez.
 - Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); optimize
   edilen yollar mevcut testlerle doğrulandı.
 
-### [0.9.0-alpha.1] (Bubbles) — 2026-12-20
+### [v0.9.0-alpha.1] (Bubbles) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.9.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.9.0-alpha.1.md). Tel biçimi ve
@@ -2225,7 +2225,7 @@ mevcut insan okunur çıktılar değişmez; otomasyon JSON'ları ve fuzz kapsam�
 - Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); JSON
   doğrulamaları mevcut CLI testlerine eklendi.
 
-### [0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
+### [v0.8.0-alpha.1] (Jake the Dog) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.8.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.8.0-alpha.1.md). Tel biçimi ve
@@ -2252,7 +2252,7 @@ mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama ek
 - Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); verify
   kontrolleri mevcut CLI ve imza testlerine eklendi.
 
-### [0.7.0-alpha.1] (Steven Universe) — 2026-12-20
+### [v0.7.0-alpha.1] (Steven Universe) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.7.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.7.0-alpha.1.md). Tel biçimi,
@@ -2277,7 +2277,7 @@ mevcut komutların davranışı değişmez; şifre çözmeden imza doğrulama ek
 - Test sayısı değişmedi: Windows'ta **35**, Unix'te **36** (11 birim); JSON alan
   doğrulamaları mevcut CLI testlerine eklendi.
 
-### [0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
+### [v0.6.0-alpha.1] (Ben Tennyson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.6.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.6.0-alpha.1.md). Bu sürüm tel
@@ -2303,7 +2303,7 @@ kimlik başlığı fuzz kapsamı ekler.
 - Test sayısı: Windows'ta **35**, Unix'te **36** (11 birim; yeni doğrudan başlık
   parser testi dahil).
 
-### [0.5.0-alpha.1] (Garnet) — 2026-12-20
+### [v0.5.0-alpha.1] (Garnet) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.5.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.5.0-alpha.1.md). Bu sürüm
@@ -2331,7 +2331,7 @@ kriptografik biçimi veya CLI'yi değiştirmez; bellek, tedarik zinciri ve yan k
   zamanlılık kanıtı değildir.
 - Test sayısı: Windows'ta **34**, Unix'te **35**.
 
-### [0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
+### [v0.4.0-alpha.1] (Gumball Watterson) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.4.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.4.0-alpha.1.md). Bu sürüm
@@ -2361,7 +2361,7 @@ regresyonuna odaklanır.
   (`tests/roundtrip.rs`, `#[cfg(unix)]`); Windows'ta ACL sertleştirmesi yoktur.
 - Test sayısı Windows'ta **31**, Unix'te **32** (bir Unix'e özel izin testi).
 
-### [0.3.0-alpha.1] (Dexter) — 2026-12-20
+### [v0.3.0-alpha.1] (Dexter) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.3.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.3.0-alpha.1.md). Bu sürüm yeni bir
@@ -2410,7 +2410,7 @@ kullanıcı özelliği getirmez; test, doğrulama, sağlamlık ve CI altyapısı
   yeni `RELEASE_NOTES_v0.3.0-alpha.1.md` güncellendi.
 - `fuzz/README.md`, `tests/vectors/README.md` eklendi.
 
-### [0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
+### [v0.2.0-alpha.1] (Samurai Jack) — 2026-12-20
 
 **ALPHA — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm notları:
 [RELEASE_NOTES_v0.2.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.2.0-alpha.1.md). Bu sürüm
@@ -2459,7 +2459,7 @@ düzeltmesini getirir.
   `README.tr.md` (Türkçe). Adlandırma, eski plan ve süreç ayrıntılarını taşıyan
   meta belgeler kaldırıldı.
 
-### [0.1.0-alpha.1] (Finn the Human) — 2026-12-20
+### [v0.1.0-alpha.1] (Finn the Human) — 2026-12-20
 
 **İlk ALPHA yayını — bağımsız denetim yok, üretimde kullanmayın.** Ayrıntılı sürüm
 notları: [RELEASE_NOTES_v0.1.0-alpha.1.md](release-notes/RELEASE_NOTES_v0.1.0-alpha.1.md).

@@ -218,8 +218,8 @@ ML-KEM); see
 | v1.2.0 Format-Frozen, Unaudited | Buttercup — Security Update | passphrase/DACL hardening, `--require-signature` |
 | v1.1.0 Stable Untested | Blossom | licenses, SMT framing, multi-OS fuzz |
 | v1.0.0 Stable Untested | Robin | frozen format/API/JSON baseline |
-| vB-0.1–vB-0.9 Beta | Mordecai … Johnny Bravo | beta train; see release notes |
-| v0.1.0–v0.9.0 alpha | Finn … Bubbles | MVP → verify/JSON |
+| vB-0.1-beta–vB-0.9-beta | Mordecai … Johnny Bravo | beta train; see release notes |
+| v0.1.0-alpha.1–v0.9.0-alpha.1 | Finn … Bubbles | MVP → verify/JSON |
 
 All release notes: [release-notes/README](../release-notes/README.en.md). Historical
 notes keep the label that applied at that release.

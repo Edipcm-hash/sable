@@ -218,8 +218,8 @@ alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
 | v1.2.0 Format-Frozen, Unaudited | Buttercup — Güvenlik Güncellemesi | parola/DACL sertleştirme, `--require-signature` |
 | v1.1.0 Stable Untested | Blossom | lisanslar, SMT çerçeveleme, çoklu-OS fuzz |
 | v1.0.0 Stable Untested | Robin | dondurulmuş biçim/API/JSON temeli |
-| vB-0.1–vB-0.9 Beta | Mordecai … Johnny Bravo | beta treni; sürüm notlarına bakın |
-| v0.1.0–v0.9.0 alpha | Finn … Bubbles | MVP → verify/JSON |
+| vB-0.1-beta–vB-0.9-beta | Mordecai … Johnny Bravo | beta treni; sürüm notlarına bakın |
+| v0.1.0-alpha.1–v0.9.0-alpha.1 | Finn … Bubbles | MVP → verify/JSON |
 
 Tüm sürüm notları: [release-notes/README](../release-notes/README.md). Tarihsel notlar
 o sürümde geçerli olan etiketi korur.
