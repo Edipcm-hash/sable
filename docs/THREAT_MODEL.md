@@ -99,8 +99,9 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   paylaşılan sırrı alıcının uzun vadeli `dk`'sıyla açılır.
 - **Uç nokta güvenliği:** kötü amaçlı yazılım, root/admin, tuş kaydedici, ekran görüntüsü,
   bellek dump'ı, swap/hibernation, güvenli olmayan geçici klasörler.
-- **Anahtar yönetimi ve politika:** HSM/TPM, smart card, anahtar rotasyonu, iptal, kurtarma,
-  kurumsal politika, çok kullanıcılı yetkilendirme, denetim günlüğü, yedekleme.
+- **Anahtar yönetimi ve politika:** HSM/TPM destekli anahtar işlemleri, smart card,
+  anahtar rotasyonu, iptal, kurtarma, kurumsal politika, çok kullanıcılı yetkilendirme,
+  denetim günlüğü, yedekleme. İsteğe bağlı TPM 2.0 mühürlü parola aşağıda ele alınır.
 - **Yan kanal ve fiziksel saldırılar:** ölçülmüş sabit zamanlılık iddiası yok; elektromanyetik
   / güç / önbellek saldırıları, hata enjeksiyonu bu sürümde ele alınmamıştır.
 - **Post-kuantum iddiasının sınırı:** dayanıklılık ML-KEM-768'in güvenliğine ve
@@ -111,6 +112,12 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   bunu bildirir; OpenPGP anahtar politikası, akıllı kartlar ve güven yönetilmez.
   Değiş tokuş edilen dosyalar age/OpenPGP'nin üst veri ve güvenlik özelliklerini
   devralır.
+- **TPM mühürlü parola (`tpm-seal`):** parolayı yalnız donanım varlığıyla yerel TPM
+  2.0'e mühürler (`AccessPolicy::None`); PIN/biyometrik kullanıcı varlığı veya
+  PCR/attestation politikası yoktur, donanım destekli Sable anahtarları yoktur ve aynı
+  kullanıcı olarak çalışan kötü amaçlı yazılıma karşı koruma yoktur. Temizlenen/
+  değiştirilen TPM veya taşınan dosya açılamaz; mühürlü dosya yedek değildir. Bkz.
+  [TPM](TPM.md).
 - **Biçim kararlılığı, uyumluluk, FIPS 140-3, Common Criteria, ACVP ve bağımsız denetim.**
 
 ## 6. Yanlış kullanım ve operasyonel tehditler

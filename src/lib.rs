@@ -46,6 +46,7 @@ pub mod openpgp;
 mod rng_bridge;
 pub mod signing;
 pub mod ssh;
+pub mod tpm;
 #[cfg(windows)]
 /// internal: Windows ACL sertleştirme yardımcıları (CLI bin crate'iyle paylaşılır).
 pub mod winacl;

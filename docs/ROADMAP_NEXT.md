@@ -8,10 +8,12 @@ Bağımsız güvenlik denetimi, dış test ve sertifikasyon bu planın kapsamın
 sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 
 > **v2.2.0 sonrası güncelleme (yayınlanmamış geliştirme derlemesi):** artık yerel age
-> v1 köprüleri (X25519, scrypt, ssh-ed25519) ve klasik OpenPGP açık anahtarlı
-> şifreleme/çözme köprüsü var. RFC 9980 kuantum sonrası OpenPGP, OpenPGP imza
-> doğrulaması, KMS/HSM/TPM entegrasyonu ve v3 hâlâ uygulanmadı. Bkz.
-> [AGE_INTEROP](AGE_INTEROP.md) ve [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
+> v1 köprüleri (X25519, scrypt, ssh-ed25519, ASCII armor) ve klasik OpenPGP açık
+> anahtarlı şifreleme/çözme köprüsü var. RFC 9980 kuantum sonrası OpenPGP, OpenPGP imza
+> doğrulaması, KMS/HSM, donanım destekli anahtar işlemleri ve v3 hâlâ uygulanmadı;
+> isteğe bağlı bir TPM 2.0 mühürlü parola seçeneği var. Bkz.
+> [AGE_INTEROP](AGE_INTEROP.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.md) ve
+> [TPM](TPM.md).
 
 ## Ne yayınlandı?
 

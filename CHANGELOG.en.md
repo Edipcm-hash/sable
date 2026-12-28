@@ -36,6 +36,16 @@
   Declared MSRV raised to **Rust 1.89** (matching already-required dependencies);
   `cargo deny` allow list adds permissive `Zlib` and `bzip2-1.0.6` for the new
   dependency tree.
+- **TPM 2.0-sealed passphrase (optional, Windows/Linux):** `sable tpm-seal` seals an
+  identity passphrase to the local TPM via `hardwareseal` 0.1.1 and writes a versioned
+  private text file usable anywhere `--passphrase-file` is accepted (hardware possession
+  only; no PIN/biometric/PCR policy; max 64-byte passphrase; label derived from the
+  recipient ID; strict format parsing and fail-closed unseal). Verified locally on a
+  Windows TPM 2.0 machine: `scripts/check_tpm.py` 12/12 (seal/decrypt, tamper, wrong
+  identity, `passwd` rotation, re-seal); not in blocking CI (hosted runners generally
+  lack TPM). Not hardware-backed Sable keys; no KMS/HSM/ssh-agent. `hardwareseal` pins
+  an older RustCrypto generation (documented `cargo deny` duplicate exceptions) and
+  raises declared MSRV to **Rust 1.91**.
 
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.

@@ -28,6 +28,10 @@ denetim, uyumluluk eşlemesi veya anahtar yönetimi standardı değildir.
 - Anahtar yedeği `.sdrk` dosyasını ve parolasını birlikte kapsamalıdır; bunları ayrı
   yerlerde (ör. parola yöneticisi veya çevrimdışı şifreli bir disk) saklayın. Parolayla
   aynı yerde tutulan yedek, makine hırsızlığına karşı koruma sağlamaz.
+- TPM mühürlü parola dosyası (`*.tpm`, bkz. [TPM](TPM.md)) isteğe bağlı, makineye
+  bağlı bir parola kopyasıdır; yedek veya kurtarma mekanizması değildir. Asıl parolayı
+  ayrıca saklayın; TPM temizlenirse veya dosya başka makineye taşınırsa mühürlü dosya
+  çalışmaz.
 
 ## 2. Parmak izleri ve yerel güven deposu
 
@@ -137,6 +141,21 @@ eski parola dosyayı değiştirmez. `.sdrk` dosyası kopyalandıysa yardımcı o
 değiştirme yalnız henüz kopyalanmamış dosyayı korur. Değiştirmeden önce test edilmiş
 bir yedek tutun; parola kurtarma yoktur.
 
+**TPM mühürlü parola (`sable tpm-seal`, isteğe bağlı):**
+
+```sh
+sable tpm-seal --key alice.sdrk --passphrase-file parola.txt -o alice.sdrk.tpm
+sable decrypt rapor.sdr --key alice.sdrk --passphrase-file alice.sdrk.tpm -o rapor.txt
+```
+
+Mühürlü dosya `--passphrase-file` kabul edilen her yerde kullanılabilir. Parolayı
+yerel TPM 2.0'e yalnız donanım varlığıyla mühürler (PIN/biyometrik istem yoktur);
+bu nedenle makineye bağlı bir kolaylıktır, yerel kötü amaçlı yazılıma karşı koruma
+değildir. Sable anahtarlarını donanım destekli yapmaz ve 64 baytlık parolalarla
+sınırlıdır. `sable passwd` sonrası eski TPM dosyası geçersizdir: yeni parolayı yeniden
+mühürleyin. TPM temizlenirse veya dosya kaybolursa diye asıl parolayı yedekte tutun.
+Ayrıntılar ve sınırlar: [TPM](TPM.md).
+
 ## 5. İptal ve güven ihlali
 
 - Sable'da sertifika iptal listesi, OCSP, gossip veya anahtar şeffaflık günlüğü yoktur.
@@ -163,6 +182,9 @@ bir yedek tutun; parola kurtarma yoktur.
   kullanmayın.
 - Bir yedeğe güvenmeden önce `.sdrk` ve parolayla başka bir dizin veya makinede geri
   yükleme provası yapın; ilgili açık anahtarları da erişilebilir tutun.
+- TPM mühürlü parola dosyası yedek değildir: TPM temizlenir, değiştirilir veya dosya
+  başka makineye taşınırsa açılamaz. Bu durumda `.sdrk` dosyasını açmak için asıl
+  parola yine gerekir.
 
 **Mevcut araçlarla escrow:** yerleşik bir escrow servisi yoktur; parola korumalı bir
 `.sdrk` Sable'ın kendisiyle bir veya daha fazla kurtarma alıcısına yedeklenebilir:
@@ -179,7 +201,9 @@ döndürülebilir.
 
 ## 7. Sağlanmayanlar
 
-- HSM, akıllı kart, TPM, Windows Hello, FIDO2/passkey veya KMS entegrasyonu.
+- HSM, akıllı kart, donanım destekli Sable anahtarları, Windows Hello/biyometrik
+  kullanıcı varlığı politikası, FIDO2/passkey veya KMS entegrasyonu. (TPM 2.0 mühürlü
+  **parola** seçeneği vardır; Sable anahtar işlemlerini donanımda yapmaz.)
 - PKI, anahtar dizini, keşif hizmeti veya otomatik güven yenileme.
 - İmzalayan iptal listeleri, son kullanma, rotasyon bildirimleri veya anahtar şeffaflığı.
 - Eşik paylaşımı, çok faktörlü alıcı politikası veya kurumsal onay akışı.
@@ -202,4 +226,4 @@ Sable'a dayanan bir kurulumda en az şunlar kaydedilmelidir:
 - Sable'da yerleşik son kullanma olmasa da bir geri yükleme provası ve rotasyon planı.
 
 Ayrıca bakınız: [README](../README.tr.md), [SECURITY](../SECURITY.md),
-[THREAT_MODEL](THREAT_MODEL.md), [COMPATIBILITY](COMPATIBILITY.md).
+[TPM](TPM.md), [THREAT_MODEL](THREAT_MODEL.md), [COMPATIBILITY](COMPATIBILITY.md).

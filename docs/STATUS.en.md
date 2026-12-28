@@ -113,10 +113,12 @@ age recipients, strict ASCII armor for age files, a key-escrow/recovery runbook 
 recovery service), and a classical OpenPGP public-key encrypt/decrypt bridge built on
 rpgp 0.23.1 (no OpenPGP
 signing verification, no RFC 9980 post-quantum OpenPGP, no smartcard/gpg-agent
-integration). SSH recipients exist only as classical-only suite 2 (no ML-KEM); see
+integration), plus an optional TPM 2.0-sealed passphrase (`tpm-seal`, Windows/Linux;
+hardware possession only, no biometric/user-presence policy; not hardware-backed Sable
+keys). SSH recipients exist only as classical-only suite 2 (no ML-KEM); see
 [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md),
-[AGE_INTEROP](AGE_INTEROP.en.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and the
-[threat model](THREAT_MODEL.en.md).
+[AGE_INTEROP](AGE_INTEROP.en.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md),
+[TPM](TPM.en.md) and the [threat model](THREAT_MODEL.en.md).
 
 ## Release history
 

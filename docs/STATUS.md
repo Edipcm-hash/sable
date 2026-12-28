@@ -114,9 +114,11 @@ escrow/kurtarma runbook'unu (kurtarma servisi değil) ve rpgp 0.23.1 üzerine ku
 klasik OpenPGP açık anahtarlı şifreleme/çözme köprüsünü ekler (OpenPGP imza
 doğrulaması, RFC 9980 kuantum sonrası OpenPGP,
 akıllı kart/gpg-agent entegrasyonu yok). SSH alıcıları yalnız classical-only suite
-2'dir (ML-KEM yok); bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md),
-[AGE_INTEROP](AGE_INTEROP.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.md) ve
-[tehdit modeli](THREAT_MODEL.md).
+2'dir (ML-KEM yok); ayrıca isteğe bağlı bir TPM 2.0 mühürlü parola seçeneği
+(`tpm-seal`, Windows/Linux; yalnız donanım varlığı, biyometrik/kullanıcı varlığı
+politikası yok; donanım destekli Sable anahtarları değil) ekler. Bkz.
+[SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md), [AGE_INTEROP](AGE_INTEROP.md),
+[OPENPGP_INTEROP](OPENPGP_INTEROP.md), [TPM](TPM.md) ve [tehdit modeli](THREAT_MODEL.md).
 
 ## Sürüm geçmişi
 

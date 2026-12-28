@@ -30,6 +30,8 @@ pub enum Error {
     Crypto(&'static str),
     /// Gönderen imzası (Ed25519 + ML-DSA-65) doğrulanamadı.
     Signature(&'static str),
+    /// Donanım destekli işlem (TPM) bu ortamda kullanılamıyor veya başarısız.
+    Hardware(&'static str),
 }
 
 impl fmt::Display for Error {
@@ -47,6 +49,7 @@ impl fmt::Display for Error {
             Error::Random => write!(f, "işletim sistemi rastgele sayı üreteci başarısız oldu"),
             Error::Crypto(msg) => write!(f, "kriptografik işlem başarısız: {msg}"),
             Error::Signature(msg) => write!(f, "gönderen imzası doğrulanamadı: {msg}"),
+            Error::Hardware(msg) => write!(f, "donanım hatası: {msg}"),
         }
     }
 }

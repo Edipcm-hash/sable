@@ -2,7 +2,7 @@
 name = "sable-cli"
 version = "2.2.0"
 edition = "2021"
-rust-version = "1.89"
+rust-version = "1.91"
 description = "Sable - post-quantum hybrid file encryption (X25519 + ML-KEM-768) with Ed25519 + ML-DSA-65 sender signatures, ASCII armor and distribution packaging (Beta / Experimental)"
 license = "MIT OR Apache-2.0"
 publish = true
@@ -52,6 +52,9 @@ pgp = "0.23.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-acl = "0.3.0"
+
+[target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
+hardwareseal = "0.1.1"
 
 [dev-dependencies]
 dudect-bencher = "0.7.0"

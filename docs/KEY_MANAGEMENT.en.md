@@ -28,6 +28,10 @@ not an audit, a compliance mapping or a key-management standard.
 - Key backups must include the `.sdrk` file and its passphrase. Store them separately
   (for example in a password manager or an offline encrypted volume). A backup kept
   next to the passphrase is not protection against theft of the machine.
+- A TPM-sealed passphrase file (`*.tpm`, see [TPM](TPM.en.md)) is an optional
+  machine-bound copy of the passphrase, not a backup or recovery mechanism. Keep the
+  original passphrase separately; the sealed file stops working if the TPM is cleared
+  or the file moves to another machine.
 
 ## 2. Fingerprints and the local trust store
 
@@ -141,6 +145,21 @@ help if the `.sdrk` itself was copied: change the passphrase only protects a
 not-yet-copied file. Keep a tested backup before changing it; there is no passphrase
 recovery.
 
+**TPM-sealed passphrase (`sable tpm-seal`, optional):**
+
+```sh
+sable tpm-seal --key alice.sdrk --passphrase-file pass.txt -o alice.sdrk.tpm
+sable decrypt report.sdr --key alice.sdrk --passphrase-file alice.sdrk.tpm -o report.txt
+```
+
+The sealed file can be used anywhere `--passphrase-file` is accepted. It seals the
+passphrase to the local TPM 2.0 with hardware possession only (no PIN/biometric
+prompt), so it is a machine-bound convenience and not protection against local
+malware; it does not make the Sable keys hardware-backed and is limited to 64-byte
+passphrases. After `sable passwd`, the old TPM file is stale: re-seal the new
+passphrase. Keep the original passphrase backed up in case the TPM is cleared or the
+file is lost. Details and limits: [TPM](TPM.en.md).
+
 ## 5. Revocation and compromise
 
 - Sable has no certificate revocation list, OCSP, gossip or key transparency log.
@@ -167,6 +186,9 @@ recovery.
 - `sable quickstart` creates disposable test material only; do not reuse its output.
 - Test a restore of the `.sdrk` and passphrase on a different directory or machine
   before relying on a backup, and keep the corresponding public keys available.
+- A TPM-sealed passphrase file is not a backup: if the TPM is cleared, replaced or the
+  file is moved to another machine, it cannot be unsealed. The original passphrase is
+  still required to open the `.sdrk` in that case.
 
 **Escrow with existing tools:** there is no built-in escrow service, but a
 passphrase-protected `.sdrk` can be backed up to one or more recovery recipients
@@ -184,7 +206,9 @@ or corrupted. `rekey` can then rotate ciphertext after a recovery.
 
 ## 7. What is not provided
 
-- HSM, smart card, TPM, Windows Hello, FIDO2/passkey or KMS integration.
+- HSM, smart card, hardware-backed Sable keys, Windows Hello/biometric user-presence
+  policy, FIDO2/passkey or KMS integration. (A TPM 2.0-sealed **passphrase** option is
+  available; it does not perform Sable key operations in hardware.)
 - A PKI, key directory, discovery service or automatic trust refresh.
 - Signer key revocation lists, expiry, rotation statements or key transparency.
 - Threshold sharing, multi-factor recipient policy or an enterprise approval flow.
@@ -206,4 +230,5 @@ For a deployment that relies on Sable, record at least:
 - a restore drill and a rotation schedule, even though Sable has no built-in expiry.
 
 See also: [README](../README.md), [SECURITY](../SECURITY.en.md),
-[THREAT_MODEL](THREAT_MODEL.en.md), [COMPATIBILITY](COMPATIBILITY.en.md).
+[TPM](TPM.en.md), [THREAT_MODEL](THREAT_MODEL.en.md),
+[COMPATIBILITY](COMPATIBILITY.en.md).

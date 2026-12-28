@@ -16,7 +16,7 @@ small, careful changes are more useful than large rewrites.
 
 ## Development setup
 
-Requires Rust 1.89 or newer.
+Requires Rust 1.91 or newer.
 
 ```sh
 cargo fmt --check

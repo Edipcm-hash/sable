@@ -10,10 +10,11 @@ Independent security audit, external testing and certification were outside its
 scope; release labels and security warnings did not change.
 
 > **Update after v2.2.0 (unreleased development build):** native age v1 bridges
-> (X25519, scrypt, ssh-ed25519) and a classical OpenPGP public-key encrypt/decrypt
-> bridge now exist. RFC 9980 post-quantum OpenPGP, OpenPGP signature verification,
-> KMS/HSM/TPM integration and v3 remain unimplemented. See
-> [AGE_INTEROP](AGE_INTEROP.en.md) and [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md).
+> (X25519, scrypt, ssh-ed25519, ASCII armor) and a classical OpenPGP public-key
+> encrypt/decrypt bridge now exist. RFC 9980 post-quantum OpenPGP, OpenPGP signature
+> verification, KMS/HSM, hardware-backed key operations and v3 remain unimplemented;
+> an optional TPM 2.0-sealed passphrase exists. See [AGE_INTEROP](AGE_INTEROP.en.md),
+> [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and [TPM](TPM.en.md).
 
 ## What shipped
 

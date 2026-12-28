@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable tpm-seal --key alice.sdrk --passphrase-file eski.txt -o alice.sdrk.tpm\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -80,6 +80,8 @@ enum Command {
     OpenpgpEncrypt(OpenPgpEncryptArgs),
     /// OpenPGP mesajını gizli anahtarla çözer (imza doğrulamaz)
     OpenpgpDecrypt(OpenPgpDecryptArgs),
+    /// Gizli anahtar parolasını yerel TPM 2.0 ile mühürler
+    TpmSeal(TpmSealArgs),
     /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
     Verify(VerifyArgs),
     /// Bir konteynerin parola gerektirmeyen başlık özetini gösterir
@@ -358,6 +360,22 @@ struct OpenPgpDecryptArgs {
 }
 
 #[derive(Args)]
+struct TpmSealArgs {
+    /// Parolası TPM ile mühürlenecek Sable gizli anahtarı (.sdrk)
+    #[arg(long, value_name = "DOSYA")]
+    key: PathBuf,
+    /// Mevcut parolayı dosyadan oku (yoksa etkileşimli sorulur)
+    #[arg(long = "passphrase-file", value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// TPM mühürlü parola dosyası (varsayılan: <gizli-anahtar>.tpm)
+    #[arg(long, short = 'o', value_name = "DOSYA")]
+    output: Option<PathBuf>,
+    /// Var olan çıktının üzerine yaz
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Args)]
 struct VerifyArgs {
     /// Doğrulanacak Sable konteyneri (.sdr)
     #[arg(value_name = "DOSYA")]
@@ -476,6 +494,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::AgeDecrypt(args) => cmd_age_decrypt(args),
         Command::OpenpgpEncrypt(args) => cmd_openpgp_encrypt(args),
         Command::OpenpgpDecrypt(args) => cmd_openpgp_decrypt(args),
+        Command::TpmSeal(args) => cmd_tpm_seal(args),
         Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key, json } => cmd_identity(&key, json),
@@ -549,6 +568,14 @@ fn read_passphrase_file(path: &Path) -> CliResult<Zeroizing<String>> {
     }
     if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
         bytes.drain(..3);
+    }
+    if sable::tpm::is_tpm_passphrase(bytes.as_slice()) {
+        return sable::tpm::unseal_passphrase(bytes.as_slice()).map_err(|e| {
+            CliError::msg(format!(
+                "TPM mühürlü parola açılamadı ({}): {e}",
+                path.display()
+            ))
+        });
     }
     let text = std::str::from_utf8(&bytes)
         .map_err(|_| CliError::msg("parola dosyası geçerli UTF-8 değil"))?;
@@ -1773,6 +1800,80 @@ fn cmd_openpgp_decrypt(args: OpenPgpDecryptArgs) -> CliResult<()> {
     }
     println!(
         "UYARI: OpenPGP yolu klasik OpenPGP kriptografisi kullanır; Sable hibrit PQ şifrelemesi veya Sable gönderen imzası yoktur."
+    );
+    Ok(())
+}
+
+fn cmd_tpm_seal(args: TpmSealArgs) -> CliResult<()> {
+    let output = args
+        .output
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(format!("{}.tpm", args.key.display())));
+    ensure_distinct(
+        &args.key,
+        &output,
+        "gizli anahtar ve TPM parola dosyası aynı dosya olamaz",
+    )?;
+    ensure_output_replaceable(&output)?;
+    if output.exists() && !args.force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            output.display()
+        )));
+    }
+    if !args.key.is_file() {
+        return Err(CliError::msg(format!(
+            "gizli anahtar dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.key.display()
+        )));
+    }
+    let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
+    let identity = read_identity_file(&args.key, &passphrase).map_err(|e| {
+        CliError::msg(format!(
+            "gizli anahtar mevcut parola ile açılamadı ({}): {e}",
+            args.key.display()
+        ))
+    })?;
+    let public = identity.recipient_public();
+    let label = sable::tpm::label_for_identity(&public.recipient_id_hex())?;
+    let sealed = sable::tpm::seal_passphrase(&label, &passphrase)
+        .map_err(|e| CliError::msg(format!("TPM ile mühürleme başarısız: {e}")))?;
+
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut tmp = tempfile::Builder::new()
+        .prefix(".sable-tpm-")
+        .tempfile_in(parent)
+        .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        tmp.as_file()
+            .set_permissions(fs::Permissions::from_mode(0o600))
+            .map_err(|e| CliError::msg(format!("geçici dosya izinleri ayarlanamadı: {e}")))?;
+    }
+    tmp.write_all(sealed.as_bytes())
+        .map_err(|e| CliError::msg(format!("TPM parola dosyası yazılamadı: {e}")))?;
+    tmp.as_file()
+        .sync_all()
+        .map_err(|e| CliError::msg(format!("TPM parola dosyası diske yazılamadı: {e}")))?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: TPM parola dosyası ACL'si sıkılaştırılamadı: {e}");
+    }
+    persist_age_output(tmp, &output, args.force)?;
+    println!("TPM mühürlü parola yazıldı: {}", output.display());
+    println!("  Alıcı kimliği : {}", public.recipient_id_hex());
+    println!("  Parmak izi    : {}", public.fingerprint_hex());
+    println!("  TPM etiketi   : {label}");
+    println!("Bu dosyayı --passphrase-file olarak kullanabilirsiniz (aynı TPM ve makinede).");
+    println!(
+        "UYARI: TPM mührü makineye bağlıdır; TPM temizlenir/değişirse veya dosya başka makineye kopyalanırsa açılamaz. Yedek parolanızı güvenli tutun."
+    );
+    println!(
+        "UYARI: bu mod donanım varlığına dayanır; kullanıcı varlığı/biyometrik doğrulama istemez. Aynı makinede sizin kullanıcınız olarak çalışan kötü amaçlı yazılım mührü açabilir."
     );
     Ok(())
 }

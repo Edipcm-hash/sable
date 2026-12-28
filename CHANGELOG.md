@@ -35,6 +35,17 @@
   İlan edilen MSRV **Rust 1.89**'a yükseltildi (zaten gereken bağımlılıklarla uyumlu);
   `cargo deny` izin listesine yeni bağımlılık ağacı için izin verici `Zlib` ve
   `bzip2-1.0.6` eklendi.
+- **TPM 2.0 mühürlü parola (isteğe bağlı, Windows/Linux):** `sable tpm-seal`, bir
+  kimlik parolasını `hardwareseal` 0.1.1 ile yerel TPM'e mühürler ve
+  `--passphrase-file` kabul edilen her yerde kullanılabilen sürümlü, özel bir metin
+  dosyası yazar (yalnız donanım varlığı; PIN/biyometrik/PCR politikası yok; en fazla
+  64 baytlık parola; etiket alıcı kimliğinden türetilir; sıkı biçim ayrıştırma ve
+  başarısız olursa açmayan unseal). Windows TPM 2.0 makinesinde yerelde doğrulandı:
+  `scripts/check_tpm.py` 12/12 (mühürle/çöz, kurcalama, yanlış kimlik, `passwd`
+  rotasyonu, yeniden mühürleme); bloklayan CI'da değil (barındırılan runner'larda
+  genellikle TPM yok). Donanım destekli Sable anahtarları değil; KMS/HSM/ssh-agent yok.
+  `hardwareseal` eski bir RustCrypto nesli getirir (belgelenmiş `cargo deny` yinelenen
+  sürüm istisnaları) ve ilan edilen MSRV'yi **Rust 1.91**'e yükseltir.
 
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.

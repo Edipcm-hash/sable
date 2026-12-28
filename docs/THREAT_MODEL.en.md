@@ -102,8 +102,9 @@ the container, and decrypting it with the recipient's secret key.
   shared secret is opened with the recipient's long-term `dk`.
 - **Endpoint security:** malware, root/admin, keylogger, screen capture, memory dump,
   swap/hibernation, insecure temporary folders.
-- **Key management and policy:** HSM/TPM, smart card, key rotation, revocation, recovery,
-  enterprise policy, multi-user authorization, audit logging, backup.
+- **Key management and policy:** HSM/TPM-backed key operations, smart card, key rotation,
+  revocation, recovery, enterprise policy, multi-user authorization, audit logging,
+  backup. An optional TPM 2.0-sealed passphrase is covered below.
 - **Side-channel and physical attacks:** there is no measured constant-time claim;
   electromagnetic/power/cache attacks and fault injection are not addressed in this
   release.
@@ -115,6 +116,11 @@ the container, and decrypting it with the recipient's secret key.
   Sable signature; `openpgp-decrypt` does not verify OpenPGP signatures and reports
   that; OpenPGP key policy, smartcards and trust are not handled. Exchanged files
   inherit age's / OpenPGP's metadata and security properties.
+- **TPM-sealed passphrase (`tpm-seal`):** seals the passphrase to the local TPM 2.0
+  with hardware possession only (`AccessPolicy::None`); there is no PIN/biometric
+  user-presence or PCR/attestation policy, no hardware-backed Sable keys, and no
+  protection against malware running as the user. A cleared/replaced TPM or a moved
+  file cannot be unsealed; the sealed file is not a backup. See [TPM](TPM.en.md).
 - **Format stability, compliance, FIPS 140-3, Common Criteria, ACVP and independent
   audit.**
 

@@ -53,7 +53,7 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 ```
 
 This builds from the repository and installs the `sable` binary. Requires a Rust
-toolchain compatible with the crate's `rust-version` (currently 1.89 or newer).
+toolchain compatible with the crate's `rust-version` (currently 1.91 or newer).
 
 **crates.io:** **`sable-cli` 2.2.0 is published** and installs the `sable` binary.
 The crates.io name `sable` is owned by an unrelated game engine, so `cargo install
