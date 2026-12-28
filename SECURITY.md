@@ -23,6 +23,10 @@ denetim ya da dış test iddiası yoktur. Bkz.
 
 ## Güvenlik açığı bildirimi
 
+**Güvenlik iletişimi:** `edipcam0@icloud.com` (proje sorumlusu, Edipcm-hash). Tercih
+edilen kanal aşağıdaki GitHub özel güvenlik açığı bildirimidir; e-posta adresi yedek
+kanaldır ve OSS Scanner / Security Lab iletişim doğrulaması içindir.
+
 Bu depo **GitHub özel güvenlik açığı bildirimi** kullanır. Bir güvenlik açığı
 bulduysanız lütfen:
 
