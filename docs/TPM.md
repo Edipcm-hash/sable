@@ -2,9 +2,9 @@
 
 > **Türkçe** | [English](TPM.en.md)
 
-**Durum:** v2.2.0 sonrası güncel geliştirme derlemesi (Windows ve Linux; yayınlanan
-v2.2.0 varlıklarında yok). Beta / Experimental. Bağımsız denetim yok. TPM 2.0
-mühürleme için üçüncü taraf `hardwareseal` 0.1.1 crate'i (Apache-2.0) kullanılır.
+**Durum:** **v2.3.0** (Windows ve Linux) sürümünde yayınlandı. Beta / Experimental.
+Bağımsız denetim yok. TPM 2.0 mühürleme için üçüncü taraf `hardwareseal` 0.1.1
+crate'i (Apache-2.0) kullanılır.
 
 `sable tpm-seal`, bir Sable kimliğinin **parolasını** yerel TPM 2.0 ile mühürler ve
 küçük bir metin dosyası yazar. Bu dosya Sable'ın `--passphrase-file` kabul ettiği her

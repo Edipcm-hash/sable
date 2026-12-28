@@ -1,4 +1,4 @@
-# Sable roadmap closure — v1.3–v2.2.0
+# Sable roadmap closure — v1.3–v2.3.0
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
@@ -9,11 +9,12 @@ Beta / Experimental distribution and ASCII armor release.
 Independent security audit, external testing and certification were outside its
 scope; release labels and security warnings did not change.
 
-> **Update after v2.2.0 (unreleased development build):** native age v1 bridges
-> (X25519, scrypt, ssh-ed25519, ASCII armor) and a classical OpenPGP public-key
-> encrypt/decrypt bridge now exist. RFC 9980 post-quantum OpenPGP, OpenPGP signing and
-> a web of trust/policy engine, KMS/HSM, hardware-backed key operations and v3 remain unimplemented;
-> an optional TPM 2.0-sealed passphrase exists. See [AGE_INTEROP](AGE_INTEROP.en.md),
+> **Update for v2.3.0 (Blue Beetle):** native age v1 bridges (X25519, scrypt,
+> ssh-ed25519, ASCII armor), a classical OpenPGP encrypt/decrypt/verify bridge,
+> `sable passwd`, and an optional TPM 2.0-sealed passphrase are now published in
+> v2.3.0. RFC 9980 post-quantum OpenPGP, OpenPGP signing and a web of trust/policy
+> engine, KMS/HSM/ssh-agent, hardware-backed key operations and v3 remain
+> unimplemented. See [AGE_INTEROP](AGE_INTEROP.en.md),
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and [TPM](TPM.en.md).
 
 ## What shipped
@@ -31,6 +32,7 @@ scope; release labels and security warnings did not change.
 | v2.1 | Bumblebee — SSH Classical Recipient Release | `-R`/`--ssh-key` SSH Ed25519 recipients, classical-only suite 2 (no ML-KEM), explicit security label |
 | v2.1.1 | Bumblebee — Windows ARM64 & dependency refresh | `field-offset 0.3.8`, Windows ARM64, `install.ps1` arch, binstall metadata, macOS Homebrew install |
 | v2.2.0 | Nightwing — Parallel & age Interop Release | parallel chunk streaming, `rekey`, native age v1 classical X25519 bridge, SLSA release attestation |
+| v2.3.0 | Blue Beetle — Key Management & Interoperability Release | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP encrypt/decrypt/verify, TPM-sealed passphrase, escrow/recovery runbook |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
@@ -41,7 +43,8 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 [v1.9](../release-notes/RELEASE_NOTES_v1.9.en.md),
 [v2.0](../release-notes/RELEASE_NOTES_v2.0.en.md),
 [v2.1](../release-notes/RELEASE_NOTES_v2.1.en.md),
-[v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.en.md).
+[v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.en.md),
+[v2.3.0](../release-notes/RELEASE_NOTES_v2.3.0.en.md).
 
 ## What came out of the plan
 
@@ -55,20 +58,23 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 
 ## Not done
 
-These were on the plan but are not complete as of v1.8:
+Open items as of v2.3.0 (some earlier plan items are now partially or fully done):
 
-- Direct file bridge to age 1.4 or RFC 9980/OpenPGP. Options and decision:
-  [INTEROP](INTEROP.en.md). An assisted age 1.4 converter
-  ([scripts/interop_age.py](../scripts/interop_age.py)) exists; it is not a direct
-  format bridge or OpenPGP support.
-- KMS/HSM and hardware keys. A Tkinter GUI prototype now exists
+- Direct file bridge to age 1.4 or RFC 9980/OpenPGP. The native age v1 bridge
+  (X25519, scrypt, ssh-ed25519, ASCII armor) and classical OpenPGP
+  encrypt/decrypt/verify bridge shipped in v2.3.0; RFC 9980 post-quantum OpenPGP,
+  OpenPGP signing and a web of trust/policy engine remain unimplemented. An assisted
+  age 1.4 converter ([scripts/interop_age.py](../scripts/interop_age.py)) also exists.
+  See [INTEROP](INTEROP.en.md).
+- KMS/HSM, ssh-agent and hardware-backed keys. An optional TPM 2.0-sealed passphrase
+  exists (hardware possession only); TPM is not a hardware-backed Sable key. A Tkinter GUI prototype now exists
   (`scripts/sable_gui.py`); it is unaudited and not packaged.
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's
   speed and the 80% target was not met. All four were also run once at 10 GiB;
   jfcrypt (Windows build fails on Unix fd APIs) was not measured; pqfe 1.7.1 was
   later measured as a passphrase container. See [BENCHMARK](BENCHMARK.en.md).
-- Parallel chunk streaming still does not exist; a one-run 10 GiB scale check and
+- Parallel chunk streaming shipped in v2.2.0; a one-run 10 GiB scale check and
   OS-reported peak working set at 1 and 10 GiB exist. Bounded-memory runs (32 MiB
   Windows Job Object, 96 MiB Linux RLIMIT_AS) and a best-effort Linux cold-cache run
   now exist; Windows cold-cache was not run.

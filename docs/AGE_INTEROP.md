@@ -3,9 +3,9 @@
 > **Türkçe** | [English](AGE_INTEROP.en.md)
 
 **Durum:** klasik X25519 köprüsü **v2.2.0** (Nightwing) sürümünde yayınlandı. Yerel
-**scrypt**, **ssh-ed25519** ve sıkı **ASCII armor** desteği ile sıkılaştırılmış başlık
-ayrıştırıcısı v2.2.0 sonrası güncel geliştirme derlemesindedir (yayınlanan v2.2.0
-varlıklarında henüz yok). Beta / Experimental. Bağımsız denetim yok.
+**scrypt**, **ssh-ed25519**, sıkı **ASCII armor** desteği ve sıkılaştırılmış başlık
+ayrıştırıcısı **v2.3.0** (Blue Beetle) sürümünde yayınlandı. Beta / Experimental.
+Bağımsız denetim yok.
 
 Sable, sıradan **age v1** dosyalarını üç alıcı türü için okuyup yazabilir: klasik
 X25519 (`age1…` / `AGE-SECRET-KEY-1…`), scrypt parolaları ve eski OpenSSH

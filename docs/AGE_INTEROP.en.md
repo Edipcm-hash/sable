@@ -3,9 +3,8 @@
 > [Türkçe](AGE_INTEROP.md) | **English**
 
 **Status:** classical X25519 interop shipped in **v2.2.0** (Nightwing). Native
-**scrypt**, **ssh-ed25519** and strict **ASCII armor** support and the stricter
-header parser are in the current development build after v2.2.0 (not in the
-published v2.2.0 artifacts). Beta / Experimental. No independent audit.
+**scrypt**, **ssh-ed25519**, strict **ASCII armor** and the stricter header parser
+shipped in **v2.3.0** (Blue Beetle). Beta / Experimental. No independent audit.
 
 Sable can read and write ordinary **age v1** files for three recipient types:
 classical X25519 (`age1…` / `AGE-SECRET-KEY-1…`), scrypt passphrases, and the

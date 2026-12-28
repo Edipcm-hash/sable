@@ -1,4 +1,4 @@
-name: Linux ARM64 v2.1 artifact
+name: Linux ARM64 v2.3.0 artifact
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
         run: python3 scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
         run: >-
-          python3 scripts/package_release.py --tag v2.2.0 --allow-untagged
+          python3 scripts/package_release.py --tag v2.3.0 --allow-untagged
           --binary target/aarch64-unknown-linux-gnu/release/sable
           --target-label linux-aarch64-gnu --output-dir target/ci-release-artifacts
       - name: Upload artifact
@@ -42,5 +42,4 @@ jobs:
           name: sable-build-linux-aarch64-gnu
           path: target/ci-release-artifacts
           if-no-files-found: error
-
 

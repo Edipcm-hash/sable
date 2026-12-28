@@ -82,22 +82,23 @@ brew install sable
 
 The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable)
 and validated in CI on Linux and macOS 15 with `brew audit --strict --online` plus an
-install smoke test. Windows winget manifest for 2.2.0 is open as
+install smoke test. Windows winget manifest for 2.1.1 is open as
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-and has completed validation; CLA accepted, not merged yet. See [packaging](packaging/README.md).
+and has completed validation; CLA accepted, not merged yet. The 2.3.0 manifest follows.
+See [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.2.0 published):**
+**Cargo (crates.io — v2.3.0 published):**
 
 ```sh
-cargo install sable-cli --version 2.2.0
+cargo install sable-cli --version 2.3.0
 # or: cargo install sable-cli
 # or, with cargo-binstall: cargo binstall sable-cli
 ```
 
 The crate is **`sable-cli`** and installs the `sable` binary. The crates.io name
 `sable` is owned by an unrelated game engine, so `cargo install sable` is not this
-project. Verified from crates.io: `cargo install sable-cli --version 2.2.0`
-installed `sable 2.2.0 (Beta / Experimental)`. Git fallback:
+project. Verified from crates.io: `cargo install sable-cli --version 2.3.0`
+installed `sable 2.3.0 (Beta / Experimental)`. Git fallback:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -168,14 +169,14 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 
 ## Verified facts, not marketing
 
-| Check | v2.0 |
+| Check | v2.3.0 |
 |---|---:|
-| Rust tests (Windows / Unix) | 78 / 80 (three Unix-only) |
+| Rust tests (Windows / Unix) | 93 / 96 (three Unix-only) |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
-| Fuzz campaign | 120 s/target × 7 targets × 3 OS (v2.2.0; Ubuntu, Windows, macOS-15) |
-| SBOM | 150 components / 151 nodes |
+| Fuzz campaign | v2.2.0: 120 s/target × 7 targets × 3 OS (Ubuntu, Windows, macOS-15); no new v2.3.0 campaign for the new rpgp/TPM paths |
+| SBOM | 255 components / 256 nodes |
 
 Full history, release table and how to reproduce these numbers:
 [Engineering status](docs/STATUS.en.md). Benchmark numbers:

@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](CHANGELOG.en.md)
 
-## [Unreleased] Beta / Experimental — v2.2.0 sonrası
+## [v2.3.0] Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) — özellik — 2026-12-28
 
 - **`sable passwd`:** kimliğin parolasını aynı anahtarlar ve açık parmak izleri
   korunarak yerinde değiştirir; yeni salt/Argon2id parametreleriyle yeniden mühürler,
@@ -26,13 +26,13 @@
   kullanan `sable openpgp-encrypt` ve `sable openpgp-decrypt`: AES-256 ile SEIPD v1,
   anahtar bayraklarıyla seçilen bir veya daha fazla sertifika, ikili veya `--armor`
   çıktı, akış, parola korumalı OpenPGP gizli anahtarları, tekrarlanabilir
-  `--recipient`/`--key`, ZIP/ZLIB/BZIP2 açma, OpenPGP imzalarının doğrulanmadığına dair
-  açık uyarı. Yerelde GnuPG 2.4.9 ile iki yönde doğrulandı (sınır boyutları, RSA-2048
+  `--recipient`/`--key`, ZIP/ZLIB/BZIP2 açma ve gömülü imza doğrulanmadıysa açık uyarı.
+  Yerelde GnuPG 2.4.9 ile iki yönde doğrulandı (sınır boyutları, RSA-2048
   ve Ed25519+cv25519 anahtarları, çoklu alıcı/anahtar, sıkıştırma, armor,
   imzalı+şifreli, kurcalama/yanlış anahtar reddi); isteğe bağlı
-  `scripts/check_openpgp_interop.py` CI'da koşar. OpenPGP imzalama/doğrulama, yalnız
+  `scripts/check_openpgp_interop.py` CI'da koşar. OpenPGP imzalama, yalnız
   simetrik mesajlar, akıllı kart/gpg-agent, RFC 9980 PQC ve güven motoru yoktur.
-  İlan edilen MSRV **Rust 1.89**'a yükseltildi (zaten gereken bağımlılıklarla uyumlu);
+  İlan edilen MSRV **Rust 1.91**'e yükseltildi (zaten gereken bağımlılıklarla uyumlu);
   `cargo deny` izin listesine yeni bağımlılık ağacı için izin verici `Zlib` ve
   `bzip2-1.0.6` eklendi.
 - **TPM 2.0 mühürlü parola (isteğe bağlı, Windows/Linux):** `sable tpm-seal`, bir
@@ -45,7 +45,7 @@
   rotasyonu, yeniden mühürleme); bloklayan CI'da değil (barındırılan runner'larda
   genellikle TPM yok). Donanım destekli Sable anahtarları değil; KMS/HSM/ssh-agent yok.
   `hardwareseal` eski bir RustCrypto nesli getirir (belgelenmiş `cargo deny` yinelenen
-  sürüm istisnaları) ve ilan edilen MSRV'yi **Rust 1.91**'e yükseltir.
+  sürüm istisnaları); ilan edilen MSRV bu nedenle **Rust 1.91**'dir.
 - **OpenPGP gömülü imza doğrulaması:** `sable openpgp-decrypt --verify-key <CERT>`
   (tekrarlanabilir) artık gömülü imzanın verilen sertifikalardan en az birinin birincil
   anahtarı veya imzalama alt anahtarıyla doğrulanmasını zorunlu kılar; imzasız veya

@@ -2,7 +2,7 @@
 
 > [Türkçe](INSTALL.md) | **English**
 
-**v2.1 Beta / Experimental.** Binaries are not code-signed yet; verify checksums and
+**v2.3.0 Beta / Experimental.** Binaries are not code-signed yet; verify checksums and
 use only for evaluation. The crate name is `sable-cli`; the installed command is
 `sable`.
 
@@ -55,19 +55,21 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 This builds from the repository and installs the `sable` binary. Requires a Rust
 toolchain compatible with the crate's `rust-version` (currently 1.91 or newer).
 
-**crates.io:** **`sable-cli` 2.2.0 is published** and installs the `sable` binary.
+**crates.io:** **`sable-cli` 2.3.0 is published** and installs the `sable` binary.
 The crates.io name `sable` is owned by an unrelated game engine, so `cargo install
 sable` is not this project. Verified from crates.io:
 
 ```sh
-cargo install sable-cli --version 2.2.0
+cargo install sable-cli --version 2.3.0
 cargo install sable-cli            # latest published
 cargo binstall sable-cli           # if cargo-binstall is installed
 ```
 
-The Homebrew tap is live at https://github.com/Edipcm-hash/homebrew-sable; winget
-manifests are validated under `packaging/winget/` but not yet submitted to
-`microsoft/winget-pkgs`. Status: [STATUS](STATUS.en.md).
+The Homebrew tap is live at https://github.com/Edipcm-hash/homebrew-sable. Winget
+manifest 2.1.1 is open as
+[microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
+(validation complete, not merged yet); the 2.3.0 manifest follows. Status:
+[STATUS](STATUS.en.md).
 
 ## From source / other platforms
 
@@ -84,9 +86,9 @@ Windows GNU builds need a compatible `dlltool`; see the build notes in
 ## Verify and uninstall
 
 ```sh
-sable --version        # sable 2.2.0 (Beta / Experimental)
+sable --version        # sable 2.3.0 (Beta / Experimental)
 sable doctor
-sha256sum sable-v2.2.0-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
+sha256sum sable-v2.3.0-linux-x86_64-gnu.zip   # compare with release SHA256SUMS
 ```
 
 Uninstall: delete the installed `sable`/`sable.exe` and remove the install directory

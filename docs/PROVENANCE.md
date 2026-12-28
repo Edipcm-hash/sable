@@ -4,7 +4,7 @@
 
 **Durum:** Beta / Experimental; 28 Aralık 2026.
 
-## Mevcut olan (v2.1.1 ve v2.2.0)
+## Mevcut olan (v2.1.1, v2.2.0 ve v2.3.0)
 
 v2.1.1 sürüm dosyaları için
 [`.github/workflows/attest-release.yml`](../.github/workflows/attest-release.yml)
@@ -16,6 +16,10 @@ v2.2.0 sürüm dosyaları aynı yolla **`52196658239`** workflow run'ında attes
 — success (16 dosya). `gh attestation verify` v2.2.0 Linux x86_64 ZIP'inde de
 çalıştırıldı ve 0 döndü.
 
+v2.3.0 sürüm dosyaları yayınlandıktan sonra aynı workflow ile attest edilir.
+**Etiketleme sırasında bu attestation beklemededir**; workflow tamamlandığında koşu
+kimliği ve `gh attestation verify` sonucu aşağıya eklenir.
+
 Attestation, **SLSA build provenance v1** predicate'i içeren bir in-toto ifadesidir ve
 yayınlanan 16 dosyanın (yedi ZIP, altı manifest, `RELEASE_MANIFEST.json`,
 `SHA256SUMS`, `sbom.cdx.json`) SHA-256 özetlerini workflow run'ına bağlar. İndirilen
@@ -26,6 +30,7 @@ gh attestation verify sable-v2.1.1-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.1.1-linux-x86_64-gnu.zip \
   --repo Edipcm-hash/sable --format json
 gh attestation verify sable-v2.2.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
+gh attestation verify sable-v2.3.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 ```
 
 v2.1.1 ve v2.2.0 Linux x86_64 ZIP'lerinde `gh attestation verify` çalıştırıldı ve 0 döndü; sonuç

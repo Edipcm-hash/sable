@@ -1,12 +1,13 @@
-# Uyumluluk matrisi — v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)
+# Uyumluluk matrisi — v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) için güncel
+Bu belge **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) için güncel
 biçim ve CLI uyumluluk sözleşmesini** özetler. Format-Frozen etiketi kaldırıldı; Beta /
 Experimental etiketi sürdükçe biçim ve CLI JSON'u dış geri bildirimle değişebilir.
-v1/v2 konteynerleri burada okunur; v2.1'de tel değişikliği yalnız açıkça classical-only
-suite 2 eklemesidir. v1.2 burada
+v1/v2 konteynerleri burada okunur; v2.1–v2.3'te Sable tel biçiminde değişiklik yapılmadı;
+yeni komutlar age/OpenPGP köprülerini, `passwd` ve isteğe bağlı TPM mühürlü parolayı
+ekler. v1.2 burada
 listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
 `decrypt --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklenir; v1.2'deki tek
 bilinçli JSON sözleşmesi değişikliği `inspect --json`'daki `signature_verified`
@@ -32,6 +33,21 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 - Desteklenen parça boyutu 65536 bayt ve suite 1'dir; `inspect` bunu `chunk_size=65536`,
   `suite=1` olarak raporlar. Diğer sürüm/suite değerleri reddedilir.
 
+**Köprüler ve anahtar yönetimi komutları (v2.3.0):**
+
+- `age-encrypt` / `age-decrypt` klasik X25519, scrypt parolaları ve OpenSSH
+  `ssh-ed25519` alıcıları için sıradan age v1 dosyalarını ikili veya sıkı ASCII armor
+  olarak okur/yazar. Sable konteyneri okumaz/yazmaz; `age1pq1`, `ssh-rsa` ve plugin'ler
+  desteklenmez.
+- `openpgp-encrypt` / `openpgp-decrypt` açık sertifikalar/gizli anahtarlar için OpenPGP
+  SEIPD v1 (AES-256) mesajlarını okur/yazar; `openpgp-verify` yalnız imzalı, clearsigned
+  ve ayrık imzaları açık sertifikalara karşı doğrular. Bu klasik OpenPGP'dir; RFC 9980
+  PQ veya OpenPGP imzalama değildir.
+- `passwd`, `.sdrk` parolasını aynı anahtarlar ve parmak izleriyle yerinde değiştirir;
+  yeni salt/Argon2id mührü kullanır. `tpm-seal`, `--passphrase-file` kabul edilen her
+  yerde kullanılabilen makineye bağlı bir parola dosyası yazar; `.sdrk` biçimini
+  değiştirmez.
+
 ## 2. CLI davranışı ve JSON sözleşmesi
 
 - `inspect --json`, `verify --json`, `identity --json` alan kümeleri ve tipleri
@@ -48,7 +64,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `2.2.0`; görünen ad `v2.1 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü)`.
+- Cargo sürümü: `2.3.0`; görünen ad `v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
   konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
   Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk
@@ -58,7 +74,11 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   `--trusted`) ekledi. v1.8 kripto/RNG bağımlılıklarını güncelledi; v1.9 doğrulama
   yardımcıları, GUI prototipi ve Windows reproducibility düzeltmesini ekledi. v2.0
   ASCII armor, dağıtım/kurulum araçları ve yeni etiketi ekler; tel v1/v2 ve mevcut
-  JSON alan kümeleri değişmez. 1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu.
+  JSON alan kümeleri değişmez. v2.1 classical-only SSH Ed25519 alıcılarını ekledi; v2.2.0
+  paralel parça akışı, `rekey` ve age v1 X25519 köprüsünü ekledi; v2.3.0 `passwd`,
+  genişletilmiş age v1 köprüsü, klasik OpenPGP köprüsü ve isteğe bağlı TPM mühürlü
+  parolaları Sable v1/v2 biçimini değiştirmeden ekler.
+  1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.
 - Kaldırma/yeniden adlandırma önerisi: yeni sürümde duyuru, mümkünse bir geçiş süresi
@@ -68,10 +88,12 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 - Kriptografik primitiflerin/parametrelerin güvenliği, sabit zamanlılık ve yan kanal
   değerlendirmesi bu matrisin kapsamında değildir.
-- Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA provenance yoktur. v1.2
+- Bağımsız denetim, resmi ACVP/FIPS sertifikasyonu veya SLSA derleme provenance'ı yoktur
+  (sürüm dosyaları SLSA sürüm dosyası attestation'ı taşır; bkz.
+  [PROVENANCE](PROVENANCE.md)). v1.2
   release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`).
-  Güncel v2.0 sürüm varlıkları checksum, SBOM ve manifest içerir; imza paketi yoktur.
-  Bu, kod imzası veya SLSA değildir.
+  Güncel sürüm varlıkları checksum, SBOM, manifest ve sürüm dosyası attestation'ı
+  içerir; kod imzalama/notarization veya imza paketi yoktur.
 - Bu belge bir garanti veya hukuki taahhüt değildir; ayrıntılar
   [ROADMAP_v1.0_STABLE_UNTESTED.md](ROADMAP_v1.0_STABLE_UNTESTED.md) ve
   [THREAT_MODEL.md](THREAT_MODEL.md) içindedir.

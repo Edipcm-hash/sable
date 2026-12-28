@@ -1,4 +1,4 @@
-name: Windows ARM64 v2.1 artifact
+name: Windows ARM64 v2.3.0 artifact
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
         run: python scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
         run: >-
-          python scripts/package_release.py --tag v2.1.0 --allow-untagged
+          python scripts/package_release.py --tag v2.3.0 --allow-untagged
           --binary target/aarch64-pc-windows-msvc/release/sable.exe
           --target-label windows-aarch64-msvc --output-dir target/ci-release-artifacts
       - name: Upload artifact

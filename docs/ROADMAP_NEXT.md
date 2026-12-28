@@ -1,4 +1,4 @@
-# Sable yol haritası kapanışı — v1.3–v2.2.0
+# Sable yol haritası kapanışı — v1.3–v2.3.0
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
@@ -7,11 +7,11 @@ Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 ilk bakım, v1.8 bağımlıl�
 Bağımsız güvenlik denetimi, dış test ve sertifikasyon bu planın kapsamında değildi;
 sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 
-> **v2.2.0 sonrası güncelleme (yayınlanmamış geliştirme derlemesi):** artık yerel age
-> v1 köprüleri (X25519, scrypt, ssh-ed25519, ASCII armor) ve klasik OpenPGP açık
-> anahtarlı şifreleme/çözme köprüsü var. RFC 9980 kuantum sonrası OpenPGP, OpenPGP
-> imzalama ve güven ağı/politika motoru, KMS/HSM, donanım destekli anahtar işlemleri ve v3 hâlâ uygulanmadı;
-> isteğe bağlı bir TPM 2.0 mühürlü parola seçeneği var. Bkz.
+> **v2.3.0 (Blue Beetle) güncellemesi:** yerel age v1 köprüleri (X25519, scrypt,
+> ssh-ed25519, ASCII armor), klasik OpenPGP şifreleme/çözme/doğrulama köprüsü,
+> `sable passwd` ve isteğe bağlı TPM 2.0 mühürlü parola artık v2.3.0'da yayınlandı.
+> RFC 9980 kuantum sonrası OpenPGP, OpenPGP imzalama ve güven ağı/politika motoru,
+> KMS/HSM/ssh-agent, donanım destekli anahtar işlemleri ve v3 hâlâ uygulanmadı. Bkz.
 > [AGE_INTEROP](AGE_INTEROP.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.md) ve
 > [TPM](TPM.md).
 
@@ -30,6 +30,7 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 | v2.1 | Bumblebee — SSH Klasik Alıcı Sürümü | `-R`/`--ssh-key` SSH Ed25519 alıcıları, classical-only suite 2 (ML-KEM yok), açık güvenlik etiketi |
 | v2.1.1 | Bumblebee — Windows ARM64 ve bağımlılık tazeleme | `field-offset 0.3.8`, Windows ARM64, `install.ps1` mimarisi, binstall metadata, macOS Homebrew kurulumu |
 | v2.2.0 | Nightwing — Paralel Akış ve age Köprüsü Sürümü | paralel parça akışı, `rekey`, yerel age v1 klasik X25519 köprüsü, SLSA sürüm attestation'ı |
+| v2.3.0 | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP şifrele/çöz/doğrula, TPM mühürlü parola, escrow/kurtarma runbook'u |
 
 Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.md),
@@ -40,7 +41,8 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 [v1.9](../release-notes/RELEASE_NOTES_v1.9.md),
 [v2.0](../release-notes/RELEASE_NOTES_v2.0.md),
 [v2.1](../release-notes/RELEASE_NOTES_v2.1.md),
-[v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.md).
+[v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.md),
+[v2.3.0](../release-notes/RELEASE_NOTES_v2.3.0.md).
 
 ## Yol haritasından çıkanlar
 
@@ -55,20 +57,23 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 
 ## Yapılmayanlar
 
-Bunlar yol haritasında vardı; v1.8 itibarıyla tamamlanmadı:
+Bunlar yol haritasında vardı; v2.3.0 itibarıyla açık kalanlar (bazı erken maddeler
+kısmen veya tamamen tamamlandı):
 
-- age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Karar ve seçenekler:
-  [INTEROP](INTEROP.md). age 1.4 için yardımcı dönüşüm
-  ([scripts/interop_age.py](../scripts/interop_age.py)) var; doğrudan biçim köprüsü
-  veya OpenPGP desteği değil.
-- KMS/HSM ve donanım anahtarı. Artık bir Tkinter GUI prototipi var
+- age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Yerel age v1 köprüsü
+  (X25519, scrypt, ssh-ed25519, ASCII armor) ve klasik OpenPGP şifreleme/çözme/doğrulama
+  köprüsü v2.3.0'da yayınlandı; RFC 9980 kuantum sonrası OpenPGP, OpenPGP imzalama ve
+  güven ağı/politika motoru hâlâ yok. Yardımcı age 1.4 dönüştürücüsü
+  ([scripts/interop_age.py](../scripts/interop_age.py)) de var. Bkz. [INTEROP](INTEROP.md).
+- KMS/HSM, ssh-agent ve donanım anahtarı. İsteğe bağlı TPM 2.0 mühürlü parola var
+  (yalnız donanım varlığı); TPM donanım destekli Sable anahtarı değildir. Artık bir Tkinter GUI prototipi var
   (`scripts/sable_gui.py`); denetlenmedi ve paketlenmiyor.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi
   karşılanmadı. Dördü de 10 GiB'ta bir kez çalıştırıldı; jfcrypt (Windows derlemesi
   Unix fd API'lerinde başarısız) ölçülmedi; pqfe 1.7.1 sonradan parola konteyneri
   olarak ölçüldü. Ayrıntı: [BENCHMARK](BENCHMARK.md).
-- Paralel parça akışı hâlâ yok; 10 GiB tek-koşu ölçeği ve 1/10 GiB işletim sistemi
+- Paralel parça akışı v2.2.0'da yayınlandı; 10 GiB tek-koşu ölçeği ve 1/10 GiB işletim sistemi
   bildirimli tepe çalışma kümesi var. Sınırlı bellek koşuları (32 MiB Windows Job
   Object, 96 MiB Linux RLIMIT_AS) ve en iyi çaba Linux soğuk önbellek koşusu artık
   var; Windows soğuk önbellek koşulmadı.

@@ -80,22 +80,23 @@ brew install sable
 
 Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
 Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
-doğrulanır. Windows winget manifesti 2.2.0 için
+doğrulanır. Windows winget manifesti 2.1.1 için
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-olarak açık; doğrulama tamamlandı, CLA kabul edildi, henüz birleştirilmedi. Bkz. [packaging](packaging/README.md).
+olarak açık; doğrulama tamamlandı, CLA kabul edildi, henüz birleştirilmedi. 2.3.0
+manifesti onu takip eder. Bkz. [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.2.0 yayında):**
+**Cargo (crates.io — v2.3.0 yayında):**
 
 ```sh
-cargo install sable-cli --version 2.2.0
+cargo install sable-cli --version 2.3.0
 # veya: cargo install sable-cli
 # veya cargo-binstall kuruluysa: cargo binstall sable-cli
 ```
 
 Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
 `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
-crates.io'dan doğrulandı: `cargo install sable-cli --version 2.2.0`,
-`sable 2.2.0 (Beta / Experimental)` kurdu. Git yedeği:
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.3.0`,
+`sable 2.3.0 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -165,14 +166,14 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
 ## Doğrulanmış gerçekler, pazarlama değil
 
-| Kontrol | v2.0 |
+| Kontrol | v2.3.0 |
 |---|---:|
-| Rust testleri (Windows / Unix) | 78 / 80 (üçü Unix'e özel) |
+| Rust testleri (Windows / Unix) | 93 / 96 (üçü Unix'e özel) |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.2.0; Ubuntu, Windows, macOS-15) |
-| SBOM | 150 bileşen / 151 düğüm |
+| Fuzz kampanyası | v2.2.0: 120 sn/hedef × 7 hedef × 3 OS (Ubuntu, Windows, macOS-15); yeni rpgp/TPM yolları için yeni v2.3.0 kampanyası yok |
+| SBOM | 255 bileşen / 256 düğüm |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:
 [Mühendislik durumu](docs/STATUS.md). Benchmark: [BENCHMARK](docs/BENCHMARK.md).

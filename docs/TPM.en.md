@@ -2,9 +2,9 @@
 
 > [Türkçe](TPM.md) | **English**
 
-**Status:** current development build after v2.2.0 (Windows and Linux; not in the
-published v2.2.0 artifacts). Beta / Experimental. No independent audit. Uses the
-third-party `hardwareseal` 0.1.1 crate (Apache-2.0) for TPM 2.0 sealing.
+**Status:** shipped in **v2.3.0** (Windows and Linux). Beta / Experimental. No
+independent audit. Uses the third-party `hardwareseal` 0.1.1 crate (Apache-2.0) for
+TPM 2.0 sealing.
 
 `sable tpm-seal` seals a Sable identity **passphrase** to the local TPM 2.0 and writes
 a small text file. That file is accepted anywhere Sable accepts `--passphrase-file`

@@ -6,7 +6,8 @@
 
 | Sürüm | Durum |
 |---|---|
-| v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.1.0 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
@@ -21,7 +22,7 @@
 | v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
-Sable **v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü)** güncel sürümdür. SSH Ed25519 alıcıları ve age v1 köprüsü yalnız klasik X25519 kullanır (ML-KEM yok; age dosyalarında Sable imzası yok) ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
+Sable **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)** güncel sürümdür. SSH Ed25519 alıcıları, age v1 köprüsü ve OpenPGP köprüsü klasik kriptografi kullanır (ML-KEM yok; age ve OpenPGP dosyalarında Sable imzası yok) ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. OpenPGP imza doğrulaması yalnız açık sertifikalara dayanır (güven ağı, iptal veya son kullanma politikası yok). İsteğe bağlı TPM mühürlü parola, bir parolayı yerel TPM 2.0 ile bekleyişte korur (yalnız donanım varlığı; PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable anahtarı değildir. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
 
@@ -79,8 +80,10 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü)'da korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
   uygunluğu iddiası değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 - Windows ACL sertleştirmesi kısmidir: `--passphrase-file` DACL denetimi ve `.sdrk`/
-  geçici dosya kısıtlaması Windows'ta uygulanır (en iyi çaba); tam HSM/TPM/
-  anahtar-gizleme düzeyinde sertleştirme hâlâ yoktur.
+  geçici dosya kısıtlaması Windows'ta uygulanır (en iyi çaba); isteğe bağlı TPM 2.0
+  mühürlü parola bir parola dosyasını yerel TPM ile korur; ancak KMS/HSM entegrasyonu,
+  donanım destekli Sable anahtarı, PIN/biyometrik/PCR politikası ve ssh-agent
+  entegrasyonu yoktur.
 
 ## Sorumlu açıklama
 

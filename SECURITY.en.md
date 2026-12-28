@@ -6,7 +6,8 @@
 
 | Version | Status |
 |---|---|
-| v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release) | Latest release; security fixes are made only for this release |
+| v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) | Latest release; security fixes are made only for this release |
+| v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release) | Previous release; historical Beta / Experimental label |
 | v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Previous release; historical Beta / Experimental label |
 | v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release) | Previous release; historical Beta / Experimental label |
 | v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Previous release; historical Beta / Experimental label |
@@ -21,7 +22,7 @@
 | v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
 | v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
 
-Sable **v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release)** is the current release. SSH Ed25519 recipients and the age v1 bridge use classical-only X25519 (no ML-KEM; age files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
+Sable **v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)** is the current release. SSH Ed25519 recipients, the age v1 bridge and the OpenPGP bridge use classical cryptography (no ML-KEM; age and OpenPGP files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. OpenPGP signature verification is explicit-certificate only (no web of trust, revocation or expiry policy). The optional TPM-sealed passphrase protects a passphrase at rest with the local TPM 2.0 (hardware possession only; no PIN/biometric/PCR policy) and is not a hardware-backed Sable key. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
 
@@ -79,8 +80,10 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
   production-suitability claim. SL-128 is experimental research in the separate Sable Lab
   repository.
 - Windows ACL hardening is partial: `--passphrase-file` DACL checks and `.sdrk`/
-  temporary-file restrictions are enforced on Windows (best-effort); full HSM/TPM/
-  key-hiding-level hardening is still absent.
+  temporary-file restrictions are enforced on Windows (best-effort); the optional
+  TPM 2.0-sealed passphrase protects a passphrase file with the local TPM, but there is
+  no KMS/HSM integration, no hardware-backed Sable key, no PIN/biometric/PCR policy and
+  no ssh-agent integration.
 
 ## Responsible disclosure
 

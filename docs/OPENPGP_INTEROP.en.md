@@ -2,9 +2,8 @@
 
 > [Türkçe](OPENPGP_INTEROP.md) | **English**
 
-**Status:** current development build after v2.2.0 (not in the published v2.2.0
-artifacts). Beta / Experimental. No independent audit. Built on the `pgp` (rpgp)
-0.23.1 crate.
+**Status:** shipped in **v2.3.0** (Blue Beetle). Beta / Experimental. No independent
+audit. Built on the `pgp` (rpgp) 0.23.1 crate.
 
 Sable can encrypt and decrypt ordinary **OpenPGP** messages for explicitly supplied
 OpenPGP certificates and secret keys. This is a bridge built on rpgp; the output is an

@@ -1,12 +1,13 @@
-# Compatibility matrix — v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)
+# Compatibility matrix — v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **current format and CLI compatibility contract** for
-v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release). The
+v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release). The
 Format-Frozen label is retired; while Beta / Experimental is active the format and CLI
 JSON may change with external feedback. The v1/v2 containers remain readable here,
-and no wire change was made in v2.1 except the explicit classical-only suite 2.
+and no Sable wire change was made in v2.1–v2.3; new commands add age/OpenPGP bridges,
+`passwd` and optional TPM-sealed passphrases.
 v1.2 changes none of the wire formats or identity formats listed here. `decrypt --json`
 is added in v1.2 as a new, separate field set; the only deliberate JSON contract
 change in v1.2 is the **value** of `inspect --json`'s `signature_verified`, which now
@@ -32,6 +33,20 @@ It is not a security or production-suitability claim.
 - Supported chunk size is 65536 bytes and suite is 1; `inspect` reports this as
   `chunk_size=65536`, `suite=1`. Other version/suite values are rejected.
 
+**Bridges and key-management commands (v2.3.0):**
+
+- `age-encrypt` / `age-decrypt` read and write ordinary age v1 files for classical
+  X25519, scrypt passphrases and OpenSSH `ssh-ed25519` recipients, binary or strict
+  ASCII armor. They do not read or write Sable containers and do not support
+  `age1pq1`, `ssh-rsa` or plugins.
+- `openpgp-encrypt` / `openpgp-decrypt` read and write OpenPGP SEIPD v1 messages
+  (AES-256) for explicit certificates/secret keys; `openpgp-verify` verifies
+  signed-only, clearsigned and detached signatures against explicit certificates.
+  This is classical OpenPGP, not RFC 9980 PQC and not OpenPGP signing.
+- `passwd` changes the `.sdrk` passphrase in place with the same keys and fingerprints,
+  using a fresh salt/Argon2id seal. `tpm-seal` writes a machine-bound passphrase file
+  accepted anywhere `--passphrase-file` is accepted; it does not change `.sdrk`.
+
 ## 2. CLI behavior and JSON contract
 
 - The `inspect --json`, `verify --json` and `identity --json` field sets/types are
@@ -48,7 +63,7 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `2.2.0`; visible name `v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)`.
+- Cargo version: `2.3.0`; visible name `v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1–v1.9 kept it frozen and the
   v1/v2 containers remain readable in v2.0. v2.0 retires **Format-Frozen** and adopts
   **Beta / Experimental**: backward compatibility of the wire format and JSON is no
@@ -59,7 +74,11 @@ It is not a security or production-suitability claim.
   without changing wire formats. v1.8 updated crypto/RNG dependencies; v1.9 added
   verification helpers, a GUI prototype and the Windows reproducibility fix. v2.0
   adds ASCII armor, distribution/install tooling and a new label; wire v1/v2 and the
-  existing JSON field sets are unchanged. Before 1.0 no backward-compatibility
+  existing JSON field sets are unchanged. v2.1 added classical-only SSH Ed25519
+  recipients; v2.2.0 added parallel chunk streaming, `rekey` and the age v1 X25519
+  bridge; v2.3.0 adds `passwd`, the expanded age v1 bridge, the classical OpenPGP
+  bridge and optional TPM-sealed passphrases without changing Sable v1/v2 formats.
+  Before 1.0 no backward-compatibility
   guarantee existed.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this
   matrix; old release tags are not modified.
@@ -70,10 +89,12 @@ It is not a security or production-suitability claim.
 
 - Cryptographic primitive/parameter security, constant-time behavior and side-channel
   evaluation are outside this matrix.
-- There is no independent audit, official ACVP/FIPS certification or SLSA provenance.
+- There is no independent audit, official ACVP/FIPS certification or SLSA build
+  provenance (release files carry SLSA release-file attestations; see
+  [PROVENANCE](PROVENANCE.en.md)).
   v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`). The
-  current v2.0 release assets ship checksums, SBOM and manifest but no signature
-  bundle. This is not code signing or SLSA.
+  current release assets ship checksums, SBOM, manifests and a release-file attestation,
+  but no code-signing/notarization or signature bundle.
 - This document is not a warranty or legal commitment; see
   [ROADMAP_v1.0_STABLE_UNTESTED.en.md](ROADMAP_v1.0_STABLE_UNTESTED.en.md) and
   [THREAT_MODEL.en.md](THREAT_MODEL.en.md).

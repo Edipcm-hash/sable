@@ -2,9 +2,8 @@
 
 > **Türkçe** | [English](OPENPGP_INTEROP.en.md)
 
-**Durum:** v2.2.0 sonrası güncel geliştirme derlemesi (yayınlanan v2.2.0 varlıklarında
-henüz yok). Beta / Experimental. Bağımsız denetim yok. `pgp` (rpgp) 0.23.1 crate'i
-üzerine kuruludur.
+**Durum:** **v2.3.0** (Blue Beetle) sürümünde yayınlandı. Beta / Experimental.
+Bağımsız denetim yok. `pgp` (rpgp) 0.23.1 crate'i üzerine kuruludur.
 
 Sable, açıkça verilen OpenPGP sertifikaları ve gizli anahtarları için sıradan
 **OpenPGP** mesajlarını şifreleyip çözebilir. Bu rpgp üzerine bir köprüdür; çıktı bir

@@ -2,7 +2,7 @@
 
 > [Türkçe](CHANGELOG.md) | **English**
 
-## [Unreleased] Beta / Experimental — after v2.2.0
+## [v2.3.0] Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — feature — 2026-12-28
 
 - **`sable passwd`:** changes an identity's passphrase in place while keeping the same
   keys and public fingerprints; re-seals with a fresh salt/Argon2id parameters, writes
@@ -27,13 +27,14 @@
   and `sable openpgp-decrypt` using rpgp (`pgp` 0.23.1): SEIPD v1 with AES-256, one or
   more certificates selected by key flags, binary or `--armor` output, streaming,
   passphrase-protected OpenPGP secret keys, repeatable `--recipient`/`--key`, ZIP/
-  ZLIB/BZIP2 decompression, explicit warning that OpenPGP signatures are not verified.
+  ZLIB/BZIP2 decompression, and an explicit warning when an embedded signature was not
+  verified.
   Verified locally against GnuPG 2.4.9 in both directions (boundary sizes, RSA-2048
   and Ed25519+cv25519 keys, multiple recipients/keys, compression, armor,
   signed+encrypted, tamper/wrong-key rejection); optional
-  `scripts/check_openpgp_interop.py` runs in CI. No OpenPGP signing/verification, no
+  `scripts/check_openpgp_interop.py` runs in CI. No OpenPGP signing, no
   symmetric-only messages, no smartcard/gpg-agent, no RFC 9980 PQC, no trust engine.
-  Declared MSRV raised to **Rust 1.89** (matching already-required dependencies);
+  Declared MSRV raised to **Rust 1.91** (matching already-required dependencies);
   `cargo deny` allow list adds permissive `Zlib` and `bzip2-1.0.6` for the new
   dependency tree.
 - **OpenPGP embedded signature verification:** `sable openpgp-decrypt --verify-key
@@ -57,8 +58,8 @@
   Windows TPM 2.0 machine: `scripts/check_tpm.py` 12/12 (seal/decrypt, tamper, wrong
   identity, `passwd` rotation, re-seal); not in blocking CI (hosted runners generally
   lack TPM). Not hardware-backed Sable keys; no KMS/HSM/ssh-agent. `hardwareseal` pins
-  an older RustCrypto generation (documented `cargo deny` duplicate exceptions) and
-  raises declared MSRV to **Rust 1.91**.
+  an older RustCrypto generation (documented `cargo deny` duplicate exceptions);
+  this is why the declared MSRV is **Rust 1.91**.
 
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.

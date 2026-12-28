@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](STATUS.en.md)
 
-**Durum:** **v2.2.0 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme)**.
+**Durum:** **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)**.
 Bağımsız denetlenmedi ve dışarıdan test edilmedi; üretim sırları için kullanmayın.
 v1.0–v1.9 "Format-Frozen, Unaudited" etiketi tarihseldir; Beta / Experimental etiketi
 sürdükçe biçim değişebilir.
@@ -10,19 +10,19 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
-## Güncel kontroller (v2.2.0)
+## Güncel kontroller (v2.3.0)
 
 | Kontrol | Sonuç |
 |---|---|
-| Rust testleri | **78 Windows / 80 Unix** (üçü Unix'e özel; 2 armor birim testi dahil) |
+| Rust testleri | **93 Windows / 96 Unix** (üçü Unix'e özel) |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
-| Fuzz v2.1.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — hepsi geçti |
+| Fuzz v2.2.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows `52119427857` koşusunda geçti (macOS işi orada iptal edildi), macOS-15 `52123744570` yeniden koşusunda geçti; rpgp/TPM yolları için yeni v2.3.0 kampanyası yok |
 | Fuzz (v1.8 bağımlılıkları) | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti |
-| SBOM | CycloneDX 1.5, kök `sable-cli@2.2.0`, 150 bileşen / 151 düğüm |
-| Kontrollü yerel binary | `bce3226cb719ca6e4a0e7b2ccb24f5af3e3e23b4413e3cfb408a171ccf0f1b02` — 2.162.688 B |
-| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; run `52094140380`'da iki derleme bayt-özdeş (`6d62866a…`); bloklayıcı |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.3.0`, 255 bileşen / 256 düğüm |
+| Kontrollü yerel binary | `78049f5e36c7b4552e7c7fd0456a1f587321635ca89b96ebec89209290f396e3` — 8.363.008 B |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.2.0 run `52094140380` bayt-özdeşti (`6d62866a…`); v2.3.0 sürüm koşusu sürüm PR/CI kaydında |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | v2.2.0 main CI | run `52192706401` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.1 main CI | run `52184299250` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
@@ -36,8 +36,8 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
-v2.2.0 kontrollü kontrolü `bce3226c…` (2.162.688 bayt) üretti; tam hash yukarıdaki
-tablodadır. Tam kapsam için v2.2.0 sürüm notlarına bakın.
+v2.3.0 kontrollü kontrolü `78049f5e…` (8.363.008 bayt) üretti; tam hash yukarıdaki
+tablodadır. Tam kapsam için v2.3.0 sürüm notlarına bakın.
 
 Yerel doğrulama komutları:
 
@@ -61,63 +61,62 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- **`sable-cli` v2.2.0 crates.io'da yayında** (yayın workflow run `52196655179` —
-  success; v2.1.1 `52184790171`, v2.1.0 `52182405473`). `sable` binary'sini kurar.
-  crates.io'dan doğrulandı: `cargo install sable-cli --version 2.2.0`, `sable 2.2.0
-  (Beta / Experimental)` kurdu.
-- `cargo binstall sable-cli --version 2.2.0` yeni GitHub-release metadata'sını kullanıp
+- **`sable-cli` v2.2.0 crates.io'daki son yayınlanmış sürümdür** (yayın workflow run
+  `52196655179` — success; v2.1.1 `52184790171`, v2.1.0 `52182405473`). `sable`
+  binary'sini kurar. v2.3.0 aynı workflow ile bu sürümün parçası olarak yayınlanır;
+  doğrulama sonuçları sürüm notları ve PROVENANCE'ta kayıtlıdır.
+- `cargo binstall sable-cli --version 2.2.0` GitHub-release metadata'sını kullanıp
   hazır ZIP'i 3,5 sn'de kurdu (kaynaktan derleme yok). v2.1.0 binstall koşusu metadata
-  olmadığı için kaynaktan derleme yedeğine düşmüştü.
+  olmadığı için kaynaktan derleme yedeğine düşmüştü. v2.3.0 aynı metadata'yı taşır.
 - Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
   Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
-- `cargo install --path . --locked --offline` yerelde doğrulandı: `sable.exe` kuruldu
-  ve `sable 2.2.0 (Beta / Experimental)` bildirdi (v2.0.1 de daha önce doğrulandı).
+- `cargo install --path . --locked --offline` v2.2.0 için yerelde doğrulandı; v2.3.0
+  sürüm binary'si Test Me v11'i geçti.
 - v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
   (v2.0.0 dry-run: 287 dosya, 8,8 MiB). Elle tetiklenen, opt-in workflow
   (`.github/workflows/publish-crates.yml`) `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip
   yayınlar; crates.io e-posta doğrulamasından sonra v2.1.0, v2.1.1 ve v2.2.0 yayınlandı (ilk
   gerçek koşu yüklemeden önce "verified email required" hatasıyla durdu).
-- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.2.0, macOS
-  arm64/Intel + Linux x86_64/arm64). v2.2.0 tap CI'ı Linux (`52196682359`) ve macOS 15
+- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (yazım sırasında
+  v2.2.0; v2.3.0 sürümü takip eder; macOS arm64/Intel + Linux x86_64/arm64). v2.2.0 tap CI'ı Linux (`52196682359`) ve macOS 15
   Apple Silicon (`52196682406`) üzerinde geçti: `brew audit --strict --online`/kurulum/
   smoke. Üçüncü taraf tap'leri için `brew trust` gerekir.
 - `Edipcm.Sable` 2.1.1 winget manifestleri `packaging/winget/` altında, yerel
   `winget validate` geçiyor ve **microsoft/winget-pkgs#519258** olarak açık. CLA kabul
   edildi ve doğrulama tamamlandı (`10. Validation Completed` success) — **henüz
-  birleştirilmedi**. 2.2.0 manifesti onu takip eder.
-- Yedi paket de yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
+  birleştirilmedi**. 2.3.0 manifesti onu takip eder.
+- Yedi paket de v2.2.0 için yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
   MSVC/GNU ve Windows ARM64 MSVC. v2.2.0 derlemeleri: platform `52192708944`; Linux
   ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805`.
   Installer smoke run `52196872621` altı işi de geçti: `install.sh` Linux x86_64/ARM64
   ve macOS arm64/Intel; `install.ps1` Windows x64/ARM64. Yayınlanan v2.2.0 binary'si
   Test Me v11 (86) geçti; imzalı+armorlu SSH alıcı akışı v2.1.1'de doğrulandı ve aynı
-  testlerle kapsanıyor.
+  testlerle kapsanıyor. v2.3.0 sürümü aynı matrisi tekrarlar; derleme, installer, tap ve
+  attestation koşuları tamamlandıkça aşağıda kaydedilir.
 
 ## Neyin içinde, neyin dışında
 
-**v2.2.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +
+**v2.3.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +
 ML-KEM-768), hibrit gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması,
 parçalı AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`-R` /
-`--ssh-key`, suite 2; ML-KEM yok)**, paralel sınırlı parça akışı, `sable rekey`, klasik
-X25519 alıcıları için yerel age v1 köprüsü, SLSA sürüm dosyası attestation'ı, yerel
-güven deposu, doctor/quickstart, deterministik KAT'ler, fuzz hedefleri, SBOM ve çoklu
-platform paketleri.
+`--ssh-key`, suite 2; ML-KEM yok)**, paralel sınırlı parça akışı, `sable rekey`,
+`sable passwd`, klasik X25519, scrypt ve `ssh-ed25519` alıcıları ile sıkı ASCII armor
+destekleyen yerel age v1 köprüsü, klasik OpenPGP açık anahtarlı şifreleme/çözme/doğrulama
+köprüsü (rpgp 0.23.1; yalnız açık sertifikalar), isteğe bağlı TPM 2.0 mühürlü parola
+(`tpm-seal`, Windows/Linux), anahtar escrow/kurtarma runbook'u (kurtarma servisi değil),
+SLSA sürüm dosyası attestation'ı, yerel güven deposu, doctor/quickstart, deterministik
+KAT'ler, fuzz hedefleri, SBOM ve çoklu platform paketleri.
 
-**v2.2.0'de dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, üst veri
-gizliliği/ileri gizlilik/anti-replay içeren v3 biçimi, KMS/HSM/TPM entegrasyonu veya
-donanım destekli anahtarlar, parola kurtarma ve yönetilen escrow servisi, üretim
-seviyesinde GUI. age köprüsü `age1pq1`, `ssh-rsa` veya plugin desteklemez.
-v2.2.0 sonrası yayınlanmamış geliştirme derlemesi `sable passwd`, scrypt ve
-`ssh-ed25519` age alıcılarını, age dosyaları için sıkı ASCII armor'u, anahtar
-escrow/kurtarma runbook'unu (kurtarma servisi değil) ve rpgp 0.23.1 üzerine kurulu
-klasik OpenPGP açık anahtarlı şifreleme/çözme köprüsünü ekler (OpenPGP imzalama yok;
-doğrulama yalnız açık sertifikalarla `--verify-key` veya `openpgp-verify` ile; RFC 9980
-kuantum sonrası OpenPGP,
-akıllı kart/gpg-agent entegrasyonu yok). SSH alıcıları yalnız classical-only suite
-2'dir (ML-KEM yok); ayrıca isteğe bağlı bir TPM 2.0 mühürlü parola seçeneği
-(`tpm-seal`, Windows/Linux; yalnız donanım varlığı, biyometrik/kullanıcı varlığı
-politikası yok; donanım destekli Sable anahtarları değil) ekler. Bkz.
+**v2.3.0 dışında:** bağımsız denetim/dış test; üst veri gizliliği/ileri gizlilik/
+anti-replay içeren v3 biçimi; KMS/HSM/ssh-agent entegrasyonu veya donanım destekli Sable
+anahtarları; parola kurtarma ve yönetilen escrow servisi; üretim seviyesinde GUI; kod
+imzalama veya notarization; güvenilir %80 performans hedefi. age köprüsü `age1pq1`,
+`ssh-rsa` veya plugin desteklemez. OpenPGP imzalama, güven ağı, iptal/son kullanma
+politikası, clearsigned düz metin çıkarımı, yalnız simetrik mesajlar, akıllı kart/
+gpg-agent ve RFC 9980 kuantum sonrası OpenPGP desteklenmez. TPM mührü yalnız donanım
+varlığına dayanır (PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable
+anahtarları değildir. SSH alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
 [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md), [AGE_INTEROP](AGE_INTEROP.md),
 [OPENPGP_INTEROP](OPENPGP_INTEROP.md), [TPM](TPM.md) ve [tehdit modeli](THREAT_MODEL.md).
 
@@ -125,6 +124,7 @@ politikası yok; donanım destekli Sable anahtarları değil) ekler. Bkz.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.3.0 Beta / Experimental | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP şifrele/çöz/doğrula, TPM mühürlü parola, TPM/escrow belgeleri |
 | v2.2.0 Beta / Experimental | Nightwing — Paralel Akış ve age Köprüsü Sürümü | paralel parça akışı, `rekey`, yerel age v1 klasik X25519 köprüsü, SLSA sürüm attestation'ı |
 | v2.1.1 Beta / Experimental | Bumblebee — Windows ARM64 ve bağımlılık tazeleme | `field-offset 0.3.8`; Windows ARM64; `install.ps1` mimarisi; binstall metadata |
 | v2.1.0 Beta / Experimental | Bumblebee — SSH Klasik Alıcı Sürümü | `-R`/`--ssh-key` classical-only X25519-SSH suite 2; `ssh-key` bağımlılığı; ML-KEM iddiası yok |

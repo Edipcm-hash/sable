@@ -2,32 +2,33 @@
 
 > **Türkçe** | [English](INTEROP.en.md)
 
-**Durum:** v1.5'te yazıldı, v2.0'de geçerli. 27 Aralık 2026.
+**Durum:** v1.5'te yazıldı; **v2.3.0** (Blue Beetle) için güncellendi. 28 Aralık 2026.
 
-> **Güncelleme (28 Aralık 2026, v2.2.0 sonrası):** güncel geliştirme derlemesi
-> **klasik X25519, scrypt parola ve OpenSSH `ssh-ed25519` alıcıları** için yerel age
-> v1 birlikte çalışabilirliği ekler (`sable age-encrypt` / `sable age-decrypt`).
-> X25519 v2.2.0'da yayınlandı; scrypt, `ssh-ed25519` ve sıkı ASCII armor daha yeni ve
-> yayınlanmadı. `age1pq1` kuantum sonrası alıcılar, `ssh-rsa` ve plugin'ler
-> desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü artık rpgp ile açık anahtarlı
-> şifreleme/çözme sunar; gömülü OpenPGP imzaları `--verify-key` ile doğrulanabilir ve
-> RFC 9980 kuantum sonrası OpenPGP'yi uygulamaz. Bkz. [AGE_INTEROP](AGE_INTEROP.md) ve
-> [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
+> **Güncelleme (28 Aralık 2026, v2.3.0):** Sable artık **klasik X25519, scrypt parola
+> ve OpenSSH `ssh-ed25519` alıcıları** için yerel age v1 birlikte çalışabilirliği ve
+> sıkı ASCII armor sunar (`sable age-encrypt` / `sable age-decrypt`). X25519 v2.2.0'da;
+> scrypt, `ssh-ed25519` ve armor v2.3.0'da yayınlandı. `age1pq1` kuantum sonrası
+> alıcılar, `ssh-rsa` ve plugin'ler desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü
+> rpgp (SEIPD v1) ile açık sertifikalı şifreleme, çözme ve doğrulama yapar; RFC 9980
+> kuantum sonrası OpenPGP ve OpenPGP imzalama yoktur. Bkz.
+> [AGE_INTEROP](AGE_INTEROP.md) ve [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi
 köprülerin yapılmadığını anlatır. Bir uyumluluk taahhüdü değildir.
 
 ## Kısa karar
 
-Sable v2.0 itibarıyla age 1.4 veya OpenPGP/RFC 9980 dosyalarını doğrudan açmaz ve
-onların okuyacağı dosya üretmez. v1/v2 biçimleri dondurulmuş durumda. Tam köprü yeni
-bir biçim ve uygulama yüzeyi gerektiriyor; bu dönemde ertelendi. Sable'ın odağı
-imzalı ve alıcıya özel dosya teslimi.
+Sable'ın kendi v1/v2 konteyneri bir age veya OpenPGP dosyası değildir ve onların
+güven/biçim anlamlarını taşımaz. v1/v2 biçimleri değişmedi. v2.3.0 iki ayrı klasik
+köprü ekler: age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor) ve OpenPGP (açık
+anahtarlı SEIPD v1 şifreleme/çözme ve açık sertifikalı doğrulama). Bu köprü
+dosyaları Sable gönderen imzası taşımaz ve RFC 9980 kuantum sonrası OpenPGP
+uygulanmaz. Sable'ın odağı imzalı ve alıcıya özel dosya teslimi olarak kalır.
 
 Sable'ın primitifleri RFC 9980'in zorunlu profiliyle aynı. Ama aynı primitifleri
 kullanmak aynı dosya biçimi anlamına gelmiyor.
 
-age kullanıcıları için yardımcı bir dönüşüm aracı var; bu bir biçim köprüsü değil:
+age kullanıcıları için yerel köprüden ayrı bir yardımcı dönüşüm aracı da var:
 [`scripts/interop_age.py`](../scripts/interop_age.py) tek dosyayı bir CLI ile çözüp
 diğeriyle yeniden şifreler. OpenPGP/RFC 9980 için böyle bir yardımcı yok.
 
@@ -42,9 +43,10 @@ diğeriyle yeniden şifreler. OpenPGP/RFC 9980 için böyle bir yardımcı yok.
 | Biçim | Özel Sable v1/v2 | OpenPGP v6/v4 paketleri |
 | PKI | Yok; `.sigpub` pin ve güven deposu | Sertifika/anahtar grafiği |
 
-Bileşenler aynı olsa da Sable dosyaları GnuPG `--allow-9980`, RNP 0.19 veya
-Thunderbird gibi OpenPGP istemcileriyle açılmaz. Tam OpenPGP uygulaması ayrı bir
-ürün büyüklüğünde; bu dönemde yapılmadı.
+Bileşenler aynı olsa da Sable konteynerleri GnuPG `--allow-9980`, RNP 0.19 veya
+Thunderbird gibi OpenPGP istemcileriyle açılmaz. v2.3.0 köprüsü açık sertifikalar için
+ayrı bir klasik OpenPGP SEIPD v1 yoludur; RFC 9980 PQ, OpenPGP imzalama, güven ağı
+veya politika motoru uygulamaz ve tam bir OpenPGP ürünü değildir.
 
 ## age 1.4
 
@@ -57,10 +59,11 @@ Thunderbird gibi OpenPGP istemcileriyle açılmaz. Tam OpenPGP uygulaması ayrı
 | Biçim | Özel Sable v1/v2 | C2SP age v1.4 |
 | Ekosistem | Sable CLI/kütüphane | age/rage/plugin ekosistemi |
 
-Köprü için iki yol düşünüldü: Sable anahtarlarını age eklentisi olarak sunmak veya
-age dosyalarını Sable tarafında doğrulama/imzalama için sarmak. İkisi de yeni bir güven
-sözleşmesi ve test yüzeyi gerektiriyor; ayrıca age zarfı Sable'ın gömülü imzasını
-taşımaz. Uygulama yapılmadı. Kullanıcı talebi gelirse ayrı iş olarak ele alınacak.
+v2.3.0 köprüsü klasik X25519, scrypt parolaları ve OpenSSH `ssh-ed25519` alıcıları
+için age v1 dosyalarını, sıkı ASCII armor dahil, uygular. Sable anahtarlarını age
+eklentisi olarak sunmaz, age dosyalarına Sable'ın gömülü imzasını eklemez ve
+`age1pq1` kuantum sonrası alıcıları, `ssh-rsa` veya plugin'leri desteklemez. Tam
+kapsam için [AGE_INTEROP](AGE_INTEROP.md) belgesine bakın.
 
 ### Yardımcı dönüşüm (yalnızca age 1.4)
 
@@ -69,7 +72,7 @@ Sable ve age CLI'larını (`--sable`, `--age`) gerektirir; özel bir geçici dos
 çözer, diğer araçla yeniden şifreler ve başarıda veya ele alınan hatada geçici dizini
 silinir. Geçici düz metin için `--temp-dir` ile yazılabilir bir konum seçilebilir.
 
-Bu, yerel age uyumluluğu değil: tel biçimleri hâlâ farklı, Sable'ın gönderen imzası
+Yardımcı yerel köprü değildir: tel biçimleri hâlâ farklı, Sable'ın gönderen imzası
 age'e taşınmaz, age üst verisi Sable'a kopyalanmaz, düz metin yükü dışında üst veri
 korunmaz ve akış yolu yoktur. Çökme veya zorla sonlandırma geçici düz metni bırakabilir.
 Yardımcı mevcut çıktının üzerine yazmayı reddeder. OpenPGP/RFC 9980 kapsam dışıdır.
@@ -85,8 +88,9 @@ dönüştürmek yeni bir biçim çalışması; bu dönemde yapılmadı.
 
 Metadata gizliliği, key commitment, çok faktörlü alıcı, geri oynatma/tazelik gibi
 konular v3'e ait; v1/v2 değiştirilmeden eklenemez. age/OpenPGP köprüsü ise v3'ten
-bağımsız bir entegrasyon kararı. "age uyumlu" veya "OpenPGP uyumlu" demeden önce
-resmi test vektörleriyle doğrulanmış bir uygulama gerekir.
+bağımsız bir entegrasyon kararı. Yerel age köprüsü, belgelenen kapsamda age 1.4.0 ve
+sabitlenmiş C2SP/CCTV testkit'ine karşı denenir; bunu tam age uyumluluğu veya
+OpenPGP/RFC 9980 uyumluluk iddiası olarak okumayın.
 
 Kaynaklar: [age 1.4](https://github.com/FiloSottile/age/releases/tag/v1.4.0),
 [C2SP age](https://c2sp.org/age),
