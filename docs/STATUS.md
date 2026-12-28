@@ -14,7 +14,10 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 > yalnız imzalı) ve imzalı+şifreli mesajlar (`openpgp-encrypt --sign-key`) ile bunların
 > Rust/CLI/GnuPG birlikte çalışabilirlik kapsamı main'dedir. Yayınlanmış v2.3.0
 > artefaktlarında yer almaz; aşağıdaki v2.3.0 satırları ve sürüm geçmişi sürüm kanıtı
-> olarak kalır.
+> olarak kalır. Main CI koşusu `52228319903` (kod commit'i `39f2d08`) on işin
+> tamamında yeşildir; Unix test işi doctest dahil 100 Rust testi çalıştırdı ve
+> `openpgp interop: failures=0`, `age testkit: passed=128 skipped=19` ile Test Me 86
+> sonuçlarını bildirdi.
 
 ## Güncel kontroller (v2.3.0)
 

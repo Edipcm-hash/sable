@@ -14,7 +14,9 @@ engineering evidence and release history that used to sit in the README.
 > signed-only) and signed+encrypted messages (`openpgp-encrypt --sign-key`), with their
 > Rust/CLI/GnuPG interoperability coverage, are on main. They are not in the published
 > v2.3.0 artifacts; the v2.3.0 rows and release history below remain the release
-> evidence.
+> evidence. Main CI run `52228319903` (code commit `39f2d08`) is green across all ten
+> jobs; the Unix test job ran 100 Rust tests including doctest and reported
+> `openpgp interop: failures=0`, `age testkit: passed=128 skipped=19`, and Test Me 86.
 
 ## Current checks (v2.3.0)
 
