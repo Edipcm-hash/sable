@@ -13,7 +13,9 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 > **v2.3.0 sonrasında main'de yayınlanmamış:** `openpgp-sign` (ayrık, clearsigned ve
 > yalnız imzalı) ve bunun Rust/CLI/GnuPG birlikte çalışabilirlik kapsamı main'dedir.
 > Yayınlanmış v2.3.0 artefaktlarında yer almaz; aşağıdaki v2.3.0 satırları ve sürüm
-> geçmişi sürüm kanıtı olarak kalır.
+> geçmişi sürüm kanıtı olarak kalır. Main CI koşusu `52224716619` (kod commit'i
+> `76a565a`) on işin tamamında yeşildir; test işinde `openpgp interop: failures=0`
+> kaydı vardır.
 
 ## Güncel kontroller (v2.3.0)
 

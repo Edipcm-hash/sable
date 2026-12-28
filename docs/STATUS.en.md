@@ -13,7 +13,8 @@ engineering evidence and release history that used to sit in the README.
 > **Unreleased on main after v2.3.0:** `openpgp-sign` (detached, clearsigned and
 > signed-only) and its Rust/CLI/GnuPG interoperability coverage are on main. They are
 > not in the published v2.3.0 artifacts; the v2.3.0 rows and release history below
-> remain the release evidence.
+> remain the release evidence. Main CI run `52224716619` (code commit `76a565a`) is
+> green across all ten jobs, including the test job's `openpgp interop: failures=0`.
 
 ## Current checks (v2.3.0)
 
