@@ -39,3 +39,4 @@ jobs:
           name: sable-build-windows-aarch64-msvc
           path: target/ci-release-artifacts
           if-no-files-found: error
+
