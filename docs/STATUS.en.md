@@ -171,7 +171,7 @@ writing.
 |---|---|---|
 | OTF Security Lab (in-kind security audit) | 28 Dec 2026 | Submission `#24991`; OTF confirmation e-mail received; under review. Not accepted; no engagement, scope or report. |
 | OSTIF (Open Source Technology Improvement Fund) intake | 28 Dec 2026 | "Reach out to OSTIF!" intake form sent and acknowledged ("Your submission has been received"); awaiting a reply. Not an engagement. OSTIF prioritises widely used or infrastructure-critical projects with evidence of adoption; Sable is early-stage and the request says so. |
-| Anthropic OSS Scanner enrolment | 28 Dec 2026 | PR [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) open; CLA signature and maintainer review pending (the automated triage notes the project is young, with no forks, watchers or dependents yet). OSS Scanner reports are unreviewed AI-generated automated findings, not an independent human audit or external test. |
+| Anthropic OSS Scanner enrolment | 28 Dec 2026 | PR [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) open; CLA signed, checklist complete, `tools/check`/Build passed, GitHub Security Advisories enabled in `project.yaml` and `oss-scanner` added as a trusted reporter (confirmed on the PR); maintainer review pending. The automated triage still flags the project's age (8 days), 0 stars/forks/watchers and 0.14 criticality (no dependents yet), so eligibility is undecided. OSS Scanner reports are unreviewed AI-generated automated findings, not an independent human audit or external test. |
 
 Nothing in this table is an endorsement by OTF, OSTIF or Anthropic. If an engagement is
 accepted and completed, the audit firm, scope, date and public report link will be
