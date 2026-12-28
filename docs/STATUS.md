@@ -10,14 +10,18 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
-> **v2.5.0 yayın öncesi kanıt:** isteğe bağlı imzalı parola tabanlı (simetrik) OpenPGP
-> mesajları dahildir. Etiket öncesi yerel kontroller: `fmt`/`clippy` temiz; 99 Windows /
-> 101 Unix all-targets testi ve bir doctest; Test Me 86; kontrollü yerel tekrarlanabilir
-> binary `45bd23f9…` (8.800.256 B); GnuPG 2.4.9 OpenPGP interop `failures=0` (81 PASS
-> kontrol; iki yönde parola tabanlı mesajlar dahil); TPM 12/12. v2.4.0 sürüm kanıtı
-> aşağıdaki tabloda ve sürüm geçmişinde kalmaya devam eder. v2.5.0 için tag CI, platform
-> derlemeleri, sürüm dosyası attestation'ı, crates.io, Homebrew, installer smoke ve winget
-> koşuları yayından sonra kaydedilir.
+> **v2.5.0 sürüm kanıtı:** isteğe bağlı imzalı parola tabanlı (simetrik) OpenPGP mesajları
+> dahildir. `564ed75` commit'indeki tag CI `52249657570` on işin tümünde geçti (Unix
+> doctest dahil 102 test, `openpgp interop: failures=0` ve 81 PASS kontrol, age testkit 128
+> geçti / 19 atlandı, Test Me 86). Tag derlemeleri `52253382023` (platform-build; Linux
+> x86_64, macOS native, Windows x86_64 MSVC), `52253385595` (Linux ARM64), `52253389643`
+> (Windows ARM64) ve `52265372070` (macOS native + Intel; runner kapasitesi nedeniyle
+> yeniden denemelerden sonra) başarılı oldu; sürüm dosyası attestation'ı `52267171807` 16
+> dosyanın tümünü doğruladı, crates.io yayını `52254688873` başarılı oldu ve Homebrew
+> doğrulamaları `52267213102` (Linux) / `52267213053` (macOS 15 Apple Silicon) geçti.
+> Installer smoke `52267176119`, `install.sh` betiğini Linux x86_64/ARM64 ve `install.ps1`
+> betiğini Windows x64/ARM64 üzerinde geçti; iki macOS işi yazım sırasında hâlâ
+> kuyruktaydı (deneme 2). Aşağıdaki dağıtım bölümüne bakın.
 
 ## Güncel kontroller (v2.5.0)
 
@@ -35,7 +39,9 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | TPM 2.0 donanım kontrolü (v2.5.0 sürüm binary'si, yerel) | **12/12** geçti; barındırılan CI'da koşulmuyor |
 | Build-time provenance (yayın öncesi tatbikat) | Sürümden önce `gh attestation verify`, `0f4a82a` commit'inde 7 CI-derlenen ZIP / 6 platform etiketi için geçti; koşular `52231390878` (platform-build), `52231391169` (Linux ARM64), `52231390977` (Windows ARM64), `52233700013` (macOS native + Intel). İlk macOS denemesi (`52231421815`), macOS arm64 runner bulunamadığı için 15 dk sonra iptal edilmişti. Bu tatbikat tarihseldir; v2.4.0 tag kanıtı sonraki satırdır |
 | Build-time provenance (v2.4.0 tag) | `gh attestation verify`, `--source-ref refs/tags/v2.4.0 --source-digest 53cc788…` ile 7 CI-derlenen ZIP / 6 platform etiketi için geçti; imzalayan workflow'lar `platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v240.yml` `@refs/tags/v2.4.0` gösterir; koşular `52239654997`, `52239658121`, `52239661735`, `52239665115`. Windows GNU yerel paketi ve birleşik sürüm dosyaları yalnız sürüm dosyası attestation'ı taşır |
-| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.4.0 run `52236092574`: iki derleme bayt-özdeş (`eed91ead…`, 8.773.120 B); yerel kontrollü derlemeden (`a9d45cf3…`, 8.765.440 B) farklıdır ve eşitlik iddia edilmez. v2.3.0 run `52211372969` (`b32327fe…`); v2.2.0 run `52094140380` (`6d62866a…`) |
+| Build-time provenance (v2.5.0 tag) | `gh attestation verify`, `--source-ref refs/tags/v2.5.0 --source-digest 564ed75…` ile 7 CI-derlenen ZIP / 6 platform etiketi için geçti; imzalayan workflow'lar `platform-build.yml` (koşu `52253382023`), `linux-arm64.yml` (`52253385595`), `windows-arm64.yml` (`52253389643`) ve `macos-v250.yml` (`52265372070`) `@refs/tags/v2.5.0` gösterir. Windows GNU yerel paketi ve birleşik sürüm dosyaları yalnız sürüm dosyası attestation'ı taşır |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.5.0 run `52249657570`: iki derleme bayt-özdeş (`f59f72c5…`, 8.808.448 B); yerel kontrollü derlemeden (`45bd23f9…`, 8.800.256 B) farklıdır ve eşitlik iddia edilmez. v2.4.0 run `52236092574` (`eed91ead…`, 8.773.120 B); v2.3.0 run `52211372969` (`b32327fe…`); v2.2.0 run `52094140380` (`6d62866a…`) |
+| v2.5.0 tag CI | run `52249657570`, `564ed75` commit'inde success (on işin tümü: `cargo-deny`, testler, age testkit 128 geçti / 19 atlandı, GnuPG OpenPGP interop `failures=0` ve 81 PASS kontrol, Test Me 86, bloklayıcı Windows reproducibility, formal, audit, OSV). `cda6cfb` üzerindeki önceki CI koşusu yalnız iki yeni Unix OpenPGP testinde başarısız oldu (parola dosyaları sahip-dışı okunabilirdi); özel test parola yazıcısı düzeltmesi `564ed75`'e girdi |
 | v2.4.0 tag CI | run `52236092574`, `53cc788` commit'inde success (on işin tümü: `cargo-deny`, testler, age testkit 128 geçti / 19 atlandı, GnuPG OpenPGP interop `failures=0`, Test Me 86, bloklayıcı Windows reproducibility, formal, audit, OSV) |
 | v2.3.0 main CI | run `52211372969` success (`cargo-deny`, testler, age testkit 128 geçti / 19 PQ atlandı, GnuPG OpenPGP interop, Test Me 86 ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
@@ -47,12 +53,15 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Sürüm provenance'ı (v2.2.0) | run `52196658239` success; 16 sürüm dosyası için SLSA provenance v1; `gh attestation verify` OK; kod imzalama değil |
 | Sürüm provenance'ı (v2.3.0) | run `52212942501` success; 16 sürüm dosyası için SLSA sürüm dosyası provenance'ı v1; `gh attestation verify` OK; kod imzalama değil |
 | Sürüm provenance'ı (v2.4.0) | run `52242109579` success; 16 sürüm dosyasının tümü GitHub/Sigstore SLSA sürüm dosyası provenance'ı v1 taşır ve `gh attestation verify`, imzalayan `attest-release.yml` ile 16/16 geçti; kod imzalama değil |
+| Sürüm provenance'ı (v2.5.0) | run `52267171807` success; 16 sürüm dosyasının tümü GitHub/Sigstore SLSA sürüm dosyası provenance'ı v1 taşır ve `gh attestation verify`, imzalayan `attest-release.yml` ile 16/16 geçti; kod imzalama değil |
 | v2.2.0 derlemeleri | platform `52192708944`; Linux ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805` — success |
 | Installer smoke (v2.2.0) | run `52196872621` — altı iş de geçti |
 | v2.3.0 derlemeleri | platform `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS arm64 + Intel `52211496221` — success |
 | Installer smoke (v2.3.0) | run `52213016460` — altı iş de geçti |
 | v2.4.0 derlemeleri | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, `v2.4.0` etiketinde |
 | Installer smoke (v2.4.0) | run `52242113420` — üçüncü denemede altı iş de geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. 1. ve 2. denemelerde macOS ARM64 işi runner bulunamadan 15 dk sonra iptal edildi |
+| v2.5.0 derlemeleri | platform `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS arm64 + Intel `52265372070` — success, `v2.5.0` etiketinde. macOS, runner kapasitesi iptallerinden sonra yeniden denendi (`52253393381`, `52257841314`, `52260252444`, `52262755502`; her biri 15 dk sonra iptal) |
+| Installer smoke (v2.5.0) | run `52267176119` — `install.sh` Linux x86_64/ARM64 ve `install.ps1` Windows x64/ARM64 geçti; iki macOS işi yazım sırasında hâlâ kuyruktaydı |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -82,55 +91,59 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- **`sable-cli` v2.4.0 crates.io'da yayında** (yayın workflow run `52242359100` —
-  success; dry run `52242144273`). Önceki koşular: v2.3.0 `52211940189`, v2.2.0
-  `52196655179`, v2.1.1 `52184790171`, v2.1.0 `52182405473`. `sable` binary'sini kurar.
-  crates.io'dan doğrulandı: `cargo install sable-cli --version 2.4.0 --locked`,
-  `sable 2.4.0 (Beta / Experimental)` kurdu (yerel kaynak derlemesi, Windows GNU
-  üzerinde 79,9 sn; `dlltool` PATH'te gerekti).
-- `cargo binstall sable-cli --version 2.4.0` GitHub-release metadata'sını kullanıp
-  hazır v2.4.0 ZIP'ini **2,9 sn**'de kurdu (kaynaktan derleme yok) ve `sable 2.4.0
-  (Beta / Experimental)` bildirdi. v2.3.0 3,1 sn ve v2.2.0 3,5 sn sürmüştü; v2.1.0
-  koşusu metadata olmadığı için kaynaktan derleme yedeğine düşmüştü.
+- **`sable-cli` v2.5.0 crates.io'da yayında** (yayın workflow run `52254688873` —
+  success; dry run `52254213764`). Önceki koşular: v2.4.0 `52242359100`, v2.3.0
+  `52211940189`, v2.2.0 `52196655179`, v2.1.1 `52184790171`, v2.1.0 `52182405473`.
+  `sable` binary'sini kurar. crates.io'dan doğrulandı:
+  `cargo install sable-cli --version 2.5.0 --locked`, `sable 2.5.0 (Beta /
+  Experimental)` kurdu (yerel kaynak derlemesi, Windows GNU üzerinde 80,9 sn;
+  `dlltool` PATH'te gerekti).
+- `cargo binstall sable-cli --version 2.5.0` ilk denemede v2.5.0 GitHub sürümü henüz
+  yokken kaynaktan derledi (83,8 sn); yayından sonraki deneme GitHub-release
+  metadata'sını kullanıp hazır v2.5.0 ZIP'ini **3,7 sn**'de kurdu (kaynaktan derleme
+  yok) ve `sable 2.5.0 (Beta / Experimental)` bildirdi. v2.4.0 2,9 sn, v2.3.0 3,1 sn
+  ve v2.2.0 3,5 sn sürmüştü; v2.1.0 koşusu metadata olmadığı için kaynaktan derleme
+  yedeğine düşmüştü.
 - Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
   Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
-- `cargo install --path . --locked --offline` v2.2.0 için yerelde doğrulandı; v2.4.0
+- `cargo install --path . --locked --offline` v2.2.0 için yerelde doğrulandı; v2.5.0
   Windows GNU sürüm binary'si Test Me v11'i (86 kontrol) geçti.
 - Elle tetiklenen, opt-in workflow (`.github/workflows/publish-crates.yml`)
-  `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar. v2.4.0'ın dry-run'ı
-  (`52242144273`) ve gerçek yayını (`52242359100`) başarılı oldu; v2.1.0, v2.1.1,
-  v2.2.0 ve v2.3.0 aynı workflow ile crates.io e-posta doğrulamasından sonra yayınlandı
+  `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar. v2.5.0'ın dry-run'ı
+  (`52254213764`) ve gerçek yayını (`52254688873`) başarılı oldu; v2.1.0, v2.1.1,
+  v2.2.0, v2.3.0 ve v2.4.0 aynı workflow ile crates.io e-posta doğrulamasından sonra yayınlandı
   (ilk gerçek koşu yüklemeden önce "verified email required" hatasıyla durdu).
-- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.4.0;
-  macOS arm64/Intel + Linux x86_64/arm64). v2.4.0 için tap CI'ı Linux
-  (`52242200522`) ve macOS 15 Apple Silicon (`52242200459`) koşularında geçti:
-  `brew audit --strict --online`/kurulum/smoke. v2.3.0 Linux (`52212988332`) ve macOS 15
-  Apple Silicon (`52212988319`) üzerinde geçmişti; v2.2.0 Linux (`52196682359`) ve macOS
-  (`52196682406`) koşularında geçmişti. Üçüncü taraf tap'leri için `brew trust` gerekir.
-- `Edipcm.Sable` 2.4.0 winget manifestleri `packaging/winget/` altında, yerel
-  `winget validate` geçiyor ve **microsoft/winget-pkgs#519512** olarak açık. Yazım
-  sırasında 01–07 kontrolleri (Pull Request, Manifest, URLs, URL Domain, Manifest
-  Policy, Catalog Content, Installers Scan) geçmişti; 08–10 (Installation Validation,
-  Installer Metadata Validation, Validation Completed) bekliyordu. 2.3.0 manifesti
-  **#519378**, 2.1.1 manifesti **#519258** olarak açıktır (CLA kabul edildi, doğrulama
-  tamamlandı). Yazım sırasında hiçbiri birleştirilmedi.
-- Yedi paket de v2.4.0 için yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
-  Windows x64 MSVC/GNU ve Windows ARM64 MSVC. v2.4.0 derlemeleri: platform
-  `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS
-  arm64 + Intel `52239665115`. Sürüm seti 16 dosyadır; 16 hash'in tümü taze indirmeden
-  doğrulandı (`target/release-v240-download`) ve 16 dosyanın tümü `gh attestation
-  verify` ile `attest-release.yml` imzalayanına karşı geçti (koşu `52242109579`).
-  Installer smoke run `52242113420`, üçüncü denemede altı işin tümünü geçti: `install.sh`
-  Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. 1. ve 2.
-  denemelerde macOS ARM64 işi runner bulunamadan 15 dakika sonra iptal edilmişti.
-  Yerelde derlenen Windows GNU paketi, tag commit'i `53cc788…` üzerinde temiz ağaçla
-  üretilen tekrarlanabilir binary `a9d45cf3…` (8.765.440 B) için `c572f168…`
-  (3.454.612 B) hash'ine sahiptir; o ve birleşik sürüm dosyaları yalnız sürüm dosyası
-  attestation'ı taşır. Altı CI-derlenen paket `refs/tags/v2.4.0` etiketine bağlı
-  build-time provenance taşır. Yayınlanan v2.4.0 binary'si Test Me v11 (86) geçti;
-  imzalı+armorlu SSH
-  alıcı akışı aynı testlerle kapsanıyor.
+- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.5.0; tap
+  commit'i `247a4c1`; macOS arm64/Intel + Linux x86_64/arm64). v2.5.0 için tap CI'ı
+  Linux (`52267213102`) ve macOS 15 Apple Silicon (`52267213053`) koşularında geçti:
+  `brew audit --strict --online`/kurulum/smoke. v2.4.0 Linux (`52242200522`) ve macOS 15
+  Apple Silicon (`52242200459`), v2.3.0 Linux (`52212988332`) ve macOS
+  (`52212988319`), v2.2.0 Linux (`52196682359`) ve macOS (`52196682406`) koşularında
+  geçmişti. Üçüncü taraf tap'leri için `brew trust` gerekir.
+- `Edipcm.Sable` 2.5.0 winget manifestleri `packaging/winget/` altında, yerel
+  `winget validate` geçiyor ve **microsoft/winget-pkgs#519604** olarak açık. İlk
+  doğrulama koşusu, PR v2.5.0 sürümü yayınlanmadan önce açıldığı için URLs
+  Validation'da `NotFound` ile başarısız oldu; yayından sonra manifest açıklaması
+  güncellenip doğrulama yeniden tetiklendi (yazım sırasında sürüyor). 2.4.0 manifesti
+  **#519512**, 2.3.0 manifesti **#519378**, 2.1.1 manifesti **#519258** olarak açıktır;
+  üçü de doğrulama kontrollerini ve CLA'yı tamamladı ve dış inceleme bekliyor. Yazım
+  sırasında hiçbiri birleştirilmedi.
+- Yedi paket de v2.5.0 için yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
+  Windows x64 MSVC/GNU ve Windows ARM64 MSVC. v2.5.0 derlemeleri: platform
+  `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS
+  arm64 + Intel `52265372070` (runner kapasitesi nedeniyle `52253393381`,
+  `52257841314`, `52260252444`, `52262755502` denemeleri 15'er dakika sonra iptal
+  edilmişti). Sürüm seti 16 dosyadır; 16 hash'in tümü taze indirmeden doğrulandı
+  (`target/release-v250-download`) ve 16 dosyanın tümü `gh attestation verify` ile
+  `attest-release.yml` imzalayanına karşı geçti (koşu `52267171807`). Installer smoke
+  run `52267176119`, `install.sh` betiğini Linux x86_64/ARM64 ve `install.ps1` betiğini
+  Windows x64/ARM64 üzerinde geçti; iki macOS işi yazım sırasında hâlâ runner
+  kuyruğundaydı. Yerelde derlenen Windows GNU paketi, tag commit'i `564ed75…` üzerinde
+  temiz ağaçla üretilen tekrarlanabilir binary `45bd23f9…` (8.800.256 B) için
+  `bb81b862…` (3.468.214 B) hash'ine sahiptir; o ve birleşik sürüm dosyaları yalnız
+  sürüm dosyası attestation'ı taşır. Altı CI-derlenen paket `refs/tags/v2.5.0`
+  etiketine bağlı build-time provenance taşır.
 
 ## Neyin içinde, neyin dışında
 

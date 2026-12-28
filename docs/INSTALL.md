@@ -71,8 +71,10 @@ manifestleri
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
 (2.3.0) ve
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
-(2.4.0) olarak açık; hiçbiri henüz birleştirilmedi ve 2.5.0 manifesti gönderilmedi.
-Durum: [STATUS](STATUS.md).
+(2.4.0; doğrulama tamamlandı) ve
+[microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
+(2.5.0; doğrulama sürüyor) olarak açık; hiçbiri henüz birleştirilmedi. Durum:
+[STATUS](STATUS.md).
 
 ## Kaynaktan / diğer platformlar
 

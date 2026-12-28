@@ -82,10 +82,10 @@ platform etiketi `refs/tags/v2.5.0` etiketine bağlı build-time provenance taş
 Windows GNU paketi yerelde derlenir ve kontrollü yerel tekrarlanabilirlik kanıtı ile
 sürüm dosyası attestation'ını taşır; birleşik sürüm dosyaları da sürüm dosyası
 attestation'ı taşır. crates.io `sable-cli` 2.5.0 ve Homebrew tap bu sürüm için
-güncellendi. winget kanalında henüz 2.5.0 manifesti yoktur; açık 2.4.0 PR'ı
-([microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512))
-ile önceki 2.3.0 (#519378) ve 2.1.1 (#519258) PR'ları dış inceleme ve birleştirmeyi
-bekliyor.
+güncellendi. winget 2.5.0 manifesti
+[microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
+olarak açık ve doğrulaması sürüyor; 2.4.0 (#519512), 2.3.0 (#519378) ve 2.1.1 (#519258)
+PR'ları doğrulamayı tamamladı ve dış inceleme ile birleştirmeyi bekliyor.
 
 ## 4. Sınırlar / teslim edilmeyenler
 

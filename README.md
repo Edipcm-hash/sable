@@ -86,11 +86,13 @@ The tap is live at [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/h
 and validated in CI on Linux and macOS 15 with `brew audit --strict --online` plus an
 install smoke test. Windows winget manifests are open as
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-(2.1.1; validation complete, CLA accepted) and
+(2.1.1; validation complete, CLA accepted),
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
-(2.3.0) and
+(2.3.0; validation complete),
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
-(2.4.0); none is merged yet. See [packaging](packaging/README.md).
+(2.4.0; validation complete) and
+[microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
+(2.5.0; validation in progress); none is merged yet. See [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.5.0 published):**
 

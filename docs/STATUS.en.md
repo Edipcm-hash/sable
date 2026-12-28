@@ -10,14 +10,18 @@ while the Beta / Experimental label is active.
 The user-facing quickstart is in the [README](../README.md). This page is the
 engineering evidence and release history that used to sit in the README.
 
-> **v2.5.0 pre-release evidence:** password-based (symmetric) OpenPGP messages with
-> optional signatures are included. Local checks before tagging: `fmt`/`clippy` clean;
-> 99 Windows / 101 Unix all-targets tests plus one doctest; Test Me 86; controlled local
-> reproducible binary `45bd23f9…` (8,800,256 B); GnuPG 2.4.9 OpenPGP interop
-> `failures=0` (81 PASS checks, including password-based messages in both directions);
-> TPM 12/12. The v2.4.0 release evidence remains in the table and release history below.
-> Tag CI, platform builds, release-file attestation, crates.io, Homebrew, installer smoke
-> and winget runs for v2.5.0 are recorded after publication.
+> **v2.5.0 release evidence:** password-based (symmetric) OpenPGP messages with optional
+> signatures are included. Tag CI `52249657570` on commit `564ed75` passed all ten jobs
+> (Unix 102 tests including doctest, `openpgp interop: failures=0` with 81 PASS checks,
+> age testkit 128 passed / 19 skipped, Test Me 86). Tag builds `52253382023`
+> (platform-build; Linux x86_64, macOS native, Windows x86_64 MSVC), `52253385595`
+> (Linux ARM64), `52253389643` (Windows ARM64) and `52265372070` (macOS native + Intel,
+> after runner-capacity retries) succeeded; release-file attestation `52267171807`
+> verified all 16 files, crates.io publish `52254688873` succeeded and Homebrew
+> validations `52267213102` (Linux) / `52267213053` (macOS 15 Apple Silicon) passed.
+> Installer smoke `52267176119` passed `install.sh` on Linux x86_64/ARM64 and
+> `install.ps1` on Windows x64/ARM64; its two macOS jobs were still queued at the time
+> of writing (attempt 2). See the distribution section below.
 
 ## Current checks (v2.5.0)
 
@@ -35,7 +39,9 @@ engineering evidence and release history that used to sit in the README.
 | TPM 2.0 hardware check (v2.5.0 release binary, local) | **12/12** passed; not run in hosted CI |
 | Build-time provenance (pre-release exercise) | Before the release, `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels on commit `0f4a82a`; runs `52231390878` (platform-build), `52231391169` (Linux ARM64), `52231390977` (Windows ARM64), `52233700013` (macOS native + Intel). The first macOS attempt (`52231421815`) was cancelled after 15 min for lack of a macOS arm64 runner. This exercise is historical; the v2.4.0 tag evidence is the next row |
 | Build-time provenance (v2.4.0 tag) | `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels with `--source-ref refs/tags/v2.4.0 --source-digest 53cc788…`; signer workflows `platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v240.yml` show `@refs/tags/v2.4.0`; runs `52239654997`, `52239658121`, `52239661735`, `52239665115`. The locally built Windows GNU package and combined release files are release-file attested only |
-| Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; blocking. v2.4.0 run `52236092574`: two builds byte-identical (`eed91ead…`, 8,773,120 B); it differs from the local controlled build (`a9d45cf3…`, 8,765,440 B) and equality is not claimed. v2.3.0 run `52211372969` (`b32327fe…`); v2.2.0 run `52094140380` (`6d62866a…`) |
+| Build-time provenance (v2.5.0 tag) | `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels with `--source-ref refs/tags/v2.5.0 --source-digest 564ed75…`; signer workflows `platform-build.yml` (run `52253382023`), `linux-arm64.yml` (`52253385595`), `windows-arm64.yml` (`52253389643`) and `macos-v250.yml` (`52265372070`) show `@refs/tags/v2.5.0`. The locally built Windows GNU package and combined release files are release-file attested only |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; blocking. v2.5.0 run `52249657570`: two builds byte-identical (`f59f72c5…`, 8,808,448 B); it differs from the local controlled build (`45bd23f9…`, 8,800,256 B) and equality is not claimed. v2.4.0 run `52236092574` (`eed91ead…`, 8,773,120 B); v2.3.0 run `52211372969` (`b32327fe…`); v2.2.0 run `52094140380` (`6d62866a…`) |
+| v2.5.0 tag CI | run `52249657570` success on commit `564ed75` (all ten jobs: `cargo-deny`, tests, age testkit 128 passed / 19 skipped, GnuPG OpenPGP interop `failures=0` with 81 PASS checks, Test Me 86, blocking Windows reproducibility, formal, audit, OSV). An earlier CI run on `cda6cfb` failed only in the two new Unix OpenPGP tests because their passphrase files were not owner-only; the fix (private test passphrase writer) landed in `564ed75` |
 | v2.4.0 tag CI | run `52236092574` success on commit `53cc788` (all ten jobs: `cargo-deny`, tests, age testkit 128 passed / 19 skipped, GnuPG OpenPGP interop `failures=0`, Test Me 86, blocking Windows reproducibility, formal, audit, OSV) |
 | v2.3.0 main CI | run `52211372969` success (includes `cargo-deny`, tests, age testkit 128 passed / 19 PQ skipped, GnuPG OpenPGP interop, Test Me 86 and blocking Windows reproducibility) |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
@@ -47,12 +53,15 @@ engineering evidence and release history that used to sit in the README.
 | Release provenance (v2.2.0) | run `52196658239` success; SLSA provenance v1 for all 16 release files; `gh attestation verify` OK; not code signing |
 | Release provenance (v2.3.0) | run `52212942501` success; SLSA release-file provenance v1 for all 16 release files; `gh attestation verify` OK; not code signing |
 | Release provenance (v2.4.0) | run `52242109579` success; all 16 release files carry GitHub/Sigstore SLSA release-file provenance v1 and `gh attestation verify` passed for all 16 with signer `attest-release.yml`; not code signing |
+| Release provenance (v2.5.0) | run `52267171807` success; all 16 release files carry GitHub/Sigstore SLSA release-file provenance v1 and `gh attestation verify` passed for all 16 with signer `attest-release.yml`; not code signing |
 | v2.2.0 builds | platform `52192708944`; Linux ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805` — success |
 | Installer smoke (v2.2.0) | run `52196872621` — all six jobs passed |
 | v2.3.0 builds | platform `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS arm64 + Intel `52211496221` — success |
 | Installer smoke (v2.3.0) | run `52213016460` — all six jobs passed |
 | v2.4.0 builds | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, at the `v2.4.0` tag |
 | Installer smoke (v2.4.0) | run `52242113420` — all six jobs passed on attempt 3: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64. Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability (cancelled after 15 min each) |
+| v2.5.0 builds | platform `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS arm64 + Intel `52265372070` — success, at the `v2.5.0` tag. macOS was retried after runner-capacity cancellations (`52253393381`, `52257841314`, `52260252444`, `52262755502`, each cancelled after 15 min) |
+| Installer smoke (v2.5.0) | run `52267176119` — `install.sh` on Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64 passed; the two macOS jobs were still queued at the time of writing |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -82,54 +91,58 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 - The crates.io name **`sable` is already owned by an unrelated game engine**; this
   project cannot publish `cargo install sable` under that name.
-- **`sable-cli` v2.4.0 is published on crates.io** (publish workflow run
-  `52242359100` — success; dry run `52242144273`). Earlier runs: v2.3.0
-  `52211940189`, v2.2.0 `52196655179`, v2.1.1 `52184790171`, v2.1.0 `52182405473`.
-  It installs the `sable` binary. Verified from crates.io:
-  `cargo install sable-cli --version 2.4.0 --locked` installed `sable 2.4.0 (Beta /
-  Experimental)` (local source build, 79.9 s on Windows GNU; it needed `dlltool` on
+- **`sable-cli` v2.5.0 is published on crates.io** (publish workflow run
+  `52254688873` — success; dry run `52254213764`). Earlier runs: v2.4.0
+  `52242359100`, v2.3.0 `52211940189`, v2.2.0 `52196655179`, v2.1.1 `52184790171`,
+  v2.1.0 `52182405473`. It installs the `sable` binary. Verified from crates.io:
+  `cargo install sable-cli --version 2.5.0 --locked` installed `sable 2.5.0 (Beta /
+  Experimental)` (local source build, 80.9 s on Windows GNU; it needed `dlltool` on
   PATH).
-- `cargo binstall sable-cli --version 2.4.0` used the GitHub-release metadata and
-  installed the prebuilt v2.4.0 ZIP in **2.9 s** (no source compile), reporting `sable
-  2.4.0 (Beta / Experimental)`. v2.3.0 took 3.1 s and v2.2.0 3.5 s; the v2.1.0 run fell
-  back to source because that version had no binstall metadata.
+- `cargo binstall sable-cli --version 2.5.0` first compiled from source (83.8 s)
+  because it ran before the v2.5.0 GitHub release existed; after publication the retry
+  used the GitHub-release metadata and installed the prebuilt v2.5.0 ZIP in **3.7 s**
+  (no source compile), reporting `sable 2.5.0 (Beta / Experimental)`. v2.4.0 took
+  2.9 s, v2.3.0 3.1 s and v2.2.0 3.5 s; the v2.1.0 run fell back to source because that
+  version had no binstall metadata.
 - Other no-clone options remain the release installers (`install.sh` / `install.ps1`),
   the live Homebrew tap, and
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`.
 - `cargo install --path . --locked --offline` was verified locally for v2.2.0; the
-  v2.4.0 Windows GNU release binary passed Test Me v11 (86 checks).
+  v2.5.0 Windows GNU release binary passed Test Me v11 (86 checks).
 - The manual, opt-in workflow (`.github/workflows/publish-crates.yml`)
-  packages/publishes with the `CARGO_REGISTRY_TOKEN` secret. v2.4.0's dry run
-  (`52242144273`) and real publish (`52242359100`) both succeeded; v2.1.0, v2.1.1,
-  v2.2.0 and v2.3.0 were published through the same workflow after crates.io e-mail
+  packages/publishes with the `CARGO_REGISTRY_TOKEN` secret. v2.5.0's dry run
+  (`52254213764`) and real publish (`52254688873`) both succeeded; v2.1.0, v2.1.1,
+  v2.2.0, v2.3.0 and v2.4.0 were published through the same workflow after crates.io e-mail
   verification (the first real run failed with "verified email required" before upload).
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
-  (v2.4.0). For v2.4.0 the Linux tap CI passed in run `52242200522` (Linux) and
-  `52242200459` (macOS 15 Apple Silicon): `brew audit --strict --online`/install/smoke.
-  v2.3.0 passed on Linux (`52212988332`) and macOS 15 Apple Silicon (`52212988319`);
-  v2.2.0 passed on Linux (`52196682359`) and macOS (`52196682406`). `brew trust` is
-  required for third-party taps.
-- winget manifests for `Edipcm.Sable` 2.4.0 are in `packaging/winget/`, pass local
-  `winget validate`, and are open as **microsoft/winget-pkgs#519512**. At the time of
-  writing checks 01–07 (Pull Request, Manifest, URLs, URL Domain, Manifest Policy,
-  Catalog Content, Installers Scan) had passed and 08–10 (Installation Validation,
-  Installer Metadata Validation, Validation Completed) were pending. The 2.3.0 manifest
-  is **#519378** and the 2.1.1 manifest is **#519258** (CLA accepted and validation
-  completed). None was merged at the time of writing.
-- All seven packages are published for v2.4.0: Linux x86_64/ARM64, macOS Apple
-  Silicon/Intel, Windows x64 MSVC/GNU and Windows ARM64 MSVC. v2.4.0 builds: platform
-  `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS
-  arm64 + Intel `52239665115`. The release set is 16 files; all 16 hashes were verified
-  from a fresh download (`target/release-v240-download`) and all 16 passed
-  `gh attestation verify` with signer `attest-release.yml` (run `52242109579`).
-  Installer smoke run `52242113420` passed all six jobs on attempt 3: `install.sh` on
-  Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64.
-  Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability (cancelled after
-  15 minutes each). The locally built Windows GNU
-  package is `c572f168…` (3,454,612 B) from the reproducible binary `a9d45cf3…`
-  (8,765,440 B) at tag commit `53cc788…` with a clean tree; it and the combined release
-  files are release-file attested only. The six CI-built packages carry build-time
-  provenance bound to `refs/tags/v2.4.0`.
+  (v2.5.0; tap commit `247a4c1`). For v2.5.0 the Linux tap CI passed in run
+  `52267213102` and macOS 15 Apple Silicon passed in `52267213053`
+  (`brew audit --strict --online`/install/smoke). v2.4.0 passed on Linux
+  (`52242200522`) and macOS 15 Apple Silicon (`52242200459`); v2.3.0 on Linux
+  (`52212988332`) and macOS (`52212988319`); v2.2.0 on Linux (`52196682359`) and macOS
+  (`52196682406`). `brew trust` is required for third-party taps.
+- winget manifests for `Edipcm.Sable` 2.5.0 are in `packaging/winget/`, pass local
+  `winget validate`, and are open as **microsoft/winget-pkgs#519604**. The first
+  validation run failed URLs Validation with `NotFound` because the PR was opened
+  before the v2.5.0 release was published; the manifest description was updated after
+  publication to trigger validation again (in progress at the time of writing). The
+  2.4.0 manifest is **#519512**, the 2.3.0 manifest **#519378** and the 2.1.1 manifest
+  **#519258**; all three completed validation checks and CLA and await external review.
+  None was merged at the time of writing.
+- All seven packages are published for v2.5.0: Linux x86_64/ARM64, macOS Apple
+  Silicon/Intel, Windows x64 MSVC/GNU and Windows ARM64 MSVC. v2.5.0 builds: platform
+  `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS
+  arm64 + Intel `52265372070` (after runner-capacity retries: `52253393381`,
+  `52257841314`, `52260252444`, `52262755502` were cancelled after 15 minutes each).
+  The release set is 16 files; all 16 hashes were verified from a fresh download
+  (`target/release-v250-download`) and all 16 passed `gh attestation verify` with
+  signer `attest-release.yml` (run `52267171807`). Installer smoke run `52267176119`
+  passed `install.sh` on Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64;
+  the two macOS jobs were still queued at the time of writing. The locally built
+  Windows GNU package is `bb81b862…` (3,468,214 B) from the reproducible binary
+  `45bd23f9…` (8,800,256 B) at tag commit `564ed75…` with a clean tree; it and the
+  combined release files are release-file attested only. The six CI-built packages
+  carry build-time provenance bound to `refs/tags/v2.5.0`.
 
 ## What is in and what is not
 

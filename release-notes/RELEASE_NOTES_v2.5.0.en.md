@@ -83,10 +83,10 @@ Release assets target seven platform ZIPs (`linux-x86_64-gnu`, `linux-aarch64-gn
 build-time provenance bound to `refs/tags/v2.5.0`; the Windows GNU package is built
 locally and carries controlled local reproducibility evidence plus the release-file
 attestation, as do the combined release files. crates.io `sable-cli` 2.5.0 and the
-Homebrew tap are updated for this release. The winget channel still has no 2.5.0
-manifest; the open 2.4.0 PR
-([microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512))
-and the earlier 2.3.0 (#519378) and 2.1.1 (#519258) PRs await external review and merge.
+Homebrew tap are updated for this release. The winget 2.5.0 manifest is open as
+[microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
+with validation in progress; the 2.4.0 (#519512), 2.3.0 (#519378) and 2.1.1 (#519258)
+PRs have completed validation and await external review and merge.
 
 ## 4. Limits / not delivered
 
