@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the README demo GIF from a short, illustrative Sable v2.4.0 terminal flow.
+"""Build the README demo GIF from a short, illustrative Sable v2.5.0 terminal flow.
 
 The CLI messages are Turkish because the binary's human-readable output is Turkish.
-Command lines use the real v2.4.0 flags; paths are shortened to bare file names so
+Command lines use the real v2.5.0 flags; paths are shortened to bare file names so
 the demo stays within one 960x540 terminal frame.
 """
 
@@ -25,7 +25,7 @@ RED = "#ff7b72"
 
 # (seconds, [(style, text), ...]); the whole 14-line scene fits above the footer.
 SCENE = [
-    (0.0, [("title", "Sable v2.4.0 — şifrele · imzala · doğrula · çöz")]),
+    (0.0, [("title", "Sable v2.5.0 — şifrele · imzala · doğrula · çöz")]),
     (1.4, [("prompt", "$ sable keygen --out alice.sdrk")]),
     (2.3, [("out", "  kimlik oluşturuldu: alice.sdrk + açık anahtarlar")]),
     (3.4, [("prompt", "$ sable encrypt report.pdf --to bob.sdrpub --sign alice.sdrk --armor \\")]),

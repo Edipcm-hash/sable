@@ -6,11 +6,15 @@ against real GnuPG in both directions: boundary sizes, multiple recipients,
 passphrase-protected secret keys, armored messages, ZIP/ZLIB/BZIP2/none
 compression, signed+encrypted messages (optional embedded verification via
 `--verify-key`, correct/wrong certificate, unsigned message), standalone verification
-of detached/signed-only/clearsigned messages via `openpgp-verify`, and tamper/wrong-key
-rejection. Sable-generated detached, clearsigned and signed-only messages are also
+of detached/signed-only/clearsigned messages via `openpgp-verify`, password-based
+(symmetric) messages in both directions, and tamper/wrong-key rejection.
+Sable-generated detached, clearsigned and signed-only messages are also
 verified by GnuPG, including a passphrase-protected key and an RSA key.
 Signed+encrypted messages produced by Sable (`openpgp-encrypt --sign-key`) are
 decrypted and signature-verified by GnuPG, including a protected signing key.
+Password-based messages (`openpgp-encrypt --symmetric`) are tested unsigned and
+signed, including Sable -> GnuPG signature verification and GnuPG -> Sable embedded
+signature verification.
 
 The test creates throwaway keys in an isolated GnuPG home under `--work-dir`
 and removes them afterwards. It needs `gpg` (and `gpgconf`, normally shipped
@@ -767,6 +771,184 @@ Expire-Date: 1y
         check(
             "sable passphrase without --sign-key rejected with no output",
             result.returncode != 0 and not pass_without_signer_out.exists(),
+            result.stdout + result.stderr,
+        )
+
+        # 5d. Password-based (symmetric) messages, both directions.
+        sym_pass_text = "symmetric-interop-pass-123"
+        sym_pass = temp / "symmetric-pass.txt"
+        sym_pass.write_text(sym_pass_text, encoding="utf-8")
+        sym_wrong = temp / "symmetric-wrong.txt"
+        sym_wrong.write_text("not-the-symmetric-pass", encoding="utf-8")
+        if os.name != "nt":
+            sym_pass.chmod(0o600)
+            sym_wrong.chmod(0o600)
+        sym_data = b"Symmetric OpenPGP interop payload\nSecond line.\n" * 200
+        sym_plain = temp / "sym-plain.bin"
+        sym_plain.write_bytes(sym_data)
+
+        sable_sym = temp / "sable-symmetric.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sym_plain), "--symmetric",
+                "--message-passphrase-file", str(sym_pass), "-o", str(sable_sym),
+            ]
+        )
+        sym_gdec = temp / "gpg-symmetric-dec.bin"
+        gresult = gpg_decrypt(sable_sym, sym_gdec, sym_pass_text)
+        check(
+            "sable symmetric -> gpg",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and sym_gdec.exists()
+            and sym_gdec.read_bytes() == sym_data,
+            result.stdout + result.stderr + gresult.stderr,
+        )
+
+        gpg_sym = temp / "gpg-symmetric.gpg"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase-file", str(sym_pass),
+                "--symmetric", "--cipher-algo", "AES256",
+                "--output", str(gpg_sym), str(sym_plain),
+            ],
+            env=clean_env,
+        )
+        sym_sdec = temp / "sable-symmetric-dec.bin"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(gpg_sym), "--symmetric",
+                "--passphrase-file", str(sym_pass), "-o", str(sym_sdec),
+            ]
+        )
+        check(
+            "gpg symmetric -> sable",
+            gresult.returncode == 0
+            and result.returncode == 0
+            and sym_sdec.exists()
+            and sym_sdec.read_bytes() == sym_data,
+            gresult.stderr + result.stdout + result.stderr,
+        )
+
+        sym_armored = temp / "sable-symmetric.asc"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sym_plain), "--symmetric",
+                "--message-passphrase-file", str(sym_pass), "--armor",
+                "-o", str(sym_armored),
+            ]
+        )
+        sym_armored_out = temp / "gpg-symmetric-armored.bin"
+        gresult = gpg_decrypt(sym_armored, sym_armored_out, sym_pass_text)
+        check(
+            "sable symmetric armored -> gpg",
+            result.returncode == 0
+            and sym_armored.read_bytes().startswith(b"-----BEGIN PGP MESSAGE-----")
+            and gresult.returncode == 0
+            and sym_armored_out.exists()
+            and sym_armored_out.read_bytes() == sym_data,
+            result.stdout + result.stderr + gresult.stderr,
+        )
+
+        sym_bad_out = temp / "sable-symmetric-wrong.out"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(gpg_sym), "--symmetric",
+                "--passphrase-file", str(sym_wrong), "-o", str(sym_bad_out),
+            ]
+        )
+        check(
+            "sable symmetric wrong password rejected with no output",
+            result.returncode != 0 and not sym_bad_out.exists(),
+            result.stdout + result.stderr,
+        )
+        sym_bad_gpg = temp / "gpg-symmetric-wrong.out"
+        gresult = gpg_decrypt(sable_sym, sym_bad_gpg, "not-the-symmetric-pass")
+        check(
+            "gpg symmetric wrong password rejected",
+            gresult.returncode != 0 and not sym_bad_gpg.exists(),
+            gresult.stderr,
+        )
+
+        sable_sym_signed = temp / "sable-symmetric-signed.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--symmetric",
+                "--message-passphrase-file", str(sym_pass),
+                "--sign-key", charlie_sec, "--passphrase-file", str(charlie_pass),
+                "-o", str(sable_sym_signed),
+            ]
+        )
+        sym_signed_gpg_out = temp / "gpg-symmetric-signed.out"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase", sym_pass_text,
+                "--status-fd", "1", "--output", str(sym_signed_gpg_out),
+                "--decrypt", str(sable_sym_signed),
+            ],
+            env=clean_env,
+        )
+        check(
+            "gpg decrypts and verifies sable signed symmetric message",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout
+            and sym_signed_gpg_out.exists()
+            and sym_signed_gpg_out.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n"),
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+
+        gpg_sym_signed = temp / "gpg-symmetric-signed.gpg"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase-file", str(sym_pass),
+                "--local-user", "sable-gpg@example.invalid",
+                "--sign", "--symmetric", "--cipher-algo", "AES256",
+                "--output", str(gpg_sym_signed), str(sign_text),
+            ],
+            env=clean_env,
+        )
+        sym_signed_sdec = temp / "sable-symmetric-signed.out"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(gpg_sym_signed), "--symmetric",
+                "--passphrase-file", str(sym_pass), "--verify-key", alice_pub,
+                "-o", str(sym_signed_sdec),
+            ]
+        )
+        check(
+            "sable decrypts gpg signed symmetric message and verifies signature",
+            gresult.returncode == 0
+            and result.returncode == 0
+            and "imzası doğrulandı" in result.stdout
+            and sym_signed_sdec.exists()
+            and sym_signed_sdec.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n"),
+            gresult.stderr + result.stdout + result.stderr,
+        )
+
+        sym_mixed = temp / "sable-symmetric-recipient.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sym_plain), "--symmetric",
+                "--recipient", alice_pub, "--message-passphrase-file", str(sym_pass),
+                "-o", str(sym_mixed),
+            ]
+        )
+        check(
+            "sable symmetric and recipient modes cannot be mixed",
+            result.returncode != 0 and not sym_mixed.exists(),
+            result.stdout + result.stderr,
+        )
+        sym_nopw = temp / "sable-symmetric-nopass.gpg"
+        result = run([sable, "openpgp-encrypt", str(sym_plain), "--symmetric", "-o", str(sym_nopw)])
+        check(
+            "sable symmetric encryption without password rejected",
+            result.returncode != 0 and not sym_nopw.exists(),
             result.stdout + result.stderr,
         )
 

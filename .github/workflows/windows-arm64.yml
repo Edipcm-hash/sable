@@ -1,4 +1,4 @@
-name: Windows ARM64 v2.4.0 artifact
+name: Windows ARM64 v2.5.0 artifact
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
         run: python scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
         run: >-
-          python scripts/package_release.py --tag v2.4.0 --allow-untagged
+          python scripts/package_release.py --tag v2.5.0 --allow-untagged
           --binary target/aarch64-pc-windows-msvc/release/sable.exe
           --target-label windows-aarch64-msvc --output-dir target/ci-release-artifacts
       - name: Attest build provenance

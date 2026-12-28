@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü) — tel v1/v2 ve
+> Durum: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü) — tel v1/v2 ve
 > kimlik v1/v2 **v2.0'dan beri değişmedi**; Beta / Experimental etiketi sürdükçe biçim
 > dış geri bildirimle değişebilir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
@@ -15,7 +15,7 @@ açık anahtarı (`.sigpub`).
 v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) konteyner biçiminde
 hiçbir şeyi değiştirmez: tel v1/v2, kimlik v1/v2 ve bu belgedeki tüm offset/boyutlar
 v1.9 ile bayt bayt aynıdır. **Format-Frozen** etiketi kaldırıldı; Beta / Experimental
-etiketi sürdükçe gelecek v2.x sürümleri biçimi değiştirebilir. v2.1–v2.4.0'da tel
+etiketi sürdükçe gelecek v2.x sürümleri biçimi değiştirebilir. v2.1–v2.5.0'da tel
 biçiminde değişiklik yapılmadı.
 
 ## 1. Açık anahtar metni (`.sdrpub`)

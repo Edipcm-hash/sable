@@ -8,7 +8,7 @@
 **Review:** when independent evaluation or sufficient external demand exists.
 
 **Current status:** this decision record was written for v2.0; no v3 work had started
-as of v2.4.0.
+as of v2.5.0.
 
 Sable v2.0 leaves the v1 and v2 wire formats unchanged. These v3 candidates were not
 implemented: metadata privacy (file names, recipient identifiers), key commitment,

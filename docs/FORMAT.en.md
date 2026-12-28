@@ -2,7 +2,7 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) — wire v1/v2
+> Status: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release) — wire v1/v2
 > and identity v1/v2 are **unchanged since v2.0**; while Beta / Experimental is active the
 > format may change with external feedback (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
@@ -17,7 +17,7 @@ v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) changes 
 the container format: wire v1/v2, identity v1/v2 and every offset/size in this document
 are byte-for-byte identical to v1.9. The **Format-Frozen** label is retired; future v2.x
 releases may change the format while the Beta / Experimental label is active. No wire
-change was made in v2.1–v2.4.0.
+change was made in v2.1–v2.5.0.
 
 ## 1. Public key text (`.sdrpub`)
 

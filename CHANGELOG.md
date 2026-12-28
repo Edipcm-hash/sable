@@ -10,6 +10,27 @@ This project aims to follow [Semantic Versioning](https://semver.org/) for versi
 numbers. While the Beta / Experimental label is active, format and API compatibility
 is not guaranteed.
 
+### [v2.5.0] Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release) — feature — 2026-12-28
+
+- **OpenPGP password-based (symmetric) messages:** `sable openpgp-encrypt --symmetric`
+  writes SKESK v4 + SEIPD v1 (AES-256) messages with an iterated-and-salted SHA-256 S2K
+  (**not Argon2 and not memory-hard**); the message password comes from
+  `--message-passphrase-file` / `--message-passphrase` (or `--passphrase*` when no
+  `--sign-key` is given), and `--symmetric` cannot be combined with `--recipient`.
+  `--sign-key` adds a sign-then-encrypt OpenPGP signature; the signing-key passphrase
+  stays on `--passphrase*`, so a protected signing key and a distinct message password
+  can be used together. `sable openpgp-decrypt --symmetric` opens password messages
+  (binary/armored, compressed) with `--passphrase-file` / `--passphrase`; `--verify-key`
+  requires and verifies the embedded signature; wrong password, tampered ciphertext,
+  wrong certificate and missing/unsigned signature fail with no output. GnuPG 2.4.9
+  interoperability was tested in both directions, unsigned and signed, binary and
+  armored; the interop script now reports 81 PASS, 0 failures. Still no Argon2 S2K,
+  OpenPGP AEAD/SEIPD v2, mixed symmetric+recipient messages, web of trust/revocation
+  policy, multiple signers, clearsigned plaintext extraction, smartcard/gpg-agent or
+  RFC 9980 PQ. No new dependencies; Sable v1/v2 formats and existing CLI JSON field
+  sets are unchanged. Two CLI tests were added (99 Windows / 101 Unix all-targets plus
+  one doctest), and the README demo GIF was regenerated. Shipped in v2.5.0.
+
 ### [v2.4.0] Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) — feature — 2026-12-28
 
 - **OpenPGP signing:** new `sable openpgp-sign` produces detached (binary or
@@ -1245,6 +1266,27 @@ First MVP. **No independent audit; do not use in production.**
 Bu proje sürüm numaralarında [Semantic Versioning](https://semver.org/) yaklaşımını
 izlemeyi hedefler. Beta / Experimental etiketi sürdükçe biçim ve API uyumluluğu garanti
 edilmez.
+
+### [v2.5.0] Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü) — özellik — 2026-12-28
+
+- **OpenPGP parola tabanlı (simetrik) mesajlar:** `sable openpgp-encrypt --symmetric`
+  SKESK v4 + SEIPD v1 (AES-256) mesajları yazar ve S2K yinelemeli-tuzlu SHA-256'dır
+  (**Argon2 değil, bellek-sert değil**); mesaj parolası
+  `--message-passphrase-file` / `--message-passphrase` ile (ya da `--sign-key` yoksa
+  `--passphrase*` ile) verilir ve `--symmetric` ile `--recipient` birlikte kullanılamaz.
+  `--sign-key` imzala-sonra-şifrele OpenPGP imzası ekler; imza anahtarı parolası
+  `--passphrase*` üzerinde kalır, böylece parola korumalı imza anahtarı ve ayrı bir
+  mesaj parolası birlikte kullanılabilir. `sable openpgp-decrypt --symmetric` parola
+  mesajlarını (ikili/zırhlı, sıkıştırılmış) `--passphrase-file` / `--passphrase` ile
+  açar; `--verify-key` gömülü imzayı zorunlu kılıp doğrular; yanlış parola, kurcalanmış
+  şifreli metin, yanlış sertifika ve imzasız/eksik imza çıktısız reddedilir. GnuPG 2.4.9
+  ile iki yönlü, imzasız ve imzalı, ikili ve zırhlı birlikte çalışabilirlik test edildi;
+  interop betiği artık 81 PASS, 0 failure bildirir. Argon2 S2K, OpenPGP AEAD/SEIPD v2,
+  karışık simetrik+alıcı mesajları, güven ağı/iptal politikası, çoklu imzalayan,
+  clearsigned düz metin çıkarımı, akıllı kart/gpg-agent veya RFC 9980 PQ hâlâ yoktur.
+  Yeni bağımlılık yok; Sable v1/v2 biçimleri ve mevcut CLI JSON alan kümeleri değişmedi.
+  İki CLI testi eklendi (99 Windows / 101 Unix all-targets ve bir doctest) ve README demo
+  GIF'i yenilendi. v2.5.0'da yayınlandı.
 
 ### [v2.4.0] Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü) — özellik — 2026-12-28
 

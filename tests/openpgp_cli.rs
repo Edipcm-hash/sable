@@ -550,3 +550,308 @@ fn openpgp_cli_signed_encryption_requires_matching_certificate() {
     assert_ok(&out);
     assert!(text(&out.stdout).contains("OpenPGP imzası eklemez"));
 }
+
+#[test]
+fn openpgp_cli_symmetric_roundtrip_armor_and_wrong_password() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_, bob_pub) = make_key(10, "Bob Recipient");
+    let bob_pub_path = dir.path().join("bob.pub");
+    write_file(&bob_pub_path, &bob_pub);
+    let plain = dir.path().join("message.txt");
+    let content = b"OpenPGP password message\n- dash line\n";
+    write_file(&plain, content);
+    let pw_path = dir.path().join("message.pass");
+    write_file(&pw_path, b"correct horse battery staple");
+    let wrong_path = dir.path().join("wrong.pass");
+    write_file(&wrong_path, b"wrong password");
+    let empty_path = dir.path().join("empty.pass");
+    write_file(&empty_path, b"");
+
+    // A symmetric message with no password source is a usage error.
+    assert_failed(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--symmetric")
+            .arg("-o")
+            .arg(dir.path().join("nopw.gpg"))
+            .output()
+            .unwrap(),
+    );
+
+    // --message-passphrase-file requires --symmetric.
+    assert_failed(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--recipient")
+            .arg(&bob_pub_path)
+            .arg("--message-passphrase-file")
+            .arg(&pw_path)
+            .arg("-o")
+            .arg(dir.path().join("unused.gpg"))
+            .output()
+            .unwrap(),
+    );
+
+    // --symmetric and --recipient cannot be mixed.
+    assert_failed(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--symmetric")
+            .arg("--recipient")
+            .arg(&bob_pub_path)
+            .arg("--message-passphrase-file")
+            .arg(&pw_path)
+            .arg("-o")
+            .arg(dir.path().join("mixed.gpg"))
+            .output()
+            .unwrap(),
+    );
+
+    let encrypted = dir.path().join("symmetric.gpg");
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--symmetric")
+        .arg("--message-passphrase-file")
+        .arg(&pw_path)
+        .arg("-o")
+        .arg(&encrypted)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("Simetrik OpenPGP mesajı"));
+    assert!(text(&out.stdout).contains("bellek-sert değildir"));
+
+    let decrypted = dir.path().join("symmetric.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&pw_path)
+        .arg("-o")
+        .arg(&decrypted)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&decrypted).unwrap(), content);
+    assert!(text(&out.stdout).contains("Parola tabanlı"));
+
+    // Without a signing key, --passphrase-file is accepted as the message
+    // password when --symmetric is given; armor round-trips too.
+    let armored = dir.path().join("alias.gpg.asc");
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&pw_path)
+        .arg("--armor")
+        .arg("-o")
+        .arg(&armored)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    let armored_out = dir.path().join("alias.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&armored)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&pw_path)
+        .arg("-o")
+        .arg(&armored_out)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&armored_out).unwrap(), content);
+
+    // Wrong password fails and leaves no output.
+    let wrong_out = dir.path().join("wrong.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&wrong_path)
+        .arg("-o")
+        .arg(&wrong_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!wrong_out.exists());
+    assert!(text(&out.stderr).contains("simetrik mesaj parolası"));
+
+    // An empty message password is rejected without writing output.
+    let empty_out = dir.path().join("empty.gpg");
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--symmetric")
+        .arg("--message-passphrase-file")
+        .arg(&empty_path)
+        .arg("-o")
+        .arg(&empty_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!empty_out.exists());
+
+    // --symmetric requires a password source on decrypt.
+    assert_failed(
+        &sable()
+            .args(["openpgp-decrypt"])
+            .arg(&encrypted)
+            .arg("--symmetric")
+            .arg("-o")
+            .arg(dir.path().join("nopw.out"))
+            .output()
+            .unwrap(),
+    );
+
+    // Flipping a ciphertext byte fails authentication and leaves no output.
+    let tampered = dir.path().join("tampered.gpg");
+    let mut bytes = fs::read(&encrypted).unwrap();
+    let mid = bytes.len() / 2;
+    bytes[mid] ^= 0x01;
+    write_file(&tampered, &bytes);
+    let tampered_out = dir.path().join("tampered.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&tampered)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&pw_path)
+        .arg("-o")
+        .arg(&tampered_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!tampered_out.exists());
+}
+
+#[test]
+fn openpgp_cli_signed_symmetric_requires_matching_certificate() {
+    let dir = tempfile::tempdir().unwrap();
+    let (alice_sec, alice_pub) = make_key(11, "Alice Sym Signer");
+    let (_, carol_pub) = make_key(12, "Carol Other");
+    let alice_sec_path = dir.path().join("alice.sec");
+    let alice_pub_path = dir.path().join("alice.pub");
+    let carol_pub_path = dir.path().join("carol.pub");
+    write_file(&alice_sec_path, &alice_sec);
+    write_file(&alice_pub_path, &alice_pub);
+    write_file(&carol_pub_path, &carol_pub);
+    let plain = dir.path().join("message.txt");
+    let content = b"Signed password-based OpenPGP message\n";
+    write_file(&plain, content);
+    let msg_pw = dir.path().join("message.pass");
+    write_file(&msg_pw, b"message password for symmetric test");
+    let other_pw = dir.path().join("other.pass");
+    write_file(&other_pw, b"not the message password");
+
+    // With --sign-key, --passphrase* belongs to the signing key; the message
+    // password must come from --message-passphrase*.
+    assert_failed(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--symmetric")
+            .arg("--sign-key")
+            .arg(&alice_sec_path)
+            .arg("--passphrase-file")
+            .arg(&msg_pw)
+            .arg("-o")
+            .arg(dir.path().join("missing-msg-pw.gpg"))
+            .output()
+            .unwrap(),
+    );
+
+    let encrypted = dir.path().join("signed-symmetric.gpg");
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--symmetric")
+        .arg("--message-passphrase-file")
+        .arg(&msg_pw)
+        .arg("--sign-key")
+        .arg(&alice_sec_path)
+        .arg("-o")
+        .arg(&encrypted)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("OpenPGP imzası eklendi"));
+
+    // Without --verify-key the message decrypts but the signature is not
+    // verified; the caller must warn about it.
+    let unverified = dir.path().join("unverified.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&msg_pw)
+        .arg("-o")
+        .arg(&unverified)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&unverified).unwrap(), content);
+    assert!(text(&out.stdout).contains("DOĞRULANMADI"));
+
+    // The matching certificate verifies the embedded signature.
+    let verified = dir.path().join("verified.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&msg_pw)
+        .arg("--verify-key")
+        .arg(&alice_pub_path)
+        .arg("-o")
+        .arg(&verified)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&verified).unwrap(), content);
+    assert!(text(&out.stdout).contains("imzası doğrulandı"));
+
+    // A different certificate fails and leaves no output.
+    let wrong = dir.path().join("wrong-cert.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&msg_pw)
+        .arg("--verify-key")
+        .arg(&carol_pub_path)
+        .arg("-o")
+        .arg(&wrong)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!wrong.exists());
+
+    // A wrong message password fails even when the signing certificate is
+    // supplied, and the output is not published.
+    let wrong_pw_out = dir.path().join("wrong-pw.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--symmetric")
+        .arg("--passphrase-file")
+        .arg(&other_pw)
+        .arg("--verify-key")
+        .arg(&alice_pub_path)
+        .arg("-o")
+        .arg(&wrong_pw_out)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!wrong_pw_out.exists());
+}

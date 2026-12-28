@@ -8,10 +8,11 @@
 //! optionally signed before encryption), detached signatures, clearsigned text
 //! and signed-only messages, not Sable containers. Key signing capability comes
 //! from OpenPGP key flags, with an algorithm-level fallback for old keys without
-//! key flags; a web of trust,
-//! revocation/expiry policy and symmetric (password-only) OpenPGP messages are
-//! not implemented. None of the OpenPGP algorithms used here is post-quantum;
-//! Sable's hybrid ML-KEM path applies only to Sable containers.
+//! key flags. Password-based (symmetric-only) messages are produced with
+//! SKESK v4 and SEIPD v1 (AES-256) and can optionally be signed; a web of trust
+//! and revocation/expiry policy are not implemented. None of the OpenPGP
+//! algorithms used here is post-quantum; Sable's hybrid ML-KEM path applies
+//! only to Sable containers.
 //!
 //! Beta / Experimental; no independent audit. Interoperability was tested
 //! locally against GnuPG 2.4.9.
@@ -27,7 +28,7 @@ use pgp::composed::{
 use pgp::crypto::hash::HashAlgorithm;
 use pgp::crypto::sym::SymmetricKeyAlgorithm;
 use pgp::ser::Serialize;
-use pgp::types::{KeyDetails, Password, SigningKey, VerifyingKey};
+use pgp::types::{KeyDetails, Password, SigningKey, StringToKey, VerifyingKey};
 
 use crate::error::{Error, Result};
 
@@ -370,7 +371,14 @@ pub fn encrypt_openpgp<R: Read, W: Write>(
     recipients: &[OpenPgpRecipient],
     armor: bool,
 ) -> Result<()> {
-    encrypt_openpgp_inner(input, output, recipients, None, armor).map(|_| ())
+    encrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpEncryptionTarget::Recipients(recipients),
+        None,
+        armor,
+    )
+    .map(|_| ())
 }
 
 /// Encrypts to the supplied certificates and adds an OpenPGP signature from
@@ -387,18 +395,77 @@ pub fn encrypt_openpgp_signed<R: Read, W: Write>(
     passphrase: Option<&str>,
     armor: bool,
 ) -> Result<OpenPgpEncryptInfo> {
-    encrypt_openpgp_inner(input, output, recipients, Some((signer, passphrase)), armor)
+    encrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpEncryptionTarget::Recipients(recipients),
+        Some((signer, passphrase)),
+        armor,
+    )
+}
+
+enum OpenPgpEncryptionTarget<'a> {
+    Recipients(&'a [OpenPgpRecipient]),
+    Password(&'a str),
+}
+
+/// Encrypts a stream with a message password (SKESK v4 + SEIPD v1, AES-256)
+/// instead of recipient certificates. The string-to-key specifier is
+/// iterated-and-salted SHA-256, which GnuPG 2.4.x can read; it is not a
+/// memory-hard KDF, so the message password must be strong. `armor` writes
+/// ASCII-armored output instead of binary.
+pub fn encrypt_openpgp_password<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    message_password: &str,
+    armor: bool,
+) -> Result<()> {
+    encrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpEncryptionTarget::Password(message_password),
+        None,
+        armor,
+    )
+    .map(|_| ())
+}
+
+/// Encrypts a stream with a message password and adds an OpenPGP signature
+/// from `signer` before encryption (sign-then-encrypt). The signature is
+/// verified only when the recipient passes verification certificates to
+/// [`decrypt_openpgp_password_verified`] or the CLI's `--verify-key`.
+pub fn encrypt_openpgp_password_signed<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    message_password: &str,
+    signer: &OpenPgpIdentity,
+    signer_passphrase: Option<&str>,
+    armor: bool,
+) -> Result<OpenPgpEncryptInfo> {
+    encrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpEncryptionTarget::Password(message_password),
+        Some((signer, signer_passphrase)),
+        armor,
+    )
 }
 
 fn encrypt_openpgp_inner<R: Read, W: Write>(
     input: &mut R,
     output: &mut W,
-    recipients: &[OpenPgpRecipient],
+    target: OpenPgpEncryptionTarget<'_>,
     signer: Option<(&OpenPgpIdentity, Option<&str>)>,
     armor: bool,
 ) -> Result<OpenPgpEncryptInfo> {
-    if recipients.is_empty() {
-        return Err(Error::Key("en az bir OpenPGP alıcı sertifikası gerekli"));
+    match &target {
+        OpenPgpEncryptionTarget::Recipients([]) => {
+            return Err(Error::Key("en az bir OpenPGP alıcı sertifikası gerekli"));
+        }
+        OpenPgpEncryptionTarget::Password("") => {
+            return Err(Error::Passphrase("OpenPGP mesaj parolası boş olamaz"));
+        }
+        _ => {}
     }
     let mut rng = rand::rng();
     let mut signer_key = None;
@@ -417,6 +484,16 @@ fn encrypt_openpgp_inner<R: Read, W: Write>(
     if let (Some(key), Some(password)) = (&signer_key, signer_password) {
         builder.sign(key, password, OPENPGP_SIGN_HASH);
     }
+    if let OpenPgpEncryptionTarget::Password(password) = &target {
+        let s2k = StringToKey::new_default(&mut rng);
+        builder
+            .encrypt_with_password(s2k, &openpgp_password(Some(password)))
+            .map_err(|_| Error::Crypto("OpenPGP simetrik şifreleme başarısız"))?;
+    }
+    let recipients: &[OpenPgpRecipient] = match &target {
+        OpenPgpEncryptionTarget::Recipients(recipients) => recipients,
+        OpenPgpEncryptionTarget::Password(_) => &[],
+    };
     for recipient in recipients {
         let mut chosen = false;
         if primary_has_encryption_flag(&recipient.cert) {
@@ -498,7 +575,15 @@ pub fn decrypt_openpgp<R: Read + Debug + Send, W: Write>(
     identities: &[OpenPgpIdentity],
     passphrase: Option<&str>,
 ) -> Result<OpenPgpDecryptInfo> {
-    decrypt_openpgp_inner(input, output, identities, passphrase, &[])
+    decrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpDecryptSource::Keys {
+            identities,
+            passphrase,
+        },
+        &[],
+    )
 }
 
 /// Decrypts an OpenPGP message and requires its embedded signature to verify
@@ -522,34 +607,105 @@ pub fn decrypt_openpgp_verified<R: Read + Debug + Send, W: Write>(
             "en az bir OpenPGP doğrulama sertifikası gerekli",
         ));
     }
-    decrypt_openpgp_inner(input, output, identities, passphrase, verify_keys)
+    decrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpDecryptSource::Keys {
+            identities,
+            passphrase,
+        },
+        verify_keys,
+    )
+}
+
+/// Decrypts a password-based OpenPGP message (SKESK + SEIPD) and writes the
+/// plaintext to `output`. OpenPGP signatures, if present, are not verified;
+/// use [`decrypt_openpgp_password_verified`] to require them to verify.
+pub fn decrypt_openpgp_password<R: Read + Debug + Send, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    message_password: &str,
+) -> Result<OpenPgpDecryptInfo> {
+    decrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpDecryptSource::Password(message_password),
+        &[],
+    )
+}
+
+/// Decrypts a password-based OpenPGP message and requires its embedded
+/// signature to verify against at least one supplied certificate. The output
+/// stream receives plaintext before the final verification result is known;
+/// the CLI writes to a temporary file and publishes it only after success.
+pub fn decrypt_openpgp_password_verified<R: Read + Debug + Send, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    message_password: &str,
+    verify_keys: &[OpenPgpRecipient],
+) -> Result<OpenPgpDecryptInfo> {
+    if verify_keys.is_empty() {
+        return Err(Error::Key(
+            "en az bir OpenPGP doğrulama sertifikası gerekli",
+        ));
+    }
+    decrypt_openpgp_inner(
+        input,
+        output,
+        OpenPgpDecryptSource::Password(message_password),
+        verify_keys,
+    )
+}
+
+enum OpenPgpDecryptSource<'a> {
+    Keys {
+        identities: &'a [OpenPgpIdentity],
+        passphrase: Option<&'a str>,
+    },
+    Password(&'a str),
 }
 
 fn decrypt_openpgp_inner<R: Read + Debug + Send, W: Write>(
     input: &mut R,
     output: &mut W,
-    identities: &[OpenPgpIdentity],
-    passphrase: Option<&str>,
+    source: OpenPgpDecryptSource<'_>,
     verify_keys: &[OpenPgpRecipient],
 ) -> Result<OpenPgpDecryptInfo> {
-    if identities.is_empty() {
-        return Err(Error::Key("en az bir OpenPGP gizli anahtarı gerekli"));
+    match &source {
+        OpenPgpDecryptSource::Keys { identities: [], .. } => {
+            return Err(Error::Key("en az bir OpenPGP gizli anahtarı gerekli"));
+        }
+        OpenPgpDecryptSource::Password("") => {
+            return Err(Error::Passphrase("OpenPGP mesaj parolası boş olamaz"));
+        }
+        _ => {}
     }
-    let password = match passphrase {
-        Some(value) => Password::from(value.to_owned()),
-        None => Password::empty(),
-    };
     let (msg, _headers) = Message::from_reader(BufReader::new(input)).map_err(|_| {
         Error::Format("OpenPGP mesajı okunamadı (zırhlı veya ikili mesaj bekleniyor)")
     })?;
-    let ring = TheRing {
-        secret_keys: identities.iter().map(|identity| &identity.key).collect(),
-        key_passwords: vec![&password; identities.len()],
-        ..Default::default()
+    let mut msg = match &source {
+        OpenPgpDecryptSource::Keys {
+            identities,
+            passphrase,
+        } => {
+            let password = match passphrase {
+                Some(value) => Password::from((*value).to_owned()),
+                None => Password::empty(),
+            };
+            let ring = TheRing {
+                secret_keys: identities.iter().map(|identity| &identity.key).collect(),
+                key_passwords: vec![&password; identities.len()],
+                ..Default::default()
+            };
+            let (decrypted, _result) = msg
+                .decrypt_the_ring(ring, true)
+                .map_err(|_| Error::Authentication)?;
+            decrypted
+        }
+        OpenPgpDecryptSource::Password(message_password) => msg
+            .decrypt_with_password(&openpgp_password(Some(message_password)))
+            .map_err(|_| Error::Authentication)?,
     };
-    let (mut msg, _result) = msg
-        .decrypt_the_ring(ring, true)
-        .map_err(|_| Error::Authentication)?;
     let mut compressed = false;
     while msg.is_compressed() {
         compressed = true;

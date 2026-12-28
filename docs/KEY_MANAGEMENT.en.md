@@ -2,7 +2,7 @@
 
 > [Türkçe](KEY_MANAGEMENT.md) | **English**
 
-**Applies to:** Sable v2.4.0 (Beta / Experimental). 28 December 2026.
+**Applies to:** Sable v2.5.0 (Beta / Experimental). 28 December 2026.
 
 This guide covers how Sable keys, signer fingerprints and the local trust store
 are meant to be handled. It describes existing commands and their limits; it is

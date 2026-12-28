@@ -1,6 +1,6 @@
 [package]
 name = "sable-cli"
-version = "2.4.0"
+version = "2.5.0"
 edition = "2021"
 rust-version = "1.91"
 description = "Sable - post-quantum hybrid file encryption (X25519 + ML-KEM-768) with Ed25519 + ML-DSA-65 sender signatures, ASCII armor and distribution packaging (Beta / Experimental)"

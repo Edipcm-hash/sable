@@ -1,8 +1,8 @@
-# Sable Threat Model — v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)
+# Sable Threat Model — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
 
 > [Türkçe](THREAT_MODEL.md) | **English**
 
-> Status: v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release); no independent
+> Status: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release); no independent
 > audit. This document is not a security proof; it is
 > intended to make design assumptions and known gaps visible.
 
@@ -85,7 +85,7 @@ the container, and decrypting it with the recipient's secret key.
 | T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit. v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`); v2.3.0 assets include checksums, SBOM, manifests and a release-file attestation; v2.4.0 adds build-time SLSA provenance inside the package build workflows for the six CI-built platform packages (seven ZIPs verified). The locally built Windows GNU package and combined release files remain release-file attested. There is no code-signing certificate or signature bundle. That is integrity/provenance evidence, not code signing or notarization. Reproducibility is verified in a controlled local environment and, for Windows GNU, in a hosted job pinned to GNU-host Rust 1.100.0 (two hosted builds byte-identical; the earlier difference was an MSVC-host PE timestamp/PDB GUID). Hosted and local hashes are not claimed equal. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
 | T16 | Forged sender / unsigned container / signature replay | In v2, header+recipient entries+all chunks+public keys are signed with a SHA-512 transcript; Ed25519 **and** ML-DSA-65 are mandatory. The CLI prints the fingerprint of the verified signature; `--from` makes a signature and the expected key mandatory. `sable verify` performs the same check without decryption or a passphrase and pins the key with `--from`. | Signing is optional: if `--sign` is not used, the container remains unsigned v1. A signature does not prove a real sender; it only says "this signing key signed this file." The same signed file can be replayed (there is no freshness/nonce protocol). The signature is bound to the key at the time of signing; there is no key revocation/rotation. |
 
-## 5. Out of scope (not protected in v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release))
+## 5. Out of scope (not protected in v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release))
 
 - **Sender authentication is only conditional.** In v0.2, a v2 signed container can be
   produced with `--sign`; Ed25519 + ML-DSA-65 signatures are verified. However, signing is
@@ -121,9 +121,13 @@ the container, and decrypting it with the recipient's secret key.
   clearsigned or signed-only signatures with a supplied secret key; it does not encrypt.
   `openpgp-encrypt --sign-key` adds such a signature before encryption, and recipients
   must use `--verify-key` to require verification. Revocation/expiry policy is not
-  enforced. An OpenPGP signature is not a Sable sender signature. OpenPGP key policy,
-  smartcards and trust are not handled. Exchanged files inherit age's / OpenPGP's
-  metadata and security properties.
+  enforced. `openpgp-encrypt --symmetric` and `openpgp-decrypt --symmetric` use a
+  message password (SKESK v4 + SEIPD v1, AES-256) with iterated-and-salted SHA-256 S2K;
+  that KDF is not memory-hard and offers no Argon2-class resistance to offline password
+  guessing, so message-password strength is the limiting factor. Symmetric messages
+  cannot be mixed with recipient certificates. An OpenPGP signature is not a Sable
+  sender signature. OpenPGP key policy, smartcards and trust are not handled. Exchanged
+  files inherit age's / OpenPGP's metadata and security properties.
 - **TPM-sealed passphrase (`tpm-seal`):** seals the passphrase to the local TPM 2.0
   with hardware possession only (`AccessPolicy::None`); there is no PIN/biometric
   user-presence or PCR/attestation policy, no hardware-backed Sable keys, and no

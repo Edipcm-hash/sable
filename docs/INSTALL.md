@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](INSTALL.en.md)
 
-**v2.4.0 Beta / Experimental.** Binary'ler henüz kod imzalı değil; checksum doğrulayın ve
+**v2.5.0 Beta / Experimental.** Binary'ler henüz kod imzalı değil; checksum doğrulayın ve
 yalnız değerlendirme için kullanın. Crate adı `sable-cli`; kurulan komut `sable`.
 
 ## Tek satırlık sürüm kurucusu
@@ -54,12 +54,12 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 Depodan derler ve `sable` binary'sini kurar. Crate'in `rust-version` değeriyle uyumlu
 bir Rust araç zinciri gerekir (şu an 1.91 veya yenisi).
 
-**crates.io:** **`sable-cli` 2.4.0 yayında** ve `sable` binary'sini kurar.
+**crates.io:** **`sable-cli` 2.5.0 yayında** ve `sable` binary'sini kurar.
 crates.io'daki `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable`
 bu proje değildir. crates.io'dan doğrulandı:
 
 ```sh
-cargo install sable-cli --version 2.4.0
+cargo install sable-cli --version 2.5.0
 cargo install sable-cli            # yayınlanan son sürüm
 cargo binstall sable-cli           # cargo-binstall kuruluysa
 ```
@@ -71,7 +71,8 @@ manifestleri
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
 (2.3.0) ve
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
-(2.4.0) olarak açık; hiçbiri henüz birleştirilmedi. Durum: [STATUS](STATUS.md).
+(2.4.0) olarak açık; hiçbiri henüz birleştirilmedi ve 2.5.0 manifesti gönderilmedi.
+Durum: [STATUS](STATUS.md).
 
 ## Kaynaktan / diğer platformlar
 
@@ -88,9 +89,9 @@ Windows GNU derlemeleri uyumlu bir `dlltool` ister; bkz.
 ## Doğrula ve kaldır
 
 ```sh
-sable --version        # sable 2.4.0 (Beta / Experimental)
+sable --version        # sable 2.5.0 (Beta / Experimental)
 sable doctor
-sha256sum sable-v2.4.0-linux-x86_64-gnu.zip   # sürüm SHA256SUMS ile karşılaştırın
+sha256sum sable-v2.5.0-linux-x86_64-gnu.zip   # sürüm SHA256SUMS ile karşılaştırın
 ```
 
 Kaldırma: kurulan `sable`/`sable.exe` dosyasını silin ve kurulum dizinini PATH'ten

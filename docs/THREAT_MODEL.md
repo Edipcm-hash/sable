@@ -1,8 +1,8 @@
-# Sable Tehdit Modeli — v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)
+# Sable Tehdit Modeli — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
 
 > **Türkçe** | [English](THREAT_MODEL.en.md)
 
-> Durum: v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü); bağımsız denetim
+> Durum: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü); bağımsız denetim
 > yok. Bu belge bir güvenlik kanıtı değil; tasarım
 > varsayımlarını ve bilinen boşlukları görünür kılmak içindir.
 
@@ -83,7 +83,7 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | T15 | Tedarik zinciri / kütüphane kusuru | `Cargo.lock` pinleri; `#![forbid(unsafe_code)]`; saf Rust kripto kütüphaneleri; RustSec audit-check, CycloneDX SBOM ve `deny.toml` ile `cargo deny check` (advisory, lisans, ban, kaynak). `scripts/check_reproducible.py` iki release derlemesini yol eşleme + `SOURCE_DATE_EPOCH=0` ile karşılaştırır (CI `reproducible` işi). Ed25519 + ML-DSA-65 hibrit imza; ikisi de doğrulanır. | Bağımsız denetim yok. v1.2 release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`); v2.3.0 varlıkları checksum, SBOM, manifest ve sürüm dosyası attestation'ı içerir; v2.4.0, CI'da derlenen altı platform paketi (yedi ZIP doğrulandı) için build-time SLSA provenance'ı paket build workflow'larının içine ekler. Yerelde derlenen Windows GNU paketi ve birleşik sürüm dosyaları sürüm dosyası attestation'ı olarak kalır. Kod imzalama sertifikası veya imza paketi yoktur. Bu bütünlük/provenance kanıtıdır, kod imzası veya notarization değildir. Tekrarlanabilirlik kontrollü yerel ortamda ve Windows GNU için GNU-host Rust 1.100.0 sabitli hosted işte doğrulandı (iki hosted derleme bayt-özdeş; önceki fark MSVC-host PE zaman damgası/PDB GUID idi). Hosted ve yerel hash'lerin eşitliği iddia edilmez. `ml-dsa 0.1.3` README'si denetim olmadığını belirtir. Bu makinedeki derleme için yerel araç zinciri kullanılıyor. |
 | T16 | Sahte gönderen / imzasız konteyner / imza tekrarı (replay) | v2'de başlık+alıcı girdileri+tüm parçalar+açık anahtarlar SHA-512 transcript'iyle imzalanır; Ed25519 **ve** ML-DSA-65 zorunludur. CLI doğrulanan imza parmak izini yazdırır; `--from` imzayı ve beklenen anahtarı zorunlu kılar. `sable verify` aynı imza kontrolünü şifre çözmeden/parola olmadan yapar ve `--from` ile anahtarı sabitler. | İmza isteğe bağlıdır: `--sign` kullanılmazsa v1 imzasız kalır. İmza gerçek bir göndereni kanıtlamaz, yalnızca "bu imza anahtarı bu dosyayı imzaladı" der. Aynı imzalı dosya tekrar oynatılabilir (tazelik/nonce protokolü yok). İmza, imzalandığı andaki anahtara bağlıdır; anahtar iptali/rotasyonu yoktur. |
 
-## 5. Kapsam dışı — v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)'de korunmuyor
+## 5. Kapsam dışı — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)'de korunmuyor
 
 - **Gönderen kimlik doğrulaması yalnızca koşulludur.** v0.2'de `--sign` ile v2 imzalı
   konteyner üretilebilir; Ed25519 + ML-DSA-65 imzaları doğrulanır. Ancak imza
@@ -116,9 +116,13 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   verilen gizli anahtarla klasik ayrık, clearsigned veya yalnız imzalı imza üretir;
   şifrelemez. `openpgp-encrypt --sign-key` şifrelemeden önce böyle bir imza ekler; alıcı
   doğrulamayı zorunlu kılmak için `--verify-key` kullanmalıdır. İptal/son kullanma
-  politikası uygulanmaz. OpenPGP imzası Sable gönderen imzası değildir. OpenPGP anahtar
-  politikası, akıllı kartlar ve güven yönetilmez. Değiş tokuş edilen dosyalar
-  age/OpenPGP'nin üst veri ve güvenlik özelliklerini devralır.
+  politikası uygulanmaz. `openpgp-encrypt --symmetric` ve `openpgp-decrypt --symmetric`
+  bir mesaj parolası kullanır (SKESK v4 + SEIPD v1, AES-256) ve S2K yinelemeli-tuzlu
+  SHA-256'dır; bu KDF bellek-sert değildir ve çevrimdışı parola tahminine karşı Argon2
+  sınıfı direnç sunmaz, bu nedenle sınırlayıcı etken mesaj parolasının gücüdür.
+  Simetrik mesajlar alıcı sertifikalarıyla karıştırılamaz. OpenPGP imzası Sable gönderen
+  imzası değildir. OpenPGP anahtar politikası, akıllı kartlar ve güven yönetilmez. Değiş
+  tokuş edilen dosyalar age/OpenPGP'nin üst veri ve güvenlik özelliklerini devralır.
 - **TPM mühürlü parola (`tpm-seal`):** parolayı yalnız donanım varlığıyla yerel TPM
   2.0'e mühürler (`AccessPolicy::None`); PIN/biyometrik kullanıcı varlığı veya
   PCR/attestation politikası yoktur, donanım destekli Sable anahtarları yoktur ve aynı

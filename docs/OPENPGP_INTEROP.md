@@ -5,19 +5,24 @@
 **Durum:** şifreleme, çözme ve açık sertifikalı doğrulama **v2.3.0** (Blue Beetle)
 sürümünde yayınlandı; **OpenPGP imzalama** (`openpgp-sign`: ayrık, clearsigned ve yalnız
 imzalı mesajlar) ve **imzalı+şifreli mesajlar** (`openpgp-encrypt --sign-key`) **v2.4.0**
-(Jericho) sürümünde yayınlandı. Beta / Experimental. Bağımsız denetim yok. `pgp` (rpgp)
-0.23.1 crate'i üzerine kuruludur.
+(Jericho) sürümünde, **parola tabanlı (simetrik) mesajlar**
+(`openpgp-encrypt --symmetric`, `openpgp-decrypt --symmetric`) **v2.5.0** (Killer Frost)
+sürümünde yayınlandı. Beta / Experimental. Bağımsız denetim yok. `pgp` (rpgp) 0.23.1
+crate'i üzerine kuruludur.
 
 Sable, açıkça verilen OpenPGP sertifikaları ve gizli anahtarları için sıradan
 **OpenPGP** mesajlarını şifreleyip çözebilir ve sıradan **OpenPGP imzaları** üretebilir.
 Bu rpgp üzerine bir köprüdür; çıktı bir OpenPGP mesajı veya imzasıdır, Sable konteyneri
 değildir ve Sable gönderen imzası taşımaz. **Klasik OpenPGP** açık anahtar
-algoritmalarını (RSA, ECDH Curve25519, EdDSA) kullanır. RFC 9980'in kuantum sonrası
-OpenPGP uzantısını **uygulamaz**. Gömülü imzalar isteğe bağlı olarak açıkça verilen
+algoritmalarını (RSA, ECDH Curve25519, EdDSA) ve parola tabanlı mesajlarda
+yinelemeli-tuzlu SHA-256 S2K ile AES-256 kullanır. RFC 9980'in kuantum sonrası OpenPGP
+uzantısını **uygulamaz**. Gömülü imzalar isteğe bağlı olarak açıkça verilen
 sertifikalarla `--verify-key` ile doğrulanabilir; `openpgp-verify` ayrıca yalnız imzalı
 mesajları, clearsigned mesajları ve ayrık imzaları verilen sertifikalarla doğrular;
 `openpgp-sign` ise bunları üretir. `openpgp-encrypt --sign-key` şifrelemeden önce imza
 ekler; alıcı gömülü OpenPGP imzasını `openpgp-decrypt --verify-key` ile doğrular.
+Parola tabanlı mesajlar, alıcı sertifikaları yerine `--symmetric` ve bir mesaj parolası
+kullanır; aynı imza seçenekleri geçerlidir.
 
 ```sh
 # Bir veya daha fazla OpenPGP sertifikasına şifrele (ikili veya ASCII zırhlı anahtar dosyası)
@@ -57,6 +62,17 @@ sable openpgp-sign notlar.txt --key alice-secret.asc --clearsign -o notlar.txt.a
 sable openpgp-sign rapor.txt --key alice-secret.asc --inline --armor \
   -o rapor.txt.signed.asc
 gpg --verify rapor.txt.sig.asc rapor.txt
+
+# Parola tabanlı (simetrik) mesaj, imzasız ve imzalı
+sable openpgp-encrypt rapor.txt --symmetric --message-passphrase-file parola.txt \
+  -o rapor.txt.gpg
+sable openpgp-encrypt rapor.txt --symmetric --message-passphrase-file parola.txt \
+  --sign-key alice-secret.asc -o rapor.txt.gpg
+sable openpgp-decrypt rapor.txt.gpg --symmetric --passphrase-file parola.txt \
+  -o rapor.txt
+sable openpgp-decrypt rapor.txt.gpg --symmetric --passphrase-file parola.txt \
+  --verify-key alice.asc -o rapor.txt
+gpg --pinentry-mode loopback --passphrase-file parola.txt --decrypt rapor.txt.gpg
 ```
 
 `--recipient`, `--key` ve `--verify-key` tekrarlanabilir. `openpgp-verify` içinde `--key`
@@ -88,7 +104,9 @@ ile `.signed.asc`) olur; açıkça seçmek için `-o` kullanın. Var olan çıkt
 - **Şifre çözme:** bir veya daha fazla gizli anahtar ve parola korumalı gizli anahtarlar
   için isteğe bağlı parola. rpgp mesajı çözer ve doğrular; ZIP/ZLIB/BZIP2 ve
   sıkıştırılmamış mesajlar işlenir. Yanlış anahtar, yanlış parola ve kurcalanmış
-  şifreli metin başarısız olur.
+  şifreli metin başarısız olur. `--symmetric` ile (`--key` ile birlikte kullanılamaz)
+  `--passphrase-file` / `--passphrase` değeri mesaj parolasıdır ve rpgp gizli anahtar
+  yerine SKESK ile şifrelenmiş oturum anahtarını çözer.
 - **Gömülü imza doğrulama:** `--verify-key <CERT>` (tekrarlanabilir), çözülen mesajın
   verilen sertifikalardan en az birinin birincil anahtarı veya imzalama alt anahtarıyla
   doğrulanan bir OpenPGP imzası taşımasını zorunlu kılar. İmzasız mesaj veya hiçbir
@@ -116,6 +134,14 @@ ile `.signed.asc`) olur; açıkça seçmek için `-o` kullanın. Var olan çıkt
   kullanır. Çıktı atomik yazılır; başarısız imza çıktı bırakmaz. Anahtar seçimi iptal
   veya son kullanmayı değerlendirmez. `openpgp-encrypt --sign-key`, aynı imza anahtarı
   seçimiyle şifrelemeden önce tek bir imza ekler; çoklu imzalayan desteklenmez.
+- **Parola tabanlı şifreleme (`openpgp-encrypt --symmetric`):** PKESK alıcı paketi
+  olmadan SKESK v4 + SEIPD v1 (AES-256) yazar. S2K belirteci rpgp'nin varsayılan sayısıyla
+  yinelemeli-tuzlu SHA-256'dır; Argon2 değildir, bellek-sert değildir ve güçlü bir mesaj
+  parolasının yerini tutmaz. `--sign-key` şifrelemeden önce SHA-256 OpenPGP imzası ekler;
+  imza anahtarının parolası yine `--passphrase-file` / `--passphrase` ile, mesaj parolası
+  `--message-passphrase-file` / `--message-passphrase` ile verilir. `--sign-key` yoksa
+  `--passphrase*` seçenekleri mesaj parolası olarak kabul edilir. `--symmetric` ile
+  `--recipient` birlikte kullanılamaz ve OpenPGP AEAD/SEIPD v2 kipi üretilmez.
 - **Çıktı güvenliği:** çıktı, çıktı dizinindeki geçici dosyaya yazılır ve başarıda
   yeniden adlandırılır; Windows'ta çözülmüş düz metin geçici dosyaları mümkün olduğunca
   ACL ile sıkılaştırılır ve hatada silinir. Başarısız çözme çıktı dosyası bırakmaz.
@@ -144,14 +170,21 @@ yok) GnuPG 2.4.9 kullandı. İki yön de çalıştırıldı:
 | Sable RSA ayrık imzası → GnuPG | doğrulandı |
 | Sable imzalı+şifreli mesajı (ikili ve zırhlı) → GnuPG | çözüldü; `GOODSIG` ve düz metin eşleşti |
 | Parola korumalı imza anahtarından Sable imzalı+şifreli mesajı → GnuPG | çözüldü ve doğrulandı; eksik/yanlış imza anahtarı parolası çıktısız reddedildi |
+| Sable parola tabanlı (simetrik) mesajı → GnuPG | mesaj parolasıyla çözüldü; zırhlı varyant da eşleşti |
+| GnuPG `--symmetric` mesajı → Sable | mesaj parolasıyla çözüldü |
+| Sable imzalı parola tabanlı mesajı (parola korumalı imza anahtarı) → GnuPG | çözüldü; `GOODSIG` ve düz metin eşleşti |
+| GnuPG imzalı `--symmetric` mesajı → Sable | çözüldü; gömülü imza doğru sertifikayla doğrulandı |
+| Parola tabanlı mesajlarda yanlış parola (iki yön) | çıktısız reddedildi |
+| `--symmetric` ile `--recipient` karışımı veya parolasız simetrik mesaj | çıktısız reddedildi |
 | Kurcalanmış şifreli metin ve yanlış OpenPGP anahtarı | çıktısız reddedildi |
 
 [`scripts/check_openpgp_interop.py`](../scripts/check_openpgp_interop.py) betiği bu
 koşuyu yeniden üretir. İzole bir GnuPG ana dizininde geçici anahtarlar üretir, sonra
 bunları siler ve CI'ın ana test işinde koşar (iş, runner'ın GnuPG'sini kullanır; yoksa
 `gnupg` kurar). Repodaki `cargo test` takımı ayrıca GnuPG gerektirmeden OpenPGP gidiş
-dönüşlerini, imzalama kiplerini, imzalı+şifreli mesajları, armor'u, kurcalama/yanlış
-anahtar reddini ve CLI üzerine yazma davranışını kapsar.
+dönüşlerini, imzalama kiplerini, imzalı+şifreli ve imzalı+simetrik mesajları, parola
+tabanlı mesajları, armor'u, kurcalama/yanlış anahtar reddini ve CLI üzerine yazma
+davranışını kapsar.
 
 ## Açıkça desteklenmeyenler
 
@@ -165,8 +198,11 @@ anahtar reddini ve CLI üzerine yazma davranışını kapsar.
   edilebilir. `--verify-key` veya `openpgp-verify` kullanılmazsa imzalar doğrulanmaz
   ve CLI uyarır. Doğrulama başarılı olmadıkça çözülen OpenPGP düz metnini imzayla
   doğrulanmış saymayın.
-- **Simetrik/yalnız parolalı OpenPGP mesajları** (SKESK, `gpg --symmetric`). Yalnız
-  verilen gizli anahtarlarla açık anahtarlı şifrelenmiş mesajlar desteklenir.
+- **OpenPGP AEAD/SEIPD v2, Argon2 S2K ve karışık simetrik+alıcı mesajları.** Parola
+  tabanlı mesajlar SKESK v4 + SEIPD v1 (AES-256) ve yinelemeli-tuzlu SHA-256 S2K ile
+  sınırlıdır; ayrıca alıcı sertifikası taşıyamaz ve OpenPGP v6 veya RFC 9580 AEAD kipi
+  üretilmez/aranmaz. `--symmetric` bir Sable konteyneri değildir; Sable hibrit
+  şifrelemesi veya Sable imzası taşımaz.
 - **RFC 9980 kuantum sonrası OpenPGP algoritmaları** (ML-KEM/ML-DSA/SLH-DSA
   bileşimleri), v6/deneysel anahtarlar ve rpgp'nin `draft-pqc` özelliği. Bu derleme
   böyle bir özelliği etkinleştirmez ve yalnız klasik v4 anahtarları test eder. Köprü

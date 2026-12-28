@@ -5,20 +5,25 @@
 **Status:** encryption, decryption and explicit-certificate verification shipped in
 **v2.3.0** (Blue Beetle); **OpenPGP signing** (`openpgp-sign`: detached, clearsigned and
 signed-only messages) and **signed+encrypted messages** (`openpgp-encrypt --sign-key`)
-shipped in **v2.4.0** (Jericho). Beta / Experimental. No independent audit. Built on the
-`pgp` (rpgp) 0.23.1 crate.
+shipped in **v2.4.0** (Jericho); **password-based (symmetric) messages**
+(`openpgp-encrypt --symmetric`, `openpgp-decrypt --symmetric`) shipped in **v2.5.0**
+(Killer Frost). Beta / Experimental. No independent audit. Built on the `pgp` (rpgp)
+0.23.1 crate.
 
 Sable can encrypt and decrypt ordinary **OpenPGP** messages and produce ordinary
 **OpenPGP signatures** for explicitly supplied OpenPGP certificates and secret keys.
 This is a bridge built on rpgp; the output is an OpenPGP message or signature, not a
 Sable container, and it carries no Sable sender signature. It uses **classical OpenPGP**
-public-key algorithms (RSA, ECDH Curve25519, EdDSA). It does **not** implement the
+public-key algorithms (RSA, ECDH Curve25519, EdDSA) and, for password-based messages,
+iterated-and-salted SHA-256 S2K with AES-256. It does **not** implement the
 post-quantum OpenPGP extension of RFC 9980. Embedded signatures can optionally be
 verified against explicitly supplied certificates with `--verify-key`;
 `openpgp-verify` additionally verifies signed-only messages, clearsigned messages and
 detached signatures against supplied certificates, and `openpgp-sign` creates them.
 `openpgp-encrypt --sign-key` signs before encrypting; the recipient verifies the
 embedded OpenPGP signature with `openpgp-decrypt --verify-key`.
+Password-based messages use `--symmetric` with a message password instead of recipient
+certificates; the same signature options apply.
 
 ```sh
 # Encrypt to one or more OpenPGP certificates (binary or ASCII-armored key files)
@@ -58,6 +63,17 @@ sable openpgp-sign notes.txt --key alice-secret.asc --clearsign -o notes.txt.asc
 sable openpgp-sign report.txt --key alice-secret.asc --inline --armor \
   -o report.txt.signed.asc
 gpg --verify report.txt.sig.asc report.txt
+
+# Password-based (symmetric) message, unsigned and signed
+sable openpgp-encrypt report.txt --symmetric --message-passphrase-file pass.txt \
+  -o report.txt.gpg
+sable openpgp-encrypt report.txt --symmetric --message-passphrase-file pass.txt \
+  --sign-key alice-secret.asc -o report.txt.gpg
+sable openpgp-decrypt report.txt.gpg --symmetric --passphrase-file pass.txt \
+  -o report.txt
+sable openpgp-decrypt report.txt.gpg --symmetric --passphrase-file pass.txt \
+  --verify-key alice.asc -o report.txt
+gpg --pinentry-mode loopback --passphrase-file pass.txt --decrypt report.txt.gpg
 ```
 
 `--recipient`, `--key` and `--verify-key` may be repeated. In `openpgp-verify`, `--key`
@@ -89,7 +105,9 @@ overwritten without `--force`.
 - **Decryption:** one or more secret keys with an optional passphrase for
   passphrase-protected secret keys. rpgp decrypts and authenticates the message;
   ZIP/ZLIB/BZIP2 and uncompressed messages are handled. Wrong keys, wrong passphrases
-  and tampered ciphertext fail.
+  and tampered ciphertext fail. With `--symmetric` (which cannot be combined with
+  `--key`), the `--passphrase-file` / `--passphrase` value is the message password and
+  rpgp decrypts the SKESK-encrypted session key instead of using a secret key.
 - **Embedded signature verification:** `--verify-key <CERT>` (repeatable) requires the
   decrypted message to carry an OpenPGP signature that verifies against the primary
   key or a signing subkey of at least one supplied certificate. An unsigned message or
@@ -118,6 +136,15 @@ overwritten without `--force`.
   written atomically and a failed signature leaves no output. Key selection does not
   evaluate revocation or expiry. `openpgp-encrypt --sign-key` uses the same signing-key
   selection to add one signature before encryption; multiple signers are not supported.
+- **Password-based encryption (`openpgp-encrypt --symmetric`):** writes SKESK v4 and
+  SEIPD v1 with AES-256 and no PKESK recipient packets. The S2K specifier is
+  iterated-and-salted SHA-256 with rpgp's default count; it is not Argon2, not
+  memory-hard and not a substitute for a strong message password. `--sign-key` adds a
+  SHA-256 OpenPGP signature before encryption; the signing key's passphrase still comes
+  from `--passphrase-file` / `--passphrase`, while the message password comes from
+  `--message-passphrase-file` / `--message-passphrase`. Without `--sign-key`, those
+  `--passphrase*` options are accepted as the message password. `--symmetric` cannot be
+  combined with `--recipient`, and no OpenPGP AEAD/SEIPD v2 mode is produced.
 - **Output safety:** output is written to a temporary file in the output directory and
   renamed on success; decrypted plaintext temp files are ACL-hardened on Windows where
   possible and removed on failure. A failed decrypt leaves no output file.
@@ -146,14 +173,21 @@ committed). Both directions were exercised:
 | Sable RSA detached signature → GnuPG | verified |
 | Sable signed+encrypted message (binary and armored) → GnuPG | decrypted; `GOODSIG` and plaintext matched |
 | Sable signed+encrypted message from a passphrase-protected signer → GnuPG | decrypted and verified; missing/wrong signer passphrase rejected with no output |
+| Sable password-based (symmetric) message → GnuPG | decrypted with the message password; armored variant also matched |
+| GnuPG `--symmetric` message → Sable | decrypted with the message password |
+| Sable signed password-based message (protected signing key) → GnuPG | decrypted; `GOODSIG` and plaintext matched |
+| GnuPG signed `--symmetric` message → Sable | decrypted; embedded signature verified with the correct certificate |
+| Password-based messages with a wrong password (both directions) | rejected with no output |
+| `--symmetric` mixed with `--recipient`, or without a password | rejected with no output |
 | Tampered ciphertext and wrong OpenPGP key | rejected with no output |
 
 The script [`scripts/check_openpgp_interop.py`](../scripts/check_openpgp_interop.py)
 reproduces this run. It creates throwaway keys in an isolated GnuPG home, removes them
 afterwards, and runs in CI's main test job (the job uses the runner's GnuPG, installing
 `gnupg` if it is missing). The repo's `cargo test` suite also covers OpenPGP round
-trips, signing modes, signed+encrypted messages, armor, tamper/wrong-key rejection and
-CLI overwrite behavior without needing GnuPG.
+trips, signing modes, signed+encrypted and signed+symmetric messages, password-based
+messages, armor, tamper/wrong-key rejection and CLI overwrite behavior without needing
+GnuPG.
 
 ## Not supported (explicitly)
 
@@ -168,8 +202,11 @@ CLI overwrite behavior without needing GnuPG.
   `--verify-key` (or `openpgp-verify`), signatures are not verified and the CLI warns.
   Do not treat decrypted OpenPGP plaintext as signature-authenticated unless
   verification succeeded.
-- **Symmetric/password-only OpenPGP messages** (SKESK, `gpg --symmetric`). Only
-  public-key encrypted messages using supplied secret keys are supported.
+- **OpenPGP AEAD/SEIPD v2, Argon2 S2K and mixed symmetric+recipient messages.**
+  Password-based messages are limited to SKESK v4 + SEIPD v1 (AES-256) with
+  iterated-and-salted SHA-256 S2K; they cannot also carry recipient certificates, and
+  no OpenPGP v6 or RFC 9580 AEAD mode is produced or required. `--symmetric` is not a
+  Sable container and has no Sable hybrid encryption or Sable signature.
 - **RFC 9980 post-quantum OpenPGP algorithms** (ML-KEM/ML-DSA/SLH-DSA combinations),
   v6/unstable keys, and rpgp's `draft-pqc` feature. This build enables no such feature
   and tests only classical v4 keys. The bridge is not post-quantum.

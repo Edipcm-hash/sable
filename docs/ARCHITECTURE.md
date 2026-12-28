@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -189,7 +189,7 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı — v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)
+## 6. Bilinçli olarak kapsam dışı — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
@@ -209,14 +209,15 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - age v1 ve OpenPGP köprüleri ayrı klasik yollardır: RFC 9980 kuantum sonrası OpenPGP,
   OpenPGP güven ağı, iptal/son kullanma politikası veya clearsigned düz metin çıkarımı
   yoktur. OpenPGP imzalama (`openpgp-sign`) ve imzalı+şifreli mesajlar
-  (`openpgp-encrypt --sign-key`) v2.4.0'da yayınlandı. age tarafında
-  `age1pq1`, `ssh-rsa` veya plugin desteği yoktur.
+  (`openpgp-encrypt --sign-key`) v2.4.0'da; parola tabanlı (simetrik) mesajlar (isteğe
+  bağlı imzalı) v2.5.0'da yayınlandı. age tarafında `age1pq1`, `ssh-rsa` veya plugin
+  desteği yoktur.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## 7. Güncel durum (v2.4.0)
+## 7. Güncel durum (v2.5.0)
 
-- **Testler ve CI:** Windows'ta 97, Unix'te 99 Rust testi (`cargo test --all-targets`)
+- **Testler ve CI:** Windows'ta 99, Unix'te 101 Rust testi (`cargo test --all-targets`)
   ve bir doctest. Ayrıca `clippy -D warnings`, `cargo deny`, Test Me v11 (86 kontrol),
   age 1.4.0 interop, sabitlenmiş
   C2SP/CCTV testkit'i (128 geçti, 19 PQ vektörü atlandı), GnuPG 2.4.9 OpenPGP interop
@@ -226,8 +227,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   AES-256-GCM parça çerçevelemesi ve JSON çıktıları bu dosya, [FORMAT](FORMAT.md) ve
   [THREAT_MODEL](THREAT_MODEL.md) belgelerinde anlatılır. SMT modeli yedi
   çerçeveleme/alan-ayırma kontrolünü; yedi libFuzzer hedefi ayrıştırma, şifre çözme,
-  anahtar kodlama, imza ve mutasyon yollarını kapsar. rpgp, TPM veya OpenPGP imzalama
-  yolları için yeni bir v2.4.0 fuzz kampanyası koşulmadı.
+  anahtar kodlama, imza ve mutasyon yollarını kapsar. rpgp, TPM, OpenPGP imzalama veya
+  simetrik mesaj yolları için yeni bir v2.4.0/v2.5.0 fuzz kampanyası koşulmadı.
 - **Anahtar yönetimi:** Argon2id korumalı `.sdrk` dosyaları, `passwd` ile yerinde
   rotasyon, yerel imzalayan güven deposu ve isteğe bağlı TPM mühürlü parola. KMS/HSM,
   donanım destekli Sable anahtarları, ssh-agent veya escrow servisi yoktur.
@@ -235,7 +236,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   armor) ve klasik OpenPGP (SEIPD v1 şifreleme/çözme; gömülü, yalnız imzalı,
   clearsigned ve ayrık imzaların açık sertifikalı doğrulaması; v2.4.0'da `openpgp-sign`
   ile ayrık/clearsigned/yalnız imzalı imzalama ve `openpgp-encrypt --sign-key` ile
-  imzalı+şifreli mesajlar). Bu yollar Sable
+  imzalı+şifreli mesajlar; v2.5.0'da `--symmetric` ile parola tabanlı (simetrik) ve
+  imzalı+simetrik mesajlar). Bu yollar Sable
   konteynerlerinden ayrıdır ve kuantum sonrası değildir.
 - **Tedarik zinciri ve dağıtım:** CycloneDX 1.5 SBOM (255 bileşen / 256 düğüm),
   `cargo deny`, kontrollü yerel tekrarlanabilirlik ve bloklayıcı barındırılan Windows

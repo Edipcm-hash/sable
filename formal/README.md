@@ -2,7 +2,7 @@
 
 > **English** | [Türkçe](README.tr.md)
 
-**Status:** applies to v2.4.0; the seven checks were added in v1.1 and are unchanged.
+**Status:** applies to v2.5.0; the seven checks were added in v1.1 and are unchanged.
 
 The checker provides model-level SMT proofs for the chunk-framing arithmetic and domain separation
 used by `src/container.rs`. The checker is `scripts/check_formal.py`, using Z3

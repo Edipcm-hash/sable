@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](KEY_MANAGEMENT.en.md)
 
-**Kapsam:** Sable v2.4.0 (Beta / Experimental). 28 Aralık 2026.
+**Kapsam:** Sable v2.5.0 (Beta / Experimental). 28 Aralık 2026.
 
 Bu rehber Sable anahtarlarının, imzalayan parmak izlerinin ve yerel güven deposunun
 nasıl ele alınması gerektiğini anlatır. Mevcut komutları ve sınırlarını açıklar; bir

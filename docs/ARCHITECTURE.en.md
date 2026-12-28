@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release). No independent audit. This document describes the design; it
+> Status: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -197,7 +197,7 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope — v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)
+## 6. Deliberately out of scope — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
@@ -217,14 +217,15 @@ successfully.
 - The age v1 and OpenPGP bridges are separate classical paths: no RFC 9980
   post-quantum OpenPGP, OpenPGP web of trust, revocation/expiry policy or clearsigned
   plaintext extraction. OpenPGP signing (`openpgp-sign`) and signed+encrypted messages
-  (`openpgp-encrypt --sign-key`) shipped in v2.4.0. age has no `age1pq1`,
-  `ssh-rsa` or plugin support.
+  (`openpgp-encrypt --sign-key`) shipped in v2.4.0; password-based (symmetric) messages
+  with optional signatures shipped in v2.5.0. age has no `age1pq1`, `ssh-rsa` or plugin
+  support.
 
 Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
-## 7. Current state (v2.4.0)
+## 7. Current state (v2.5.0)
 
-- **Tests and CI:** 97 Rust tests on Windows / 99 on Unix (`cargo test --all-targets`)
+- **Tests and CI:** 99 Rust tests on Windows / 101 on Unix (`cargo test --all-targets`)
   plus one doctest. Plus `clippy -D warnings`, `cargo deny`, Test Me v11 (86 checks),
   age 1.4.0 interop, the pinned
   C2SP/CCTV testkit (128 passed, 19 PQ vectors skipped), GnuPG 2.4.9 OpenPGP
@@ -234,16 +235,17 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   AES-256-GCM chunk framing and JSON outputs are described in this file,
   [FORMAT](FORMAT.en.md) and [THREAT_MODEL](THREAT_MODEL.en.md). The SMT model covers
   seven framing/domain-separation checks; seven libFuzzer targets cover parser,
-  decryption, key decoding, signature and mutation paths. No new v2.4.0 fuzz campaign
-  was run for the rpgp, TPM or OpenPGP signing paths.
+  decryption, key decoding, signature and mutation paths. No new v2.4.0/v2.5.0 fuzz
+  campaign was run for the rpgp, TPM, OpenPGP signing or symmetric-message paths.
 - **Key management:** Argon2id-protected `.sdrk` files, `passwd` in-place rotation, a
   local signer trust store, and an optional TPM-sealed passphrase. No KMS/HSM,
   hardware-backed Sable keys, ssh-agent, or escrow service.
 - **Interoperability:** classical age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor)
   and classical OpenPGP (SEIPD v1 encrypt/decrypt; explicit-certificate verification
-  of embedded, signed-only, clearsigned and detached signatures; in v2.4.0,
-  detached/clearsigned/signed-only signing via `openpgp-sign` and signed+encrypted
-  messages via `openpgp-encrypt --sign-key`, shipped in v2.4.0). These paths are
+  of embedded, signed-only, clearsigned and detached signatures; detached/clearsigned/
+  signed-only signing via `openpgp-sign` and signed+encrypted messages via
+  `openpgp-encrypt --sign-key` shipped in v2.4.0; password-based (symmetric) messages
+  and signed+symmetric messages via `--symmetric` shipped in v2.5.0). These paths are
   separate from Sable containers and are not post-quantum.
 - **Supply chain and distribution:** CycloneDX 1.5 SBOM (255 components / 256 nodes),
   `cargo deny`, controlled local reproducibility and blocking hosted Windows

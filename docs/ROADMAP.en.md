@@ -5,7 +5,7 @@
 > Current status of Sable, completed work and pre-production requirements.
 > Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
 >
-> **New:** Roadmap closure for v1.3–v2.4.0:
+> **New:** Roadmap closure for v1.3–v2.5.0:
 > [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 
 ## Status summary
@@ -46,6 +46,7 @@
 | **v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release)** | ✅ **parallel chunk streaming, `rekey`, native age v1 classical X25519 bridge, SLSA release attestation; 78 Win / 80 Unix tests** |
 | **v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)** | ✅ **`passwd`, age scrypt/ssh-ed25519/armor, OpenPGP encrypt/decrypt/verify, TPM-sealed passphrase, escrow/recovery runbook; 93 Win / 96 Unix tests** |
 | **v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)** | ✅ **OpenPGP signing and signed+encrypted messages, build-time SLSA provenance for six CI-built package labels (7 ZIPs), refreshed demo; 97 Win / 99 Unix tests** |
+| **v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)** | ✅ **Password-based (symmetric) OpenPGP messages with optional signatures, GnuPG 2.4.9 interop in both directions, refreshed demo; 99 Win / 101 Unix tests** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

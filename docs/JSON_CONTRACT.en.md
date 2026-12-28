@@ -1,11 +1,11 @@
-# CLI JSON contract — v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)
+# CLI JSON contract — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
 This document defines the success output and failure behavior of `inspect --json`,
 `verify --json`, `identity --json` and `decrypt --json`. The `inspect`/`verify`/
 `identity` field sets were introduced in v1.0 and have remained unchanged through
-v2.4.0; `decrypt --json` was added in v1.2 as a new, separate field set. Field names,
+v2.5.0; `decrypt --json` was added in v1.2 as a new, separate field set. Field names,
 types and meanings are stable in the current release; while Beta / Experimental,
 compatibility is not guaranteed, and any change requires a release note (and a new
 major version if breaking). This is not

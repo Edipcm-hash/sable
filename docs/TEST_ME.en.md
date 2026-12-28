@@ -4,7 +4,7 @@
 
 This page is for people who want to try Sable in their own environment, attempt to
 break it, or evaluate it independently. It is not a security-audit report; it is an
-**invitation and a roadmap**. Sable v2.4.0 Beta / Experimental has not undergone an
+**invitation and a roadmap**. Sable v2.5.0 Beta / Experimental has not undergone an
 independent external audit.
 
 > **Safety note:** Test only with synthetic or expendable data in an isolated
@@ -38,7 +38,7 @@ passphrase file, version/status), a full `quickstart` run, and help command visi
 adds the local trust store (`trust add/list/check/remove`), unknown-signer rejection
 with `--trusted`, and trusted verify/decrypt roundtrips. v6–v10 updated the expected
 version through 1.9.0; v11 updated it to 2.0.0, and later releases update it to the
-current 2.4.0. The check count is unchanged. Newer `passwd`, `rekey`, age,
+current 2.5.0. The check count is unchanged. Newer `passwd`, `rekey`, age,
 OpenPGP (including `openpgp-sign` and `openpgp-encrypt --sign-key`) and TPM paths are covered by Rust/CLI tests and the dedicated
 `check_age_testkit.py`, `check_openpgp_interop.py` and `check_tpm.py` scripts, not by
 this 86-check smoke. The human-readable CLI output and `--help` are Turkish-only;

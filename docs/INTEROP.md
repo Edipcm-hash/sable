@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](INTEROP.en.md)
 
-**Durum:** v1.5'te yazıldı; **v2.4.0** (Jericho) için güncellendi. 28 Aralık 2026.
+**Durum:** v1.5'te yazıldı; **v2.5.0** (Killer Frost) için güncellendi. 28 Aralık 2026.
 
 > **Güncelleme (28 Aralık 2026, v2.3.0):** Sable artık **klasik X25519, scrypt parola
 > ve OpenSSH `ssh-ed25519` alıcıları** için yerel age v1 birlikte çalışabilirliği ve
@@ -10,8 +10,9 @@
 > scrypt, `ssh-ed25519` ve armor v2.3.0'da yayınlandı. `age1pq1` kuantum sonrası
 > alıcılar, `ssh-rsa` ve plugin'ler desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü
 > rpgp (SEIPD v1) ile açık sertifikalı şifreleme, çözme ve doğrulama yapar. OpenPGP
-> imzalama (ayrık, clearsigned, yalnız imzalı ve imzalı+şifreli) v2.4.0'da yayınlandı;
-> RFC 9980 kuantum sonrası OpenPGP yoktur. Bkz.
+> imzalama (ayrık, clearsigned, yalnız imzalı ve imzalı+şifreli) v2.4.0'da, parola
+> tabanlı (simetrik) OpenPGP mesajları v2.5.0'da yayınlandı; RFC 9980 kuantum sonrası
+> OpenPGP yoktur. Bkz.
 > [AGE_INTEROP](AGE_INTEROP.md) ve [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi
@@ -22,8 +23,8 @@ köprülerin yapılmadığını anlatır. Bir uyumluluk taahhüdü değildir.
 Sable'ın kendi v1/v2 konteyneri bir age veya OpenPGP dosyası değildir ve onların
 güven/biçim anlamlarını taşımaz. v1/v2 biçimleri değişmedi. v2.3.0 iki ayrı klasik
 köprü ekler: age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor) ve OpenPGP (açık
-anahtarlı SEIPD v1 şifreleme/çözme ve açık sertifikalı doğrulama). Bu köprü
-dosyaları Sable gönderen imzası taşımaz ve RFC 9980 kuantum sonrası OpenPGP
+anahtarlı ve parola tabanlı SEIPD v1 şifreleme/çözme ve açık sertifikalı doğrulama). Bu
+köprü dosyaları Sable gönderen imzası taşımaz ve RFC 9980 kuantum sonrası OpenPGP
 uygulanmaz. Sable'ın odağı imzalı ve alıcıya özel dosya teslimi olarak kalır.
 
 Sable'ın primitifleri RFC 9980'in zorunlu profiliyle aynı. Ama aynı primitifleri
@@ -47,8 +48,9 @@ diğeriyle yeniden şifreler. OpenPGP/RFC 9980 için böyle bir yardımcı yok.
 Bileşenler aynı olsa da Sable konteynerleri GnuPG `--allow-9980`, RNP 0.19 veya
 Thunderbird gibi OpenPGP istemcileriyle açılmaz. v2.3.0 köprüsü açık sertifikalar için
 ayrı bir klasik OpenPGP SEIPD v1 yoludur. OpenPGP imzalama (isteğe bağlı imzalı+şifreli
-mesajlar dahil) v2.4.0'da yayınlandı; RFC 9980 PQ, güven ağı veya politika
-motoru uygulamaz ve tam bir OpenPGP ürünü değildir.
+mesajlar dahil) v2.4.0'da ve parola tabanlı (simetrik) mesajlar (isteğe bağlı imzalı)
+v2.5.0'da yayınlandı; RFC 9980 PQ, güven ağı veya politika motoru uygulamaz ve tam bir
+OpenPGP ürünü değildir.
 
 ## age 1.4
 

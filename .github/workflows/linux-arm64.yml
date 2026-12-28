@@ -1,4 +1,4 @@
-name: Linux ARM64 v2.4.0 artifact
+name: Linux ARM64 v2.5.0 artifact
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
         run: python3 scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
         run: >-
-          python3 scripts/package_release.py --tag v2.4.0 --allow-untagged
+          python3 scripts/package_release.py --tag v2.5.0 --allow-untagged
           --binary target/aarch64-unknown-linux-gnu/release/sable
           --target-label linux-aarch64-gnu --output-dir target/ci-release-artifacts
       - name: Attest build provenance

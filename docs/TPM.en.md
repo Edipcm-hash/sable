@@ -2,7 +2,7 @@
 
 > [Türkçe](TPM.md) | **English**
 
-**Status:** shipped in **v2.3.0** (Windows and Linux), unchanged in **v2.4.0**. Beta / Experimental. No
+**Status:** shipped in **v2.3.0** (Windows and Linux), unchanged through **v2.5.0**. Beta / Experimental. No
 independent audit. Uses the third-party `hardwareseal` 0.1.1 crate (Apache-2.0) for
 TPM 2.0 sealing.
 

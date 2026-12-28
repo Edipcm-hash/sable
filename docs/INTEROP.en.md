@@ -2,7 +2,7 @@
 
 > [Türkçe](INTEROP.md) | **English**
 
-**Status:** written for v1.5; updated for **v2.4.0** (Jericho). 28 December 2026.
+**Status:** written for v1.5; updated for **v2.5.0** (Killer Frost). 28 December 2026.
 
 > **Update (28 December 2026, v2.3.0):** Sable now ships native age v1
 > interoperability for **classical X25519, scrypt passphrase and OpenSSH
@@ -11,8 +11,9 @@
 > v2.3.0. `age1pq1` post-quantum recipients, `ssh-rsa` and plugins are not supported.
 > A separate **classical OpenPGP** bridge encrypts, decrypts and verifies explicit
 > certificates via rpgp (SEIPD v1). OpenPGP signing (detached, clearsigned, signed-only
-> and signed+encrypted) shipped in v2.4.0; it does not implement RFC 9980 post-quantum
-> OpenPGP. See [AGE_INTEROP](AGE_INTEROP.en.md) and
+> and signed+encrypted) shipped in v2.4.0; password-based (symmetric) OpenPGP messages
+> shipped in v2.5.0. It does not implement RFC 9980 post-quantum OpenPGP. See
+> [AGE_INTEROP](AGE_INTEROP.en.md) and
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md).
 
 This note describes the differences between Sable and age 1.4, RFC 9980/OpenPGP and
@@ -23,9 +24,10 @@ SAFE, and which bridges were not built. It is not a compatibility commitment.
 Sable's own v1/v2 container is not an age or OpenPGP file and does not carry their
 trust/format semantics. The v1/v2 formats are unchanged. v2.3.0 adds two separate
 classical bridges: age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor) and OpenPGP
-(public-key SEIPD v1 encryption/decryption and explicit-certificate verification).
-Those bridge files carry no Sable sender signature, and RFC 9980 post-quantum OpenPGP
-is not implemented. Sable's focus remains signed, recipient-specific file delivery.
+(public-key and password-based SEIPD v1 encryption/decryption and explicit-certificate
+verification). Those bridge files carry no Sable sender signature, and RFC 9980
+post-quantum OpenPGP is not implemented. Sable's focus remains signed,
+recipient-specific file delivery.
 
 For age users there is also an assisted conversion helper, separate from the native bridge:
 [`scripts/interop_age.py`](../scripts/interop_age.py) decrypts one file with one CLI
@@ -48,7 +50,8 @@ mean the same file format.
 The components are the same, but Sable containers do not open in OpenPGP clients such
 as GnuPG `--allow-9980`, RNP 0.19 or Thunderbird. The v2.3.0 bridge is a separate
 classical OpenPGP SEIPD v1 path for explicit certificates. OpenPGP signing (including
-optional signed+encrypted messages) shipped in v2.4.0; it does not
+optional signed+encrypted messages) shipped in v2.4.0 and password-based (symmetric)
+messages with optional signatures shipped in v2.5.0; it does not
 implement RFC 9980 PQ, a web of trust or a policy engine, and it is not a full OpenPGP
 product.
 

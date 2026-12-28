@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](STATUS.en.md)
 
-**Durum:** **v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)**.
+**Durum:** **v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)**.
 Bağımsız denetlenmedi ve dışarıdan test edilmedi; üretim sırları için kullanmayın.
 v1.0–v1.9 "Format-Frozen, Unaudited" etiketi tarihseldir; Beta / Experimental etiketi
 sürdükçe biçim değişebilir.
@@ -10,30 +10,29 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
-> **v2.4.0 sürüm kanıtı:** OpenPGP imzalama, imzalı+şifreli mesajlar ve build-time SLSA
-> provenance dahildir. `53cc788` commit'indeki tag CI `52236092574` on işin tümünde
-> geçti (Unix doctest dahil 100 test, `openpgp interop: failures=0`, age testkit 128
-> geçti / 19 atlandı, Test Me 86). Tag derlemeleri `52239654997` (platform-build; Linux
-> x86_64, macOS native, Windows x86_64 MSVC), `52239658121` (Linux ARM64),
-> `52239661735` (Windows ARM64) ve `52239665115` (macOS native + Intel) başarılı oldu;
-> sürüm dosyası attestation'ı `52242109579` 16 dosyanın tümünü doğruladı ve crates.io
-> yayını `52242359100` başarılı oldu ve Homebrew macOS doğrulaması `52242200459` geçti.
-> Installer smoke `52242113420` üçüncü denemede altı işin tümünü geçti; macOS ARM64 işi
-> 1. ve 2. denemelerde runner bulunamadan 15 dakika sonra iptal edilmişti. Aşağıdaki
-> dağıtım bölümüne bakın.
+> **v2.5.0 yayın öncesi kanıt:** isteğe bağlı imzalı parola tabanlı (simetrik) OpenPGP
+> mesajları dahildir. Etiket öncesi yerel kontroller: `fmt`/`clippy` temiz; 99 Windows /
+> 101 Unix all-targets testi ve bir doctest; Test Me 86; kontrollü yerel tekrarlanabilir
+> binary `45bd23f9…` (8.800.256 B); GnuPG 2.4.9 OpenPGP interop `failures=0` (81 PASS
+> kontrol; iki yönde parola tabanlı mesajlar dahil); TPM 12/12. v2.4.0 sürüm kanıtı
+> aşağıdaki tabloda ve sürüm geçmişinde kalmaya devam eder. v2.5.0 için tag CI, platform
+> derlemeleri, sürüm dosyası attestation'ı, crates.io, Homebrew, installer smoke ve winget
+> koşuları yayından sonra kaydedilir.
 
-## Güncel kontroller (v2.4.0)
+## Güncel kontroller (v2.5.0)
 
 | Kontrol | Sonuç |
 |---|---|
-| Rust testleri | **97 Windows / 99 Unix** (`cargo test --all-targets`) ve bir doctest |
+| Rust testleri | **99 Windows / 101 Unix** (`cargo test --all-targets`) ve bir doctest |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 kısmi NIST projeksiyonu (sertifikasyon değil) |
 | SMT çerçeveleme kontrolleri | 7 (Z3 model düzeyi) |
-| Fuzz v2.2.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows `52119427857` koşusunda geçti (macOS işi orada iptal edildi), macOS-15 `52123744570` yeniden koşusunda geçti; rpgp/TPM/imzalama yolları için yeni v2.3.0/v2.4.0 kampanyası yok |
+| Fuzz v2.2.0 | 120 sn/hedef × 7 hedef; Ubuntu + Windows `52119427857` koşusunda geçti (macOS işi orada iptal edildi), macOS-15 `52123744570` yeniden koşusunda geçti; rpgp/TPM/imzalama/simetrik yolları için yeni v2.3.0/v2.4.0/v2.5.0 kampanyası yok |
 | Fuzz (v1.8 bağımlılıkları) | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti |
-| SBOM | CycloneDX 1.5, kök `sable-cli@2.4.0`, 255 bileşen / 256 düğüm |
-| Kontrollü yerel binary | `a9d45cf341f9d28304dbdc84ed16734fddf083fdcbcb017e32677f62347e7549` — 8.765.440 B |
+| SBOM | CycloneDX 1.5, kök `sable-cli@2.5.0`, 255 bileşen / 256 düğüm |
+| Kontrollü yerel binary | `45bd23f95dc3e596954d15d841f0bb826880e5942ef068bdd13d9cceb46ea820` — 8.800.256 B |
+| GnuPG 2.4.9 OpenPGP interop (v2.5.0 sürüm binary'si) | `failures=0`, 81 PASS kontrol; iki yönde parola tabanlı mesajlar (imzasız ve imzalı, ikili ve zırhlı) ve yanlış parola reddi dahil |
+| TPM 2.0 donanım kontrolü (v2.5.0 sürüm binary'si, yerel) | **12/12** geçti; barındırılan CI'da koşulmuyor |
 | Build-time provenance (yayın öncesi tatbikat) | Sürümden önce `gh attestation verify`, `0f4a82a` commit'inde 7 CI-derlenen ZIP / 6 platform etiketi için geçti; koşular `52231390878` (platform-build), `52231391169` (Linux ARM64), `52231390977` (Windows ARM64), `52233700013` (macOS native + Intel). İlk macOS denemesi (`52231421815`), macOS arm64 runner bulunamadığı için 15 dk sonra iptal edilmişti. Bu tatbikat tarihseldir; v2.4.0 tag kanıtı sonraki satırdır |
 | Build-time provenance (v2.4.0 tag) | `gh attestation verify`, `--source-ref refs/tags/v2.4.0 --source-digest 53cc788…` ile 7 CI-derlenen ZIP / 6 platform etiketi için geçti; imzalayan workflow'lar `platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v240.yml` `@refs/tags/v2.4.0` gösterir; koşular `52239654997`, `52239658121`, `52239661735`, `52239665115`. Windows GNU yerel paketi ve birleşik sürüm dosyaları yalnız sürüm dosyası attestation'ı taşır |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.4.0 run `52236092574`: iki derleme bayt-özdeş (`eed91ead…`, 8.773.120 B); yerel kontrollü derlemeden (`a9d45cf3…`, 8.765.440 B) farklıdır ve eşitlik iddia edilmez. v2.3.0 run `52211372969` (`b32327fe…`); v2.2.0 run `52094140380` (`6d62866a…`) |
@@ -58,8 +57,8 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
 
-v2.4.0 kontrollü kontrolü `a9d45cf3…` (8.765.440 bayt) üretti; tam hash yukarıdaki
-tablodadır. Tam kapsam için v2.4.0 sürüm notlarına bakın.
+v2.5.0 kontrollü kontrolü `45bd23f9…` (8.800.256 bayt) üretti; tam hash yukarıdaki
+tablodadır. Tam kapsam için v2.5.0 sürüm notlarına bakın.
 
 Yerel doğrulama komutları:
 
@@ -135,7 +134,7 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 ## Neyin içinde, neyin dışında
 
-**v2.4.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +
+**v2.5.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +
 ML-KEM-768), hibrit gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması,
 parçalı AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`-R` /
 `--ssh-key`, suite 2; ML-KEM yok)**, paralel sınırlı parça akışı, `sable rekey`,
@@ -143,19 +142,22 @@ parçalı AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`
 destekleyen yerel age v1 köprüsü, klasik OpenPGP açık anahtarlı şifreleme/çözme/doğrulama
 köprüsü (rpgp 0.23.1; yalnız açık sertifikalar) ve artık `openpgp-sign` (ayrık,
 clearsigned ve yalnız imzalı) ile `openpgp-encrypt --sign-key` imzalı+şifreli mesajlar,
+isteğe bağlı imzalı parola tabanlı (simetrik) OpenPGP mesajları (`--symmetric`),
 isteğe bağlı TPM 2.0 mühürlü parola (`tpm-seal`, Windows/Linux), anahtar
 escrow/kurtarma runbook'u (kurtarma servisi değil), CI'da derlenen altı platform
 paketi için build-time SLSA provenance ve birleşik dosyalar için sürüm dosyası
 attestation'ı, yerel güven deposu, doctor/quickstart, deterministik KAT'ler, fuzz
 hedefleri, SBOM ve çoklu platform paketleri.
 
-**v2.4.0 dışında:** bağımsız denetim/dış test; üst veri gizliliği/ileri gizlilik/
+**v2.5.0 dışında:** bağımsız denetim/dış test; üst veri gizliliği/ileri gizlilik/
 anti-replay içeren v3 biçimi; KMS/HSM/ssh-agent entegrasyonu veya donanım destekli Sable
 anahtarları; parola kurtarma ve yönetilen escrow servisi; üretim seviyesinde GUI; kod
 imzalama veya notarization; güvenilir %80 performans hedefi. age köprüsü `age1pq1`,
 `ssh-rsa` veya plugin desteklemez. OpenPGP güven ağı, iptal/son kullanma politikası,
-clearsigned düz metin çıkarımı, çoklu imzalayan, yalnız simetrik mesajlar, akıllı
-kart/gpg-agent ve RFC 9980 kuantum sonrası OpenPGP desteklenmez. Build-time provenance
+clearsigned düz metin çıkarımı, çoklu imzalayan, akıllı kart/gpg-agent ve RFC 9980
+kuantum sonrası OpenPGP desteklenmez; Argon2 S2K, OpenPGP
+AEAD/SEIPD v2 ve karışık simetrik+alıcı mesajları da yoktur; simetrik S2K
+yinelemeli-tuzlu SHA-256'dır ve bellek-sert değildir. Build-time provenance
 yerelde derlenen Windows GNU paketini ve birleşik sürüm dosyalarını kapsamaz. TPM mührü
 yalnız donanım varlığına dayanır
 (PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable anahtarları değildir. SSH
@@ -167,6 +169,7 @@ alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.5.0 Beta / Experimental | Killer Frost — OpenPGP Simetrik Mesaj Sürümü | İsteğe bağlı imzalı parola tabanlı (simetrik) OpenPGP mesajları; GnuPG 2.4.9 birlikte çalışabilirliği |
 | v2.4.0 Beta / Experimental | Jericho — OpenPGP İmzalama ve Provenance Sürümü | OpenPGP imzalama ve imzalı+şifreli mesajlar; CI-derlenen platform paketleri için build-time SLSA provenance |
 | v2.3.0 Beta / Experimental | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP şifrele/çöz/doğrula, TPM mühürlü parola, TPM/escrow belgeleri |
 | v2.2.0 Beta / Experimental | Nightwing — Paralel Akış ve age Köprüsü Sürümü | paralel parça akışı, `rekey`, yerel age v1 klasik X25519 köprüsü, SLSA sürüm attestation'ı |
