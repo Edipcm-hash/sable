@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](TPM.en.md)
 
-**Durum:** **v2.3.0** (Windows ve Linux) sürümünde yayınlandı, **v2.5.0**'a kadar değişmedi. Beta / Experimental.
+**Durum:** **v2.3.0** (Windows ve Linux) sürümünde yayınlandı, **v2.6.0**'a kadar değişmedi. Beta / Experimental.
 Bağımsız denetim yok. TPM 2.0 mühürleme için üçüncü taraf `hardwareseal` 0.1.1
 crate'i (Apache-2.0) kullanılır.
 

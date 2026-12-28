@@ -2,7 +2,7 @@
 
 > [Türkçe](STATUS.md) | **English**
 
-**Status:** **v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)**.
+**Status:** **v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)**.
 Not independently audited or externally tested; do not use for production secrets.
 The v1.0–v1.9 "Format-Frozen, Unaudited" label is historical; the format may change
 while the Beta / Experimental label is active.
@@ -10,34 +10,31 @@ while the Beta / Experimental label is active.
 The user-facing quickstart is in the [README](../README.md). This page is the
 engineering evidence and release history that used to sit in the README.
 
-> **v2.5.0 release evidence:** password-based (symmetric) OpenPGP messages with optional
-> signatures are included. Tag CI `52249657570` on commit `564ed75` passed all ten jobs
-> (Unix 102 tests including doctest, `openpgp interop: failures=0` with 81 PASS checks,
-> age testkit 128 passed / 19 skipped, Test Me 86). Tag builds `52253382023`
-> (platform-build; Linux x86_64, macOS native, Windows x86_64 MSVC), `52253385595`
-> (Linux ARM64), `52253389643` (Windows ARM64) and `52265372070` (macOS native + Intel,
-> after runner-capacity retries) succeeded; release-file attestation `52267171807`
-> verified all 16 files, crates.io publish `52254688873` succeeded and Homebrew
-> validations `52267213102` (Linux) / `52267213053` (macOS 15 Apple Silicon) passed.
-> Installer smoke `52271630169` passed all six jobs on attempt 2 (`install.sh` on Linux
-> x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64); the earlier
-> run `52267176119` lost both macOS jobs to runner unavailability (cancelled after 15
-> minutes on attempts 1 and 2). See the distribution section below.
+> **v2.6.0 pre-release evidence:** offline N-of-K threshold recovery shares for the
+> identity passphrase (`recovery-split` / `recovery-combine`) are included. Local checks
+> before tagging: `fmt`/`clippy` clean; 106 Windows / 108 Unix all-targets tests plus one
+> doctest; Test Me 86; controlled local reproducible binary `52c616ed…` (8,869,376 B);
+> independent recovery cross-check 21/21 (failures=0); GnuPG 2.4.9 OpenPGP interop
+> `failures=0` (81 PASS checks); TPM 12/12. The v2.5.0 release evidence remains in the
+> table and release history below. Tag CI, platform builds, release-file attestation,
+> crates.io, Homebrew, installer smoke and winget runs for v2.6.0 are recorded after
+> publication.
 
-## Current checks (v2.5.0)
+## Current checks (v2.6.0)
 
 | Check | Result |
 |---|---|
-| Rust tests | **99 Windows / 101 Unix** (`cargo test --all-targets`) plus one doctest |
+| Rust tests | **106 Windows / 108 Unix** (`cargo test --all-targets`) plus one doctest |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 partial NIST projections (not a certification) |
 | SMT framing checks | 7 (Z3 model level) |
-| Fuzz v2.2.0 | 120 s/target × 7 targets; Ubuntu + Windows passed in run `52119427857` (macOS job cancelled there) and macOS-15 passed on rerun `52123744570`; no new v2.3.0/v2.4.0/v2.5.0 campaign for rpgp/TPM/signing/symmetric paths |
+| Fuzz v2.2.0 | 120 s/target × 7 targets; Ubuntu + Windows passed in run `52119427857` (macOS job cancelled there) and macOS-15 passed on rerun `52123744570`; no new v2.3.0–v2.6.0 campaign for rpgp/TPM/signing/symmetric/recovery paths |
 | Fuzz (v1.8 deps) | 180 s/target × 7 targets × 3 OS; run `52090590125` passed |
-| SBOM | CycloneDX 1.5, root `sable-cli@2.5.0`, 255 components / 256 nodes |
-| Controlled local binary | `45bd23f95dc3e596954d15d841f0bb826880e5942ef068bdd13d9cceb46ea820` — 8,800,256 B |
-| GnuPG 2.4.9 OpenPGP interop (v2.5.0 release binary) | `failures=0`, 81 PASS checks; includes password-based messages both directions (unsigned and signed, binary and armored) and wrong-password rejection |
-| TPM 2.0 hardware check (v2.5.0 release binary, local) | **12/12** passed; not run in hosted CI |
+| SBOM | CycloneDX 1.5, root `sable-cli@2.6.0`, 255 components / 256 nodes |
+| Controlled local binary | `52c616edd2f6ed4823994344e9227f90d99e5e40e0bcf7b7dca9d52ee144e295` — 8,869,376 B |
+| Recovery share independent cross-check | 21/21 passed (`failures=0`): GF(256) Shamir interpolation in an independent Python implementation, CLI round trip, tampered/mixed/duplicate/wrong-identity rejection |
+| GnuPG 2.4.9 OpenPGP interop (v2.6.0 release binary) | `failures=0`, 81 PASS checks; includes password-based messages both directions (unsigned and signed, binary and armored) and wrong-password rejection |
+| TPM 2.0 hardware check (v2.6.0 release binary, local) | **12/12** passed; not run in hosted CI |
 | Build-time provenance (pre-release exercise) | Before the release, `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels on commit `0f4a82a`; runs `52231390878` (platform-build), `52231391169` (Linux ARM64), `52231390977` (Windows ARM64), `52233700013` (macOS native + Intel). The first macOS attempt (`52231421815`) was cancelled after 15 min for lack of a macOS arm64 runner. This exercise is historical; the v2.4.0 tag evidence is the next row |
 | Build-time provenance (v2.4.0 tag) | `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels with `--source-ref refs/tags/v2.4.0 --source-digest 53cc788…`; signer workflows `platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v240.yml` show `@refs/tags/v2.4.0`; runs `52239654997`, `52239658121`, `52239661735`, `52239665115`. The locally built Windows GNU package and combined release files are release-file attested only |
 | Build-time provenance (v2.5.0 tag) | `gh attestation verify` passed for 7 CI-built ZIPs / 6 platform labels with `--source-ref refs/tags/v2.5.0 --source-digest 564ed75…`; signer workflows `platform-build.yml` (run `52253382023`), `linux-arm64.yml` (`52253385595`), `windows-arm64.yml` (`52253389643`) and `macos-v250.yml` (`52265372070`) show `@refs/tags/v2.5.0`. The locally built Windows GNU package and combined release files are release-file attested only |
@@ -67,7 +64,7 @@ engineering evidence and release history that used to sit in the README.
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
 
-The v2.5.0 controlled check produced `45bd23f9…` (8,800,256 bytes); the full hash is in
+The v2.6.0 controlled check produced `52c616ed…` (8,869,376 bytes); the full hash is in
 the table above. See the v2.5.0 release notes for the full scope.
 
 Local verification commands:
@@ -151,7 +148,7 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 ## What is in and what is not
 
-**In v2.5.0:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),
+**In v2.6.0:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),
 hybrid sender signatures (Ed25519 + ML-DSA-65), Argon2id identity protection, chunked
 AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 recipients (`-R` / `--ssh-key`, suite 2;
 no ML-KEM)**, parallel bounded chunk streaming, `sable rekey`, `sable passwd`, a native
@@ -160,14 +157,17 @@ ASCII armor, a classical OpenPGP public-key encrypt/decrypt/verify bridge (rpgp 
 explicit certificates only) now including `openpgp-sign` (detached, clearsigned and
 signed-only), `openpgp-encrypt --sign-key` signed+encrypted messages and password-based
 (symmetric) messages with optional signatures (`--symmetric`), an optional TPM
-2.0-sealed passphrase (`tpm-seal`, Windows/Linux), a key-escrow/recovery runbook (not a
-recovery service), build-time SLSA provenance for the six CI-built platform packages
+2.0-sealed passphrase (`tpm-seal`, Windows/Linux), a key-escrow/recovery runbook and
+offline N-of-K threshold recovery shares for the identity passphrase (`recovery-split` /
+`recovery-combine`; Shamir over GF(256); not a recovery service), build-time SLSA
+provenance for the six CI-built platform packages
 plus release-file attestations for combined files, local trust store, doctor/quickstart,
 deterministic KATs, fuzz targets, SBOM and multi-platform packages.
 
-**Not in v2.5.0:** independent audit/external testing; v3 format with metadata
+**Not in v2.6.0:** independent audit/external testing; v3 format with metadata
 privacy/forward secrecy/anti-replay; KMS/HSM/ssh-agent integration or hardware-backed
-Sable keys; passphrase recovery and a managed escrow service; production-hardened GUI;
+Sable keys; a managed recovery/escrow service, hardware-protected recovery shares,
+share refresh or share revocation; production-hardened GUI;
 code signing or notarization; a reliable 80% performance target. The age bridge does not
 support `age1pq1`, `ssh-rsa` or plugins. OpenPGP web of trust, revocation/expiry policy,
 clearsigned plaintext extraction, multiple signers, Argon2 S2K, OpenPGP AEAD/SEIPD v2,
@@ -186,6 +186,7 @@ ML-KEM); see
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v2.6.0 Beta / Experimental | Zatanna — Threshold Recovery Release | Offline N-of-K threshold recovery shares for the identity passphrase; Shamir over GF(256); independent Python cross-check |
 | v2.5.0 Beta / Experimental | Killer Frost — OpenPGP Symmetric Messages Release | Password-based (symmetric) OpenPGP messages with optional signatures; GnuPG 2.4.9 interop |
 | v2.4.0 Beta / Experimental | Jericho — OpenPGP Signing & Provenance Release | OpenPGP signing and signed+encrypted messages; build-time SLSA provenance for CI-built platform packages |
 | v2.3.0 Beta / Experimental | Blue Beetle — Key Management & Interoperability Release | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP encrypt/decrypt/verify, TPM-sealed passphrase, TPM/escrow docs |

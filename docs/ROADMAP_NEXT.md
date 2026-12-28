@@ -1,4 +1,4 @@
-# Sable yol haritası kapanışı — v1.3–v2.5.0
+# Sable yol haritası kapanışı — v1.3–v2.6.0
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
@@ -28,6 +28,13 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 > ağı/politika motoru, KMS/HSM/ssh-agent, donanım destekli anahtar işlemleri ve v3 hâlâ
 > uygulanmadı. Bkz. [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 
+> **v2.6.0 (Zatanna — Eşikli Kurtarma Sürümü) güncellemesi:** kimlik parolası için
+> çevrimdışı N-of-K eşikli kurtarma paylaşımları artık v2.6.0'da yayınlanıyor
+> (`recovery-split` / `recovery-combine`, GF(256) üzerinde Shamir). Bunlar çevrimdışı bir
+> yardımcıdır; kurtarma servisi veya escrow değildir ve yine de `.sdrk` dosyasını
+> gerektirir. KMS/HSM/ssh-agent, donanım destekli anahtar işlemleri ve v3 hâlâ
+> uygulanmadı. Bkz. [RECOVERY](RECOVERY.md).
+
 ## Ne yayınlandı?
 
 | Sürüm | Ad | Yapılanlar |
@@ -46,6 +53,7 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 | v2.3.0 | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP şifrele/çöz/doğrula, TPM mühürlü parola, escrow/kurtarma runbook'u |
 | v2.4.0 | Jericho — OpenPGP İmzalama ve Provenance Sürümü | OpenPGP imzalama ve imzalı+şifreli mesajlar, CI-derlenen paketler için build-time SLSA provenance |
 | v2.5.0 | Killer Frost — OpenPGP Simetrik Mesaj Sürümü | Parola tabanlı (simetrik) OpenPGP mesajları, isteğe bağlı imzalar, GnuPG 2.4.9 birlikte çalışabilirliği |
+| v2.6.0 | Zatanna — Eşikli Kurtarma Sürümü | Kimlik parolası için çevrimdışı N-of-K eşikli kurtarma paylaşımları, bağımsız Python çapraz kontrolü |
 
 Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.md),
@@ -59,7 +67,8 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 [v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.md),
 [v2.3.0](../release-notes/RELEASE_NOTES_v2.3.0.md),
 [v2.4.0](../release-notes/RELEASE_NOTES_v2.4.0.md),
-[v2.5.0](../release-notes/RELEASE_NOTES_v2.5.0.md).
+[v2.5.0](../release-notes/RELEASE_NOTES_v2.5.0.md),
+[v2.6.0](../release-notes/RELEASE_NOTES_v2.6.0.md).
 
 ## Yol haritasından çıkanlar
 
@@ -74,7 +83,7 @@ Ayrıntılar sürüm notlarında: [v1.3](../release-notes/RELEASE_NOTES_v1.3.md)
 
 ## Yapılmayanlar
 
-Bunlar yol haritasında vardı; v2.5.0 itibarıyla açık kalanlar (bazı erken maddeler
+Bunlar yol haritasında vardı; v2.6.0 itibarıyla açık kalanlar (bazı erken maddeler
 kısmen veya tamamen tamamlandı):
 
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Yerel age v1 köprüsü
@@ -85,7 +94,9 @@ kısmen veya tamamen tamamlandı):
   1.4 dönüştürücüsü
   ([scripts/interop_age.py](../scripts/interop_age.py)) de var. Bkz. [INTEROP](INTEROP.md).
 - KMS/HSM, ssh-agent ve donanım anahtarı. İsteğe bağlı TPM 2.0 mühürlü parola var
-  (yalnız donanım varlığı); TPM donanım destekli Sable anahtarı değildir. Artık bir Tkinter GUI prototipi var
+  (yalnız donanım varlığı); TPM donanım destekli Sable anahtarı değildir. Parola için
+  çevrimdışı N-of-K eşikli kurtarma paylaşımları var (v2.6.0) ama bunlar kurtarma
+  servisi veya donanım koruması değildir. Artık bir Tkinter GUI prototipi var
   (`scripts/sable_gui.py`); denetlenmedi ve paketlenmiyor.
 - Tam karşılaştırmalı benchmark seti: age 1.4, fcrypt 0.3.8 ve pqcrypt 0.2.0
   (64/128/1024 MiB) ölçüldü; Sable age'in ~%39–41 hızında ve %80 hedefi

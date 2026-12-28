@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable tpm-seal --key alice.sdrk --passphrase-file eski.txt -o alice.sdrk.tpm\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-encrypt belge.txt --recipient alice.asc --sign-key alice.sec.asc -o belge.txt.gpg\n  sable openpgp-encrypt belge.txt --symmetric --message-passphrase-file parola.txt -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc --verify-key alice.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --symmetric --passphrase-file parola.txt -o belge.txt\n  sable openpgp-verify imzali.asc --key alice.asc -o duz.txt\n  sable openpgp-verify belge.txt --key alice.asc --signature belge.txt.sig\n  sable openpgp-sign belge.txt --key alice.sec.asc --armor -o belge.txt.sig.asc\n  sable openpgp-sign not.txt --key alice.sec.asc --clearsign -o not.asc\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable tpm-seal --key alice.sdrk --passphrase-file eski.txt -o alice.sdrk.tpm\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-encrypt belge.txt --recipient alice.asc --sign-key alice.sec.asc -o belge.txt.gpg\n  sable openpgp-encrypt belge.txt --symmetric --message-passphrase-file parola.txt -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc --verify-key alice.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --symmetric --passphrase-file parola.txt -o belge.txt\n  sable openpgp-verify imzali.asc --key alice.asc -o duz.txt\n  sable openpgp-verify belge.txt --key alice.asc --signature belge.txt.sig\n  sable openpgp-sign belge.txt --key alice.sec.asc --armor -o belge.txt.sig.asc\n  sable openpgp-sign not.txt --key alice.sec.asc --clearsign -o not.asc\n  sable recovery-split --key alice.sdrk --passphrase-file parola.txt --shares 5 --threshold 3 --out-dir paylasimlar\n  sable recovery-combine --key alice.sdrk --share paylasimlar/share-1-of-5.sable-recovery --share paylasimlar/share-2-of-5.sable-recovery --share paylasimlar/share-3-of-5.sable-recovery -o kurtarilan-parola.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -86,6 +86,10 @@ enum Command {
     OpenpgpSign(OpenPgpSignArgs),
     /// Gizli anahtar parolasını yerel TPM 2.0 ile mühürler
     TpmSeal(TpmSealArgs),
+    /// Gizli anahtar parolasını eşikli kurtarma paylaşımlarına böler (çevrimdışı Shamir)
+    RecoverySplit(RecoverySplitArgs),
+    /// Eşik sayıda kurtarma paylaşımından kimlik parolasını yeniden oluşturur
+    RecoveryCombine(RecoveryCombineArgs),
     /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
     Verify(VerifyArgs),
     /// Bir konteynerin parola gerektirmeyen başlık özetini gösterir
@@ -464,6 +468,47 @@ struct TpmSealArgs {
 }
 
 #[derive(Args)]
+struct RecoverySplitArgs {
+    /// Parolası bölünecek gizli anahtar (.sdrk); parola bu kimlikle doğrulanır
+    #[arg(long, short = 'k', value_name = "ANAHTAR")]
+    key: PathBuf,
+    /// Kimlik parolasını dosyadan oku (yoksa etkileşimli sorulur)
+    #[arg(long = "passphrase-file", value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// Kimlik parolasını etkileşimli sor (dosya kullanılmıyorsa zaten sorulur)
+    #[arg(long = "passphrase", conflicts_with = "passphrase_file")]
+    passphrase: bool,
+    /// Toplam paylaşım sayısı (2-32)
+    #[arg(long, default_value_t = 5, value_name = "N")]
+    shares: u8,
+    /// Parolayı yeniden oluşturmak için gereken paylaşım sayısı (2..=shares)
+    #[arg(long, default_value_t = 3, value_name = "K")]
+    threshold: u8,
+    /// Paylaşım dosyalarının yazılacağı dizin (yoksa oluşturulur)
+    #[arg(long = "out-dir", value_name = "DIZIN")]
+    out_dir: PathBuf,
+    /// Var olan paylaşım dosyalarının üzerine yaz
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Args)]
+struct RecoveryCombineArgs {
+    /// Kurtarılan parolanın doğrulanacağı gizli anahtar (.sdrk)
+    #[arg(long, short = 'k', value_name = "ANAHTAR")]
+    key: PathBuf,
+    /// Kurtarma paylaşımı dosyası; en az eşik sayıda tekrarlayın
+    #[arg(long = "share", value_name = "DOSYA", required = true)]
+    shares: Vec<PathBuf>,
+    /// Kurtarılan parolanın yazılacağı dosya (özel izinlerle)
+    #[arg(long, short = 'o', value_name = "DOSYA", required = true)]
+    output: PathBuf,
+    /// Var olan çıktının üzerine yaz
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Args)]
 struct VerifyArgs {
     /// Doğrulanacak Sable konteyneri (.sdr)
     #[arg(value_name = "DOSYA")]
@@ -585,6 +630,8 @@ fn run(command: Command) -> CliResult<()> {
         Command::OpenpgpVerify(args) => cmd_openpgp_verify(args),
         Command::OpenpgpSign(args) => cmd_openpgp_sign(args),
         Command::TpmSeal(args) => cmd_tpm_seal(args),
+        Command::RecoverySplit(args) => cmd_recovery_split(args),
+        Command::RecoveryCombine(args) => cmd_recovery_combine(args),
         Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key, json } => cmd_identity(&key, json),
@@ -2421,6 +2468,216 @@ fn cmd_tpm_seal(args: TpmSealArgs) -> CliResult<()> {
     );
     println!(
         "UYARI: bu mod donanım varlığına dayanır; kullanıcı varlığı/biyometrik doğrulama istemez. Aynı makinede sizin kullanıcınız olarak çalışan kötü amaçlı yazılım mührü açabilir."
+    );
+    Ok(())
+}
+
+fn write_private_file(out: &Path, bytes: &[u8], force: bool, prefix: &str) -> CliResult<()> {
+    ensure_output_replaceable(out)?;
+    if out.exists() && !force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            out.display()
+        )));
+    }
+    let parent = out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut tmp = tempfile::Builder::new()
+        .prefix(prefix)
+        .tempfile_in(parent)
+        .map_err(|e| {
+            CliError::msg(format!(
+                "geçici dosya oluşturulamadı ({}): {e}",
+                parent.display()
+            ))
+        })?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        tmp.as_file()
+            .set_permissions(fs::Permissions::from_mode(0o600))
+            .map_err(|e| CliError::msg(format!("geçici dosya izinleri ayarlanamadı: {e}")))?;
+    }
+    tmp.write_all(bytes)
+        .map_err(|e| CliError::msg(format!("dosya yazılamadı: {e}")))?;
+    tmp.as_file()
+        .sync_all()
+        .map_err(|e| CliError::msg(format!("dosya diske yazılamadı: {e}")))?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: geçici dosya ACL'si sıkılaştırılamadı: {e}");
+    }
+    persist_age_output(tmp, out, force)
+}
+
+fn cmd_recovery_split(args: RecoverySplitArgs) -> CliResult<()> {
+    let _ = args.passphrase;
+    if !args.key.is_file() {
+        return Err(CliError::msg(format!(
+            "gizli anahtar dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.key.display()
+        )));
+    }
+    if args.out_dir.exists() && !args.out_dir.is_dir() {
+        return Err(CliError::msg(format!(
+            "--out-dir mevcut bir dizin değil: {}",
+            args.out_dir.display()
+        )));
+    }
+    let passphrase = obtain_passphrase(args.passphrase_file.as_deref(), false)?;
+    let identity = read_identity_file(&args.key, &passphrase).map_err(|e| {
+        CliError::msg(format!(
+            "gizli anahtar mevcut parola ile açılamadı ({}): {e}",
+            args.key.display()
+        ))
+    })?;
+    let public = identity.recipient_public();
+    let recipient_id = public.recipient_id_hex();
+    let encoded =
+        sable::recovery::split_passphrase(&passphrase, &recipient_id, args.shares, args.threshold)
+            .map_err(|e| CliError::msg(format!("kurtarma paylaşımları oluşturulamadı: {e}")))?;
+
+    let target_paths: Vec<PathBuf> = (1..=args.shares)
+        .map(|index| {
+            args.out_dir
+                .join(format!("share-{index}-of-{}.sable-recovery", args.shares))
+        })
+        .collect();
+    for path in &target_paths {
+        ensure_distinct(
+            &args.key,
+            path,
+            "paylaşım dosyası gizli anahtarın üzerine yazamaz",
+        )?;
+        ensure_output_replaceable(path)?;
+        if path.exists() && !args.force {
+            return Err(CliError::msg(format!(
+                "paylaşım dosyası zaten var: {} (üzerine yazmak için --force)",
+                path.display()
+            )));
+        }
+    }
+    if !args.out_dir.exists() {
+        fs::create_dir_all(&args.out_dir).map_err(|e| {
+            CliError::msg(format!(
+                "paylaşım dizini oluşturulamadı ({}): {e}",
+                args.out_dir.display()
+            ))
+        })?;
+    }
+    let mut written: Vec<PathBuf> = Vec::new();
+    for (path, text) in target_paths.iter().zip(encoded.iter()) {
+        if let Err(e) = write_private_file(path, text.as_bytes(), args.force, ".sable-recovery-") {
+            for done in &written {
+                let _ = fs::remove_file(done);
+            }
+            return Err(e);
+        }
+        written.push(path.clone());
+    }
+
+    println!(
+        "Kurtarma paylaşımları yazıldı: {} paylaşım, eşik {}",
+        args.shares, args.threshold
+    );
+    for path in &target_paths {
+        println!("  {}", path.display());
+    }
+    println!("  Alıcı kimliği : {recipient_id}");
+    println!("  Parmak izi    : {}", public.fingerprint_hex());
+    println!("Kurtarma için eşik sayıda paylaşım ve aynı .sdrk dosyası gerekir.");
+    println!(
+        "UYARI: Eşik sayıda paylaşımı ele geçiren kişi parolayı ve kimliği ele geçirebilir; paylaşımları birbirinden ayrı, güvenli konumlarda saklayın."
+    );
+    println!(
+        "UYARI: Bu çevrimdışı bir kurtarma yardımcısıdır; kurtarma servisi, escrow veya doğrulanabilir paylaşım değildir. Parolayı `sable passwd` ile değiştirirseniz eski paylaşımlar geçersiz olur."
+    );
+    Ok(())
+}
+
+fn cmd_recovery_combine(args: RecoveryCombineArgs) -> CliResult<()> {
+    if !args.key.is_file() {
+        return Err(CliError::msg(format!(
+            "gizli anahtar dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.key.display()
+        )));
+    }
+    ensure_distinct(
+        &args.key,
+        &args.output,
+        "çıktı dosyası gizli anahtarın üzerine yazamaz",
+    )?;
+    ensure_output_replaceable(&args.output)?;
+    if args.output.exists() && !args.force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            args.output.display()
+        )));
+    }
+    let mut texts: Vec<Vec<u8>> = Vec::with_capacity(args.shares.len());
+    for path in &args.shares {
+        ensure_distinct(
+            path,
+            &args.output,
+            "çıktı dosyası bir kurtarma paylaşımının üzerine yazamaz",
+        )?;
+        if !path.is_file() {
+            return Err(CliError::msg(format!(
+                "kurtarma paylaşımı bulunamadı veya normal bir dosya değil: {}",
+                path.display()
+            )));
+        }
+        let size = fs::metadata(path)
+            .map_err(|e| {
+                CliError::msg(format!(
+                    "kurtarma paylaşımı incelenemedi ({}): {e}",
+                    path.display()
+                ))
+            })?
+            .len();
+        if size > sable::recovery::SHARE_FILE_LIMIT as u64 {
+            return Err(CliError::msg(format!(
+                "kurtarma paylaşımı 16 KiB sınırından büyük: {}",
+                path.display()
+            )));
+        }
+        let bytes = fs::read(path).map_err(|e| {
+            CliError::msg(format!(
+                "kurtarma paylaşımı okunamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        texts.push(bytes);
+    }
+    let combined = sable::recovery::combine_share_texts(&texts)
+        .map_err(|e| CliError::msg(format!("kurtarma paylaşımları birleştirilemedi: {e}")))?;
+    let identity = read_identity_file(&args.key, combined.passphrase.as_str()).map_err(|_| {
+        CliError::msg(
+            "birleştirilen parola bu gizli anahtarı açmıyor; yanlış veya bozuk paylaşımlar ya da parola sonradan değiştirilmiş olabilir",
+        )
+    })?;
+    write_private_file(
+        &args.output,
+        combined.passphrase.as_bytes(),
+        args.force,
+        ".sable-recovered-",
+    )?;
+    let public = identity.recipient_public();
+    println!("Kurtarılan parola yazıldı: {}", args.output.display());
+    println!("  Alıcı kimliği : {}", public.recipient_id_hex());
+    println!("  Parmak izi    : {}", public.fingerprint_hex());
+    println!(
+        "  Paylaşım seti : {} (eşik {}/{})",
+        combined.set_id_hex, combined.threshold, combined.shares
+    );
+    println!("  Kullanılan paylaşım: {}", combined.used_shares);
+    println!(
+        "Parola bu gizli anahtarla doğrulandı. Çıktı dosyası özel izinlerle yazıldı; işiniz bitince güvenli biçimde silin."
+    );
+    println!(
+        "UYARI: Bu dosya kimlik parolanızdır. Paylaşımları ve parolayı aynı yerde saklamayın; kurtarma sonrası paylaşımları yeniden oluşturmayı değerlendirin."
     );
     Ok(())
 }

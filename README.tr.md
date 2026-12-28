@@ -93,18 +93,18 @@ doğrulanır. Windows winget manifestleri
 (2.5.0; doğrulama sürüyor) olarak açık; hiçbiri henüz birleştirilmedi. Bkz.
 [paketleme](packaging/README.tr.md).
 
-**Cargo (crates.io — v2.5.0 yayında):**
+**Cargo (crates.io — v2.6.0 yayında):**
 
 ```sh
-cargo install sable-cli --version 2.5.0
+cargo install sable-cli --version 2.6.0
 # veya: cargo install sable-cli
 # veya cargo-binstall kuruluysa: cargo binstall sable-cli
 ```
 
 Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
 `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
-crates.io'dan doğrulandı: `cargo install sable-cli --version 2.5.0`,
-`sable 2.5.0 (Beta / Experimental)` kurdu. Git yedeği:
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.6.0`,
+`sable 2.6.0 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -198,33 +198,60 @@ Bu klasik OpenPGP'dir (RSA/ECDH/EdDSA); kuantum sonrası değildir ve Sable gön
 değildir. Doğrulama yalnız açık sertifikalara dayanır; güven ağı veya RFC 9980 kuantum
 sonrası destek yoktur. Ayrıntılar ve sınırlar: [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md).
 
+### Eşikli kurtarma paylaşımları (v2.6.0)
+
+`recovery-split`, bir kimlik parolasını GF(256) üzerinde Shamir gizli paylaşımı ile
+2–32 paylaşıma böler (eşik 2 veya daha büyük); `recovery-combine` eşik sayıda paylaşımdan
+parolayı yeniden oluşturur ve `.sdrk` dosyasını açarak doğrular.
+
+```sh
+sable recovery-split --key alice.sdrk --passphrase-file parola.txt \
+  --shares 5 --threshold 3 --out-dir kurtarma-paylasimlari
+sable recovery-combine --key alice.sdrk \
+  --share kurtarma-paylasimlari/share-1-of-5.sable-recovery \
+  --share kurtarma-paylasimlari/share-3-of-5.sable-recovery \
+  --share kurtarma-paylasimlari/share-5-of-5.sable-recovery -o kurtarilan-parola.txt
+```
+
+Paylaşımlarda parola doğrulayıcı yoktur; bu nedenle `k`'dan az paylaşım parola hakkında
+bilgi vermez, herhangi `k` paylaşım ise parolayla eşdeğerdir. Bu çevrimdışı bir
+yardımcıdır; kurtarma veya escrow servisi değildir: `.sdrk` dosyası ve `k` paylaşım
+birlikte gerekir, bozuk paylaşımlar yalnız `.sdrk` kontrolüyle tespit edilir ve
+`sable passwd` mevcut paylaşımları geçersiz kılar. Ayrıntılar ve sınırlar:
+[Kurtarma paylaşımları](docs/RECOVERY.md).
+
 ## Durum ve sınırlar
 
 - **Beta / Experimental.** Bağımsız güvenlik denetimi, dış sızma testi, FIPS/ACVP
   sertifikasyonu yok. Testler, KAT'ler, fuzz koşuları ve CI mühendislik kontrolleridir;
   kanıt değildir. Üretim verisi veya gerçek sırlar için kullanmayın.
-- **v2.5.0'da yeni:** OpenPGP parola tabanlı (simetrik) mesajlar:
+- **v2.6.0'da yeni:** kimlik parolası için çevrimdışı N-of-K eşikli kurtarma paylaşımları
+  (`sable recovery-split` / `sable recovery-combine`); yeni bağımlılık yok ve Sable
+  v1/v2 biçimleri değişmedi. Bkz.
+  [v2.6.0 sürüm notları](release-notes/RELEASE_NOTES_v2.6.0.md).
+- **v2.5.0'da ayrıca:** OpenPGP parola tabanlı (simetrik) mesajlar:
   `sable openpgp-encrypt --symmetric [--sign-key]` ve
   `sable openpgp-decrypt --symmetric [--verify-key]`; GnuPG 2.4.9 ile birlikte çalışır.
-  Bu eklemlidir ve Sable v1/v2 biçimlerini değiştirmez. Bkz.
+  Bu eklemlidir ve Sable v1/v2 biçimlerini değiştirmedi. Bkz.
   [v2.5.0 sürüm notları](release-notes/RELEASE_NOTES_v2.5.0.md).
 - v1.0–v1.9 **Format-Frozen** etiketi v2.0'da kaldırıldı. Eski sürüm notları bu tarihsel
   etiketi korur; güncel belgeler ve binary **Beta / Experimental** der.
 - [Tehdit modeli](docs/THREAT_MODEL.md) neyin korunduğunu ve neyin korunmadığını listeler:
   üst veri gizliliği, ileri gizlilik, konteyner sayacı ötesinde anti-replay, anahtar
-  kurtarma/escrow veya KMS/HSM entegrasyonu yok.
+  kurtarma/escrow servisi (çevrimdışı N-of-K kurtarma paylaşımları vardır) veya KMS/HSM
+  entegrasyonu yok.
 - v1/v2 tel konteynerleri okunmaya devam eder; ancak Experimental etiketi sürdükçe
   v2.x içinde biçim kararlılığı vaat edilmez.
 
 ## Doğrulama özeti
 
-| Kontrol | v2.5.0 |
+| Kontrol | v2.6.0 |
 |---|---:|
-| Rust testleri (Windows / Unix) | 99 / 101 (`--all-targets`) ve 1 doctest |
+| Rust testleri (Windows / Unix) | 106 / 108 (`--all-targets`) ve 1 doctest |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | v2.2.0: 120 sn/hedef × 7 hedef × 3 OS (Ubuntu, Windows, macOS-15); yeni rpgp/TPM/imzalama/simetrik yolları için yeni v2.3.0/v2.4.0/v2.5.0 kampanyası yok |
+| Fuzz kampanyası | v2.2.0: 120 sn/hedef × 7 hedef × 3 OS (Ubuntu, Windows, macOS-15); yeni rpgp/TPM/imzalama/simetrik/kurtarma yolları için yeni v2.3.0–v2.6.0 kampanyası yok |
 | SBOM | 255 bileşen / 256 düğüm |
 | Build-time provenance | 7 CI-derlenen ZIP (6 platform etiketi) `gh attestation verify` ile doğrulandı; yerel Windows GNU ve birleşik sürüm dosyaları sürüm dosyası attestation'ı taşır |
 
@@ -243,7 +270,7 @@ Kişisel teknik hikâye: [Sable nasıl kuruldu](docs/STORY.md).
 ## Belgeler
 
 - [Neden Sable?](docs/WHY_SABLE.md) · [Biçim belgesi](docs/FORMAT.md) · [Tehdit modeli](docs/THREAT_MODEL.md) · [Güvenlik politikası](SECURITY.md)
-- [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
+- [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [Kurtarma paylaşımları](docs/RECOVERY.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md#turkce) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
   - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore build-time provenance (v2.4.0+) ve sürüm dosyası attestation'ları; kod imzalama değil

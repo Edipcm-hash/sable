@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](KEY_MANAGEMENT.en.md)
 
-**Kapsam:** Sable v2.5.0 (Beta / Experimental). 28 Aralık 2026.
+**Kapsam:** Sable v2.6.0 (Beta / Experimental). 28 Aralık 2026.
 
 Bu rehber Sable anahtarlarının, imzalayan parmak izlerinin ve yerel güven deposunun
 nasıl ele alınması gerektiğini anlatır. Mevcut komutları ve sınırlarını açıklar; bir
@@ -175,7 +175,11 @@ Ayrıntılar ve sınırlar: [TPM](TPM.md).
 
 ## 6. Kayıp ve kurtarma
 
-- Kurtarma anahtarı, emanet (escrow), eşik şeması veya yönetici istisnası yoktur.
+- Kurtarma servisi, escrow servisi, kurtarma anahtarı, yönetici istisnası veya eşik
+  imzası yoktur. **Çevrimdışı eşikli kurtarma paylaşımları** (`recovery-split` /
+  `recovery-combine`, v2.6.0) parolayı `n` paylaşıma bölebilir; herhangi `k` tanesi
+  parolayı yeniden oluşturur. Yine de `.sdrk` dosyası gerekir ve bu paylaşımlar onun
+  yedeği değildir. Bkz. [RECOVERY](RECOVERY.md).
 - Bir `.sdrk` dosyasının tüm kopyaları ve parolası kaybolursa o alıcıya şifrelenmiş
   dosyalar Sable ile açılamaz. Tek kurtarma planı test edilmiş bir yedektir.
 - `sable quickstart` yalnızca tek kullanımlık test malzemesi üretir; çıktısını yeniden
@@ -199,6 +203,27 @@ Escrow kayıp parolayı **kurtarmaz**: `.sdrk` yükü yine parola korumalıdır.
 bozuk anahtar dosyasını kurtarır. Kurtarma sonrasında `rekey` ile şifreli metinler
 döndürülebilir.
 
+**Eşikli kurtarma paylaşımları (`recovery-split` / `recovery-combine`, v2.6.0):** kimlik
+parolası 2–32 paylaşıma bölünebilir; eşik 2 veya daha büyüktür ve paylaşımlar ayrı
+yerlerde saklanır. Eşik sayıda paylaşım ve aynı `.sdrk` dosyası parolayı yeniden
+oluşturup doğrular:
+
+```sh
+sable recovery-split --key alice.sdrk --passphrase-file parola.txt \
+  --shares 5 --threshold 3 --out-dir kurtarma-paylasimlari
+sable recovery-combine --key alice.sdrk --share kurtarma-paylasimlari/share-1-of-5.sable-recovery \
+  --share kurtarma-paylasimlari/share-3-of-5.sable-recovery \
+  --share kurtarma-paylasimlari/share-5-of-5.sable-recovery -o kurtarilan-parola.txt
+```
+
+Her paylaşımda parola hash'i veya doğrulayıcı yoktur; bu nedenle `k`'dan az paylaşım
+parola hakkında bilgi vermez. Kurcalama yalnız yeniden oluşturulan parolanın `.sdrk`
+dosyasını açamamasıyla tespit edilir. Paylaşımlar hassastır: herhangi `k` tanesi
+parolayla eşdeğerdir. Bu çevrimdışı bir yardımcıdır, kurtarma servisi değildir; bir set
+içinde paylaşım yenileme yoktur ve **parolayı `passwd` ile değiştirmek mevcut paylaşımları
+geçersiz kılar** (sonrasında yeniden bölün). Ayrıntılar ve sınırlar:
+[RECOVERY](RECOVERY.md).
+
 ## 7. Sağlanmayanlar
 
 - HSM, akıllı kart, donanım destekli Sable anahtarları, Windows Hello/biyometrik
@@ -206,7 +231,10 @@ döndürülebilir.
   **parola** seçeneği vardır; Sable anahtar işlemlerini donanımda yapmaz.)
 - PKI, anahtar dizini, keşif hizmeti veya otomatik güven yenileme.
 - İmzalayan iptal listeleri, son kullanma, rotasyon bildirimleri veya anahtar şeffaflığı.
-- Eşik paylaşımı, çok faktörlü alıcı politikası veya kurumsal onay akışı.
+- Kurtarma servisi, yönetilen escrow, eşik imzaları, otomatik paylaşım yenileme veya
+  yeniden paylaştırma, paylaşım iptali, doğrulanabilir gizli paylaşım, çok faktörlü alıcı
+  politikası veya kurumsal onay akışı. (Çevrimdışı N-of-K parola kurtarma paylaşımları
+  vardır; bkz. [RECOVERY](RECOVERY.md).)
 - Otomatik zamanlanmış rotasyon, kurtarma veya `.sdrk` yedekleme.
 - Bu prosedürlerin veya uygulamanın bağımsız denetimi.
 
@@ -223,7 +251,10 @@ Sable'a dayanan bir kurulumda en az şunlar kaydedilmelidir:
 - `trust add` ve `trust remove` işlemlerini kimin yapabileceği ve bu değişikliklerin nasıl
   incelendiği;
 - eski dosyaları doğrulamak veya çözmek için hangi anahtarların saklanması gerektiği;
+- çevrimdışı bir kurtarma paylaşım seti olup olmadığı, eşiği, paylaşımların nerede
+  durduğu ve kimde olduğu; her parola değişikliğinden sonra yeniden bölme;
 - Sable'da yerleşik son kullanma olmasa da bir geri yükleme provası ve rotasyon planı.
 
 Ayrıca bakınız: [README](../README.tr.md), [SECURITY](../SECURITY.md),
-[TPM](TPM.md), [THREAT_MODEL](THREAT_MODEL.md), [COMPATIBILITY](COMPATIBILITY.md).
+[TPM](TPM.md), [RECOVERY](RECOVERY.md), [THREAT_MODEL](THREAT_MODEL.md),
+[COMPATIBILITY](COMPATIBILITY.md).

@@ -1,8 +1,8 @@
-# Sable Tehdit Modeli — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
+# Sable Tehdit Modeli — v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)
 
 > **Türkçe** | [English](THREAT_MODEL.en.md)
 
-> Durum: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü); bağımsız denetim
+> Durum: v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü); bağımsız denetim
 > yok. Bu belge bir güvenlik kanıtı değil; tasarım
 > varsayımlarını ve bilinen boşlukları görünür kılmak içindir.
 
@@ -83,7 +83,7 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | T15 | Tedarik zinciri / kütüphane kusuru | `Cargo.lock` pinleri; `#![forbid(unsafe_code)]`; saf Rust kripto kütüphaneleri; RustSec audit-check, CycloneDX SBOM ve `deny.toml` ile `cargo deny check` (advisory, lisans, ban, kaynak). `scripts/check_reproducible.py` iki release derlemesini yol eşleme + `SOURCE_DATE_EPOCH=0` ile karşılaştırır (CI `reproducible` işi). Ed25519 + ML-DSA-65 hibrit imza; ikisi de doğrulanır. | Bağımsız denetim yok. v1.2 release artefaktları SSH anahtarıyla imzalanmıştı (`release-keys/sable-release.pub`); v2.3.0 varlıkları checksum, SBOM, manifest ve sürüm dosyası attestation'ı içerir; v2.4.0, CI'da derlenen altı platform paketi (yedi ZIP doğrulandı) için build-time SLSA provenance'ı paket build workflow'larının içine ekler. Yerelde derlenen Windows GNU paketi ve birleşik sürüm dosyaları sürüm dosyası attestation'ı olarak kalır. Kod imzalama sertifikası veya imza paketi yoktur. Bu bütünlük/provenance kanıtıdır, kod imzası veya notarization değildir. Tekrarlanabilirlik kontrollü yerel ortamda ve Windows GNU için GNU-host Rust 1.100.0 sabitli hosted işte doğrulandı (iki hosted derleme bayt-özdeş; önceki fark MSVC-host PE zaman damgası/PDB GUID idi). Hosted ve yerel hash'lerin eşitliği iddia edilmez. `ml-dsa 0.1.3` README'si denetim olmadığını belirtir. Bu makinedeki derleme için yerel araç zinciri kullanılıyor. |
 | T16 | Sahte gönderen / imzasız konteyner / imza tekrarı (replay) | v2'de başlık+alıcı girdileri+tüm parçalar+açık anahtarlar SHA-512 transcript'iyle imzalanır; Ed25519 **ve** ML-DSA-65 zorunludur. CLI doğrulanan imza parmak izini yazdırır; `--from` imzayı ve beklenen anahtarı zorunlu kılar. `sable verify` aynı imza kontrolünü şifre çözmeden/parola olmadan yapar ve `--from` ile anahtarı sabitler. | İmza isteğe bağlıdır: `--sign` kullanılmazsa v1 imzasız kalır. İmza gerçek bir göndereni kanıtlamaz, yalnızca "bu imza anahtarı bu dosyayı imzaladı" der. Aynı imzalı dosya tekrar oynatılabilir (tazelik/nonce protokolü yok). İmza, imzalandığı andaki anahtara bağlıdır; anahtar iptali/rotasyonu yoktur. |
 
-## 5. Kapsam dışı — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)'de korunmuyor
+## 5. Kapsam dışı — v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)'de korunmuyor
 
 - **Gönderen kimlik doğrulaması yalnızca koşulludur.** v0.2'de `--sign` ile v2 imzalı
   konteyner üretilebilir; Ed25519 + ML-DSA-65 imzaları doğrulanır. Ancak imza
@@ -101,7 +101,8 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   bellek dump'ı, swap/hibernation, güvenli olmayan geçici klasörler.
 - **Anahtar yönetimi ve politika:** HSM/TPM destekli anahtar işlemleri, smart card,
   anahtar rotasyonu, iptal, kurtarma, kurumsal politika, çok kullanıcılı yetkilendirme,
-  denetim günlüğü, yedekleme. İsteğe bağlı TPM 2.0 mühürlü parola aşağıda ele alınır.
+  denetim günlüğü, yedekleme. İsteğe bağlı TPM 2.0 mühürlü parola ve çevrimdışı eşikli
+  kurtarma paylaşımları aşağıda ele alınır.
 - **Yan kanal ve fiziksel saldırılar:** ölçülmüş sabit zamanlılık iddiası yok; elektromanyetik
   / güç / önbellek saldırıları, hata enjeksiyonu bu sürümde ele alınmamıştır.
 - **Post-kuantum iddiasının sınırı:** dayanıklılık ML-KEM-768'in güvenliğine ve
@@ -129,6 +130,18 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   kullanıcı olarak çalışan kötü amaçlı yazılıma karşı koruma yoktur. Temizlenen/
   değiştirilen TPM veya taşınan dosya açılamaz; mühürlü dosya yedek değildir. Bkz.
   [TPM](TPM.md).
+- **Kurtarma paylaşımları (`recovery-split` / `recovery-combine`, v2.6.0):** parolayı
+  GF(256) üzerinde Shamir gizli paylaşımıyla 2–32 paylaşıma böler (eşik 2 veya daha
+  büyük). Eşiğin altındaki paylaşımlar parola hakkında bilgi vermez; paylaşımlarda
+  çevrimdışı tahmine imkân veren parola hash'i veya doğrulayıcı yoktur. Herhangi eşik
+  sayıda paylaşım parolayla eşdeğerdir; paylaşım sahiplerine güvenilmeli ve paylaşımlar
+  birbirinden ve `.sdrk` dosyasından ayrı saklanmalıdır. Bozuk veya kötü niyetli bir
+  paylaşım yanlış parola üretir ve yalnız yeniden oluşturulan parola `.sdrk` dosyasını
+  açamadığında tespit edilir; doğrulanabilir paylaşım, paylaşım yenileme/yeniden
+  paylaştırma, paylaşım iptali veya hile tespiti yoktur. Parolayı `passwd` ile değiştirmek
+  mevcut paylaşımları geçersiz kılar. Kurtarma yine de `.sdrk` dosyasını gerektirir; bu
+  bir kurtarma servisi veya escrow değildir ve depo içi GF(256) kodunun bağımsız denetimi
+  veya yan kanal iddiası yoktur. Bkz. [RECOVERY](RECOVERY.md).
 - **Biçim kararlılığı, uyumluluk, FIPS 140-3, Common Criteria, ACVP ve bağımsız denetim.**
 
 ## 6. Yanlış kullanım ve operasyonel tehditler
@@ -136,7 +149,7 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 | Yanlış kullanım | Sonuç / önlem |
 |---|---|
 | Aynı parola dosyasını veya parolayı her yerde kullanmak | Bir sızıntı diğer anahtarları da etkiler. Ayrı, güçlü parolalar kullanın. |
-| Gizli anahtarı yedeklememek | Parola veya dosya kaybı = veri kaybı; kurtarma mekanizması yoktur. |
+| Gizli anahtarı yedeklememek | Parola veya dosya kaybı = veri kaybı; kurtarma servisi yoktur. Çevrimdışı eşikli paylaşımlar unutulan parolayı yalnız `.sdrk` dosyası ve en az eşik sayıda paylaşımla kurtarır. |
 | Açık anahtar parmak izini doğrulamamak | Anahtar değiştirme saldırısı (T14). |
 | Parolayı komut satırı argümanı olarak vermek | Süreç listesinde görünür. CLI parolayı argüman olarak kabul etmez; dosya veya etkileşimli okuma kullanın. |
 | Aynı çıktı dosyasının üzerine `--force` ile yazmak | Önceki içerik kaybolur. |

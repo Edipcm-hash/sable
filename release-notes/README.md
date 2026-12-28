@@ -7,6 +7,7 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 
 | Sürüm | Takma ad | Notlar |
 |---|---|---|
+| v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü) | Zatanna — Eşikli Kurtarma Sürümü | [EN](RELEASE_NOTES_v2.6.0.en.md) · [TR](RELEASE_NOTES_v2.6.0.md) |
 | v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü) | Killer Frost — OpenPGP Simetrik Mesaj Sürümü | [EN](RELEASE_NOTES_v2.5.0.en.md) · [TR](RELEASE_NOTES_v2.5.0.md) |
 | v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü) | Jericho — OpenPGP İmzalama ve Provenance Sürümü | [EN](RELEASE_NOTES_v2.4.0.en.md) · [TR](RELEASE_NOTES_v2.4.0.md) |
 | v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | [EN](RELEASE_NOTES_v2.3.0.en.md) · [TR](RELEASE_NOTES_v2.3.0.md) |

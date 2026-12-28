@@ -94,18 +94,18 @@ install smoke test. Windows winget manifests are open as
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
 (2.5.0; validation in progress); none is merged yet. See [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.5.0 published):**
+**Cargo (crates.io — v2.6.0 published):**
 
 ```sh
-cargo install sable-cli --version 2.5.0
+cargo install sable-cli --version 2.6.0
 # or: cargo install sable-cli
 # or, with cargo-binstall: cargo binstall sable-cli
 ```
 
 The crate is **`sable-cli`** and installs the `sable` binary. The crates.io name
 `sable` is owned by an unrelated game engine, so `cargo install sable` is not this
-project. Verified from crates.io: `cargo install sable-cli --version 2.5.0`
-installed `sable 2.5.0 (Beta / Experimental)`. Git fallback:
+project. Verified from crates.io: `cargo install sable-cli --version 2.6.0`
+installed `sable 2.6.0 (Beta / Experimental)`. Git fallback:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -201,33 +201,60 @@ This is classical OpenPGP (RSA/ECDH/EdDSA), not post-quantum and not a Sable sen
 signature. Verification is explicit-certificate only; there is no web of trust or
 RFC 9980 post-quantum support. Details and limits: [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md).
 
+### Threshold recovery shares (v2.6.0)
+
+`recovery-split` divides an identity passphrase into 2–32 shares with a threshold
+(2 or more) using Shamir secret sharing over GF(256); `recovery-combine` reconstructs
+the passphrase from any threshold of them and verifies it by opening the `.sdrk` file.
+
+```sh
+sable recovery-split --key alice.sdrk --passphrase-file pass.txt \
+  --shares 5 --threshold 3 --out-dir recovery-shares
+sable recovery-combine --key alice.sdrk \
+  --share recovery-shares/share-1-of-5.sable-recovery \
+  --share recovery-shares/share-3-of-5.sable-recovery \
+  --share recovery-shares/share-5-of-5.sable-recovery -o recovered-pass.txt
+```
+
+Shares contain no passphrase verifier, so fewer than `k` shares reveal no information
+about the passphrase; any `k` shares are equivalent to the passphrase. This is an
+offline aid, not a recovery or escrow service: the `.sdrk` file and `k` shares are both
+required, corrupted shares are detected only through the `.sdrk` check, and
+`sable passwd` invalidates existing shares. Details and limits:
+[Recovery shares](docs/RECOVERY.en.md).
+
 ## Status and limits
 
 - **Beta / Experimental.** No independent security audit, no external penetration test,
   no FIPS/ACVP certification. Tests, KATs, fuzz runs and CI are engineering checks, not
   proof. Do not use for production data or real secrets yet.
-- **New in v2.5.0:** OpenPGP password-based (symmetric) messages:
+- **New in v2.6.0:** offline N-of-K threshold recovery shares for the identity
+  passphrase (`sable recovery-split` / `sable recovery-combine`); no new dependencies
+  and no change to Sable v1/v2 formats. See the
+  [v2.6.0 release notes](release-notes/RELEASE_NOTES_v2.6.0.en.md).
+- **Also in v2.5.0:** OpenPGP password-based (symmetric) messages:
   `sable openpgp-encrypt --symmetric [--sign-key]` and
   `sable openpgp-decrypt --symmetric [--verify-key]`, interoperable with GnuPG 2.4.9.
-  This is additive and does not change Sable v1/v2 formats. See the
+  This was additive and did not change Sable v1/v2 formats. See the
   [v2.5.0 release notes](release-notes/RELEASE_NOTES_v2.5.0.en.md).
 - The v1.0–v1.9 **Format-Frozen** label was retired in v2.0. Earlier release notes keep
   that historical label; current docs and the binary say **Beta / Experimental**.
 - The [threat model](docs/THREAT_MODEL.en.md) lists what is protected and what is not:
   no metadata privacy, no forward secrecy, no anti-replay beyond the container counter,
-  no key recovery/escrow, no KMS/HSM integration.
+  no managed key recovery/escrow service (offline N-of-K recovery shares exist), no
+  KMS/HSM integration.
 - v1/v2 wire containers remain readable, but format stability is no longer promised
   across v2.x while the label is Experimental.
 
 ## Verification snapshot
 
-| Check | v2.5.0 |
+| Check | v2.6.0 |
 |---|---:|
-| Rust tests (Windows / Unix) | 99 / 101 (`--all-targets`) plus 1 doctest |
+| Rust tests (Windows / Unix) | 106 / 108 (`--all-targets`) plus 1 doctest |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
-| Fuzz campaign | v2.2.0: 120 s/target × 7 targets × 3 OS (Ubuntu, Windows, macOS-15); no new v2.3.0/v2.4.0/v2.5.0 campaign for the new rpgp/TPM/signing/symmetric paths |
+| Fuzz campaign | v2.2.0: 120 s/target × 7 targets × 3 OS (Ubuntu, Windows, macOS-15); no new v2.3.0–v2.6.0 campaign for the new rpgp/TPM/signing/symmetric/recovery paths |
 | SBOM | 255 components / 256 nodes |
 | Build-time provenance | 7 CI-built ZIPs (6 platform labels) verified with `gh attestation verify`; local Windows GNU and combined release files are release-file attested |
 
@@ -247,7 +274,7 @@ technical story: [How Sable was built](docs/STORY.en.md).
 ## Documentation
 
 - [Why Sable?](docs/WHY_SABLE.en.md) · [Format specification](docs/FORMAT.en.md) · [Threat model](docs/THREAT_MODEL.en.md) · [Security policy](SECURITY.en.md)
-- [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
+- [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [Recovery shares](docs/RECOVERY.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
 - [Engineering status](docs/STATUS.en.md) · [Test Me](docs/TEST_ME.en.md) · [Benchmark](docs/BENCHMARK.en.md) · [Compatibility](docs/COMPATIBILITY.en.md)
   - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.md#english) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
   - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore build-time provenance (v2.4.0+) plus release-file attestations; not code signing

@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -42,12 +42,14 @@ Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkis
 | `src/age.rs` | age v1 köprüsü: X25519, scrypt, `ssh-ed25519`, armor |
 | `src/openpgp.rs` | rpgp ile OpenPGP SEIPD v1 şifreleme/çözme, ayrık/clearsigned/yalnız imzalı imzalama ve açık sertifikalı imza doğrulaması |
 | `src/tpm.rs` | İsteğe bağlı TPM 2.0 mühürlü parola dosyası (`tpm-seal` ve saydam açma) |
+| `src/recovery.rs` | Kimlik parolası için çevrimdışı N-of-K eşikli kurtarma paylaşımları (GF(256) üzerinde Shamir, sıkı paylaşım biçimi) |
 | `src/mem.rs`, `src/winacl.rs` | En iyi çaba kilitli/sıfırlanan tamponlar ve Windows DACL yardımcıları |
 | `src/error.rs` | Genel hata türleri; kimlik doğrulama hataları tek tip mesajla döner |
-| `src/main.rs` | CLI komutları: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`; geçici dosya + yeniden adlandırma ile çıktı; parola okuma |
+| `src/main.rs` | CLI komutları: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`, `recovery-split`, `recovery-combine`; geçici dosya + yeniden adlandırma ile çıktı; parola okuma |
 | `tests/roundtrip.rs` | Uçtan uca, parça sınırları, bozulma, yanlış anahtar, biçim reddi testleri |
 | `tests/signing.rs` | v2 imzalı konteyner turu, sınır boyutları, imza/footer bozulma ve red testleri |
 | `tests/cli.rs` | Gerçek ikiliyle süreç seviyesinde CLI testleri |
+| `tests/recovery.rs` | Eşikli kurtarma paylaşımları, kurtarılan parolayla çözme ve red yolları için CLI testleri |
 
 Kütüphane `#![forbid(unsafe_code)]` içerir. Doğrudan kripto bağımlılıkları `Cargo.lock`
 içinde `ml-kem 0.3.8`, `ml-dsa 0.1.3`, `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0`
@@ -189,16 +191,18 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
+## 6. Bilinçli olarak kapsam dışı — v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
   v1 kabul edilir ve `--from` ancak kullanıcı isterse imzayı zorunlu kılar.
 - Metadata gizliliği, dolgu (padding) ile boyut gizleme.
-- Anahtar değişimi protokolü, sunucu, çok kullanıcılı erişim yönetimi, anahtar rotasyonu,
-  iptal, kurtarma, KMS/HSM entegrasyonu, donanım destekli Sable anahtarları ve
-  ssh-agent. TPM 2.0 yalnızca bir parolayı bekleyişte mühürlemek için kullanılır
-  (yalnız donanım varlığı).
+- Anahtar değişimi protokolü, sunucu, çok kullanıcılı erişim yönetimi, otomatik anahtar
+  rotasyonu, iptal, kurtarma servisi veya escrow, KMS/HSM entegrasyonu, donanım destekli
+  Sable anahtarları ve ssh-agent. TPM 2.0 yalnızca bir parolayı bekleyişte mühürlemek
+  için kullanılır (yalnız donanım varlığı). Çevrimdışı N-of-K kurtarma paylaşımları
+  (`recovery-split` / `recovery-combine`, v2.6.0) parolayı böler; servis, donanım
+  koruması veya paylaşım yenileme şeması değildir.
 - İleriye dönük gizlilik (alıcı uzun vadeli anahtarı ele geçerse geçmiş dosyaların
   korunması), post-compromise security.
 - Yan kanal sertleştirmesi (maskeleme, sabit zamanlama kanıtı) ve tam bellek kilitleme
@@ -215,9 +219,9 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## 7. Güncel durum (v2.5.0)
+## 7. Güncel durum (v2.6.0)
 
-- **Testler ve CI:** Windows'ta 99, Unix'te 101 Rust testi (`cargo test --all-targets`)
+- **Testler ve CI:** Windows'ta 106, Unix'te 108 Rust testi (`cargo test --all-targets`)
   ve bir doctest. Ayrıca `clippy -D warnings`, `cargo deny`, Test Me v11 (86 kontrol),
   age 1.4.0 interop, sabitlenmiş
   C2SP/CCTV testkit'i (128 geçti, 19 PQ vektörü atlandı), GnuPG 2.4.9 OpenPGP interop
@@ -227,10 +231,13 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   AES-256-GCM parça çerçevelemesi ve JSON çıktıları bu dosya, [FORMAT](FORMAT.md) ve
   [THREAT_MODEL](THREAT_MODEL.md) belgelerinde anlatılır. SMT modeli yedi
   çerçeveleme/alan-ayırma kontrolünü; yedi libFuzzer hedefi ayrıştırma, şifre çözme,
-  anahtar kodlama, imza ve mutasyon yollarını kapsar. rpgp, TPM, OpenPGP imzalama veya
-  simetrik mesaj yolları için yeni bir v2.4.0/v2.5.0 fuzz kampanyası koşulmadı.
+  anahtar kodlama, imza ve mutasyon yollarını kapsar. rpgp, TPM, OpenPGP imzalama,
+  simetrik mesaj veya kurtarma yolları için yeni bir v2.4.0–v2.6.0 fuzz kampanyası
+  koşulmadı.
 - **Anahtar yönetimi:** Argon2id korumalı `.sdrk` dosyaları, `passwd` ile yerinde
-  rotasyon, yerel imzalayan güven deposu ve isteğe bağlı TPM mühürlü parola. KMS/HSM,
+  rotasyon, yerel imzalayan güven deposu, isteğe bağlı TPM mühürlü parola ve kimlik
+  parolası için çevrimdışı N-of-K eşikli kurtarma paylaşımları (v2.6.0; GF(256) üzerinde
+  Shamir, paylaşımlarda parola doğrulayıcı yok, kurtarma servisi değil). KMS/HSM,
   donanım destekli Sable anahtarları, ssh-agent veya escrow servisi yoktur.
 - **Birlikte çalışabilirlik:** klasik age v1 (X25519, scrypt, `ssh-ed25519`, ASCII
   armor) ve klasik OpenPGP (SEIPD v1 şifreleme/çözme; gömülü, yalnız imzalı,

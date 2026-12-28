@@ -1,10 +1,10 @@
-# CLI JSON sözleşmesi — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
+# CLI JSON sözleşmesi — v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
 Bu belge `inspect --json`, `verify --json`, `identity --json` ve `decrypt --json`
 komutlarının başarı çıktısını ve hata davranışını tanımlar. `inspect`/`verify`/
-`identity` alan kümeleri v1.0'da eklenmiştir ve v2.5.0'a kadar değişmedi; `decrypt
+`identity` alan kümeleri v1.0'da eklenmiştir ve v2.6.0'a kadar değişmedi; `decrypt
 --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklendi. Alan adları, tipleri ve
 anlamları güncel sürümde kararlıdır; Beta / Experimental olduğu sürece uyumluluk
 garanti edilmez, değişiklik sürüm notu (kırıcıysa yeni bir major sürüm) gerektirir. Bu bir

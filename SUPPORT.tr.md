@@ -35,7 +35,7 @@ python scripts/check_docs.py
 
 ## Desteklenen sürümler ve sınırlar
 
-- Son sürüm: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü).
+- Son sürüm: v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü).
 - Güvenlik düzeltmeleri yalnızca son sürümü hedefler; eski etiketler tarihsel sürüm
   olarak dondurulmuş kalır.
 - Bağımsız güvenlik denetimi, üretim destek sözleşmesi veya belirli bir sürede yanıt

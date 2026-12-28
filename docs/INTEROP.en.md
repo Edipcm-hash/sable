@@ -2,7 +2,7 @@
 
 > [Türkçe](INTEROP.md) | **English**
 
-**Status:** written for v1.5; updated for **v2.5.0** (Killer Frost). 28 December 2026.
+**Status:** written for v1.5; updated for **v2.6.0** (Zatanna). 28 December 2026.
 
 > **Update (28 December 2026, v2.3.0):** Sable now ships native age v1
 > interoperability for **classical X25519, scrypt passphrase and OpenSSH

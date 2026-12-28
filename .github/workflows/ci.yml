@@ -41,6 +41,7 @@ jobs:
           python3 scripts/interop_age.py --help > /dev/null
           python3 scripts/bench_age.py --help > /dev/null
           python3 scripts/check_openpgp_interop.py --help > /dev/null
+          python3 scripts/check_recovery.py --help > /dev/null
 
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
@@ -67,6 +68,9 @@ jobs:
             sudo apt-get install -y gnupg
           fi
           python3 scripts/check_openpgp_interop.py --sable target/release/sable --require-gpg
+
+      - name: Recovery share independent cross-check
+        run: python3 scripts/check_recovery.py --sable target/release/sable
 
       - name: Generate CycloneDX SBOM
         run: python3 scripts/generate_sbom.py --output sbom.cdx.json

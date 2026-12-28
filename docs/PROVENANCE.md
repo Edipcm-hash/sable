@@ -4,7 +4,7 @@
 
 **Durum:** Beta / Experimental; 28 Aralık 2026.
 
-## Mevcut olan (v2.1.1–v2.5.0)
+## Mevcut olan (v2.1.1–v2.6.0)
 
 v2.1.1 sürüm dosyaları için
 [`.github/workflows/attest-release.yml`](../.github/workflows/attest-release.yml)

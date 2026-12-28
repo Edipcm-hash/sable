@@ -1,13 +1,13 @@
-# Compatibility matrix — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
+# Compatibility matrix — v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **current format and CLI compatibility contract** for
-v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release). The
+v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release). The
 Format-Frozen label is retired; while Beta / Experimental is active the format and CLI
 JSON may change with external feedback. The v1/v2 containers remain readable here,
-and no Sable wire change was made in v2.1–v2.4; new commands add age/OpenPGP bridges,
-`passwd` and optional TPM-sealed passphrases.
+and no Sable wire change was made in v2.1–v2.5; new commands add age/OpenPGP bridges,
+`passwd`, optional TPM-sealed passphrases and offline threshold recovery shares.
 v1.2 changes none of the wire formats or identity formats listed here. `decrypt --json`
 is added in v1.2 as a new, separate field set; the only deliberate JSON contract
 change in v1.2 is the **value** of `inspect --json`'s `signature_verified`, which now
@@ -33,7 +33,7 @@ It is not a security or production-suitability claim.
 - Supported chunk size is 65536 bytes and suite is 1; `inspect` reports this as
   `chunk_size=65536`, `suite=1`. Other version/suite values are rejected.
 
-**Bridges and key-management commands (v2.5.0):**
+**Bridges and key-management commands (v2.6.0):**
 
 - `age-encrypt` / `age-decrypt` read and write ordinary age v1 files for classical
   X25519, scrypt passphrases and OpenSSH `ssh-ed25519` recipients, binary or strict
@@ -50,6 +50,12 @@ It is not a security or production-suitability claim.
 - `passwd` changes the `.sdrk` passphrase in place with the same keys and fingerprints,
   using a fresh salt/Argon2id seal. `tpm-seal` writes a machine-bound passphrase file
   accepted anywhere `--passphrase-file` is accepted; it does not change `.sdrk`.
+- `recovery-split` / `recovery-combine` split and reconstruct the identity passphrase
+  with offline N-of-K Shamir shares over GF(256) (2–32 shares, threshold 2 or more).
+  `recovery-combine` verifies the reconstructed passphrase by opening `.sdrk`; changing
+  the passphrase invalidates existing shares. Shares are a separate file format (not a
+  container) and do not change `.sdrk` or its fingerprints. See
+  [RECOVERY](RECOVERY.en.md).
 
 ## 2. CLI behavior and JSON contract
 
@@ -67,7 +73,7 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `2.5.0`; visible name `v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)`.
+- Cargo version: `2.6.0`; visible name `v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1–v1.9 kept it frozen and the
   v1/v2 containers remain readable in v2.0. v2.0 retires **Format-Frozen** and adopts
   **Beta / Experimental**: backward compatibility of the wire format and JSON is no
@@ -83,7 +89,8 @@ It is not a security or production-suitability claim.
   bridge; v2.3.0 adds `passwd`, the expanded age v1 bridge, the classical OpenPGP
   bridge and optional TPM-sealed passphrases; v2.4.0 adds OpenPGP signing,
   signed+encrypted messages and build-time provenance; v2.5.0 adds password-based
-  (symmetric) OpenPGP messages with optional signatures, without changing Sable v1/v2
+  (symmetric) OpenPGP messages with optional signatures; v2.6.0 adds offline N-of-K
+  threshold recovery shares for the identity passphrase, without changing Sable v1/v2
   formats.
   Before 1.0 no backward-compatibility
   guarantee existed.

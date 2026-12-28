@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](INTEROP.en.md)
 
-**Durum:** v1.5'te yazıldı; **v2.5.0** (Killer Frost) için güncellendi. 28 Aralık 2026.
+**Durum:** v1.5'te yazıldı; **v2.6.0** (Zatanna) için güncellendi. 28 Aralık 2026.
 
 > **Güncelleme (28 Aralık 2026, v2.3.0):** Sable artık **klasik X25519, scrypt parola
 > ve OpenSSH `ssh-ed25519` alıcıları** için yerel age v1 birlikte çalışabilirliği ve

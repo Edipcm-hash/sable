@@ -36,7 +36,7 @@ python scripts/check_docs.py
 
 ## Supported versions and limits
 
-- Latest release: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release).
+- Latest release: v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release).
 - Security fixes target the latest release only; older tags stay frozen as historical
   releases.
 - There is no independent security audit, no production support contract, and no

@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release) | Zatanna — Threshold Recovery Release | [EN](RELEASE_NOTES_v2.6.0.en.md) · [TR](RELEASE_NOTES_v2.6.0.md) |
 | v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release) | Killer Frost — OpenPGP Symmetric Messages Release | [EN](RELEASE_NOTES_v2.5.0.en.md) · [TR](RELEASE_NOTES_v2.5.0.md) |
 | v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) | Jericho — OpenPGP Signing & Provenance Release | [EN](RELEASE_NOTES_v2.4.0.en.md) · [TR](RELEASE_NOTES_v2.4.0.md) |
 | v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) | Blue Beetle — Key Management & Interoperability Release | [EN](RELEASE_NOTES_v2.3.0.en.md) · [TR](RELEASE_NOTES_v2.3.0.md) |

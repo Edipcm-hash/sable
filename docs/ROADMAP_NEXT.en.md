@@ -1,4 +1,4 @@
-# Sable roadmap closure — v1.3–v2.5.0
+# Sable roadmap closure — v1.3–v2.6.0
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
@@ -24,6 +24,12 @@ scope; release labels and security warnings did not change.
 > hardware-backed key operations and v3 remain unimplemented. See
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and [PROVENANCE](PROVENANCE.en.md).
 
+> **Update for v2.6.0 (Zatanna — Threshold Recovery Release):** offline N-of-K threshold
+> recovery shares for the identity passphrase now ship in v2.6.0 (`recovery-split` /
+> `recovery-combine`, Shamir over GF(256)). They are an offline aid, not a recovery
+> service or escrow, and still need the `.sdrk` file. KMS/HSM/ssh-agent, hardware-backed
+> key operations and v3 remain unimplemented. See [RECOVERY](RECOVERY.en.md).
+
 > **Update for v2.5.0 (Killer Frost — OpenPGP Symmetric Messages Release):**
 > Password-based (symmetric) OpenPGP messages with optional OpenPGP signatures now ship
 > in v2.5.0, interoperable with GnuPG 2.4.9 in both directions. RFC 9980 post-quantum
@@ -48,6 +54,7 @@ scope; release labels and security warnings did not change.
 | v2.3.0 | Blue Beetle — Key Management & Interoperability Release | `passwd`, age scrypt/ssh-ed25519/armor, OpenPGP encrypt/decrypt/verify, TPM-sealed passphrase, escrow/recovery runbook |
 | v2.4.0 | Jericho — OpenPGP Signing & Provenance Release | OpenPGP signing and signed+encrypted messages, build-time SLSA provenance for CI-built packages |
 | v2.5.0 | Killer Frost — OpenPGP Symmetric Messages Release | Password-based (symmetric) OpenPGP messages, optional signatures, GnuPG 2.4.9 interop |
+| v2.6.0 | Zatanna — Threshold Recovery Release | Offline N-of-K threshold recovery shares for the identity passphrase, independent Python cross-check |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
@@ -61,7 +68,8 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 [v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.en.md),
 [v2.3.0](../release-notes/RELEASE_NOTES_v2.3.0.en.md),
 [v2.4.0](../release-notes/RELEASE_NOTES_v2.4.0.en.md),
-[v2.5.0](../release-notes/RELEASE_NOTES_v2.5.0.en.md).
+[v2.5.0](../release-notes/RELEASE_NOTES_v2.5.0.en.md),
+[v2.6.0](../release-notes/RELEASE_NOTES_v2.6.0.en.md).
 
 ## What came out of the plan
 
@@ -75,7 +83,7 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 
 ## Not done
 
-Open items as of v2.5.0 (some earlier plan items are now partially or fully done):
+Open items as of v2.6.0 (some earlier plan items are now partially or fully done):
 
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. The native age v1 bridge
   (X25519, scrypt, ssh-ed25519, ASCII armor) and classical OpenPGP
@@ -86,7 +94,9 @@ Open items as of v2.5.0 (some earlier plan items are now partially or fully done
   age 1.4 converter ([scripts/interop_age.py](../scripts/interop_age.py)) also exists.
   See [INTEROP](INTEROP.en.md).
 - KMS/HSM, ssh-agent and hardware-backed keys. An optional TPM 2.0-sealed passphrase
-  exists (hardware possession only); TPM is not a hardware-backed Sable key. A Tkinter GUI prototype now exists
+  exists (hardware possession only); TPM is not a hardware-backed Sable key. Offline
+  N-of-K threshold recovery shares for the passphrase exist (v2.6.0) but are not a
+  recovery service or hardware protection. A Tkinter GUI prototype now exists
   (`scripts/sable_gui.py`); it is unaudited and not packaged.
 - Full comparative benchmark set: age 1.4, fcrypt 0.3.8 and pqcrypt 0.2.0
   (64/128/1024 MiB) were measured; Sable is at roughly 39–41% of age's

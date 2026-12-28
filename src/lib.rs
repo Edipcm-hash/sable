@@ -43,6 +43,7 @@ pub mod error;
 pub mod identity;
 mod mem;
 pub mod openpgp;
+pub mod recovery;
 mod rng_bridge;
 pub mod signing;
 pub mod ssh;

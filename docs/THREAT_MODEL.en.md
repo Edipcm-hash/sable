@@ -1,8 +1,8 @@
-# Sable Threat Model — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
+# Sable Threat Model — v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)
 
 > [Türkçe](THREAT_MODEL.md) | **English**
 
-> Status: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release); no independent
+> Status: v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release); no independent
 > audit. This document is not a security proof; it is
 > intended to make design assumptions and known gaps visible.
 
@@ -85,7 +85,7 @@ the container, and decrypting it with the recipient's secret key.
 | T15 | Supply chain / library flaw | `Cargo.lock` pins; `#![forbid(unsafe_code)]`; pure-Rust crypto libraries; RustSec audit-check, CycloneDX SBOM and `cargo deny check` with `deny.toml` (advisory, license, ban, source). `scripts/check_reproducible.py` compares two release builds with path remapping + `SOURCE_DATE_EPOCH=0` (CI `reproducible` job). Ed25519 + ML-DSA-65 hybrid signature; both are verified. | No independent audit. v1.2 release artifacts were SSH-signed (`release-keys/sable-release.pub`); v2.3.0 assets include checksums, SBOM, manifests and a release-file attestation; v2.4.0 adds build-time SLSA provenance inside the package build workflows for the six CI-built platform packages (seven ZIPs verified). The locally built Windows GNU package and combined release files remain release-file attested. There is no code-signing certificate or signature bundle. That is integrity/provenance evidence, not code signing or notarization. Reproducibility is verified in a controlled local environment and, for Windows GNU, in a hosted job pinned to GNU-host Rust 1.100.0 (two hosted builds byte-identical; the earlier difference was an MSVC-host PE timestamp/PDB GUID). Hosted and local hashes are not claimed equal. The `ml-dsa 0.1.3` README states that there has been no audit. The build on this machine uses the local toolchain. |
 | T16 | Forged sender / unsigned container / signature replay | In v2, header+recipient entries+all chunks+public keys are signed with a SHA-512 transcript; Ed25519 **and** ML-DSA-65 are mandatory. The CLI prints the fingerprint of the verified signature; `--from` makes a signature and the expected key mandatory. `sable verify` performs the same check without decryption or a passphrase and pins the key with `--from`. | Signing is optional: if `--sign` is not used, the container remains unsigned v1. A signature does not prove a real sender; it only says "this signing key signed this file." The same signed file can be replayed (there is no freshness/nonce protocol). The signature is bound to the key at the time of signing; there is no key revocation/rotation. |
 
-## 5. Out of scope (not protected in v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release))
+## 5. Out of scope (not protected in v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release))
 
 - **Sender authentication is only conditional.** In v0.2, a v2 signed container can be
   produced with `--sign`; Ed25519 + ML-DSA-65 signatures are verified. However, signing is
@@ -104,7 +104,8 @@ the container, and decrypting it with the recipient's secret key.
   swap/hibernation, insecure temporary folders.
 - **Key management and policy:** HSM/TPM-backed key operations, smart card, key rotation,
   revocation, recovery, enterprise policy, multi-user authorization, audit logging,
-  backup. An optional TPM 2.0-sealed passphrase is covered below.
+  backup. An optional TPM 2.0-sealed passphrase and offline threshold recovery shares
+  are covered below.
 - **Side-channel and physical attacks:** there is no measured constant-time claim;
   electromagnetic/power/cache attacks and fault injection are not addressed in this
   release.
@@ -133,6 +134,18 @@ the container, and decrypting it with the recipient's secret key.
   user-presence or PCR/attestation policy, no hardware-backed Sable keys, and no
   protection against malware running as the user. A cleared/replaced TPM or a moved
   file cannot be unsealed; the sealed file is not a backup. See [TPM](TPM.en.md).
+- **Recovery shares (`recovery-split` / `recovery-combine`, v2.6.0):** split the
+  passphrase into 2–32 shares with threshold 2 or more using Shamir secret sharing over
+  GF(256). Fewer than the threshold shares reveal no information about the passphrase;
+  shares contain no passphrase hash or verifier that would enable offline guessing.
+  Any threshold number of shares are equivalent to the passphrase, so share holders
+  must be trusted and shares stored separately from each other and from `.sdrk`. A
+  corrupted or malicious share produces a wrong passphrase and is detected only when
+  the reconstructed passphrase fails to open `.sdrk`; there is no verifiable sharing,
+  share refresh/resharing, share revocation or cheating detection. Changing the
+  passphrase with `passwd` invalidates existing shares. Recovery still needs the
+  `.sdrk` file; this is not a recovery service or escrow, and the in-repo GF(256) code
+  has no independent audit or side-channel claim. See [RECOVERY](RECOVERY.en.md).
 - **Format stability, compliance, FIPS 140-3, Common Criteria, ACVP and independent
   audit.**
 
@@ -141,7 +154,7 @@ the container, and decrypting it with the recipient's secret key.
 | Misuse | Consequence / countermeasure |
 |---|---|
 | Using the same password file or password everywhere | One leak also affects other keys. Use separate, strong passwords. |
-| Not backing up the secret key | Loss of password or file = data loss; there is no recovery mechanism. |
+| Not backing up the secret key | Loss of password or file = data loss; there is no recovery service. Offline threshold shares recover a forgotten passphrase only together with the `.sdrk` file and at least the threshold number of shares. |
 | Not verifying the public key fingerprint | Key substitution attack (T14). |
 | Supplying the password as a command-line argument | It appears in the process list. The CLI does not accept the password as an argument; use a file or interactive input. |
 | Overwriting the same output file with `--force` | Previous content is lost. |

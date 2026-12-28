@@ -10,6 +10,28 @@ This project aims to follow [Semantic Versioning](https://semver.org/) for versi
 numbers. While the Beta / Experimental label is active, format and API compatibility
 is not guaranteed.
 
+### [v2.6.0] Beta / Experimental (Zatanna — Threshold Recovery Release) — feature — 2026-12-28
+
+- **Threshold recovery shares:** new `sable recovery-split` and `sable recovery-combine`
+  divide an identity passphrase into 2–32 share files with a threshold of 2 or more
+  using Shamir secret sharing over GF(256), implemented in-repo with no new dependency.
+  Any threshold number of shares reconstruct the passphrase; fewer reveal no
+  information because the shares contain no passphrase hash, checksum or verifier.
+  `recovery-combine` verifies the reconstructed passphrase by opening the same `.sdrk`
+  file and only then writes it to a private output file. Share files carry a random set
+  identifier and public recipient identifier; strict parsing rejects unknown/duplicate
+  fields, non-canonical encodings, inconsistent lengths and malformed data; shares and
+  output are written atomically with owner-only permissions (`0600` Unix, restricted
+  ACL on Windows). This is an offline recovery aid, not a recovery or escrow service:
+  `.sdrk` and at least `k` shares are required; there is no share refresh/resharing or
+  revocation, no verifiable sharing or cheating detection, tampering is detected only
+  through the `.sdrk` check, and `sable passwd` invalidates existing shares. Not
+  hardware-protected; GF(256) code is in-repo and unaudited. Five unit tests and two
+  CLI tests were added; optional `scripts/check_recovery.py` independently
+  re-implements GF(256) Shamir interpolation and reports 21 PASS, 0 failures in CI.
+  SBOM remains 255 components / 256 nodes; Sable v1/v2 formats and JSON unchanged.
+  Shipped in v2.6.0.
+
 ### [v2.5.0] Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release) — feature — 2026-12-28
 
 - **OpenPGP password-based (symmetric) messages:** `sable openpgp-encrypt --symmetric`
@@ -1266,6 +1288,28 @@ First MVP. **No independent audit; do not use in production.**
 Bu proje sürüm numaralarında [Semantic Versioning](https://semver.org/) yaklaşımını
 izlemeyi hedefler. Beta / Experimental etiketi sürdükçe biçim ve API uyumluluğu garanti
 edilmez.
+
+### [v2.6.0] Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü) — özellik — 2026-12-28
+
+- **Eşikli kurtarma paylaşımları:** yeni `sable recovery-split` ve `sable recovery-combine`,
+  bir kimlik parolasını GF(256) üzerinde Shamir gizli paylaşımıyla 2–32 paylaşım
+  dosyasına böler (eşik 2 veya daha büyük); depo içi uygulama, yeni bağımlılık yok.
+  Herhangi eşik sayıda paylaşım parolayı yeniden oluşturur; paylaşımlarda parola hash'i,
+  checksum veya doğrulayıcı olmadığı için daha azı bilgi vermez. `recovery-combine`,
+  yeniden oluşturulan parolayı aynı `.sdrk` dosyasını açarak doğrular ve ancak bundan
+  sonra özel bir çıktı dosyasına yazar. Paylaşım dosyaları rastgele set kimliği ve açık
+  alıcı kimliği taşır; sıkı ayrıştırma bilinmeyen/yinelenen alanları, kanonik olmayan
+  kodlamaları, tutarsız uzunlukları ve bozuk veriyi reddeder; paylaşımlar ve çıktı
+  atomik olarak, yalnız sahibinin erişebileceği izinlerle yazılır (Unix `0600`, Windows
+  kısıtlı ACL). Bu çevrimdışı bir kurtarma yardımcısıdır; kurtarma veya escrow servisi
+  değildir: `.sdrk` ve en az `k` paylaşım gerekir; paylaşım yenileme/yeniden paylaştırma
+  veya iptali, doğrulanabilir paylaşım veya hile tespiti yoktur; kurcalama yalnız `.sdrk`
+  kontrolünde tespit edilir ve `sable passwd` mevcut paylaşımları geçersiz kılar.
+  Donanım koruması yoktur; GF(256) kodu depo içindedir ve denetlenmemiştir. Beş birim ve
+  iki CLI testi eklendi; isteğe bağlı `scripts/check_recovery.py`, GF(256) Shamir
+  interpolasyonunu bağımsız olarak yeniden uygular ve CI'da 21 PASS, 0 failure bildirir.
+  SBOM 255 bileşen / 256 düğüm olarak kaldı; Sable v1/v2 biçimleri ve JSON değişmedi.
+  v2.6.0'da yayınlandı.
 
 ### [v2.5.0] Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü) — özellik — 2026-12-28
 

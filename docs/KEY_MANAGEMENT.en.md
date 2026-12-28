@@ -2,7 +2,7 @@
 
 > [Türkçe](KEY_MANAGEMENT.md) | **English**
 
-**Applies to:** Sable v2.5.0 (Beta / Experimental). 28 December 2026.
+**Applies to:** Sable v2.6.0 (Beta / Experimental). 28 December 2026.
 
 This guide covers how Sable keys, signer fingerprints and the local trust store
 are meant to be handled. It describes existing commands and their limits; it is
@@ -179,7 +179,11 @@ file is lost. Details and limits: [TPM](TPM.en.md).
 
 ## 6. Loss and recovery
 
-- There is no recovery key, escrow, threshold scheme or administrator override.
+- There is no recovery service, escrow service, recovery key, administrator override or
+  threshold signature. **Offline threshold recovery shares** (`recovery-split` /
+  `recovery-combine`, v2.6.0) can split the passphrase into `n` shares so that any `k`
+  reconstruct it; they still need the `.sdrk` file and are not a backup of it. See
+  [RECOVERY](RECOVERY.en.md).
 - If every holder of a `.sdrk` loses it (or the passphrase), files encrypted to that
   recipient cannot be opened by Sable. Keeping a tested backup is the only recovery
   plan.
@@ -204,6 +208,27 @@ separate trusted places. Escrow does **not** recover a lost passphrase: the `.sd
 payload is still passphrase-encrypted. It recovers the key file if the file is lost
 or corrupted. `rekey` can then rotate ciphertext after a recovery.
 
+**Threshold recovery shares (`recovery-split` / `recovery-combine`, v2.6.0):** the
+identity passphrase can be split into 2–32 shares with a threshold of 2 or more, stored
+in separate places. Any threshold number of shares plus the same `.sdrk` file
+reconstructs and verifies the passphrase:
+
+```sh
+sable recovery-split --key alice.sdrk --passphrase-file pass.txt \
+  --shares 5 --threshold 3 --out-dir recovery-shares
+sable recovery-combine --key alice.sdrk --share recovery-shares/share-1-of-5.sable-recovery \
+  --share recovery-shares/share-3-of-5.sable-recovery \
+  --share recovery-shares/share-5-of-5.sable-recovery -o recovered-pass.txt
+```
+
+Each share contains no passphrase hash or verifier, so fewer than `k` shares reveal no
+information about the passphrase; tampering is detected only because the reconstructed
+passphrase fails to open `.sdrk`. The shares are sensitive: any `k` of them are
+equivalent to the passphrase. This is an offline aid, not a recovery service; there is
+no share refresh within a set, and **changing the passphrase with `passwd` invalidates
+existing shares** (split again afterwards). Details and limits:
+[RECOVERY](RECOVERY.en.md).
+
 ## 7. What is not provided
 
 - HSM, smart card, hardware-backed Sable keys, Windows Hello/biometric user-presence
@@ -211,7 +236,10 @@ or corrupted. `rekey` can then rotate ciphertext after a recovery.
   available; it does not perform Sable key operations in hardware.)
 - A PKI, key directory, discovery service or automatic trust refresh.
 - Signer key revocation lists, expiry, rotation statements or key transparency.
-- Threshold sharing, multi-factor recipient policy or an enterprise approval flow.
+- A recovery service, managed escrow, threshold signatures, automatic share refresh or
+  resharing, share revocation, verifiable secret sharing, multi-factor recipient policy
+  or an enterprise approval flow. (Offline N-of-K passphrase recovery shares exist; see
+  [RECOVERY](RECOVERY.en.md).)
 - Automatic scheduled rotation, recovery or backup of `.sdrk` files.
 - Any independent audit of these procedures or the implementation.
 
@@ -227,8 +255,10 @@ For a deployment that relies on Sable, record at least:
 - the trusted signer list and the channel used to verify each fingerprint;
 - who may run `trust add` and `trust remove`, and how those changes are reviewed;
 - which old keys must be kept to verify or decrypt existing files;
+- whether an offline recovery share set exists, its threshold, where the shares are
+  stored and who holds them; re-split after any passphrase change;
 - a restore drill and a rotation schedule, even though Sable has no built-in expiry.
 
 See also: [README](../README.md), [SECURITY](../SECURITY.en.md),
-[TPM](TPM.en.md), [THREAT_MODEL](THREAT_MODEL.en.md),
+[TPM](TPM.en.md), [RECOVERY](RECOVERY.en.md), [THREAT_MODEL](THREAT_MODEL.en.md),
 [COMPATIBILITY](COMPATIBILITY.en.md).

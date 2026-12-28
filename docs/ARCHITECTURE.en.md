@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release). No independent audit. This document describes the design; it
+> Status: v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -43,12 +43,14 @@ On the symmetric side, AES-256-GCM and SHA-256/HKDF are used. AES-256 was chosen
 | `src/age.rs` | age v1 bridge: X25519, scrypt, `ssh-ed25519`, armor |
 | `src/openpgp.rs` | OpenPGP SEIPD v1 encrypt/decrypt, detached/clearsigned/signed-only signing and explicit-certificate signature verification via rpgp |
 | `src/tpm.rs` | Optional TPM 2.0-sealed passphrase file (`tpm-seal` and transparent unseal) |
+| `src/recovery.rs` | Offline N-of-K threshold recovery shares for the identity passphrase (Shamir over GF(256), strict share format) |
 | `src/mem.rs`, `src/winacl.rs` | Best-effort locked/zeroized buffers and Windows DACL helpers |
 | `src/error.rs` | Public error types; authentication errors are returned with a uniform message |
-| `src/main.rs` | CLI commands: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`; output via temporary file + rename; passphrase reading |
+| `src/main.rs` | CLI commands: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`, `recovery-split`, `recovery-combine`; output via temporary file + rename; passphrase reading |
 | `tests/roundtrip.rs` | End-to-end, chunk boundary, corruption, wrong key and format rejection tests |
 | `tests/signing.rs` | v2 signed container round-trip, boundary sizes, signature/footer corruption and rejection tests |
 | `tests/cli.rs` | Process-level CLI tests against the real binary |
+| `tests/recovery.rs` | CLI tests for threshold recovery shares, recovered-passphrase decrypt and rejection paths |
 
 The library contains `#![forbid(unsafe_code)]`. Direct crypto dependencies resolve in
 `Cargo.lock` to `ml-kem 0.3.8`, `ml-dsa 0.1.3`, `ed25519-dalek 3.0.0`,
@@ -197,15 +199,18 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Symmetric Messages Release)
+## 6. Deliberately out of scope — v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
   unsigned v1 is accepted, and `--from` enforces a signature only if the user wishes it.
 - Metadata privacy and hiding size with padding.
-- Key exchange protocol, server, multi-user access management, key rotation, revocation,
-  recovery, KMS/HSM integration, hardware-backed Sable keys and ssh-agent. TPM 2.0 is
-  used only to seal a passphrase at rest (hardware possession only).
+- Key exchange protocol, server, multi-user access management, automatic key rotation,
+  revocation, a recovery service or escrow, KMS/HSM integration, hardware-backed Sable
+  keys and ssh-agent. TPM 2.0 is used only to seal a passphrase at rest (hardware
+  possession only). Offline N-of-K recovery shares (`recovery-split` /
+  `recovery-combine`, v2.6.0) split the passphrase but are not a service, hardware
+  protection or share-refresh scheme.
 - Forward secrecy (protection of past files if the recipient's long-term key is
   compromised), post-compromise security.
 - Side-channel hardening (masking, constant-time evidence) and full memory-lock
@@ -223,9 +228,9 @@ successfully.
 
 Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
-## 7. Current state (v2.5.0)
+## 7. Current state (v2.6.0)
 
-- **Tests and CI:** 99 Rust tests on Windows / 101 on Unix (`cargo test --all-targets`)
+- **Tests and CI:** 106 Rust tests on Windows / 108 on Unix (`cargo test --all-targets`)
   plus one doctest. Plus `clippy -D warnings`, `cargo deny`, Test Me v11 (86 checks),
   age 1.4.0 interop, the pinned
   C2SP/CCTV testkit (128 passed, 19 PQ vectors skipped), GnuPG 2.4.9 OpenPGP
@@ -235,11 +240,14 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   AES-256-GCM chunk framing and JSON outputs are described in this file,
   [FORMAT](FORMAT.en.md) and [THREAT_MODEL](THREAT_MODEL.en.md). The SMT model covers
   seven framing/domain-separation checks; seven libFuzzer targets cover parser,
-  decryption, key decoding, signature and mutation paths. No new v2.4.0/v2.5.0 fuzz
-  campaign was run for the rpgp, TPM, OpenPGP signing or symmetric-message paths.
+  decryption, key decoding, signature and mutation paths. No new v2.4.0–v2.6.0 fuzz
+  campaign was run for the rpgp, TPM, OpenPGP signing, symmetric-message or recovery
+  paths.
 - **Key management:** Argon2id-protected `.sdrk` files, `passwd` in-place rotation, a
-  local signer trust store, and an optional TPM-sealed passphrase. No KMS/HSM,
-  hardware-backed Sable keys, ssh-agent, or escrow service.
+  local signer trust store, an optional TPM-sealed passphrase and offline N-of-K
+  threshold recovery shares for the identity passphrase (v2.6.0; Shamir over GF(256),
+  no passphrase verifier in shares, no recovery service). No KMS/HSM, hardware-backed
+  Sable keys, ssh-agent, or escrow service.
 - **Interoperability:** classical age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor)
   and classical OpenPGP (SEIPD v1 encrypt/decrypt; explicit-certificate verification
   of embedded, signed-only, clearsigned and detached signatures; detached/clearsigned/

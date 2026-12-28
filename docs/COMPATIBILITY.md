@@ -1,13 +1,13 @@
-# Uyumluluk matrisi — v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)
+# Uyumluluk matrisi — v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü) için güncel
+Bu belge **v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü) için güncel
 biçim ve CLI uyumluluk sözleşmesini** özetler. Format-Frozen etiketi kaldırıldı; Beta /
 Experimental etiketi sürdükçe biçim ve CLI JSON'u dış geri bildirimle değişebilir.
-v1/v2 konteynerleri burada okunur; v2.1–v2.4'te Sable tel biçiminde değişiklik yapılmadı;
-yeni komutlar age/OpenPGP köprülerini, `passwd` ve isteğe bağlı TPM mühürlü parolayı
-ekler. v1.2 burada
+v1/v2 konteynerleri burada okunur; v2.1–v2.5'te Sable tel biçiminde değişiklik yapılmadı;
+yeni komutlar age/OpenPGP köprülerini, `passwd`, isteğe bağlı TPM mühürlü parolayı ve
+çevrimdışı eşikli kurtarma paylaşımlarını ekler. v1.2 burada
 listelenen tel biçimlerinin veya kimlik biçimlerinin hiçbirini değiştirmez.
 `decrypt --json` v1.2'de ayrı, yeni bir alan kümesi olarak eklenir; v1.2'deki tek
 bilinçli JSON sözleşmesi değişikliği `inspect --json`'daki `signature_verified`
@@ -33,7 +33,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 - Desteklenen parça boyutu 65536 bayt ve suite 1'dir; `inspect` bunu `chunk_size=65536`,
   `suite=1` olarak raporlar. Diğer sürüm/suite değerleri reddedilir.
 
-**Köprüler ve anahtar yönetimi komutları (v2.5.0):**
+**Köprüler ve anahtar yönetimi komutları (v2.6.0):**
 
 - `age-encrypt` / `age-decrypt` klasik X25519, scrypt parolaları ve OpenSSH
   `ssh-ed25519` alıcıları için sıradan age v1 dosyalarını ikili veya sıkı ASCII armor
@@ -51,6 +51,12 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   yeni salt/Argon2id mührü kullanır. `tpm-seal`, `--passphrase-file` kabul edilen her
   yerde kullanılabilen makineye bağlı bir parola dosyası yazar; `.sdrk` biçimini
   değiştirmez.
+- `recovery-split` / `recovery-combine`, kimlik parolasını GF(256) üzerinde çevrimdışı
+  N-of-K Shamir paylaşımlarıyla (2–32 paylaşım, eşik 2 veya daha büyük) böler ve yeniden
+  oluşturur. `recovery-combine`, yeniden oluşturulan parolayı `.sdrk` dosyasını açarak
+  doğrular; parolayı değiştirmek mevcut paylaşımları geçersiz kılar. Paylaşımlar ayrı
+  bir dosya biçimidir (konteyner değildir) ve `.sdrk` ile parmak izlerini değiştirmez.
+  Bkz. [RECOVERY](RECOVERY.md).
 
 ## 2. CLI davranışı ve JSON sözleşmesi
 
@@ -68,7 +74,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `2.5.0`; görünen ad `v2.5.0 Beta / Experimental (Killer Frost — OpenPGP Simetrik Mesaj Sürümü)`.
+- Cargo sürümü: `2.6.0`; görünen ad `v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
   konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
   Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk
@@ -83,7 +89,8 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   genişletilmiş age v1 köprüsü, klasik OpenPGP köprüsü ve isteğe bağlı TPM mühürlü
   parolaları Sable v1/v2 biçimini değiştirmeden ekler; v2.4.0 OpenPGP imzalama,
   imzalı+şifreli mesajlar ve build-time provenance ekler; v2.5.0 isteğe bağlı imzalı
-  parola tabanlı (simetrik) OpenPGP mesajlarını Sable v1/v2 biçimini değiştirmeden ekler.
+  parola tabanlı (simetrik) OpenPGP mesajlarını; v2.6.0 kimlik parolası için çevrimdışı
+  N-of-K eşikli kurtarma paylaşımlarını Sable v1/v2 biçimini değiştirmeden ekler.
   1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.

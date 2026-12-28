@@ -7,7 +7,7 @@
 **Karar:** Biçim v3 bu aşamada uygulanmayacak. v1/v2 güncel tel sürümleri olarak kalıyor.
 **Yeniden inceleme:** bağımsız değerlendirme veya yeterli dış kullanıcı talebi olduğunda.
 
-**Güncel durum:** bu karar kaydı v2.0 için yazıldı; v2.5.0 itibarıyla v3 çalışması
+**Güncel durum:** bu karar kaydı v2.0 için yazıldı; v2.6.0 itibarıyla v3 çalışması
 başlamadı.
 
 Sable v2.0 ile v1 ve v2 tel biçimleri değişmedi. v3 için konuşulan şu başlıklar
