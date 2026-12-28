@@ -19,9 +19,10 @@ engineering evidence and release history that used to sit in the README.
 > after runner-capacity retries) succeeded; release-file attestation `52267171807`
 > verified all 16 files, crates.io publish `52254688873` succeeded and Homebrew
 > validations `52267213102` (Linux) / `52267213053` (macOS 15 Apple Silicon) passed.
-> Installer smoke `52267176119` passed `install.sh` on Linux x86_64/ARM64 and
-> `install.ps1` on Windows x64/ARM64; its two macOS jobs were still queued at the time
-> of writing (attempt 2). See the distribution section below.
+> Installer smoke `52271630169` passed all six jobs on attempt 2 (`install.sh` on Linux
+> x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64); the earlier
+> run `52267176119` lost both macOS jobs to runner unavailability (cancelled after 15
+> minutes on attempts 1 and 2). See the distribution section below.
 
 ## Current checks (v2.5.0)
 
@@ -61,7 +62,7 @@ engineering evidence and release history that used to sit in the README.
 | v2.4.0 builds | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, at the `v2.4.0` tag |
 | Installer smoke (v2.4.0) | run `52242113420` — all six jobs passed on attempt 3: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64. Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability (cancelled after 15 min each) |
 | v2.5.0 builds | platform `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS arm64 + Intel `52265372070` — success, at the `v2.5.0` tag. macOS was retried after runner-capacity cancellations (`52253393381`, `52257841314`, `52260252444`, `52262755502`, each cancelled after 15 min) |
-| Installer smoke (v2.5.0) | run `52267176119` — `install.sh` on Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64 passed; the two macOS jobs were still queued at the time of writing |
+| Installer smoke (v2.5.0) | run `52271630169` — all six jobs passed on attempt 2: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64. Earlier run `52267176119` lost both macOS jobs to runner unavailability (cancelled after 15 min on attempts 1 and 2) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -125,7 +126,9 @@ guarantee. Hosted and local hashes are not claimed equal. See
   `winget validate`, and are open as **microsoft/winget-pkgs#519604**. The first
   validation run failed URLs Validation with `NotFound` because the PR was opened
   before the v2.5.0 release was published; the manifest description was updated after
-  publication to trigger validation again (in progress at the time of writing). The
+  publication and validation was re-run. At the time of writing checks 01–07 had
+  passed; 08–10 (Installation Validation, Installer Metadata Validation, Validation
+  Completed) were pending. The
   2.4.0 manifest is **#519512**, the 2.3.0 manifest **#519378** and the 2.1.1 manifest
   **#519258**; all three completed validation checks and CLA and await external review.
   None was merged at the time of writing.
@@ -136,9 +139,11 @@ guarantee. Hosted and local hashes are not claimed equal. See
   `52257841314`, `52260252444`, `52262755502` were cancelled after 15 minutes each).
   The release set is 16 files; all 16 hashes were verified from a fresh download
   (`target/release-v250-download`) and all 16 passed `gh attestation verify` with
-  signer `attest-release.yml` (run `52267171807`). Installer smoke run `52267176119`
-  passed `install.sh` on Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64;
-  the two macOS jobs were still queued at the time of writing. The locally built
+  signer `attest-release.yml` (run `52267171807`). Installer smoke run `52271630169`
+  passed all six jobs on attempt 2: `install.sh` on Linux x86_64/ARM64 and macOS
+  arm64/Intel, `install.ps1` on Windows x64/ARM64. The earlier run `52267176119` lost
+  both macOS jobs to runner unavailability (cancelled after 15 minutes on attempts 1
+  and 2). The locally built
   Windows GNU package is `bb81b862…` (3,468,214 B) from the reproducible binary
   `45bd23f9…` (8,800,256 B) at tag commit `564ed75…` with a clean tree; it and the
   combined release files are release-file attested only. The six CI-built packages

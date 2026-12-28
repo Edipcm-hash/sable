@@ -38,8 +38,11 @@ winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.5.0
 ```
 
 The v2.5.0 manifest is open as
-**https://github.com/microsoft/winget-pkgs/pull/519604**. At the time of writing its
-validation was still running. The earlier 2.4.0 manifest
+**https://github.com/microsoft/winget-pkgs/pull/519604**. Its first validation run
+failed URLs Validation because the PR was opened before the release was published;
+after publication the manifest description was updated and validation was re-run. At
+the time of writing checks 01–07 had passed; Installation Validation, Installer
+Metadata Validation and Validation Completed were pending. The earlier 2.4.0 manifest
 (`winget/manifests/e/Edipcm/Sable/2.4.0/`) is open as
 **https://github.com/microsoft/winget-pkgs/pull/519512**, the 2.3.0 manifest as
 **https://github.com/microsoft/winget-pkgs/pull/519378** and the 2.1.1 manifest as
@@ -66,10 +69,10 @@ combined release files carry release-file attestations (run `52267171807`, 16/16
 verified). See [PROVENANCE](../docs/PROVENANCE.en.md).
 
 `install.sh` selects Linux ARM64/macOS Intel; `install.ps1` auto-selects Windows
-x64/ARM64. For v2.5.0 the installer smoke run `52267176119` passed `install.sh` on Linux
-x86_64/ARM64 and `install.ps1` on Windows x64/ARM64; the two macOS jobs were still
-queued for runners at the time of writing. Do not treat macOS installer smoke as passed
-until the run completes.
+x64/ARM64. For v2.5.0 the installer smoke run `52271630169` passed all six jobs on
+attempt 2: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on
+Windows x64/ARM64. The earlier run `52267176119` lost both macOS jobs to runner
+unavailability (cancelled after 15 minutes on attempts 1 and 2).
 
 ## crates.io
 

@@ -83,7 +83,11 @@ Release assets target seven platform ZIPs (`linux-x86_64-gnu`, `linux-aarch64-gn
 build-time provenance bound to `refs/tags/v2.5.0`; the Windows GNU package is built
 locally and carries controlled local reproducibility evidence plus the release-file
 attestation, as do the combined release files. crates.io `sable-cli` 2.5.0 and the
-Homebrew tap are updated for this release. The winget 2.5.0 manifest is open as
+Homebrew tap are updated for this release; the tap passed on Linux (`52267213102`) and
+macOS 15 Apple Silicon (`52267213053`). Installer smoke run `52271630169` passed all six
+jobs on attempt 2 (`install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel,
+`install.ps1` on Windows x64/ARM64); the earlier run lost both macOS jobs to runner
+unavailability. The winget 2.5.0 manifest is open as
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
 with validation in progress; the 2.4.0 (#519512), 2.3.0 (#519378) and 2.1.1 (#519258)
 PRs have completed validation and await external review and merge.

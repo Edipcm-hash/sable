@@ -19,9 +19,10 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 > yeniden denemelerden sonra) başarılı oldu; sürüm dosyası attestation'ı `52267171807` 16
 > dosyanın tümünü doğruladı, crates.io yayını `52254688873` başarılı oldu ve Homebrew
 > doğrulamaları `52267213102` (Linux) / `52267213053` (macOS 15 Apple Silicon) geçti.
-> Installer smoke `52267176119`, `install.sh` betiğini Linux x86_64/ARM64 ve `install.ps1`
-> betiğini Windows x64/ARM64 üzerinde geçti; iki macOS işi yazım sırasında hâlâ
-> kuyruktaydı (deneme 2). Aşağıdaki dağıtım bölümüne bakın.
+> Installer smoke `52271630169` ikinci denemede altı işin tümünü geçti (`install.sh`
+> Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64); önceki
+> `52267176119` koşusu her iki macOS işini runner bulunamadığı için kaybetti (1. ve 2.
+> denemelerde 15 dakika sonra iptal). Aşağıdaki dağıtım bölümüne bakın.
 
 ## Güncel kontroller (v2.5.0)
 
@@ -61,7 +62,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | v2.4.0 derlemeleri | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, `v2.4.0` etiketinde |
 | Installer smoke (v2.4.0) | run `52242113420` — üçüncü denemede altı iş de geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. 1. ve 2. denemelerde macOS ARM64 işi runner bulunamadan 15 dk sonra iptal edildi |
 | v2.5.0 derlemeleri | platform `52253382023`; Linux ARM64 `52253385595`; Windows ARM64 `52253389643`; macOS arm64 + Intel `52265372070` — success, `v2.5.0` etiketinde. macOS, runner kapasitesi iptallerinden sonra yeniden denendi (`52253393381`, `52257841314`, `52260252444`, `52262755502`; her biri 15 dk sonra iptal) |
-| Installer smoke (v2.5.0) | run `52267176119` — `install.sh` Linux x86_64/ARM64 ve `install.ps1` Windows x64/ARM64 geçti; iki macOS işi yazım sırasında hâlâ kuyruktaydı |
+| Installer smoke (v2.5.0) | run `52271630169` — ikinci denemede altı iş de geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. Önceki `52267176119` koşusu her iki macOS işini runner bulunamadığı için kaybetti (1. ve 2. denemelerde 15 dk sonra iptal) |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -125,7 +126,9 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   `winget validate` geçiyor ve **microsoft/winget-pkgs#519604** olarak açık. İlk
   doğrulama koşusu, PR v2.5.0 sürümü yayınlanmadan önce açıldığı için URLs
   Validation'da `NotFound` ile başarısız oldu; yayından sonra manifest açıklaması
-  güncellenip doğrulama yeniden tetiklendi (yazım sırasında sürüyor). 2.4.0 manifesti
+  güncellenip doğrulama yeniden koşturuldu. Yazım sırasında 01–07 kontrolleri
+  geçmişti; 08–10 (Installation Validation, Installer Metadata Validation,
+  Validation Completed) bekliyordu. 2.4.0 manifesti
   **#519512**, 2.3.0 manifesti **#519378**, 2.1.1 manifesti **#519258** olarak açıktır;
   üçü de doğrulama kontrollerini ve CLA'yı tamamladı ve dış inceleme bekliyor. Yazım
   sırasında hiçbiri birleştirilmedi.
@@ -137,9 +140,10 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   edilmişti). Sürüm seti 16 dosyadır; 16 hash'in tümü taze indirmeden doğrulandı
   (`target/release-v250-download`) ve 16 dosyanın tümü `gh attestation verify` ile
   `attest-release.yml` imzalayanına karşı geçti (koşu `52267171807`). Installer smoke
-  run `52267176119`, `install.sh` betiğini Linux x86_64/ARM64 ve `install.ps1` betiğini
-  Windows x64/ARM64 üzerinde geçti; iki macOS işi yazım sırasında hâlâ runner
-  kuyruğundaydı. Yerelde derlenen Windows GNU paketi, tag commit'i `564ed75…` üzerinde
+  run `52271630169` ikinci denemede altı işin tümünü geçti: `install.sh` Linux
+  x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. Önceki
+  `52267176119` koşusu her iki macOS işini runner bulunamadığı için kaybetti (1. ve 2.
+  denemelerde 15 dakika sonra iptal). Yerelde derlenen Windows GNU paketi, tag commit'i `564ed75…` üzerinde
   temiz ağaçla üretilen tekrarlanabilir binary `45bd23f9…` (8.800.256 B) için
   `bb81b862…` (3.468.214 B) hash'ine sahiptir; o ve birleşik sürüm dosyaları yalnız
   sürüm dosyası attestation'ı taşır. Altı CI-derlenen paket `refs/tags/v2.5.0`

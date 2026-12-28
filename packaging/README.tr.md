@@ -40,7 +40,10 @@ winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.5.0
 ```
 
 v2.5.0 manifesti **https://github.com/microsoft/winget-pkgs/pull/519604** olarak açıktır.
-Yazım sırasında doğrulaması hâlâ sürüyordu. Önceki 2.4.0 manifesti
+İlk doğrulama koşusu, PR sürüm yayınlanmadan önce açıldığı için URLs Validation'da
+başarısız oldu; yayından sonra manifest açıklaması güncellenip doğrulama yeniden
+koşturuldu. Yazım sırasında 01–07 kontrolleri geçmişti; Installation Validation,
+Installer Metadata Validation ve Validation Completed bekliyordu. Önceki 2.4.0 manifesti
 (`winget/manifests/e/Edipcm/Sable/2.4.0/`)
 **https://github.com/microsoft/winget-pkgs/pull/519512**, 2.3.0 manifesti
 **https://github.com/microsoft/winget-pkgs/pull/519378** ve 2.1.1 manifesti
@@ -68,10 +71,10 @@ birleşik sürüm dosyaları sürüm dosyası attestation'ı taşır (koşu `522
 dosya doğrulandı). Bkz. [PROVENANCE](../docs/PROVENANCE.md).
 
 `install.sh` Linux ARM64/macOS Intel'i; `install.ps1` Windows x64/ARM64'ü otomatik
-seçer. v2.5.0 için installer smoke koşusu `52267176119`, `install.sh` betiğini Linux
-x86_64/ARM64 ve `install.ps1` betiğini Windows x64/ARM64 üzerinde geçti; iki macOS işi
-yazım sırasında hâlâ runner kuyruğundaydı. Koşu tamamlanana kadar macOS installer
-smoke'unu geçmiş saymayın.
+seçer. v2.5.0 için installer smoke koşusu `52271630169` ikinci denemede altı işin
+tümünü geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1`
+Windows x64/ARM64. Önceki `52267176119` koşusu her iki macOS işini runner
+bulunamadığı için kaybetti (1. ve 2. denemelerde 15 dakika sonra iptal).
 
 ## crates.io
 

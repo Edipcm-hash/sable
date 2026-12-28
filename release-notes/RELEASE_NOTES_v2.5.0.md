@@ -82,7 +82,11 @@ platform etiketi `refs/tags/v2.5.0` etiketine bağlı build-time provenance taş
 Windows GNU paketi yerelde derlenir ve kontrollü yerel tekrarlanabilirlik kanıtı ile
 sürüm dosyası attestation'ını taşır; birleşik sürüm dosyaları da sürüm dosyası
 attestation'ı taşır. crates.io `sable-cli` 2.5.0 ve Homebrew tap bu sürüm için
-güncellendi. winget 2.5.0 manifesti
+güncellendi; tap Linux (`52267213102`) ve macOS 15 Apple Silicon (`52267213053`)
+üzerinde geçti. Installer smoke koşusu `52271630169` ikinci denemede altı işin tümünü
+geçti (`install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows
+x64/ARM64); önceki koşu her iki macOS işini runner bulunamadığı için kaybetti. winget
+2.5.0 manifesti
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
 olarak açık ve doğrulaması sürüyor; 2.4.0 (#519512), 2.3.0 (#519378) ve 2.1.1 (#519258)
 PR'ları doğrulamayı tamamladı ve dış inceleme ile birleştirmeyi bekliyor.
