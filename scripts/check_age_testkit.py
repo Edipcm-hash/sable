@@ -6,7 +6,8 @@ scrypt passphrases, and general header/stream vectors. Vectors that require
 features Sable's bridge intentionally does not implement are skipped:
 ASCII-armored files, hybrid PQ (`age1pq1`) identities, SSH-vector files, and
 zlib-compressed bodies. Not part of the blocking test suite; it needs network
-access the first time to download vectors from GitHub.
+access the first time to download vectors from GitHub. The C2SP/CCTV commit is
+pinned so the check does not silently change when upstream adds vectors.
 
 Usage:
     python scripts/check_age_testkit.py --binary target/debug/sable.exe
@@ -26,8 +27,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FIXED_IDENTITY = "AGE-SECRET-KEY-1GFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPQ4EGAEX"
 HEADERS = {"User-Agent": "Sable-age-testkit-conformance"}
-LISTING = "https://api.github.com/repos/C2SP/CCTV/contents/age/testdata"
-RAW = "https://raw.githubusercontent.com/C2SP/CCTV/main/age/testdata/{name}"
+CCTV_COMMIT = "b88c4b206254ac543df240097e0f1fcc6a664821"
+LISTING = f"https://api.github.com/repos/C2SP/CCTV/contents/age/testdata?ref={CCTV_COMMIT}"
+RAW = f"https://raw.githubusercontent.com/C2SP/CCTV/{CCTV_COMMIT}/age/testdata/{{name}}"
 
 
 def fetch(url: str) -> bytes:

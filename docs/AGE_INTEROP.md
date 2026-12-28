@@ -86,11 +86,12 @@ alıcısı `age-keygen -y age-key.txt` ile yazdırılır.
 | scrypt: testkit `scrypt` vektörü (age üretimi, work factor 10, parola `password`) | yük SHA-256 | `013f5440…2fd2ab` eşleşti |
 | C2SP/CCTV age testkit, desteklenen kapsam | X25519 + scrypt + başlık/akış vektörleri | **92 geçti, 0 başarısız** (55 atlandı: armor, hibrit PQ, SSH vektörleri, zlib) |
 
-İsteğe bağlı [`scripts/check_age_testkit.py`](../scripts/check_age_testkit.py) betiği
-testkit koşusunu yeniden üretir. İlk kullanımda C2SP/CCTV vektörlerini indirir ve
-bloklayan CI işi değildir. Yukarıdaki gerçek-age karşılaştırmaları yerelde koşuldu;
-repodaki birim/CLI testleri sınır boyutlarını, kurcalama reddini, yanlış
-kimlik/parolayı, büyük/küçük harf duyarlı stanza adlarını ve karışık alıcıları kapsar.
+[`scripts/check_age_testkit.py`](../scripts/check_age_testkit.py) betiği testkit
+koşusunu yeniden üretir. İlk kullanımda C2SP/CCTV vektörlerini pinli bir commit'ten
+indirir ve CI'ın ana test işinde koşar. Yukarıdaki gerçek-age karşılaştırmaları
+yerelde koşuldu; repodaki birim/CLI testleri sınır boyutlarını, kurcalama reddini,
+yanlış kimlik/parolayı, büyük/küçük harf duyarlı stanza adlarını ve karışık alıcıları
+kapsar.
 
 ## Açıkça desteklenmeyenler
 

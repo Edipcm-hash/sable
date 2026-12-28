@@ -87,11 +87,11 @@ Using the cached **age 1.4.0** binary locally (not part of blocking CI):
 | scrypt: testkit `scrypt` vector (age-produced, work factor 10, passphrase `password`) | payload SHA-256 | matched `013f5440…2fd2ab` |
 | C2SP/CCTV age testkit, supported scope | X25519 + scrypt + header/stream vectors | **92 passed, 0 failed** (55 skipped: armored, hybrid PQ, SSH-vector, zlib) |
 
-The optional script [`scripts/check_age_testkit.py`](../scripts/check_age_testkit.py)
-reproduces the testkit run. It downloads the C2SP/CCTV vectors on first use and is
-not a blocking CI job. The real-age cross-checks above were run locally; the repo's
-unit/CLI tests cover boundary sizes, tamper rejection, wrong identity/passphrase,
-case-sensitive stanza names, and mixed recipients.
+The script [`scripts/check_age_testkit.py`](../scripts/check_age_testkit.py)
+reproduces the testkit run. It downloads the C2SP/CCTV vectors at a pinned commit on
+first use and runs in CI's main test job. The real-age cross-checks above were run
+locally; the repo's unit/CLI tests cover boundary sizes, tamper rejection, wrong
+identity/passphrase, case-sensitive stanza names, and mixed recipients.
 
 ## Not supported (explicitly)
 
