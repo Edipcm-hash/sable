@@ -180,9 +180,9 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 - macOS artifact'ları yerel runner derlemeleridir; universal binary değildir. Windows
   MSVC ve ARM64, kontrollü tekrarlanabilir GNU paketi değildir.
 - OpenPGP desteği açık sertifikalı doğrulamalı klasik SEIPD v1 köprüsüdür; `openpgp-sign`
-  (ayrık, clearsigned ve yalnız imzalı) v2.3.0 sonrasında main'e eklendi ve yayınlanmadı.
-  Birleşik imzala+şifrele, güven ağı, iptal/son kullanma politikası veya RFC 9980 PQ
-  yoktur. age
+  (ayrık, clearsigned ve yalnız imzalı) ve `openpgp-encrypt --sign-key` (imzalı+şifreli
+  mesajlar) v2.3.0 sonrasında main'e eklendi ve yayınlanmadı. Güven ağı, iptal/son
+  kullanma politikası veya RFC 9980 PQ yoktur. age
   köprüsü klasiktir (X25519, scrypt, ssh-ed25519); `age1pq1`, `ssh-rsa` veya plugin
   yoktur. TPM desteği yalnız parolayı bekleyişte mühürler (yalnız donanım varlığı);
   donanım destekli Sable anahtarları, KMS, HSM veya ssh-agent değildir.

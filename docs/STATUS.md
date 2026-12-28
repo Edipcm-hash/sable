@@ -11,11 +11,10 @@ Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
 > **v2.3.0 sonrasında main'de yayınlanmamış:** `openpgp-sign` (ayrık, clearsigned ve
-> yalnız imzalı) ve bunun Rust/CLI/GnuPG birlikte çalışabilirlik kapsamı main'dedir.
-> Yayınlanmış v2.3.0 artefaktlarında yer almaz; aşağıdaki v2.3.0 satırları ve sürüm
-> geçmişi sürüm kanıtı olarak kalır. Main CI koşusu `52224716619` (kod commit'i
-> `76a565a`) on işin tamamında yeşildir; test işinde `openpgp interop: failures=0`
-> kaydı vardır.
+> yalnız imzalı) ve imzalı+şifreli mesajlar (`openpgp-encrypt --sign-key`) ile bunların
+> Rust/CLI/GnuPG birlikte çalışabilirlik kapsamı main'dedir. Yayınlanmış v2.3.0
+> artefaktlarında yer almaz; aşağıdaki v2.3.0 satırları ve sürüm geçmişi sürüm kanıtı
+> olarak kalır.
 
 ## Güncel kontroller (v2.3.0)
 
@@ -124,11 +123,12 @@ KAT'ler, fuzz hedefleri, SBOM ve çoklu platform paketleri.
 anti-replay içeren v3 biçimi; KMS/HSM/ssh-agent entegrasyonu veya donanım destekli Sable
 anahtarları; parola kurtarma ve yönetilen escrow servisi; üretim seviyesinde GUI; kod
 imzalama veya notarization; güvenilir %80 performans hedefi. age köprüsü `age1pq1`,
-`ssh-rsa` veya plugin desteklemez. OpenPGP imzalama, güven ağı, iptal/son kullanma
-politikası, clearsigned düz metin çıkarımı, yalnız simetrik mesajlar, akıllı kart/
-gpg-agent ve RFC 9980 kuantum sonrası OpenPGP desteklenmez. TPM mührü yalnız donanım
-varlığına dayanır (PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable
-anahtarları değildir. SSH alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
+`ssh-rsa` veya plugin desteklemez. OpenPGP imzalama ve imzalı+şifreli mesajlar (v2.3.0
+sonrasında main'e eklendi), güven ağı, iptal/son kullanma politikası, clearsigned düz
+metin çıkarımı, yalnız simetrik mesajlar, akıllı kart/gpg-agent ve RFC 9980 kuantum
+sonrası OpenPGP v2.3.0'da yoktur. TPM mührü yalnız donanım varlığına dayanır
+(PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable anahtarları değildir. SSH
+alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
 [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md), [AGE_INTEROP](AGE_INTEROP.md),
 [OPENPGP_INTEROP](OPENPGP_INTEROP.md), [TPM](TPM.md) ve [tehdit modeli](THREAT_MODEL.md).
 

@@ -38,7 +38,7 @@ eklemişti. v5; yerel güven deposunu (`trust add/list/check/remove`), `--truste
 bilinmeyen imzalayan reddini ve trusted verify/decrypt roundtrip'ini ekler. v6–v10
 beklenen sürümü 1.9.0'a kadar güncellemişti; v11 2.0.0'a güncelledi, sonraki sürümler
 ise güncel 2.3.0'a taşır. Kontrol sayısı değişmez. Daha yeni `passwd`, `rekey`, age,
-OpenPGP (`openpgp-sign` dahil) ve TPM yolları Rust/CLI testleri ile `check_age_testkit.py`,
+OpenPGP (`openpgp-sign` ve `openpgp-encrypt --sign-key` dahil) ve TPM yolları Rust/CLI testleri ile `check_age_testkit.py`,
 `check_openpgp_interop.py` ve `check_tpm.py` betikleriyle kapsanır; bu 86 kontrollük
 smoke kapsamında değildir. İnsan okunur CLI çıktısı ve `--help` yalnız Türkçedir;
 komut adları, bayraklar ve JSON anahtarları kararlı tanımlayıcılardır. v2'nin JSON tam alan kümeleri, tipleri, hex uzunlukları ve hata çıktısı kontrolleri

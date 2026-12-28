@@ -11,10 +11,10 @@ The user-facing quickstart is in the [README](../README.md). This page is the
 engineering evidence and release history that used to sit in the README.
 
 > **Unreleased on main after v2.3.0:** `openpgp-sign` (detached, clearsigned and
-> signed-only) and its Rust/CLI/GnuPG interoperability coverage are on main. They are
-> not in the published v2.3.0 artifacts; the v2.3.0 rows and release history below
-> remain the release evidence. Main CI run `52224716619` (code commit `76a565a`) is
-> green across all ten jobs, including the test job's `openpgp interop: failures=0`.
+> signed-only) and signed+encrypted messages (`openpgp-encrypt --sign-key`), with their
+> Rust/CLI/GnuPG interoperability coverage, are on main. They are not in the published
+> v2.3.0 artifacts; the v2.3.0 rows and release history below remain the release
+> evidence.
 
 ## Current checks (v2.3.0)
 
@@ -124,11 +124,12 @@ SBOM and multi-platform packages.
 privacy/forward secrecy/anti-replay; KMS/HSM/ssh-agent integration or hardware-backed
 Sable keys; passphrase recovery and a managed escrow service; production-hardened GUI;
 code signing or notarization; a reliable 80% performance target. The age bridge does not
-support `age1pq1`, `ssh-rsa` or plugins. OpenPGP signing, a web of trust, revocation/expiry
-policy, clearsigned plaintext extraction, symmetric-only messages, smartcard/gpg-agent
-and RFC 9980 post-quantum OpenPGP are not supported. TPM sealing is hardware-possession
-only (no PIN/biometric/PCR policy) and not hardware-backed Sable keys. SSH recipients
-exist only as classical-only suite 2 (no ML-KEM); see
+support `age1pq1`, `ssh-rsa` or plugins. OpenPGP signing and signed+encrypted messages
+(added on main after v2.3.0), a web of trust, revocation/expiry policy, clearsigned
+plaintext extraction, symmetric-only messages, smartcard/gpg-agent and RFC 9980
+post-quantum OpenPGP are not in v2.3.0. TPM sealing is hardware-possession only (no
+PIN/biometric/PCR policy) and not hardware-backed Sable keys. SSH recipients exist only
+as classical-only suite 2 (no ML-KEM); see
 [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md),
 [AGE_INTEROP](AGE_INTEROP.en.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md),
 [TPM](TPM.en.md) and the [threat model](THREAT_MODEL.en.md).

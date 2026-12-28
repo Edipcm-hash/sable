@@ -16,11 +16,14 @@ is not guaranteed.
   `--armor`), clearsigned and signed-only OpenPGP messages with an explicitly supplied
   secret key using SHA-256. Signing-capable subkeys are preferred by OpenPGP key flags,
   with primary-key fallback; passphrase-protected keys work with `--passphrase-file` /
-  `--passphrase`. GnuPG 2.4.9 verifies Sable signatures in all three modes, including
-  an RSA key and a passphrase-protected key; missing/wrong passphrases and tampered
-  data are rejected with no output. Still no combined sign+encrypt, web of trust,
-  revocation/expiry policy, RFC 9980 PQ or clearsigned plaintext extraction in Sable.
-  This is on main after v2.3.0 and is not in the published v2.3.0 artifacts.
+  `--passphrase`. `sable openpgp-encrypt --sign-key <SECRET_KEY>` adds an OpenPGP
+  signature before encryption. GnuPG 2.4.9 verifies Sable signatures in detached,
+  clearsigned and signed-only modes, including an RSA key and a passphrase-protected
+  key, and decrypts/verifies signed+encrypted messages (binary, armored and protected
+  signing key). Missing/wrong passphrases and tampered data are rejected with no
+  output. Still no web of trust, revocation/expiry policy, RFC 9980 PQ or clearsigned
+  plaintext extraction in Sable. This is on main after v2.3.0 and is not in the
+  published v2.3.0 artifacts.
 
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — feature — 2026-12-28
 
@@ -1237,10 +1240,13 @@ edilmez.
   SHA-256 kullanarak ayrık (ikili veya `--armor`), clearsigned ve yalnız imzalı OpenPGP
   mesajları üretir. OpenPGP anahtar bayraklarına göre imzalama alt anahtarları tercih
   edilir, birincil anahtara geri düşülür; parola korumalı anahtarlar
-  `--passphrase-file` / `--passphrase` ile çalışır. GnuPG 2.4.9 Sable imzalarını üç
-  kipte de doğrular; buna RSA anahtarı ve parola korumalı anahtar da dahildir.
-  Eksik/yanlış parola ve kurcalanmış veri çıktısız reddedilir. Sable'da hâlâ birleşik
-  imzala+şifrele, güven ağı, iptal/son kullanma politikası, RFC 9980 PQ veya
+  `--passphrase-file` / `--passphrase` ile çalışır.
+  `sable openpgp-encrypt --sign-key <SECRET_KEY>` şifrelemeden önce bir OpenPGP imzası
+  ekler. GnuPG 2.4.9 Sable imzalarını
+  ayrık, clearsigned ve yalnız imzalı kiplerde doğrular; buna RSA anahtarı ve parola
+  korumalı anahtar da dahildir; imzalı+şifreli mesajları da (ikili, zırhlı ve korumalı
+  imza anahtarıyla) çözer ve doğrular. Eksik/yanlış parola ve kurcalanmış veri çıktısız
+  reddedilir. Sable'da hâlâ güven ağı, iptal/son kullanma politikası, RFC 9980 PQ veya
   clearsigned düz metin çıkarımı yoktur. Bu, v2.3.0 sonrasında main'dedir ve
   yayınlanmış v2.3.0 artefaktlarında yer almaz.
 

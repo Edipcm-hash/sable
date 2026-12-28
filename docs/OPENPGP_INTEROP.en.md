@@ -4,10 +4,10 @@
 
 **Status:** encryption, decryption and explicit-certificate verification shipped in
 **v2.3.0** (Blue Beetle). **OpenPGP signing** (`openpgp-sign`: detached, clearsigned and
-signed-only messages) was added on `main` after v2.3.0 and is **unreleased**; published
-v2.3.0 archives, crate, Homebrew and winget packages do not contain it until the next
-release. Beta / Experimental. No independent audit. Built on the `pgp` (rpgp) 0.23.1
-crate.
+signed-only messages) and **signed+encrypted messages** (`openpgp-encrypt --sign-key`)
+were added on `main` after v2.3.0 and are **unreleased**; published v2.3.0 archives,
+crate, Homebrew and winget packages do not contain them until the next release.
+Beta / Experimental. No independent audit. Built on the `pgp` (rpgp) 0.23.1 crate.
 
 Sable can encrypt and decrypt ordinary **OpenPGP** messages and produce ordinary
 **OpenPGP signatures** for explicitly supplied OpenPGP certificates and secret keys.
@@ -18,12 +18,16 @@ post-quantum OpenPGP extension of RFC 9980. Embedded signatures can optionally b
 verified against explicitly supplied certificates with `--verify-key`;
 `openpgp-verify` additionally verifies signed-only messages, clearsigned messages and
 detached signatures against supplied certificates, and `openpgp-sign` creates them.
+`openpgp-encrypt --sign-key` signs before encrypting; the recipient verifies the
+embedded OpenPGP signature with `openpgp-decrypt --verify-key`.
 
 ```sh
 # Encrypt to one or more OpenPGP certificates (binary or ASCII-armored key files)
 sable openpgp-encrypt report.txt --recipient alice.asc -o report.txt.gpg
 sable openpgp-encrypt report.txt --recipient alice.asc --recipient bob.asc \
   --armor -o report.txt.gpg.asc
+sable openpgp-encrypt report.txt --recipient alice.asc --sign-key sender-secret.asc \
+  -o report.txt.gpg
 
 # GnuPG decrypts; Sable encrypts to an OpenPGP key
 gpg --decrypt report.txt.gpg > report.txt
@@ -73,7 +77,11 @@ overwritten without `--force`.
   certificate using OpenPGP key flags (encryption communications/storage); compatible
   subkeys without key-flag packets fall back to algorithm capability. A certificate
   with no usable encryption key is rejected. Input and output are streamed. Optional
-  ASCII armor (`--armor`) is written with the standard `PGP MESSAGE` header.
+  ASCII armor (`--armor`) is written with the standard `PGP MESSAGE` header. With
+  `--sign-key <SECRET_KEY>` a SHA-256 OpenPGP signature is added before encryption,
+  using the same signing-key selection and passphrase rules as `openpgp-sign`. The
+  recipient must pass `--verify-key` to require and verify it; without that option
+  decryption warns that the signature was not verified.
 - **Key parsing:** certificates and secret keys are read from either ASCII armor or
   binary OpenPGP data. Self-signatures and subkey bindings are verified on load via
   rpgp's `verify_bindings`. This is not a full certificate-validation engine: expiry,
@@ -109,8 +117,8 @@ overwritten without `--force`.
   used. Keys with no key-flag subpackets fall back to algorithm capability.
   Passphrase-protected secret keys use `--passphrase-file` or `--passphrase`. Output is
   written atomically and a failed signature leaves no output. Key selection does not
-  evaluate revocation or expiry, only one signer is supported, and `openpgp-encrypt`
-  does not add a signature (combined sign+encrypt is not provided).
+  evaluate revocation or expiry. `openpgp-encrypt --sign-key` uses the same signing-key
+  selection to add one signature before encryption; multiple signers are not supported.
 - **Output safety:** output is written to a temporary file in the output directory and
   renamed on success; decrypted plaintext temp files are ACL-hardened on Windows where
   possible and removed on failure. A failed decrypt leaves no output file.
@@ -137,21 +145,23 @@ committed). Both directions were exercised:
 | Sable signed-only message (binary and armored) → GnuPG | verified; extracted plaintext matched |
 | Sable signature from a passphrase-protected key → GnuPG | verified; missing/wrong passphrase rejected with no output |
 | Sable RSA detached signature → GnuPG | verified |
+| Sable signed+encrypted message (binary and armored) → GnuPG | decrypted; `GOODSIG` and plaintext matched |
+| Sable signed+encrypted message from a passphrase-protected signer → GnuPG | decrypted and verified; missing/wrong signer passphrase rejected with no output |
 | Tampered ciphertext and wrong OpenPGP key | rejected with no output |
 
 The script [`scripts/check_openpgp_interop.py`](../scripts/check_openpgp_interop.py)
 reproduces this run. It creates throwaway keys in an isolated GnuPG home, removes them
 afterwards, and runs in CI's main test job (the job uses the runner's GnuPG, installing
 `gnupg` if it is missing). The repo's `cargo test` suite also covers OpenPGP round
-trips, signing modes, armor, tamper/wrong-key rejection and CLI overwrite behavior
-without needing GnuPG.
+trips, signing modes, signed+encrypted messages, armor, tamper/wrong-key rejection and
+CLI overwrite behavior without needing GnuPG.
 
 ## Not supported (explicitly)
 
-- **Combined OpenPGP sign+encrypt and multiple signatures.** `openpgp-encrypt` does not
-  sign and `openpgp-sign` takes one secret key; use separate signing and encryption
-  steps if both are needed. There is no clearsigned plaintext extraction in Sable; use
-  GnuPG for that.
+- **Multiple signatures and clearsigned plaintext extraction.** `openpgp-sign` takes one
+  secret key and `openpgp-encrypt --sign-key` embeds one signature; multiple signers
+  are not supported. There is no clearsigned plaintext extraction in Sable; use GnuPG
+  for that.
 - **Web of trust, keyservers, WKD and key discovery.** Verification is
   explicit-certificate only (embedded via `openpgp-decrypt --verify-key`, or standalone
   via `openpgp-verify`); there is no revocation/expiry policy, and encrypted messages

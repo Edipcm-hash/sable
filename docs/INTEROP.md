@@ -10,8 +10,8 @@
 > scrypt, `ssh-ed25519` ve armor v2.3.0'da yayınlandı. `age1pq1` kuantum sonrası
 > alıcılar, `ssh-rsa` ve plugin'ler desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü
 > rpgp (SEIPD v1) ile açık sertifikalı şifreleme, çözme ve doğrulama yapar. OpenPGP
-> imzalama (ayrık, clearsigned ve yalnız imzalı) v2.3.0 sonrasında main'e eklendi ve
-> yayınlanmadı; RFC 9980 kuantum sonrası OpenPGP yoktur. Bkz.
+> imzalama (ayrık, clearsigned, yalnız imzalı ve imzalı+şifreli) v2.3.0 sonrasında
+> main'e eklendi ve yayınlanmadı; RFC 9980 kuantum sonrası OpenPGP yoktur. Bkz.
 > [AGE_INTEROP](AGE_INTEROP.md) ve [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi
@@ -46,9 +46,9 @@ diğeriyle yeniden şifreler. OpenPGP/RFC 9980 için böyle bir yardımcı yok.
 
 Bileşenler aynı olsa da Sable konteynerleri GnuPG `--allow-9980`, RNP 0.19 veya
 Thunderbird gibi OpenPGP istemcileriyle açılmaz. v2.3.0 köprüsü açık sertifikalar için
-ayrı bir klasik OpenPGP SEIPD v1 yoludur. OpenPGP imzalama v2.3.0 sonrasında main'e
-eklendi; RFC 9980 PQ, güven ağı veya politika motoru uygulamaz ve tam bir OpenPGP
-ürünü değildir.
+ayrı bir klasik OpenPGP SEIPD v1 yoludur. OpenPGP imzalama (isteğe bağlı imzalı+şifreli
+mesajlar dahil) v2.3.0 sonrasında main'e eklendi; RFC 9980 PQ, güven ağı veya politika
+motoru uygulamaz ve tam bir OpenPGP ürünü değildir.
 
 ## age 1.4
 

@@ -10,9 +10,9 @@
 > ASCII armor. X25519 shipped in v2.2.0; scrypt, `ssh-ed25519` and armor shipped in
 > v2.3.0. `age1pq1` post-quantum recipients, `ssh-rsa` and plugins are not supported.
 > A separate **classical OpenPGP** bridge encrypts, decrypts and verifies explicit
-> certificates via rpgp (SEIPD v1). OpenPGP signing (detached, clearsigned and
-> signed-only) was added on main after v2.3.0 and is unreleased; it does not implement
-> RFC 9980 post-quantum OpenPGP. See [AGE_INTEROP](AGE_INTEROP.en.md) and
+> certificates via rpgp (SEIPD v1). OpenPGP signing (detached, clearsigned, signed-only
+> and signed+encrypted) was added on main after v2.3.0 and is unreleased; it does not
+> implement RFC 9980 post-quantum OpenPGP. See [AGE_INTEROP](AGE_INTEROP.en.md) and
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md).
 
 This note describes the differences between Sable and age 1.4, RFC 9980/OpenPGP and
@@ -47,9 +47,10 @@ mean the same file format.
 
 The components are the same, but Sable containers do not open in OpenPGP clients such
 as GnuPG `--allow-9980`, RNP 0.19 or Thunderbird. The v2.3.0 bridge is a separate
-classical OpenPGP SEIPD v1 path for explicit certificates. OpenPGP signing was added on
-main after v2.3.0; it does not implement RFC 9980 PQ, a web of trust or a policy
-engine, and it is not a full OpenPGP product.
+classical OpenPGP SEIPD v1 path for explicit certificates. OpenPGP signing (including
+optional signed+encrypted messages) was added on main after v2.3.0; it does not
+implement RFC 9980 PQ, a web of trust or a policy engine, and it is not a full OpenPGP
+product.
 
 ## age 1.4
 

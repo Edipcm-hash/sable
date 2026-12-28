@@ -173,9 +173,9 @@ uploading, and verify downloaded assets again.
 - macOS artifacts are native runner builds and are not universal binaries. Windows MSVC
   and ARM64 are not the controlled reproducible GNU package.
 - OpenPGP support is a classical SEIPD v1 bridge with explicit-certificate verification;
-  `openpgp-sign` (detached, clearsigned and signed-only) was added on main after v2.3.0
-  and is unreleased. There is no combined sign+encrypt, web of trust, revocation/expiry
-  policy or RFC 9980 PQ.
+  `openpgp-sign` (detached, clearsigned and signed-only) and `openpgp-encrypt --sign-key`
+  (signed+encrypted messages) were added on main after v2.3.0 and are unreleased. There
+  is no web of trust, revocation/expiry policy or RFC 9980 PQ.
   The age bridge is classical (X25519, scrypt, ssh-ed25519), with no `age1pq1`,
   `ssh-rsa` or plugins. TPM support seals a passphrase at rest only (hardware possession
   only), not hardware-backed Sable keys, KMS, HSM or ssh-agent.

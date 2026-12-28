@@ -39,7 +39,7 @@ adds the local trust store (`trust add/list/check/remove`), unknown-signer rejec
 with `--trusted`, and trusted verify/decrypt roundtrips. v6–v10 updated the expected
 version through 1.9.0; v11 updated it to 2.0.0, and later releases update it to the
 current 2.3.0. The check count is unchanged. Newer `passwd`, `rekey`, age,
-OpenPGP (including `openpgp-sign`) and TPM paths are covered by Rust/CLI tests and the dedicated
+OpenPGP (including `openpgp-sign` and `openpgp-encrypt --sign-key`) and TPM paths are covered by Rust/CLI tests and the dedicated
 `check_age_testkit.py`, `check_openpgp_interop.py` and `check_tpm.py` scripts, not by
 this 86-check smoke. The human-readable CLI output and `--help` are Turkish-only;
 command names, flags and JSON keys are the stable identifiers.

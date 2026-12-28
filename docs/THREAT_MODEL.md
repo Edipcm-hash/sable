@@ -114,9 +114,11 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   sertifikalara karşı doğrular (güven ağı, anahtar sunucusu veya iptal/son kullanma
   politikası yoktur; clearsigned düz metin çıkarımı desteklenmez). `openpgp-sign`
   verilen gizli anahtarla klasik ayrık, clearsigned veya yalnız imzalı imza üretir;
-  şifrelemez ve iptal/son kullanma politikası uygulanmaz. OpenPGP imzası Sable gönderen
-  imzası değildir. OpenPGP anahtar politikası, akıllı kartlar ve güven yönetilmez. Değiş
-  tokuş edilen dosyalar age/OpenPGP'nin üst veri ve güvenlik özelliklerini devralır.
+  şifrelemez. `openpgp-encrypt --sign-key` şifrelemeden önce böyle bir imza ekler; alıcı
+  doğrulamayı zorunlu kılmak için `--verify-key` kullanmalıdır. İptal/son kullanma
+  politikası uygulanmaz. OpenPGP imzası Sable gönderen imzası değildir. OpenPGP anahtar
+  politikası, akıllı kartlar ve güven yönetilmez. Değiş tokuş edilen dosyalar
+  age/OpenPGP'nin üst veri ve güvenlik özelliklerini devralır.
 - **TPM mühürlü parola (`tpm-seal`):** parolayı yalnız donanım varlığıyla yerel TPM
   2.0'e mühürler (`AccessPolicy::None`); PIN/biyometrik kullanıcı varlığı veya
   PCR/attestation politikası yoktur, donanım destekli Sable anahtarları yoktur ve aynı

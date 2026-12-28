@@ -207,10 +207,10 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Resmi FIPS 203/204 sertifikasyonu/tam ACVP uyumu, bağımsız denetim, biçim kararlılığı.
 - Kullanıcı kimlik doğrulaması dışındaki yetkilendirme, çok kişili politika.
 - age v1 ve OpenPGP köprüleri ayrı klasik yollardır: RFC 9980 kuantum sonrası OpenPGP,
-  OpenPGP güven ağı, iptal/son kullanma politikası, clearsigned düz metin çıkarımı veya
-  birleşik OpenPGP imzala+şifrele yoktur. OpenPGP imzalama (`openpgp-sign`) v2.3.0
-  sonrasında main'e eklendi. age tarafında `age1pq1`, `ssh-rsa` veya plugin desteği
-  yoktur.
+  OpenPGP güven ağı, iptal/son kullanma politikası veya clearsigned düz metin çıkarımı
+  yoktur. OpenPGP imzalama (`openpgp-sign`) ve imzalı+şifreli mesajlar
+  (`openpgp-encrypt --sign-key`) v2.3.0 sonrasında main'e eklendi. age tarafında
+  `age1pq1`, `ssh-rsa` veya plugin desteği yoktur.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
 
@@ -220,8 +220,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 > yalnız imzalı) kütüphane, CLI ve GnuPG interop kapsamıyla uygulandı. Aksi belirtilmedikçe
 > bu bölümdeki sayılar ve sürüm olguları v2.3.0 sürüm kanıtıdır.
 
-- **Testler ve CI:** v2.3.0'da Windows'ta 93, Unix'te 96 Rust testi; main iki OpenPGP
-  imzalama testi ekler. Ayrıca `clippy -D warnings`,
+- **Testler ve CI:** v2.3.0'da Windows'ta 93, Unix'te 96 Rust testi; main OpenPGP
+  imzalama ve imzalı+şifreleme testleri ekler. Ayrıca `clippy -D warnings`,
   doctest'ler, `cargo deny`, Test Me v11 (86 kontrol), age 1.4.0 interop, sabitlenmiş
   C2SP/CCTV testkit'i (128 geçti, 19 PQ vektörü atlandı), GnuPG 2.4.9 OpenPGP interop
   ve yerel TPM 2.0 kontrolü (12/12; barındırılan CI'da değil). Koşu kimlikleri ve güncel
@@ -238,7 +238,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
 - **Birlikte çalışabilirlik:** klasik age v1 (X25519, scrypt, `ssh-ed25519`, ASCII
   armor) ve klasik OpenPGP (SEIPD v1 şifreleme/çözme; gömülü, yalnız imzalı,
   clearsigned ve ayrık imzaların açık sertifikalı doğrulaması; v2.3.0 sonrasında main'de
-  `openpgp-sign` ile ayrık/clearsigned/yalnız imzalı imzalama). Bu yollar Sable
+  `openpgp-sign` ile ayrık/clearsigned/yalnız imzalı imzalama ve
+  `openpgp-encrypt --sign-key` ile imzalı+şifreli mesajlar). Bu yollar Sable
   konteynerlerinden ayrıdır ve kuantum sonrası değildir.
 - **Tedarik zinciri ve dağıtım:** CycloneDX 1.5 SBOM (255 bileşen / 256 düğüm),
   `cargo deny`, kontrollü yerel tekrarlanabilirlik ve bloklayıcı barındırılan Windows

@@ -215,10 +215,10 @@ successfully.
   stability.
 - Authorization beyond user authentication, multi-party policy.
 - The age v1 and OpenPGP bridges are separate classical paths: no RFC 9980
-  post-quantum OpenPGP, OpenPGP web of trust, revocation/expiry policy, clearsigned
-  plaintext extraction or combined OpenPGP sign+encrypt. OpenPGP signing
-  (`openpgp-sign`) was added on main after v2.3.0. age has no `age1pq1`, `ssh-rsa` or
-  plugin support.
+  post-quantum OpenPGP, OpenPGP web of trust, revocation/expiry policy or clearsigned
+  plaintext extraction. OpenPGP signing (`openpgp-sign`) and signed+encrypted messages
+  (`openpgp-encrypt --sign-key`) were added on main after v2.3.0. age has no `age1pq1`,
+  `ssh-rsa` or plugin support.
 
 Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -228,8 +228,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 > signed-only) is implemented with library, CLI and GnuPG interop coverage. Unless
 > noted, counts and release facts in this section are the v2.3.0 release evidence.
 
-- **Tests and CI:** 93 Rust tests on Windows / 96 on Unix at v2.3.0; main adds two
-  OpenPGP signing tests. Plus `clippy -D warnings`,
+- **Tests and CI:** 93 Rust tests on Windows / 96 on Unix at v2.3.0; main adds OpenPGP
+  signing and signed+encryption tests. Plus `clippy -D warnings`,
   doctests, `cargo deny`, Test Me v11 (86 checks), age 1.4.0 interop, the pinned
   C2SP/CCTV testkit (128 passed, 19 PQ vectors skipped), GnuPG 2.4.9 OpenPGP
   interop, and a local TPM 2.0 check (12/12; not in hosted CI). See
@@ -246,8 +246,9 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
 - **Interoperability:** classical age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor)
   and classical OpenPGP (SEIPD v1 encrypt/decrypt; explicit-certificate verification
   of embedded, signed-only, clearsigned and detached signatures; on main after v2.3.0,
-  detached/clearsigned/signed-only signing via `openpgp-sign`). These paths are
-  separate from Sable containers and are not post-quantum.
+  detached/clearsigned/signed-only signing via `openpgp-sign` and signed+encrypted
+  messages via `openpgp-encrypt --sign-key`). These paths are separate from Sable
+  containers and are not post-quantum.
 - **Supply chain and distribution:** CycloneDX 1.5 SBOM (255 components / 256 nodes),
   `cargo deny`, controlled local reproducibility and blocking hosted Windows
   reproducibility, seven platform ZIPs, crates.io, Homebrew, installers and winget

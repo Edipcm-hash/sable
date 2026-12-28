@@ -9,6 +9,8 @@ compression, signed+encrypted messages (optional embedded verification via
 of detached/signed-only/clearsigned messages via `openpgp-verify`, and tamper/wrong-key
 rejection. Sable-generated detached, clearsigned and signed-only messages are also
 verified by GnuPG, including a passphrase-protected key and an RSA key.
+Signed+encrypted messages produced by Sable (`openpgp-encrypt --sign-key`) are
+decrypted and signature-verified by GnuPG, including a protected signing key.
 
 The test creates throwaway keys in an isolated GnuPG home under `--work-dir`
 and removes them afterwards. It needs `gpg` (and `gpgconf`, normally shipped
@@ -642,6 +644,130 @@ Expire-Date: 1y
             "gpg rejects sable detached signature over tampered data",
             gresult.returncode != 0,
             gresult.stdout + gresult.stderr,
+        )
+
+        # 5d. Sable signed+encrypted -> GnuPG.
+        signed_encrypted = temp / "sable-signed-encrypted.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", bob_pub,
+                "--sign-key", alice_sec, "-o", str(signed_encrypted),
+            ]
+        )
+        signed_enc_out = temp / "gpg-signed-encrypted.out"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase", "",
+                "--status-fd", "1", "--output", str(signed_enc_out),
+                "--decrypt", str(signed_encrypted),
+            ],
+            env=clean_env,
+        )
+        check(
+            "gpg decrypts and verifies sable signed+encrypted message",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout
+            and signed_enc_out.exists()
+            and signed_enc_out.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n"),
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+
+        signed_encrypted_armored = temp / "sable-signed-encrypted.asc"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", bob_pub,
+                "--sign-key", alice_sec, "--armor", "-o", str(signed_encrypted_armored),
+            ]
+        )
+        signed_enc_armored_out = temp / "gpg-signed-encrypted-armored.out"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase", "",
+                "--status-fd", "1", "--output", str(signed_enc_armored_out),
+                "--decrypt", str(signed_encrypted_armored),
+            ],
+            env=clean_env,
+        )
+        check(
+            "gpg decrypts and verifies armored sable signed+encrypted message",
+            result.returncode == 0
+            and signed_encrypted_armored.read_bytes().startswith(b"-----BEGIN PGP MESSAGE-----")
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout
+            and signed_enc_armored_out.exists()
+            and signed_enc_armored_out.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n"),
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+
+        protected_signed_encrypted = temp / "sable-charlie-signed-encrypted.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", bob_pub,
+                "--sign-key", charlie_sec, "--passphrase-file", str(charlie_pass),
+                "-o", str(protected_signed_encrypted),
+            ]
+        )
+        protected_enc_out = temp / "gpg-charlie-signed-encrypted.out"
+        gresult = run(
+            [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase", "",
+                "--status-fd", "1", "--output", str(protected_enc_out),
+                "--decrypt", str(protected_signed_encrypted),
+            ],
+            env=clean_env,
+        )
+        check(
+            "gpg decrypts and verifies sable signed+encrypted message from protected key",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout
+            and protected_enc_out.exists()
+            and protected_enc_out.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n"),
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+        no_signer_pass_out = temp / "sable-signed-encrypted-nopass.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", bob_pub,
+                "--sign-key", charlie_sec, "-o", str(no_signer_pass_out),
+            ]
+        )
+        check(
+            "sable signed+encrypted without signer passphrase fails with no output",
+            result.returncode != 0 and not no_signer_pass_out.exists(),
+            result.stdout + result.stderr,
+        )
+        bad_signer_pass_out = temp / "sable-signed-encrypted-badpass.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", bob_pub,
+                "--sign-key", charlie_sec, "--passphrase-file", str(wrong_pass),
+                "-o", str(bad_signer_pass_out),
+            ]
+        )
+        check(
+            "sable signed+encrypted with wrong signer passphrase fails with no output",
+            result.returncode != 0 and not bad_signer_pass_out.exists(),
+            result.stdout + result.stderr,
+        )
+        pass_without_signer_out = temp / "sable-pass-without-signer.gpg"
+        result = run(
+            [
+                sable, "openpgp-encrypt", str(sign_text), "--recipient", alice_pub,
+                "--passphrase-file", str(charlie_pass), "-o", str(pass_without_signer_out),
+            ]
+        )
+        check(
+            "sable passphrase without --sign-key rejected with no output",
+            result.returncode != 0 and not pass_without_signer_out.exists(),
+            result.stdout + result.stderr,
         )
 
         # 6. Tamper and wrong-key rejection.

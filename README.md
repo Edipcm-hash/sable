@@ -163,8 +163,9 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
   no FIPS/ACVP certification. Tests, KATs, fuzz runs and CI are engineering checks, not
   proof. Do not use for production data or real secrets yet.
 - **Unreleased on main after v2.3.0:** OpenPGP signing (`sable openpgp-sign`: detached,
-  clearsigned and signed-only messages) is implemented on main and covered by GnuPG
-  interoperability tests. It is not part of the published v2.3.0 archives, crate,
+  clearsigned and signed-only messages) and signed+encrypted messages
+  (`sable openpgp-encrypt --sign-key`) are implemented on main and covered by GnuPG
+  interoperability tests. They are not part of the published v2.3.0 archives, crate,
   Homebrew or winget packages until the next release. See the
   [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md).
 - The v1.0–v1.9 **Format-Frozen** label was retired in v2.0. Earlier release notes keep
@@ -207,7 +208,7 @@ technical story: [How Sable was built](docs/STORY.en.md).
   - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.md#english) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
   - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore attestation; not code signing
   - [age v1 bridge](docs/AGE_INTEROP.en.md) — native X25519, scrypt, ssh-ed25519 and ASCII armor; no age1pq1/ssh-rsa/OpenPGP
-  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; detached/clearsigned/signed-only signing and explicit-certificate verification (signing added on main after v2.3.0); no combined sign+encrypt, web of trust or RFC 9980 PQC
+  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; detached/clearsigned/signed-only signing, `--sign-key` signed+encrypted messages and explicit-certificate verification (signing added on main after v2.3.0); no web of trust or RFC 9980 PQC
   - [TPM-sealed passphrase](docs/TPM.en.md) — optional TPM 2.0-sealed passphrase on Windows/Linux; not hardware-backed Sable keys
 - [GUI prototype](docs/GUI_PROTOTYPE.en.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Credits](CREDITS.en.md)
 

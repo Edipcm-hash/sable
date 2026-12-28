@@ -409,3 +409,144 @@ fn openpgp_cli_sign_modes_roundtrip_and_refuse_unsafe_outputs() {
     // --armor is rejected with --clearsign (clearsigned output is always armored).
     assert_failed(&sign(&["--clearsign", "--armor"], None));
 }
+
+#[test]
+fn openpgp_cli_signed_encryption_requires_matching_certificate() {
+    let dir = tempfile::tempdir().unwrap();
+    let (alice_sec, alice_pub) = make_key(7, "Alice Signer");
+    let (bob_sec, bob_pub) = make_key(8, "Bob Recipient");
+    let (_, carol_pub) = make_key(9, "Carol Other");
+    let alice_sec_path = dir.path().join("alice.sec");
+    let alice_pub_path = dir.path().join("alice.pub");
+    let bob_sec_path = dir.path().join("bob.sec");
+    let bob_pub_path = dir.path().join("bob.pub");
+    let carol_pub_path = dir.path().join("carol.pub");
+    write_file(&alice_sec_path, &alice_sec);
+    write_file(&alice_pub_path, &alice_pub);
+    write_file(&bob_sec_path, &bob_sec);
+    write_file(&bob_pub_path, &bob_pub);
+    write_file(&carol_pub_path, &carol_pub);
+    let plain = dir.path().join("message.txt");
+    let content = b"OpenPGP signed and encrypted\n- dash line\n";
+    write_file(&plain, content);
+
+    // A passphrase flag without a signing key is a usage error.
+    assert_failed(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--recipient")
+            .arg(&bob_pub_path)
+            .arg("--passphrase")
+            .arg("-o")
+            .arg(dir.path().join("unused.gpg"))
+            .output()
+            .unwrap(),
+    );
+
+    let encrypted = dir.path().join("signed-encrypted.gpg");
+    assert_ok(
+        &sable()
+            .args(["openpgp-encrypt"])
+            .arg(&plain)
+            .arg("--recipient")
+            .arg(&bob_pub_path)
+            .arg("--sign-key")
+            .arg(&alice_sec_path)
+            .arg("-o")
+            .arg(&encrypted)
+            .output()
+            .unwrap(),
+    );
+
+    // Decryption without --verify-key succeeds but must warn that the
+    // signature was not verified.
+    let unverified = dir.path().join("unverified.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--key")
+        .arg(&bob_sec_path)
+        .arg("-o")
+        .arg(&unverified)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&unverified).unwrap(), content);
+    assert!(text(&out.stdout).contains("DOĞRULANMADI"));
+
+    // The matching certificate verifies the embedded signature.
+    let verified = dir.path().join("verified.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--key")
+        .arg(&bob_sec_path)
+        .arg("--verify-key")
+        .arg(&alice_pub_path)
+        .arg("-o")
+        .arg(&verified)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert_eq!(fs::read(&verified).unwrap(), content);
+    assert!(text(&out.stdout).contains("imzası doğrulandı"));
+
+    // A different certificate must fail and leave no output.
+    let wrong = dir.path().join("wrong.out");
+    let out = sable()
+        .args(["openpgp-decrypt"])
+        .arg(&encrypted)
+        .arg("--key")
+        .arg(&bob_sec_path)
+        .arg("--verify-key")
+        .arg(&carol_pub_path)
+        .arg("-o")
+        .arg(&wrong)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert!(!wrong.exists());
+
+    // A missing signing key is rejected; unsigned encryption still says so.
+    let unsigned = dir.path().join("unsigned.gpg");
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--recipient")
+        .arg(&bob_pub_path)
+        .arg("--sign-key")
+        .arg(dir.path().join("missing.sec"))
+        .arg("-o")
+        .arg(dir.path().join("missing-signer.gpg"))
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    // The signing key is never a valid output target.
+    let alice_key_before = fs::read(&alice_sec_path).unwrap();
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--recipient")
+        .arg(&bob_pub_path)
+        .arg("--sign-key")
+        .arg(&alice_sec_path)
+        .arg("-o")
+        .arg(&alice_sec_path)
+        .output()
+        .unwrap();
+    assert_failed(&out);
+    assert_eq!(fs::read(&alice_sec_path).unwrap(), alice_key_before);
+
+    let out = sable()
+        .args(["openpgp-encrypt"])
+        .arg(&plain)
+        .arg("--recipient")
+        .arg(&bob_pub_path)
+        .arg("-o")
+        .arg(&unsigned)
+        .output()
+        .unwrap();
+    assert_ok(&out);
+    assert!(text(&out.stdout).contains("OpenPGP imzası eklemez"));
+}

@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable tpm-seal --key alice.sdrk --passphrase-file eski.txt -o alice.sdrk.tpm\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc --verify-key alice.asc -o belge.txt\n  sable openpgp-verify imzali.asc --key alice.asc -o duz.txt\n  sable openpgp-verify belge.txt --key alice.asc --signature belge.txt.sig\n  sable openpgp-sign belge.txt --key alice.sec.asc --armor -o belge.txt.sig.asc\n  sable openpgp-sign not.txt --key alice.sec.asc --clearsign -o not.asc\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable tpm-seal --key alice.sdrk --passphrase-file eski.txt -o alice.sdrk.tpm\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-encrypt belge.txt --recipient alice.asc --sign-key alice.sec.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc --verify-key alice.asc -o belge.txt\n  sable openpgp-verify imzali.asc --key alice.asc -o duz.txt\n  sable openpgp-verify belge.txt --key alice.asc --signature belge.txt.sig\n  sable openpgp-sign belge.txt --key alice.sec.asc --armor -o belge.txt.sig.asc\n  sable openpgp-sign not.txt --key alice.sec.asc --clearsign -o not.asc\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -76,7 +76,7 @@ enum Command {
     AgeEncrypt(AgeEncryptArgs),
     /// age v1 dosyasını açar (X25519, ssh-ed25519 veya scrypt parola)
     AgeDecrypt(AgeDecryptArgs),
-    /// OpenPGP mesajını alıcı sertifikalarına şifreler (SEIPD v1, AES-256)
+    /// OpenPGP mesajını alıcı sertifikalarına şifreler (SEIPD v1, AES-256); --sign-key ile imzalar
     OpenpgpEncrypt(OpenPgpEncryptArgs),
     /// OpenPGP mesajını gizli anahtarla çözer; --verify-key ile gömülü imzayı doğrular
     OpenpgpDecrypt(OpenPgpDecryptArgs),
@@ -333,6 +333,15 @@ struct OpenPgpEncryptArgs {
     /// İkili yerine ASCII zırhlı OpenPGP çıktısı üret
     #[arg(long)]
     armor: bool,
+    /// Mesajı bu OpenPGP gizli anahtarıyla imzala (imzalı + şifreli mesaj)
+    #[arg(long = "sign-key", value_name = "SECRET_KEY")]
+    sign_key: Option<PathBuf>,
+    /// İmza gizli anahtarının parolasını dosyadan oku
+    #[arg(long = "passphrase-file", value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// İmza gizli anahtarının parolasını etkileşimli sor
+    #[arg(long = "passphrase", conflicts_with = "passphrase_file")]
+    passphrase: bool,
     /// Çıktı dosyası (varsayılan: <girdi>.gpg; --armor ile <girdi>.gpg.asc)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -1695,6 +1704,13 @@ fn cmd_openpgp_encrypt(args: OpenPgpEncryptArgs) -> CliResult<()> {
         PathBuf::from(format!("{}{suffix}", args.input.display()))
     });
     ensure_distinct(&args.input, &output, "girdi ve çıktı aynı dosya olamaz")?;
+    if let Some(sign_key) = &args.sign_key {
+        ensure_distinct(
+            sign_key,
+            &output,
+            "çıktı dosyası OpenPGP imza anahtarının üzerine yazamaz",
+        )?;
+    }
     ensure_output_replaceable(&output)?;
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
@@ -1713,6 +1729,11 @@ fn cmd_openpgp_encrypt(args: OpenPgpEncryptArgs) -> CliResult<()> {
             "en az bir --recipient <SERTİFİKA> gerekli (OpenPGP açık anahtarı)",
         ));
     }
+    if args.sign_key.is_none() && (args.passphrase || args.passphrase_file.is_some()) {
+        return Err(CliError::msg(
+            "--passphrase veya --passphrase-file yalnız --sign-key ile kullanılabilir",
+        ));
+    }
     let mut recipients = Vec::new();
     for path in &args.recipients {
         let bytes = read_openpgp_key_file(path, "OpenPGP açık anahtarı")?;
@@ -1729,6 +1750,24 @@ fn cmd_openpgp_encrypt(args: OpenPgpEncryptArgs) -> CliResult<()> {
         );
         recipients.push(parsed);
     }
+    let signer = if let Some(path) = &args.sign_key {
+        let bytes = read_openpgp_key_file(path, "OpenPGP imza gizli anahtarı")?;
+        let identity = sable::openpgp::OpenPgpIdentity::parse(&bytes).map_err(|e| {
+            CliError::msg(format!(
+                "OpenPGP imza gizli anahtarı kullanılamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        let use_passphrase = args.passphrase || args.passphrase_file.is_some();
+        let passphrase = if use_passphrase {
+            Some(obtain_passphrase(args.passphrase_file.as_deref(), false)?)
+        } else {
+            None
+        };
+        Some((identity, passphrase))
+    } else {
+        None
+    };
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -1737,20 +1776,53 @@ fn cmd_openpgp_encrypt(args: OpenPgpEncryptArgs) -> CliResult<()> {
         .prefix(".sable-pgp-")
         .tempfile_in(parent)
         .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
-    {
+    let info = {
         let file =
             File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
         let mut reader = BufReader::new(file);
         let mut writer = BufWriter::new(tmp.as_file());
-        sable::openpgp::encrypt_openpgp(&mut reader, &mut writer, &recipients, args.armor)?;
+        let info = if let Some((identity, passphrase)) = &signer {
+            sable::openpgp::encrypt_openpgp_signed(
+                &mut reader,
+                &mut writer,
+                &recipients,
+                identity,
+                passphrase.as_ref().map(|p| p.as_str()),
+                args.armor,
+            )
+            .map_err(|e| {
+                CliError::msg(format!(
+                    "OpenPGP imzalı şifreleme başarısız: {e}. İPUCU: imza anahtarı parola korumalıysa --passphrase-file veya --passphrase kullanın."
+                ))
+            })?
+        } else {
+            sable::openpgp::encrypt_openpgp(&mut reader, &mut writer, &recipients, args.armor)?;
+            sable::openpgp::OpenPgpEncryptInfo::default()
+        };
         writer.flush()?;
-    }
+        info
+    };
     persist_age_output(tmp, &output, args.force)?;
     println!("OpenPGP mesajı yazıldı: {}", output.display());
     println!(
         "UYARI: OpenPGP yolu klasik OpenPGP kriptografisi kullanır (RSA/ECDH/Ed25519-Curve25519); Sable hibrit PQ şifrelemesi veya Sable gönderen imzası içermez."
     );
-    println!("UYARI: bu komut OpenPGP imzası eklemez; yalnız şifreleme yapar.");
+    if info.signed {
+        println!(
+            "OpenPGP imzası eklendi: {} ({})",
+            info.signer_fingerprint.as_deref().unwrap_or("bilinmiyor"),
+            if info.signer_is_subkey {
+                "imzalama alt anahtarı"
+            } else {
+                "birincil anahtar"
+            }
+        );
+        println!(
+            "UYARI: Bu klasik bir OpenPGP imzasıdır; Sable gönderen imzası değildir. Alıcı, düz metni doğrulanmış saymak için openpgp-decrypt --verify-key kullanmalıdır; aksi halde çözme imzayı doğrulamadan uyarı verir."
+        );
+    } else {
+        println!("UYARI: bu komut OpenPGP imzası eklemez; yalnız şifreleme yapar.");
+    }
     Ok(())
 }
 

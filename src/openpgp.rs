@@ -4,10 +4,11 @@
 //! This bridge encrypts to explicitly supplied OpenPGP public-key certificates,
 //! decrypts and verifies signatures with explicitly supplied OpenPGP secret
 //! keys/certificates, and signs with an explicitly supplied secret key. It
-//! produces OpenPGP messages (SEIPD v1, AES-256, public-key recipient packets),
-//! detached signatures, clearsigned text and signed-only messages, not Sable
-//! containers. Key signing capability comes from OpenPGP key flags, with an
-//! algorithm-level fallback for old keys without key flags; a web of trust,
+//! produces OpenPGP messages (SEIPD v1, AES-256, public-key recipient packets,
+//! optionally signed before encryption), detached signatures, clearsigned text
+//! and signed-only messages, not Sable containers. Key signing capability comes
+//! from OpenPGP key flags, with an algorithm-level fallback for old keys without
+//! key flags; a web of trust,
 //! revocation/expiry policy and symmetric (password-only) OpenPGP messages are
 //! not implemented. None of the OpenPGP algorithms used here is post-quantum;
 //! Sable's hybrid ML-KEM path applies only to Sable containers.
@@ -348,6 +349,17 @@ fn subkey_has_encryption_flag(subkey: &SignedPublicSubKey) -> bool {
         .any(|sig| flags_allow_encryption(&sig.key_flags()))
 }
 
+/// Describes whether an OpenPGP encrypted message also carries a signature.
+#[derive(Debug, Clone, Default)]
+pub struct OpenPgpEncryptInfo {
+    /// True when an OpenPGP signature was added before encryption.
+    pub signed: bool,
+    /// Fingerprint of the signing key, when signed.
+    pub signer_fingerprint: Option<String>,
+    /// True when a signing subkey was used instead of the primary key.
+    pub signer_is_subkey: bool,
+}
+
 /// Encrypts a stream to one or more OpenPGP certificates as a SEIPD v1
 /// (AES-256) message. Key flags are honored when present; certificates without
 /// key-flag subpackets fall back to algorithm-level encryption capability.
@@ -358,12 +370,53 @@ pub fn encrypt_openpgp<R: Read, W: Write>(
     recipients: &[OpenPgpRecipient],
     armor: bool,
 ) -> Result<()> {
+    encrypt_openpgp_inner(input, output, recipients, None, armor).map(|_| ())
+}
+
+/// Encrypts to the supplied certificates and adds an OpenPGP signature from
+/// `signer` before encryption (sign-then-encrypt). The signature is verified
+/// only when the recipient passes verification certificates to
+/// [`decrypt_openpgp_verified`] or the CLI's `--verify-key`; otherwise decryption
+/// succeeds with an explicit warning. Signing uses SHA-256 and the same key
+/// selection as [`sign_openpgp_detached`].
+pub fn encrypt_openpgp_signed<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    recipients: &[OpenPgpRecipient],
+    signer: &OpenPgpIdentity,
+    passphrase: Option<&str>,
+    armor: bool,
+) -> Result<OpenPgpEncryptInfo> {
+    encrypt_openpgp_inner(input, output, recipients, Some((signer, passphrase)), armor)
+}
+
+fn encrypt_openpgp_inner<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    recipients: &[OpenPgpRecipient],
+    signer: Option<(&OpenPgpIdentity, Option<&str>)>,
+    armor: bool,
+) -> Result<OpenPgpEncryptInfo> {
     if recipients.is_empty() {
         return Err(Error::Key("en az bir OpenPGP alıcı sertifikası gerekli"));
     }
     let mut rng = rand::rng();
+    let mut signer_key = None;
+    let mut signer_password = None;
+    let mut signer_fingerprint = None;
+    let mut signer_is_subkey = false;
+    if let Some((identity, passphrase)) = signer {
+        let key = signing_key(identity)?;
+        signer_fingerprint = Some(key.fingerprint().to_string());
+        signer_is_subkey = key.fingerprint() != identity.key.primary_key.fingerprint();
+        signer_password = Some(openpgp_password(passphrase));
+        signer_key = Some(key);
+    }
     let mut builder =
         MessageBuilder::from_reader("", input).seipd_v1(&mut rng, SymmetricKeyAlgorithm::AES256);
+    if let (Some(key), Some(password)) = (&signer_key, signer_password) {
+        builder.sign(key, password, OPENPGP_SIGN_HASH);
+    }
     for recipient in recipients {
         let mut chosen = false;
         if primary_has_encryption_flag(&recipient.cert) {
@@ -413,7 +466,11 @@ pub fn encrypt_openpgp<R: Read, W: Write>(
             .to_writer(&mut rng, output)
             .map_err(|_| Error::Crypto("OpenPGP şifreli çıktı yazılamadı"))?;
     }
-    Ok(())
+    Ok(OpenPgpEncryptInfo {
+        signed: signer_fingerprint.is_some(),
+        signer_fingerprint,
+        signer_is_subkey,
+    })
 }
 
 /// Describes what the decrypted OpenPGP message contained.
@@ -861,5 +918,108 @@ mod tests {
             assert_eq!(verified.kind, OpenPgpVerifyKind::SignedMessage);
             assert_eq!(extracted, plain);
         }
+    }
+
+    #[test]
+    fn openpgp_signed_encryption_roundtrip_and_verification() {
+        let (signer_secret, signer_public) = test_key(6);
+        let (recipient_secret, recipient_public) = test_key(7);
+        let (_, wrong_public) = test_key(8);
+        let signer = OpenPgpIdentity::parse(&signer_secret).unwrap();
+        let plain: Vec<u8> = (0..70_000usize).map(|i| (i % 251) as u8).collect();
+        let recipient_identity = || OpenPgpIdentity::parse(&recipient_secret).unwrap();
+        let signer_cert = || OpenPgpRecipient::parse(&signer_public).unwrap();
+
+        let mut ciphertext = Vec::new();
+        let info = encrypt_openpgp_signed(
+            &mut &plain[..],
+            &mut ciphertext,
+            &[OpenPgpRecipient::parse(&recipient_public).unwrap()],
+            &signer,
+            None,
+            false,
+        )
+        .unwrap();
+        assert!(info.signed);
+        assert!(info.signer_fingerprint.is_some());
+        assert!(info.signer_is_subkey);
+        assert!(!ciphertext.starts_with(b"-----BEGIN PGP MESSAGE-----"));
+
+        // With the signer's certificate the embedded signature is required and
+        // verified; the plaintext matches.
+        let mut verified_plain = Vec::new();
+        let decrypt_info = decrypt_openpgp_verified(
+            &mut &ciphertext[..],
+            &mut verified_plain,
+            &[recipient_identity()],
+            None,
+            &[signer_cert()],
+        )
+        .unwrap();
+        assert_eq!(verified_plain, plain);
+        assert!(decrypt_info.signed);
+        assert_eq!(decrypt_info.verified_by.len(), 1);
+
+        // Without verification certificates decryption succeeds but reports the
+        // signature as unverified.
+        let mut unverified_plain = Vec::new();
+        let decrypt_info = decrypt_openpgp(
+            &mut &ciphertext[..],
+            &mut unverified_plain,
+            &[recipient_identity()],
+            None,
+        )
+        .unwrap();
+        assert_eq!(unverified_plain, plain);
+        assert!(decrypt_info.signed);
+        assert!(decrypt_info.verified_by.is_empty());
+
+        // A different certificate must not validate the signature.
+        let mut wrong_plain = Vec::new();
+        assert!(decrypt_openpgp_verified(
+            &mut &ciphertext[..],
+            &mut wrong_plain,
+            &[recipient_identity()],
+            None,
+            &[OpenPgpRecipient::parse(&wrong_public).unwrap()],
+        )
+        .is_err());
+
+        // Tampered ciphertext must fail before publishing plaintext.
+        let mut tampered = ciphertext.clone();
+        let last = tampered.len() - 1;
+        tampered[last] ^= 1;
+        let mut tampered_plain = Vec::new();
+        assert!(decrypt_openpgp(
+            &mut &tampered[..],
+            &mut tampered_plain,
+            &[recipient_identity()],
+            None,
+        )
+        .is_err());
+
+        // Armored signed+encrypted output round-trips as well.
+        let mut armored = Vec::new();
+        let info = encrypt_openpgp_signed(
+            &mut &plain[..],
+            &mut armored,
+            &[OpenPgpRecipient::parse(&recipient_public).unwrap()],
+            &signer,
+            None,
+            true,
+        )
+        .unwrap();
+        assert!(info.signed);
+        assert!(armored.starts_with(b"-----BEGIN PGP MESSAGE-----"));
+        let mut armored_plain = Vec::new();
+        decrypt_openpgp_verified(
+            &mut &armored[..],
+            &mut armored_plain,
+            &[recipient_identity()],
+            None,
+            &[signer_cert()],
+        )
+        .unwrap();
+        assert_eq!(armored_plain, plain);
     }
 }
