@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import urllib.request
@@ -82,6 +83,8 @@ def run_vector(
     if passphrases:
         pass_file = work / "pass.txt"
         pass_file.write_text(passphrases[0] + "\n", encoding="utf-8")
+        if os.name != "nt":
+            pass_file.chmod(0o600)
         args += ["--passphrase-file", str(pass_file)]
 
     proc = subprocess.run(args, capture_output=True, timeout=180)

@@ -40,6 +40,16 @@ fn write_file(path: &Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
 }
 
+/// Passphrase files must be private; Sable rejects group/world-readable ones on Unix.
+fn write_secret_file(path: &Path, bytes: &[u8]) {
+    fs::write(path, bytes).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+}
+
 /// Builds a throwaway OpenSSH Ed25519 key pair in memory; no private key
 /// fixture is stored in the repository.
 fn test_ssh_keys(seed: [u8; 32]) -> (String, String) {
@@ -165,9 +175,9 @@ fn age_scrypt_passphrase_roundtrip_and_wrong_passphrase() {
     let data = b"age scrypt passphrase interop test payload\n";
     write_file(&plain, data);
     let pass = dir.path().join("pass.txt");
-    write_file(&pass, b"correct horse battery staple\n");
+    write_secret_file(&pass, b"correct horse battery staple\n");
     let wrong = dir.path().join("wrong.txt");
-    write_file(&wrong, b"incorrect passphrase\n");
+    write_secret_file(&wrong, b"incorrect passphrase\n");
     let age_file = dir.path().join("secret.txt.age");
     assert_ok(
         &sable()

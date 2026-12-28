@@ -263,6 +263,9 @@ Expire-Date: 1y
         pass_file.write_text("test-pass-123\n", encoding="ascii")
         wrong_file = temp / "charlie-wrong.txt"
         wrong_file.write_text("wrong-pass\n", encoding="ascii")
+        if os.name != "nt":
+            pass_file.chmod(0o600)
+            wrong_file.chmod(0o600)
         sdec = temp / "charlie-sable.out"
         result = run([sable, "openpgp-decrypt", str(genc), "--key", charlie_sec, "--passphrase-file", str(pass_file), "-o", str(sdec)])
         check("gpg -> sable passphrase-protected key", gresult.returncode == 0 and result.returncode == 0 and sdec.exists() and sdec.read_bytes() == data, result.stderr)
