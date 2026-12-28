@@ -8,6 +8,9 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   build:
@@ -33,6 +36,10 @@ jobs:
           python scripts/package_release.py --tag v2.3.0 --allow-untagged
           --binary target/aarch64-pc-windows-msvc/release/sable.exe
           --target-label windows-aarch64-msvc --output-dir target/ci-release-artifacts
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@62fc1d596301d0ab9914e1fec14dc5c8d93f65cd # v3.2.0
+        with:
+          subject-path: "target/ci-release-artifacts/*"
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
