@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,9 +168,33 @@ Expire-Date: 1y
             extra = ["--armor", f"--export{kind}", uid]
             if passphrase:
                 extra = ["--pinentry-mode", "loopback", "--passphrase", passphrase, *extra]
-            result = gpg_run(extra)
-            target.write_bytes(result.stdout.encode("utf-8"))
-            check(f"gpg export {target.name}", result.returncode == 0 and target.stat().st_size > 100, result.stderr)
+            block = "PRIVATE KEY BLOCK" if kind == "-secret-keys" else "PUBLIC KEY BLOCK"
+            begin = f"-----BEGIN PGP {block}-----"
+            end = f"-----END PGP {block}-----"
+            # GnuPG 2.4.8 on a fresh agent occasionally returned a public or
+            # truncated export immediately after key generation. Retry until the
+            # file is a complete single armor block of the requested kind.
+            for attempt in range(3):
+                result = gpg_run(extra)
+                data = result.stdout.encode("utf-8")
+                target.write_bytes(data)
+                text = result.stdout
+                complete = (
+                    result.returncode == 0
+                    and len(data) > 100
+                    and text.count("-----BEGIN PGP ") == 1
+                    and begin in text
+                    and end in text
+                )
+                if complete:
+                    break
+                if attempt < 2:
+                    time.sleep(1.0)
+            check(
+                f"gpg export {target.name}",
+                complete,
+                result.stderr,
+            )
 
         export_key("-secret-keys", "sable-gpg@example.invalid", temp / "alice.sec.asc")
         export_key("", "sable-gpg@example.invalid", temp / "alice.pub.asc")
