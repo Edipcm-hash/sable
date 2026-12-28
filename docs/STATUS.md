@@ -19,6 +19,18 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 > `openpgp interop: failures=0`, `age testkit: passed=128 skipped=19` ile Test Me 86
 > sonuçlarını bildirdi.
 
+> **v2.3.0 sonrasında main'de yayınlanmamış build-time provenance:** paket build
+> workflow'ları artık artifact'ları için build-time SLSA provenance üretir (bkz.
+> [PROVENANCE](PROVENANCE.md)). `0f4a82a` commit'inde `platform-build.yml` koşusu
+> `52231390878` (Linux x86_64 GNU, macOS native, Windows x86_64 MSVC),
+> `linux-arm64.yml` koşusu `52231391169` ve `windows-arm64.yml` koşusu `52231390977`
+> başarılı oldu. İlk `macos-v230.yml` denemesi (`52231421815`), GitHub macOS arm64 runner
+> tahsis edemediği için 15 dakika sonra iptal edildi; yeniden deneme `52233700013`
+> başarılı oldu. `gh attestation verify` altı hedef etiketini kapsayan yedi CI-derlenen
+> ZIP'in tümü için geçti ve `buildSignerURI` olarak build workflow'unu,
+> `buildSignerDigest` olarak `0f4a82a` değerini gösterdi. Yerelde derlenen Windows GNU
+> paketi ve birleşik sürüm dosyaları sürüm dosyası attestation'ı olarak kalır.
+
 ## Güncel kontroller (v2.3.0)
 
 | Kontrol | Sonuç |

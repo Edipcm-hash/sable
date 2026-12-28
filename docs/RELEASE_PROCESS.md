@@ -65,6 +65,9 @@ python scripts/check_tpm.py --sable target/repro-a/release/sable.exe   # yalnız
 - `platform-build.yml` Linux x86_64 GNU, macOS native ve Windows x86_64 MSVC
   paketlerini derleyip smoke test eder. Sürüm için etikette `release_tag=v2.3.0` ile
   tetikleyin; artifact'ları sürüm varlıklarına terfi eder.
+- v2.3.0 sonrasında main'de paket build workflow'ları artifact'ları için build-time
+  provenance da üretir (bkz. [PROVENANCE](PROVENANCE.md)). Yayınlanmış v2.3.0 varlıkları
+  yalnız sürüm dosyası attestation'ı taşır.
 
 ## 3. Paketleme ve checksum'lar
 
@@ -119,6 +122,14 @@ v2.3.0 varlıkları yükleme sonrasında üretilen bir **sürüm dosyası attest
 taşır; koşu kimliği [PROVENANCE](PROVENANCE.md) belgesinde kayıtlıdır. Bunları kod
 imzalı veya notarized olarak adlandırmayın.
 
+**Build-time provenance (v2.3.0 sonrasında yayınlanmadı):** `platform-build.yml`,
+`linux-arm64.yml`, `windows-arm64.yml` ve `macos-v230.yml` workflow'ları artık
+paketlemeden sonra `actions/attest-build-provenance` çağırır. Sonraki sürümde bunları
+etikette tetikleyin ve CI'da derlenen her paketi build workflow'unu zorunlu signer
+yaparak (`--signer-workflow`) doğrulayın. Yerelde derlenen Windows GNU paketi ve birleşik
+sürüm dosyaları sürüm dosyası attestation'ı olarak kalır; test koşuları, kapsam ve
+sınırlar için [PROVENANCE](PROVENANCE.md) belgesine bakın.
+
 ## 4. GitHub sürümünü yayınlama
 
 1. Sürüm commit'ini ve açıklamalı `v2.3.0` etiketini itin.
@@ -152,9 +163,11 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 8. Homebrew tap formülünü/checksum'larını v2.3.0 için güncelleyin ve Linux/macOS
    doğrulamasını koşun. Winget manifestini güncelleyin (2.1.1 PR #519258 hâlâ açık
    olabilir).
-9. `attest-release.yml` iş akışını `tag=v2.3.0` ile tetikleyin; indirilen bir varlığı
-   `gh attestation verify <dosya> --repo Edipcm-hash/sable` ile doğrulayın ve koşu
-   kimliğini [PROVENANCE](PROVENANCE.md) belgesine kaydedin.
+9. Birleşik sürüm dosyaları için `attest-release.yml` iş akışını `tag=v2.3.0` ile
+   tetikleyin; build workflow'larından gelen paketler için ayrıca
+   `gh attestation verify <dosya> --repo Edipcm-hash/sable --signer-workflow <workflow>`
+   ile build-time provenance'ı doğrulayın ve koşu kimliklerini
+   [PROVENANCE](PROVENANCE.md) belgesine kaydedin.
 10. Yayınlanan sürüme karşı `installer-smoke.yml` iş akışını tetikleyin ve altı
     installer işinin tümünü doğrulayın.
 11. [STATUS](STATUS.md) belgesini derleme, CI, crates.io, binstall, tap, installer ve
@@ -166,10 +179,12 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
   macOS Intel, Linux ARM64, Windows x86_64 MSVC ve Windows ARM64 MSVC. Windows GNU
   paketi kontrollü yerel ortamda; diğer altısı ilgili runner'larda GitHub Actions ile
   derlenir.
-- Kod imzalama, notarization, derleme zamanı SLSA provenance'ı, bağımsız yeniden
-  derleme veya dış denetim yoktur. Sürüm dosyası attestation'ı yayınlanan dosya
+- v2.3.0'da kod imzalama, notarization, derleme zamanı SLSA provenance'ı, bağımsız
+  yeniden derleme veya dış denetim yoktur. Sürüm dosyası attestation'ı yayınlanan dosya
   özetlerini attestation iş akışına bağlar; binary'lerin nasıl derlendiğini kanıtlamaz.
-  v1.2'nin SSH imzaları o sürümün varlıklarına özeldi.
+  v1.2'nin SSH imzaları o sürümün varlıklarına özeldi. Gelecekteki CI-derlenen paketler
+  için build-time provenance v2.3.0 sonrasında main'e eklendi; bkz.
+  [PROVENANCE](PROVENANCE.md).
 - Manifestler ortamı ve hash'leri kaydeder; tek başına artifact'ın güvenilir bir
   kaynaktan geldiğini kanıtlamaz. Checksum doğrulaması yalnız indirme bütünlüğünü
   denetler; kötü niyetli bir yayıncıya karşı korumaz.

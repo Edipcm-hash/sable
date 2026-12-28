@@ -206,7 +206,7 @@ technical story: [How Sable was built](docs/STORY.en.md).
 - [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
 - [Engineering status](docs/STATUS.en.md) · [Test Me](docs/TEST_ME.en.md) · [Benchmark](docs/BENCHMARK.en.md) · [Compatibility](docs/COMPATIBILITY.en.md)
   - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.md#english) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
-  - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore attestation; not code signing
+  - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore release-file attestations (v2.3.0) and build-time provenance added on main after v2.3.0; not code signing
   - [age v1 bridge](docs/AGE_INTEROP.en.md) — native X25519, scrypt, ssh-ed25519 and ASCII armor; no age1pq1/ssh-rsa/OpenPGP
   - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; detached/clearsigned/signed-only signing, `--sign-key` signed+encrypted messages and explicit-certificate verification (signing added on main after v2.3.0); no web of trust or RFC 9980 PQC
   - [TPM-sealed passphrase](docs/TPM.en.md) — optional TPM 2.0-sealed passphrase on Windows/Linux; not hardware-backed Sable keys

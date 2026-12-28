@@ -40,13 +40,71 @@ x86_64 ZIP'lerinde çalıştırıldı; 0 döndü. v2.1.1/v2.2.0 sonucu `buildSig
 `a74f362be7a00d0ca8b8060a2047c2184eeaab37` (tag commit'i) ve beklenen SHA-256'yı
 attestation konu listesinde gösterdi.
 
+## v2.3.0 sonrasında eklenen build-time provenance (yayınlanmadı)
+
+v2.3.0 sonrasında `main` üzerinde dört sürüm paketi workflow'u build-time provenance'ı
+kendisi üretir; paketlemeden hemen sonra ve artifact yüklemesinden önce:
+
+- `.github/workflows/platform-build.yml` — Linux x86_64 GNU, macOS native, Windows
+  x86_64 MSVC.
+- `.github/workflows/linux-arm64.yml` — Linux ARM64.
+- `.github/workflows/windows-arm64.yml` — Windows ARM64.
+- `.github/workflows/macos-v230.yml` — macOS native ve Intel.
+
+Her biri paketlenen dosyaları subject olarak `actions/attest-build-provenance` v3.2.0
+(pinli SHA) çağırır. Bu, `attest-release.yml` ile aynı action'dır; ancak burada dosyaları
+üreten build workflow'unun içinde çalışır. SLSA provenance v1 predicate'li in-toto
+ifadesi ZIP, platform manifesti, `sbom.cdx.json` ve `SHA256SUMS` özetlerini build
+workflow'una, kaynak commit/ref'ine ve workflow run'ına bağlar.
+
+`0f4a82a` commit'inde test koşuları (yayınlanmış sürüm değil; artifact'lar
+`--allow-untagged` ile üretildi ve ARM64 workflow'ları test artifact'larında `v2.3.0`
+etiketini kullanır):
+
+| Workflow / run | Paketler | Sonuç |
+|---|---|---|
+| `platform-build.yml` `52231390878` | Linux x86_64 GNU, macOS native, Windows x86_64 MSVC | success; üç ZIP'in tümü doğrulandı |
+| `linux-arm64.yml` `52231391169` | Linux ARM64 | success; ZIP doğrulandı |
+| `windows-arm64.yml` `52231390977` | Windows ARM64 | success; ZIP doğrulandı |
+| `macos-v230.yml` `52233700013` | macOS native + Intel | success; iki ZIP de doğrulandı. Önceki deneme (`52231421815`) macOS arm64 runner bulunamadığı için 15 dakika sonra iptal edilmişti; yeniden deneme başarılı oldu. |
+
+`gh attestation verify <zip> --repo Edipcm-hash/sable` altı hedef etiketini kapsayan
+yedi CI-derlenen ZIP'in tümü için başarılı oldu (macOS native iki workflow tarafından
+da derlendi). JSON sonucu `buildSignerURI` olarak `refs/heads/main` üzerindeki build workflow'unu,
+`buildSignerDigest` olarak `0f4a82af...` değerini ve `runInvocationURI` olarak ilgili
+build run'ını gösterdi (örneğin `platform-build` için
+`.../actions/runs/52231390878`). macOS native hem `platform-build.yml` hem
+`macos-v230.yml` üzerinden, Intel paketi ise `macos-v230.yml` üzerinden doğrulandı. Bu
+workflow'lar gelecekte bir sürüm için etikette tetiklendiğinde attestation'ın tag
+ref'ini ve commit'ini kaydetmesi beklenir; bu sürüm zamanı yolu henüz denenmedi.
+
+Build workflow'unu zorunlu signer olarak doğrulayın, örnek:
+
+```sh
+gh attestation verify sable-vX.Y.Z-linux-x86_64-gnu.zip \
+  --repo Edipcm-hash/sable \
+  --signer-workflow Edipcm-hash/sable/.github/workflows/platform-build.yml
+```
+
+Windows x86_64 GNU paketi yerelde derlenir ve bu workflow'lar kapsamında değildir;
+kontrollü yerel tekrarlanabilir derleme ve `attest-release.yml` içindeki sürüm dosyası
+attestation'ı ile kapsanmaya devam eder. Üst düzey birleşik `SHA256SUMS` ve yeniden
+adlandırılan platform sürüm manifestleri sürüm birleştirme sırasında üretilir; bu nedenle
+onlar da sürüm dosyası attestation'ı olarak kalır.
+
 ## Sınırlar — bunu okuyun
 
-- **Bu bir sürüm dosyası attestation'ıdır, build-time build attestation'ı değildir.**
-  Workflow yayınlanmış varlıkları indirip özetlerini onaylar. Binary'lerin etiketli
+- **v2.1.1–v2.3.0 yayınlanmış varlıkları yalnız sürüm dosyası attestation'ı taşır.**
+  Bu workflow yayınlanmış varlıkları indirip özetlerini onaylar. Binary'lerin etiketli
   kaynaktan derlendiğini, build'in izole veya tekrarlanabilir olduğunu ya da
   hatalardan arınmış olduğunu **kanıtlamaz**. Derleme ayrı platform workflow'larında
   yapılmıştır.
+- **Build-time provenance tekrarlanabilir derleme kanıtı değildir.** Artifact'ları build
+  workflow'una, kaynak commit/ref'ine ve run'a bağlar; izolasyonu, bit-bazında
+  tekrarlanabilirliği veya hatasızlığı kanıtlamaz ve kaynak ile workflow bütünlüğüne
+  bağlıdır.
+- **Kapsam kısmi.** Yerelde derlenen Windows x86_64 GNU paketi ve birleşik sürüm
+  dosyaları build-time attested değildir. Yukarıdaki kapsam notlarına bakın.
 - **Sable'ı “SLSA sertifikalı” veya belirli bir SLSA seviyesinde yapmaz.** Predicate
   türü SLSA provenance v1'dir; seviye iddiası yoktur.
 - **Bu kod imzalama veya notarization değildir.** Windows Authenticode sertifikası,
@@ -64,14 +122,20 @@ attestation konu listesinde gösterdi.
 ## Mevcut olmayan
 
 - Windows Authenticode / macOS Developer ID imzalama / notarization.
-- Gerçek build workflow'larından SLSA build-time provenance veya
-  reproducible-build attestation'ı.
+- Build-time provenance taşıyan yayınlanmış bir sürüm (workflow desteği v2.3.0
+  sonrasında `main`'e eklendi; v2.3.0 varlıkları yalnız sürüm dosyası attestation'ı
+  taşır).
+- Yerelde derlenen Windows GNU paketi veya birleşik sürüm dosyaları (birleşik
+  `SHA256SUMS` ve sürüm manifestleri) için build-time provenance.
+- Reproducible-build attestation'ı.
 - Attested `sbom.cdx.json` dosya özeti ötesinde imzalı SBOM.
 - npm/PyPI tarzı paket imzalama veya GitHub/Sigstore ötesinde şeffaflık günlüğü.
 
 ## Yol haritası
 
-Sonraki sürümlerde attestation, yüklemeden önce build workflow'larının içine
-eklenmelidir; imzalama adımları bakımcının sağlayacağı sertifikalara bağlı olmalıdır.
-O zamana kadar mevcut attestation'ı, build bütünlüğünün veya üretim hazırlığının kanıtı
-değil, yayınlanan sürüm dosyaları için bir bütünlük kaydı olarak değerlendirin.
+Sonraki sürümde bu build workflow'ları etikette tetiklenmeli ki build-time provenance
+tag ref'ini/commit'ini kaydetsin; build-time attestation yerelde derlenen Windows GNU
+paketi ile birleşik sürüm dosyalarına da genişletilmelidir. İmzalama adımları bakımcının
+sağlayacağı sertifikalara bağlı kalır. O zamana kadar mevcut attestation'ları build
+bütünlüğü, tekrarlanabilir derleme veya üretim hazırlığı kanıtı değil, bütünlük ve
+provenance kaydı olarak değerlendirin.

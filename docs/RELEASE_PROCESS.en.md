@@ -64,6 +64,9 @@ python scripts/check_tpm.py --sable target/repro-a/release/sable.exe   # local T
 - `platform-build.yml` builds and smoke-tests Linux x86_64 GNU, macOS native and
   Windows x86_64 MSVC packages. For a release, dispatch it at the release tag with
   `release_tag=v2.3.0`; its artifacts are promoted to release assets.
+- On main after v2.3.0, the package build workflows also emit build-time provenance for
+  their artifacts (see [PROVENANCE](PROVENANCE.en.md)). The published v2.3.0 assets
+  carry release-file attestations only.
 
 ## 3. Packaging and checksums
 
@@ -117,6 +120,14 @@ code signing or SLSA. The v2.3.0 assets carry a **release-file attestation** gen
 after upload; the run ID is recorded in [PROVENANCE](PROVENANCE.en.md). Do not describe
 them as code-signed or notarized.
 
+**Build-time provenance (unreleased after v2.3.0):** the `platform-build.yml`,
+`linux-arm64.yml`, `windows-arm64.yml` and `macos-v230.yml` workflows now call
+`actions/attest-build-provenance` after packaging. For the next release, dispatch them
+at the tag and verify each CI-built package with the build workflow as the required
+signer (`--signer-workflow`). The locally built Windows GNU package and the combined
+release files remain release-file attested; see [PROVENANCE](PROVENANCE.en.md) for test
+runs, coverage and limits.
+
 ## 4. Publishing the GitHub release
 
 1. Push the release commit and annotated tag `v2.3.0`.
@@ -145,9 +156,10 @@ uploading, and verify downloaded assets again.
    (`dry_run=false`); verify `cargo install` and `cargo binstall` from crates.io.
 8. Update the Homebrew tap formula/checksums for v2.3.0 and run its Linux/macOS
    validation. Update the winget manifest (2.1.1 PR #519258 may still be open).
-9. Dispatch `attest-release.yml` with `tag=v2.3.0`; verify a downloaded asset with
-   `gh attestation verify <file> --repo Edipcm-hash/sable`, and record the run ID in
-   [PROVENANCE](PROVENANCE.en.md).
+9. Dispatch `attest-release.yml` with `tag=v2.3.0` for the combined release files; for
+   packages from the build workflows, also verify build-time provenance with
+   `gh attestation verify <file> --repo Edipcm-hash/sable --signer-workflow <workflow>`,
+   and record the run IDs in [PROVENANCE](PROVENANCE.en.md).
 10. Dispatch `installer-smoke.yml` against the published release and verify all six
     installer jobs.
 11. Update [STATUS](STATUS.en.md) with build, CI, crates.io, binstall, tap, installer
@@ -159,10 +171,12 @@ uploading, and verify downloaded assets again.
   macOS Intel, Linux ARM64, Windows x86_64 MSVC and Windows ARM64 MSVC. The Windows GNU
   package is built in the controlled local environment; the other six are built by
   GitHub Actions on their respective runners.
-- There is no code signing, notarization, build-time SLSA provenance, independent
+- v2.3.0 has no code signing, notarization, build-time SLSA provenance, independent
   rebuild or external audit. The release-file attestation binds published file digests
   to the attestation workflow; it does not prove how the binaries were built. v1.2's
-  SSH signatures were specific to that release's assets.
+  SSH signatures were specific to that release's assets. Build-time provenance for
+  future CI-built packages was added on main after v2.3.0; see
+  [PROVENANCE](PROVENANCE.en.md).
 - Manifests record the environment and hashes; they do not by themselves prove the
   artifact came from a trusted source. Checksum verification checks download integrity
   only; it does not protect against a malicious publisher.

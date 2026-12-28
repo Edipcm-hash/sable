@@ -25,6 +25,20 @@ is not guaranteed.
   plaintext extraction in Sable. This is on main after v2.3.0 and is not in the
   published v2.3.0 artifacts.
 
+- **Build-time SLSA provenance:** the four release-package build workflows
+  (`platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v230.yml`) now
+  call `actions/attest-build-provenance` v3.2.0 after packaging and before upload. The
+  resulting SLSA provenance v1 attestations bind the packaged files to the build
+  workflow, source commit/ref and workflow run. On commit `0f4a82a`, all seven CI-built
+  ZIPs covering the six target labels were verified with `gh attestation verify` (Linux
+  x86_64 GNU, macOS native, Windows x86_64 MSVC, Linux ARM64, Windows ARM64, macOS
+  Intel; macOS native was built by both workflows); the first
+  macOS attempt was cancelled because GitHub could not allocate a macOS arm64 runner,
+  and the retry succeeded. The locally built Windows GNU package and combined release
+  files remain release-file attested. No SLSA level claim, reproducible-build proof,
+  code signing or notarization. This is on main after v2.3.0 and is not in the published
+  v2.3.0 artifacts.
+
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — feature — 2026-12-28
 
 - **`sable passwd`:** changes an identity's passphrase in place while keeping the same
@@ -1249,6 +1263,19 @@ edilmez.
   reddedilir. Sable'da hâlâ güven ağı, iptal/son kullanma politikası, RFC 9980 PQ veya
   clearsigned düz metin çıkarımı yoktur. Bu, v2.3.0 sonrasında main'dedir ve
   yayınlanmış v2.3.0 artefaktlarında yer almaz.
+
+- **Build-time SLSA provenance:** dört sürüm paketi build workflow'u
+  (`platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v230.yml`)
+  paketlemeden sonra ve yüklemeden önce `actions/attest-build-provenance` v3.2.0
+  çağırır. Ortaya çıkan SLSA provenance v1 attestation'ları paketlenen dosyaları build
+  workflow'una, kaynak commit/ref'ine ve workflow run'ına bağlar. `0f4a82a` commit'inde
+  altı hedef etiketini kapsayan yedi CI-derlenen ZIP'in tümü `gh attestation verify` ile
+  doğrulandı (Linux x86_64 GNU, macOS native, Windows x86_64 MSVC, Linux ARM64, Windows
+  ARM64, macOS Intel; macOS native iki workflow tarafından da derlendi); ilk macOS denemesi GitHub macOS arm64 runner tahsis edemediği için iptal
+  edildi, yeniden deneme başarılı oldu. Yerelde derlenen Windows GNU paketi ve birleşik
+  sürüm dosyaları sürüm dosyası attestation'ı olarak kalır. SLSA seviye iddiası,
+  reproducible-build kanıtı, kod imzalama veya notarization yoktur. Bu, v2.3.0
+  sonrasında main'dedir ve yayınlanmış v2.3.0 artefaktlarında yer almaz.
 
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) — özellik — 2026-12-28
 

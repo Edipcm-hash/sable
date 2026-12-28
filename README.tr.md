@@ -202,7 +202,7 @@ Kişisel teknik hikâye: [Sable nasıl kuruldu](docs/STORY.md).
 - [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md#turkce) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
-  - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
+  - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore sürüm dosyası attestation'ları (v2.3.0) ve v2.3.0 sonrasında main'e eklenen build-time provenance; kod imzalama değil
   - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt, ssh-ed25519 ve ASCII armor; age1pq1/ssh-rsa/OpenPGP yok
   - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; ayrık/clearsigned/yalnız imzalı imzalama, `--sign-key` imzalı+şifreli mesajlar ve açık sertifikalarla doğrulama (imzalama v2.3.0 sonrasında main'e eklendi); güven ağı veya RFC 9980 PQC yok
   - [TPM mühürlü parola](docs/TPM.md) — Windows/Linux'ta isteğe bağlı TPM 2.0 mühürlü parola; donanım destekli Sable anahtarları değil

@@ -18,6 +18,18 @@ engineering evidence and release history that used to sit in the README.
 > jobs; the Unix test job ran 100 Rust tests including doctest and reported
 > `openpgp interop: failures=0`, `age testkit: passed=128 skipped=19`, and Test Me 86.
 
+> **Unreleased build-time provenance (after v2.3.0):** the package build workflows now
+> emit build-time SLSA provenance for their artifacts (see
+> [PROVENANCE](PROVENANCE.en.md)). On commit `0f4a82a`, `platform-build.yml` run
+> `52231390878` (Linux x86_64 GNU, macOS native, Windows x86_64 MSVC),
+> `linux-arm64.yml` run `52231391169` and `windows-arm64.yml` run `52231390977` all
+> succeeded. The first `macos-v230.yml` attempt (`52231421815`) was cancelled after 15
+> minutes because GitHub could not allocate a macOS arm64 runner; retry `52233700013`
+> succeeded. `gh attestation verify` passed for all seven CI-built ZIPs (six target
+> labels) and showed the build workflow as `buildSignerURI` with `buildSignerDigest`
+> `0f4a82a`. The locally built Windows GNU package and combined release files remain
+> release-file attested.
+
 ## Current checks (v2.3.0)
 
 | Check | Result |

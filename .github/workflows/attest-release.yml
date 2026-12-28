@@ -1,8 +1,11 @@
 name: Attest release artifacts
 
 # Generates GitHub/Sigstore SLSA build-provenance attestations for the files
-# attached to a published release. This is an artifact attestation for the
-# release files, not a reproducible-build proof and not code signing.
+# attached to a published release. Platform build workflows separately attest
+# the package artifacts they build; this workflow covers the combined release
+# files (including SHA256SUMS and the locally built Windows GNU package). This
+# is an artifact attestation for the release files, not a reproducible-build
+# proof and not code signing.
 
 on:
   workflow_dispatch:

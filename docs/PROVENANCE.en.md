@@ -39,14 +39,71 @@ v2.2.0 Linux x86_64 ZIPs, and exited 0. The v2.1.1/v2.2.0 result showed `buildSi
 `a74f362be7a00d0ca8b8060a2047c2184eeaab37` (the tag commit) and the expected SHA-256 in
 the attested subject list.
 
+## Build-time provenance added after v2.3.0 (unreleased)
+
+On `main` after v2.3.0, four release-package workflows generate build-time provenance
+themselves, immediately after packaging and before artifact upload:
+
+- `.github/workflows/platform-build.yml` — Linux x86_64 GNU, macOS native, Windows
+  x86_64 MSVC.
+- `.github/workflows/linux-arm64.yml` — Linux ARM64.
+- `.github/workflows/windows-arm64.yml` — Windows ARM64.
+- `.github/workflows/macos-v230.yml` — macOS native and Intel.
+
+Each calls `actions/attest-build-provenance` v3.2.0 (pinned SHA) with the packaged files
+as subjects. This is the same action used by `attest-release.yml`, but here it runs
+inside the build workflow that produced the files. The resulting in-toto statement with
+a SLSA provenance v1 predicate binds the ZIP, per-platform manifest, `sbom.cdx.json`
+and `SHA256SUMS` digests to the build workflow, source commit/ref and workflow run.
+
+Test runs on commit `0f4a82a` (not a published release; artifacts used `--allow-untagged`,
+and the ARM64 workflows use the `v2.3.0` label in these test artifacts):
+
+| Workflow / run | Packages | Result |
+|---|---|---|
+| `platform-build.yml` `52231390878` | Linux x86_64 GNU, macOS native, Windows x86_64 MSVC | success; all three ZIPs verified |
+| `linux-arm64.yml` `52231391169` | Linux ARM64 | success; ZIP verified |
+| `windows-arm64.yml` `52231390977` | Windows ARM64 | success; ZIP verified |
+| `macos-v230.yml` `52233700013` | macOS native + Intel | success; both ZIPs verified. An earlier attempt (`52231421815`) was cancelled after 15 minutes because no macOS arm64 runner was available; the retry succeeded. |
+
+`gh attestation verify <zip> --repo Edipcm-hash/sable` succeeded for all seven
+CI-built ZIPs (six target labels; macOS native was built by both workflows). The JSON
+result showed the build workflow as `buildSignerURI` at
+`refs/heads/main`, `buildSignerDigest` = `0f4a82af...`, and the corresponding build run
+in `runInvocationURI` (for example, `.../actions/runs/52231390878` for
+`platform-build`). macOS native was verified through both `platform-build.yml` and
+`macos-v230.yml`; the Intel package was verified through `macos-v230.yml`. When these
+workflows are dispatched at a tag for a future release, the attestation is expected to
+record the tag ref and commit; that release-time path has not yet been exercised.
+
+Verify with the build workflow as the required signer, for example:
+
+```sh
+gh attestation verify sable-vX.Y.Z-linux-x86_64-gnu.zip \
+  --repo Edipcm-hash/sable \
+  --signer-workflow Edipcm-hash/sable/.github/workflows/platform-build.yml
+```
+
+The Windows x86_64 GNU package is built locally and is not covered by these workflows;
+it remains covered by the controlled local reproducible build and the release-file
+attestation in `attest-release.yml`. The combined top-level `SHA256SUMS` and renamed
+per-platform release manifests are produced during release assembly, so they remain
+release-file attested as well.
+
 ## Limits — read this
 
-- **This is a release-file attestation, not a build-time build attestation.** The
+- **v2.1.1–v2.3.0 published assets carry release-file attestations only.** That
   workflow downloads the already-published release assets and attests their digests.
-  It does **not** prove that the binaries were built from the tagged source, that
-  the build was isolated or reproducible, or that the binaries are free of
-  defects. The build happened in separate platform workflows.
-- **It does not make Sable "SLSA certified" or a particular SLSA level.** The
+  It does **not** prove that the binaries were built from the tagged source, that the
+  build was isolated or reproducible, or that the binaries are free of defects. The
+  build happened in separate platform workflows.
+- **Build-time provenance is not a reproducible-build proof.** It binds artifacts to
+  the build workflow, source commit/ref and run, but it does not prove isolation,
+  bit-for-bit reproducibility or absence of defects, and it depends on the integrity
+  of the source and workflow.
+- **Coverage is partial.** The locally built Windows x86_64 GNU package and the
+  combined release files are not build-time attested. See the coverage notes above.
+- **This does not make Sable "SLSA certified" or a particular SLSA level.** The
   predicate type is SLSA provenance v1; no level claim is made.
 - **This is not code signing or notarization.** There is no Windows Authenticode
   certificate, Apple Developer ID signature or notarization ticket. macOS Gatekeeper
@@ -64,14 +121,19 @@ the attested subject list.
 ## Not present
 
 - Windows Authenticode / macOS Developer ID signing / notarization.
-- SLSA build-time provenance from the actual build workflows or a reproducible-build
-  attestation.
+- A published release carrying build-time provenance (workflow support was added on
+  `main` after v2.3.0; v2.3.0 assets have release-file attestations only).
+- Build-time provenance for the locally built Windows GNU package or for combined
+  release files (combined `SHA256SUMS` and release manifests).
+- Reproducible-build attestation.
 - A signed SBOM beyond the attested `sbom.cdx.json` file digest.
 - npm/PyPI-style package signing or a transparency log beyond GitHub/Sigstore.
 
 ## Roadmap
 
-For future releases, attestation should be added inside the build workflows (before
-upload), and signing steps should be gated on maintainer-provided certificates.
-Until then, treat the current attestation as an integrity record for the published
-release files, not as proof of build integrity or production readiness.
+For the next release, dispatch these build workflows at the tag so build-time
+provenance records the tag ref/commit, and extend build-time attestation to the locally
+built Windows GNU package and combined release files. Signing steps remain gated on
+maintainer-provided certificates. Until then, treat the current attestations as
+integrity and provenance records, not as proof of build integrity, reproducible builds
+or production readiness.
