@@ -4,13 +4,17 @@
 
 **Durum:** Beta / Experimental; 28 Aralık 2026.
 
-## Mevcut olan (v2.1.1)
+## Mevcut olan (v2.1.1 ve v2.2.0)
 
 v2.1.1 sürüm dosyaları için
 [`.github/workflows/attest-release.yml`](../.github/workflows/attest-release.yml)
 workflow'u tarafından `actions/attest-build-provenance` v3.2.0 (pinli SHA) ve Sigstore
 keyless imzayla **GitHub artifact attestation**'ları üretildi. Workflow run:
 **`52189017031`** — success.
+
+v2.2.0 sürüm dosyaları aynı yolla **`52196658239`** workflow run'ında attest edildi
+— success (16 dosya). `gh attestation verify` v2.2.0 Linux x86_64 ZIP'inde de
+çalıştırıldı ve 0 döndü.
 
 Attestation, **SLSA build provenance v1** predicate'i içeren bir in-toto ifadesidir ve
 yayınlanan 16 dosyanın (yedi ZIP, altı manifest, `RELEASE_MANIFEST.json`,
@@ -21,9 +25,10 @@ bir dosyayı şöyle doğrulayın:
 gh attestation verify sable-v2.1.1-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.1.1-linux-x86_64-gnu.zip \
   --repo Edipcm-hash/sable --format json
+gh attestation verify sable-v2.2.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 ```
 
-v2.1.1 Linux x86_64 ZIP'inde `gh attestation verify` çalıştırıldı ve 0 döndü; sonuç
+v2.1.1 ve v2.2.0 Linux x86_64 ZIP'lerinde `gh attestation verify` çalıştırıldı ve 0 döndü; sonuç
 `buildSignerURI` = `.../.github/workflows/attest-release.yml@refs/heads/main` ve
 beklenen SHA-256'yı attestation konu listesinde gösterdi.
 

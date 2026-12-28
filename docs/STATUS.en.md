@@ -18,22 +18,26 @@ engineering evidence and release history that used to sit in the README.
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 partial NIST projections (not a certification) |
 | SMT framing checks | 7 (Z3 model level) |
-| Fuzz v2.2.0 | 120 s/target × 7 targets; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — all passed |
+| Fuzz v2.1.0 | 120 s/target × 7 targets; Ubuntu + Windows run `52119427857`, macOS-15 run `52123744570` — all passed |
 | Fuzz (v1.8 deps) | 180 s/target × 7 targets × 3 OS; run `52090590125` passed |
 | SBOM | CycloneDX 1.5, root `sable-cli@2.2.0`, 150 components / 151 nodes |
 | Controlled local binary | `bce3226cb719ca6e4a0e7b2ccb24f5af3e3e23b4413e3cfb408a171ccf0f1b02` — 2,162,688 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; two builds byte-identical in run `52094140380` (`6d62866a…`); blocking |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
+| v2.2.0 main CI | run `52192706401` success (includes `cargo-deny`, tests and blocking Windows reproducibility) |
 | v2.1.1 main CI | run `52184299250` success (includes `cargo-deny`, tests and blocking Windows reproducibility) |
 | Linux ARM64 v2.1 | run `52118810566` success (cross-built, Test Me v11 under QEMU) |
 | macOS Intel v2.1 | run `52119437025` success (x86_64-apple-darwin on macos-15, Rosetta smoke + Test Me v11) |
-| Release provenance (v2.2.0) | run `52189017031` success; GitHub/Sigstore SLSA provenance v1 for all 16 release files; `gh attestation verify` OK; not code signing |
+| Release provenance (v2.1.1) | run `52189017031` success; GitHub/Sigstore SLSA provenance v1 for all 16 release files; `gh attestation verify` OK; not code signing |
+| Release provenance (v2.2.0) | run `52196658239` success; SLSA provenance v1 for all 16 release files; `gh attestation verify` OK; not code signing |
+| v2.2.0 builds | platform `52192708944`; Linux ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805` — success |
+| Installer smoke (v2.2.0) | run `52196872621` — all six jobs passed |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
 
-The v2.0 controlled check produced `bce3226c…` (2,162,688 bytes); the full hash is in
-the table above. See the v2.0 release notes for the full scope.
+The v2.2.0 controlled check produced `bce3226c…` (2,162,688 bytes); the full hash is in
+the table above. See the v2.2.0 release notes for the full scope.
 
 Local verification commands:
 
@@ -58,11 +62,11 @@ guarantee. Hosted and local hashes are not claimed equal. See
 - The crates.io name **`sable` is already owned by an unrelated game engine**; this
   project cannot publish `cargo install sable` under that name.
 - **`sable-cli` v2.2.0 is published on crates.io** (publish workflow run
-  `52184790171` — success; v2.1.0 was published earlier in run `52182405473`). It
+  `52196655179` — success; v2.1.1 was `52184790171`, v2.1.0 `52182405473`). It
   installs the `sable` binary. Verified from crates.io: `cargo install sable-cli
   --version 2.2.0` installed `sable 2.2.0 (Beta / Experimental)`.
 - `cargo binstall sable-cli --version 2.2.0` used the new GitHub-release metadata and
-  installed the prebuilt ZIP in 3.1 s (no source compile). The v2.1.0 binstall run
+  installed the prebuilt ZIP in 3.5 s (no source compile). The v2.1.0 binstall run
   fell back to source because that version had no binstall metadata.
 - Other no-clone options remain the release installers (`install.sh` / `install.ps1`),
   the live Homebrew tap, and
@@ -72,23 +76,24 @@ guarantee. Hosted and local hashes are not claimed equal. See
 - `cargo publish --dry-run --allow-dirty` on v2.1.0 packaged 306 files and verified the
   package (v2.0.0 dry-run: 287 files, 8.8 MiB). The manual, opt-in workflow
   (`.github/workflows/publish-crates.yml`) packages/publishes with the
-  `CARGO_REGISTRY_TOKEN` secret; v2.1.0 and v2.2.0 were published through it after
+  `CARGO_REGISTRY_TOKEN` secret; v2.1.0, v2.1.1 and v2.2.0 were published through it after
   crates.io e-mail verification (the first real run failed with "verified email
   required" before upload).
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
   (v2.2.0, macOS arm64/Intel + Linux x86_64/arm64). v2.2.0 tap CI passed on Linux
-  (`52185375955`) and macOS 15 Apple Silicon (`52185375921`): `brew audit --strict
+  (`52196682359`) and macOS 15 Apple Silicon (`52196682406`): `brew audit --strict
   --online`/install/smoke. `brew trust` is required for third-party taps.
-- winget manifests for `Edipcm.Sable` 2.2.0 are in `packaging/winget/`, pass local
-  `winget validate`, and are open as **microsoft/winget-pkgs#519258**. The PR is
-  waiting for the contributor CLA; it is **not merged** yet.
+- winget manifests for `Edipcm.Sable` 2.1.1 are in `packaging/winget/`, pass local
+  `winget validate`, and are open as **microsoft/winget-pkgs#519258**. CLA accepted;
+  validation checks 01–07 passed and installation validation was running — **not
+  merged** yet. A 2.2.0 manifest follows after it.
 - All seven packages are published: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
   Windows x64 MSVC/GNU and Windows ARM64 MSVC. v2.2.0 builds: platform
-  `52184264537`; Linux ARM64 `52184299153`; Windows ARM64 `52184331351`; macOS
-  arm64 + Intel `52184345322`. Installer smoke run `52184264942` passed all six jobs:
+  `52192708944`; Linux ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS
+  arm64 + Intel `52192774805`. Installer smoke run `52196872621` passed all six jobs:
   `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows
-  x64/ARM64. The published v2.2.0 binary passed Test Me v11 (86 checks) and the
-  signed+armored SSH recipient flow.
+  x64/ARM64. The published v2.2.0 binary passed Test Me v11 (86 checks); the SSH
+  signed+armored flow was verified on v2.1.1 and is covered by the same tests.
 
 ## What is in and what is not
 
