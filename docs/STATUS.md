@@ -22,7 +22,8 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | Fuzz (v1.8 bağımlılıkları) | 180 sn/hedef × 7 hedef × 3 OS; run `52090590125` geçti |
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.3.0`, 255 bileşen / 256 düğüm |
 | Kontrollü yerel binary | `78049f5e36c7b4552e7c7fd0456a1f587321635ca89b96ebec89209290f396e3` — 8.363.008 B |
-| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.2.0 run `52094140380` bayt-özdeşti (`6d62866a…`); v2.3.0 sürüm koşusu sürüm PR/CI kaydında |
+| Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.3.0 run `52211372969`: iki derleme bayt-özdeş (`b32327fe…`, 8.370.688 B); v2.2.0 run `52094140380` (`6d62866a…`) |
+| v2.3.0 main CI | run `52211372969` success (`cargo-deny`, testler, age testkit 128/128, GnuPG OpenPGP interop, Test Me 86 ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | v2.2.0 main CI | run `52192706401` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.1 main CI | run `52184299250` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
@@ -30,8 +31,11 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | macOS Intel v2.1 | run `52119437025` success (`macos-15` üzerinde `x86_64-apple-darwin`, Rosetta duman testi + Test Me v11) |
 | Sürüm provenance'ı (v2.1.1) | run `52189017031` success; 16 sürüm dosyası için GitHub/Sigstore SLSA provenance v1; `gh attestation verify` OK; kod imzalama değil |
 | Sürüm provenance'ı (v2.2.0) | run `52196658239` success; 16 sürüm dosyası için SLSA provenance v1; `gh attestation verify` OK; kod imzalama değil |
+| Sürüm provenance'ı (v2.3.0) | run `52212942501` success; 16 sürüm dosyası için SLSA sürüm dosyası provenance'ı v1; `gh attestation verify` OK; kod imzalama değil |
 | v2.2.0 derlemeleri | platform `52192708944`; Linux ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805` — success |
 | Installer smoke (v2.2.0) | run `52196872621` — altı iş de geçti |
+| v2.3.0 derlemeleri | platform `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS arm64 + Intel `52211496221` — success |
+| Installer smoke (v2.3.0) | run `52213016460` — altı iş de geçti |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -61,39 +65,40 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 - `crates.io`'daki **`sable` adı ilgisiz bir oyun motoruna aittir**; bu proje o adla
   `cargo install sable` yayınlayamaz.
-- **`sable-cli` v2.2.0 crates.io'daki son yayınlanmış sürümdür** (yayın workflow run
-  `52196655179` — success; v2.1.1 `52184790171`, v2.1.0 `52182405473`). `sable`
-  binary'sini kurar. v2.3.0 aynı workflow ile bu sürümün parçası olarak yayınlanır;
-  doğrulama sonuçları sürüm notları ve PROVENANCE'ta kayıtlıdır.
-- `cargo binstall sable-cli --version 2.2.0` GitHub-release metadata'sını kullanıp
-  hazır ZIP'i 3,5 sn'de kurdu (kaynaktan derleme yok). v2.1.0 binstall koşusu metadata
-  olmadığı için kaynaktan derleme yedeğine düşmüştü. v2.3.0 aynı metadata'yı taşır.
+- **`sable-cli` v2.3.0 crates.io'da yayında** (yayın workflow run `52211940189` —
+  success; v2.2.0 `52196655179`, v2.1.1 `52184790171`, v2.1.0 `52182405473`). `sable`
+  binary'sini kurar. crates.io'dan doğrulandı: `cargo install sable-cli --version
+  2.3.0`, `sable 2.3.0 (Beta / Experimental)` kurdu (yerel kaynak derlemesi, 1 dk 21 sn).
+- `cargo binstall sable-cli --version 2.3.0` GitHub-release metadata'sını kullanıp
+  hazır v2.3.0 ZIP'ini **3,1 sn**'de kurdu (kaynaktan derleme yok) ve `sable 2.3.0
+  (Beta / Experimental)` bildirdi. v2.2.0 3,5 sn sürmüştü; v2.1.0 koşusu metadata
+  olmadığı için kaynaktan derleme yedeğine düşmüştü.
 - Diğer klonsuz seçenekler sürüm kurucuları (`install.sh` / `install.ps1`), canlı
   Homebrew tap'i ve
   `cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable`'dır.
 - `cargo install --path . --locked --offline` v2.2.0 için yerelde doğrulandı; v2.3.0
   sürüm binary'si Test Me v11'i geçti.
-- v2.1.0 için `cargo publish --dry-run --allow-dirty` 306 dosyayı paketleyip doğruladı
-  (v2.0.0 dry-run: 287 dosya, 8,8 MiB). Elle tetiklenen, opt-in workflow
-  (`.github/workflows/publish-crates.yml`) `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip
-  yayınlar; crates.io e-posta doğrulamasından sonra v2.1.0, v2.1.1 ve v2.2.0 yayınlandı (ilk
+- Elle tetiklenen, opt-in workflow (`.github/workflows/publish-crates.yml`)
+  `CARGO_REGISTRY_TOKEN` sırrı ile paketleyip yayınlar. v2.3.0'ın dry-run'ı
+  (`52211589921`) ve gerçek yayını (`52211940189`) başarılı oldu; v2.1.0, v2.1.1 ve
+  v2.2.0 aynı workflow ile crates.io e-posta doğrulamasından sonra yayınlandı (ilk
   gerçek koşu yüklemeden önce "verified email required" hatasıyla durdu).
-- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (yazım sırasında
-  v2.2.0; v2.3.0 sürümü takip eder; macOS arm64/Intel + Linux x86_64/arm64). v2.2.0 tap CI'ı Linux (`52196682359`) ve macOS 15
-  Apple Silicon (`52196682406`) üzerinde geçti: `brew audit --strict --online`/kurulum/
-  smoke. Üçüncü taraf tap'leri için `brew trust` gerekir.
-- `Edipcm.Sable` 2.1.1 winget manifestleri `packaging/winget/` altında, yerel
-  `winget validate` geçiyor ve **microsoft/winget-pkgs#519258** olarak açık. CLA kabul
-  edildi ve doğrulama tamamlandı (`10. Validation Completed` success) — **henüz
-  birleştirilmedi**. 2.3.0 manifesti onu takip eder.
-- Yedi paket de v2.2.0 için yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
-  MSVC/GNU ve Windows ARM64 MSVC. v2.2.0 derlemeleri: platform `52192708944`; Linux
-  ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805`.
-  Installer smoke run `52196872621` altı işi de geçti: `install.sh` Linux x86_64/ARM64
-  ve macOS arm64/Intel; `install.ps1` Windows x64/ARM64. Yayınlanan v2.2.0 binary'si
-  Test Me v11 (86) geçti; imzalı+armorlu SSH alıcı akışı v2.1.1'de doğrulandı ve aynı
-  testlerle kapsanıyor. v2.3.0 sürümü aynı matrisi tekrarlar; derleme, installer, tap ve
-  attestation koşuları tamamlandıkça aşağıda kaydedilir.
+- Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.3.0;
+  macOS arm64/Intel + Linux x86_64/arm64). v2.3.0 tap CI'ı Linux
+  (`52212988332`) ve macOS 15 Apple Silicon (`52212988319`) üzerinde geçti:
+  `brew audit --strict --online`/kurulum/smoke. v2.2.0 Linux (`52196682359`) ve macOS
+  (`52196682406`) koşularında geçmişti. Üçüncü taraf tap'leri için `brew trust` gerekir.
+- `Edipcm.Sable` 2.3.0 winget manifestleri `packaging/winget/` altında, yerel
+  `winget validate` geçiyor ve **microsoft/winget-pkgs#519378** olarak açık. Önceki
+  2.1.1 manifesti **#519258** olarak açıktı (CLA kabul edildi, doğrulama tamamlandı).
+  Yazım sırasında ikisi de birleştirilmedi.
+- Yedi paket de v2.3.0 için yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel,
+  Windows x64 MSVC/GNU ve Windows ARM64 MSVC. v2.3.0 derlemeleri: platform
+  `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS
+  arm64 + Intel `52211496221`. Installer smoke run `52213016460` altı işi de geçti:
+  `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel; `install.ps1` Windows
+  x64/ARM64. Yayınlanan v2.3.0 binary'si Test Me v11 (86) geçti; imzalı+armorlu SSH
+  alıcı akışı aynı testlerle kapsanıyor.
 
 ## Neyin içinde, neyin dışında
 

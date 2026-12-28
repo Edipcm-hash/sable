@@ -2,7 +2,7 @@
 # Sable one-line installer for Linux x86_64/ARM64 and macOS Apple Silicon/Intel.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.sh | sh
-#   SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$HOME/bin" sh install.sh
+#   SABLE_VERSION=v2.3.0 SABLE_INSTALL_DIR="$HOME/bin" sh install.sh
 # Downloads the matching GitHub release ZIP, verifies it against SHA256SUMS,
 # and installs the `sable` binary. Temporary files are removed on exit.
 set -eu

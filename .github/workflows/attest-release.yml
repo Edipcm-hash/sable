@@ -10,7 +10,7 @@ on:
       tag:
         description: "Release tag to attest"
         required: true
-        default: "v2.1.1"
+        default: "v2.3.0"
 
 permissions:
   contents: read

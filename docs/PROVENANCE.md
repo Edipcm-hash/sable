@@ -16,9 +16,9 @@ v2.2.0 sürüm dosyaları aynı yolla **`52196658239`** workflow run'ında attes
 — success (16 dosya). `gh attestation verify` v2.2.0 Linux x86_64 ZIP'inde de
 çalıştırıldı ve 0 döndü.
 
-v2.3.0 sürüm dosyaları yayınlandıktan sonra aynı workflow ile attest edilir.
-**Etiketleme sırasında bu attestation beklemededir**; workflow tamamlandığında koşu
-kimliği ve `gh attestation verify` sonucu aşağıya eklenir.
+v2.3.0 sürüm dosyaları aynı workflow ile **`52212942501`** run'ında attest edildi —
+success (16 dosya). Workflow `v2.3.0` etiketinde tetiklendi; `gh attestation verify`
+16 v2.3.0 sürüm dosyasının tümünde başarılı oldu.
 
 Attestation, **SLSA build provenance v1** predicate'i içeren bir in-toto ifadesidir ve
 yayınlanan 16 dosyanın (yedi ZIP, altı manifest, `RELEASE_MANIFEST.json`,
@@ -33,9 +33,12 @@ gh attestation verify sable-v2.2.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.3.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 ```
 
-v2.1.1 ve v2.2.0 Linux x86_64 ZIP'lerinde `gh attestation verify` çalıştırıldı ve 0 döndü; sonuç
-`buildSignerURI` = `.../.github/workflows/attest-release.yml@refs/heads/main` ve
-beklenen SHA-256'yı attestation konu listesinde gösterdi.
+`gh attestation verify` 16 v2.3.0 sürüm dosyasının tümünde ve v2.1.1/v2.2.0 Linux
+x86_64 ZIP'lerinde çalıştırıldı; 0 döndü. v2.1.1/v2.2.0 sonucu `buildSignerURI` =
+`.../.github/workflows/attest-release.yml@refs/heads/main` gösterdi; v2.3.0 sonucu
+`...@refs/tags/v2.3.0`, `buildSignerDigest` =
+`a74f362be7a00d0ca8b8060a2047c2184eeaab37` (tag commit'i) ve beklenen SHA-256'yı
+attestation konu listesinde gösterdi.
 
 ## Sınırlar — bunu okuyun
 
@@ -49,8 +52,10 @@ beklenen SHA-256'yı attestation konu listesinde gösterdi.
 - **Bu kod imzalama veya notarization değildir.** Windows Authenticode sertifikası,
   Apple Developer ID imzası veya notarization bileti yoktur. macOS Gatekeeper ve
   Windows SmartScreen uyarı gösterebilir.
-- Attestation'ın kaydettiği kaynak repo commit'i workflow commit'idir (`main` üzerinde
-  `2a47421`), v2.1.1 tag commit'i (`46686da`) değildir; tag değişmedi.
+- v2.1.1 ve v2.2.0 için attestation'ın kaydettiği kaynak repo commit'i `main` üzerindeki
+  workflow commit'idir (v2.1.1 için `2a47421`), tag commit'i değildir; o tag'ler
+  değişmedi. v2.3.0 workflow'u etikette koştuğu için kaydedilen kaynak commit v2.3.0 tag
+  commit'idir (`a74f362`). Bu yine de attestation'ı build-time provenance kaydı yapmaz.
 - Attestation, v2.1.1 varlıkları yayınlandıktan sonra eklendi; dosya hash'leri
   release'e eklenen `SHA256SUMS` ile aynıdır.
 - Bağımsız denetim veya dış test yoktur; bkz. [SECURITY](../SECURITY.md). Provenance

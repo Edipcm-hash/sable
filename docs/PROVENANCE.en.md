@@ -15,9 +15,9 @@ The v2.2.0 release files were attested the same way in workflow run
 **`52196658239`** — success (16 files). `gh attestation verify` was also run on the
 v2.2.0 Linux x86_64 ZIP and exited 0.
 
-The v2.3.0 release files are attested with the same workflow after the release is
-published. **At the time of tagging, this attestation is pending**; the run ID and
-`gh attestation verify` result are added below once the workflow completes.
+The v2.3.0 release files were attested with the same workflow in run
+**`52212942501`** — success (16 files). The workflow was dispatched at the `v2.3.0`
+tag; `gh attestation verify` succeeded for all 16 v2.3.0 release files.
 
 The attestation is an in-toto statement with a **SLSA build provenance v1** predicate
 and binds SHA-256 digests of all 16 published files (all seven ZIPs, six manifests,
@@ -32,9 +32,12 @@ gh attestation verify sable-v2.2.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.3.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 ```
 
-`gh attestation verify` was run on the v2.1.1 and v2.2.0 Linux x86_64 ZIPs and exited 0; the
-result showed `buildSignerURI` = `.../.github/workflows/attest-release.yml@refs/heads/main`
-and the expected SHA-256 in the attested subject list.
+`gh attestation verify` was run on all 16 v2.3.0 release files and on the v2.1.1 and
+v2.2.0 Linux x86_64 ZIPs, and exited 0. The v2.1.1/v2.2.0 result showed `buildSignerURI` =
+`.../.github/workflows/attest-release.yml@refs/heads/main`; the v2.3.0 result showed
+`...@refs/tags/v2.3.0` with `buildSignerDigest` =
+`a74f362be7a00d0ca8b8060a2047c2184eeaab37` (the tag commit) and the expected SHA-256 in
+the attested subject list.
 
 ## Limits — read this
 
@@ -48,8 +51,11 @@ and the expected SHA-256 in the attested subject list.
 - **This is not code signing or notarization.** There is no Windows Authenticode
   certificate, Apple Developer ID signature or notarization ticket. macOS Gatekeeper
   and Windows SmartScreen may warn.
-- The source repository commit recorded by the attestation is the workflow commit
-  (`2a47421` on `main`), not the v2.1.1 tag commit (`46686da`); the tag is unchanged.
+- For v2.1.1 and v2.2.0, the source repository commit recorded by the attestation is
+  the workflow commit on `main` (`2a47421` for v2.1.1), not the tag commit; those tags
+  are unchanged. The v2.3.0 workflow was run at the tag, so its recorded source commit
+  is the v2.3.0 tag commit (`a74f362`). This still does not make the attestation a
+  build-time provenance record.
 - The attestation was added after v2.1.1's release assets were published; the file
   hashes are the same as the SHA256SUMS attached to the release.
 - No independent audit or external testing exists; see [SECURITY](../SECURITY.en.md).

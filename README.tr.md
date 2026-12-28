@@ -80,10 +80,11 @@ brew install sable
 
 Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
 Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
-doğrulanır. Windows winget manifesti 2.1.1 için
+doğrulanır. Windows winget manifestleri
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-olarak açık; doğrulama tamamlandı, CLA kabul edildi, henüz birleştirilmedi. 2.3.0
-manifesti onu takip eder. Bkz. [packaging](packaging/README.md).
+(2.1.1; doğrulama tamamlandı, CLA kabul edildi) ve
+[microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
+(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Bkz. [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.3.0 yayında):**
 

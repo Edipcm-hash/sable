@@ -35,7 +35,7 @@ python scripts/check_docs.py
 
 ## Desteklenen sürümler ve sınırlar
 
-- Son sürüm: v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü).
+- Son sürüm: v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü).
 - Güvenlik düzeltmeleri yalnızca son sürümü hedefler; eski etiketler tarihsel sürüm
   olarak dondurulmuş kalır.
 - Bağımsız güvenlik denetimi, üretim destek sözleşmesi veya belirli bir sürede yanıt

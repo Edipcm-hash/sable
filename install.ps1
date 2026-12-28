@@ -1,7 +1,7 @@
 # Sable one-line installer for Windows.
 # Usage:
 #   irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
-#   .\install.ps1 -Version v2.1.0 -InstallDir "$env:LOCALAPPDATA\Programs\Sable\bin"
+#   .\install.ps1 -Version v2.3.0 -InstallDir "$env:LOCALAPPDATA\Programs\Sable\bin"
 # Downloads the matching GitHub release ZIP, verifies it against SHA256SUMS and
 # installs sable.exe. Temporary files are removed on exit.
 param(
