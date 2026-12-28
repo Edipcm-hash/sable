@@ -163,21 +163,22 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 **No independent audit, external testing, certification or audit report exists for
 Sable.** The project remains Beta / Experimental and makes no such claim. On 28 December
-2026 the following applications for independent review were submitted. They are
-applications only: none had been accepted, scoped, funded or completed at the time of
-writing.
+2026 the following applications for independent review were submitted; by 29 December
+2026 all three had received a response and none resulted in an audit, engagement or
+scan.
 
-| Application | Submitted | Status at the time of writing |
+| Application | Submitted | Outcome (as of 29 Dec 2026) |
 |---|---|---|
-| OTF Security Lab (in-kind security audit) | 28 Dec 2026 | Submission `#24991`; OTF confirmation e-mail received; under review. Not accepted; no engagement, scope or report. |
-| OSTIF (Open Source Technology Improvement Fund) intake | 28 Dec 2026 | "Reach out to OSTIF!" intake form sent and acknowledged ("Your submission has been received"); awaiting a reply. Not an engagement. OSTIF prioritises widely used or infrastructure-critical projects with evidence of adoption; Sable is early-stage and the request says so. |
-| Anthropic OSS Scanner enrolment | 28 Dec 2026 | PR [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) open; CLA signed, checklist complete, `tools/check`/Build passed, GitHub Security Advisories enabled in `project.yaml` and `oss-scanner` added as a trusted reporter (confirmed on the PR); maintainer review pending. The automated triage still flags the project's age (8 days), 0 stars/forks/watchers and 0.14 criticality (no dependents yet), so eligibility is undecided. OSS Scanner reports are unreviewed AI-generated automated findings, not an independent human audit or external test. |
+| OTF Security Lab (in-kind security audit) | 28 Dec 2026 | Submission `#24991`; OTF confirmation e-mail received; **under review**. Not accepted; no engagement, scope or report. |
+| OSTIF (Open Source Technology Improvement Fund) intake | 28 Dec 2026 | Intake form sent and acknowledged. OSTIF replied on 28 Dec 2026 (Helen Woeste, Cc Tom Welter): OSTIF is a small team and is **unable to take on Sable at this time** — its external security funding targets widely adopted projects, critical infrastructure, or widely contributed projects about to release security-relevant/breaking changes; Sable is early-stage. They pointed to `github.com/mechko/awesome-maintainer-funding`, `github.com/ostif-org/best-practices-guide` and `ostif.org/get-an-audit/`, and asked to be contacted again if the project's status changes. Not an engagement. |
+| Anthropic OSS Scanner enrolment | 28 Dec 2026 | PR [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) was **closed without enrolment** on 28 Dec 2026 (Sam Barani / `sb-`): "We're not able to enroll it at this time... If you believe it fits the enrollment criteria, please comment here." All technical checks had passed (CLA, trusted reporter, checklist 8/8, `tools/validate.py`, `tools/check`/Build 9m3s); the automated triage showed the project was 8 days old with 0 stars/forks/watchers and 0.14 criticality, so the enrolment criteria were not met. No scan was run, so no OSS Scanner reports or findings exist. OSS Scanner reports, if the project is enrolled later, would be unreviewed AI-generated automated findings, not an independent human audit or external test. |
 
 Nothing in this table is an endorsement by OTF, OSTIF or Anthropic. If an engagement is
 accepted and completed, the audit firm, scope, date and public report link will be
 recorded here; until then the only correct statement is that no independent audit or
-external testing has been completed. The OTF application record is in
-[OTF_SECURITY_LAB_APPLICATION.en.md](OTF_SECURITY_LAB_APPLICATION.en.md).
+external testing has been completed. OTF remains the one active application; OSTIF and
+OSS Scanner can be approached again as adoption and the user base grow. The OTF
+application record is in [OTF_SECURITY_LAB_APPLICATION.en.md](OTF_SECURITY_LAB_APPLICATION.en.md).
 
 ## What is in and what is not
 

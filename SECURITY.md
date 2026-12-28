@@ -14,11 +14,12 @@ yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir
 SLA'sı değildir.
 
 **Bağımsız denetim durumu:** 28 Aralık 2026'da bağımsız inceleme için başvurular
-gönderildi: OTF Security Lab (başvuru `#24991`, inceleme altında), OSTIF intake (yanıt
-bekleniyor) ve Anthropic OSS Scanner kaydı
-([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935), açık). Henüz hiçbir
-denetim veya dış test kabul edilmedi/tamamlanmadı, denetim raporu yoktur ve bağımsız
-denetim ya da dış test iddiası yoktur. Bkz.
+gönderildi: OTF Security Lab (başvuru `#24991`, inceleme altında), OSTIF intake (erken
+aşama olduğu için projeyi şu anda üstlenemeyeceğini bildirdi) ve Anthropic OSS Scanner
+kaydı ([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935), kayıt
+yapılmadan kapatıldı). Henüz hiçbir denetim veya dış test kabul edilmedi/tamamlanmadı,
+tarama yapılmadı, denetim raporu yoktur ve bağımsız denetim ya da dış test iddiası
+yoktur. Bkz.
 [STATUS](docs/STATUS.md#bağımsız-denetim-durumu-yalnızca-başvuru).
 
 ## Güvenlik açığı bildirimi

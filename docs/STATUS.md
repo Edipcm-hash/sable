@@ -163,20 +163,20 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 **Sable için bağımsız denetim, dış test, sertifikasyon veya denetim raporu yoktur.**
 Proje Beta / Experimental olarak kalır ve böyle bir iddia taşımaz. 28 Aralık 2026'da
-bağımsız inceleme için aşağıdaki başvurular gönderildi. Bunlar yalnızca başvurudur:
-yazım sırasında hiçbiri kabul edilmedi, kapsamlandırılmadı, fonlanmadı veya
-tamamlanmadı.
+bağımsız inceleme için aşağıdaki başvurular gönderildi; 29 Aralık 2026 itibarıyla üçü
+de yanıt aldı ve hiçbiri denetim, angajman veya tarama ile sonuçlanmadı.
 
-| Başvuru | Gönderim | Yazım sırasındaki durum |
+| Başvuru | Gönderim | Sonuç (29 Ara 2026 itibarıyla) |
 |---|---|---|
-| OTF Security Lab (in-kind güvenlik denetimi) | 28 Ara 2026 | Başvuru `#24991`; OTF onay e-postası alındı; inceleme altında. Kabul edilmedi; angajman, kapsam veya rapor yok. |
-| OSTIF (Open Source Technology Improvement Fund) intake | 28 Ara 2026 | "Reach out to OSTIF!" intake formu gönderildi ve onaylandı ("Your submission has been received"); yanıt bekleniyor. Angajman değildir. OSTIF yaygın kullanılan veya kritik altyapı projelerini önceliklendirir; Sable erken aşamadadır ve talep bunu açıkça belirtir. |
-| Anthropic OSS Scanner kaydı | 28 Ara 2026 | [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) PR'ı açık; CLA imzalandı, kontrol listesi tamam, `tools/check`/Build geçti, `project.yaml`'da GitHub Security Advisories açıldı ve `oss-scanner` trusted reporter olarak eklendi (PR'da onaylandı); maintainer incelemesi bekliyor. Otomatik triage projenin yaşını (8 gün), 0 yıldız/çatal/izleyiciyi ve 0.14 kritiklik puanını (henüz bağımlı proje yok) hâlâ uyarı olarak işaretliyor; bu nedenle uygunluk kararı belirsiz. OSS Scanner raporları insan incelemesinden geçmemiş, AI tarafından üretilen otomatik bulgulardır; bağımsız insan denetimi veya dış test değildir. |
+| OTF Security Lab (in-kind güvenlik denetimi) | 28 Ara 2026 | Başvuru `#24991`; OTF onay e-postası alındı; **inceleme altında**. Kabul edilmedi; angajman, kapsam veya rapor yok. |
+| OSTIF (Open Source Technology Improvement Fund) intake | 28 Ara 2026 | Intake formu gönderildi ve onaylandı. OSTIF 28 Ara 2026'da yanıtladı (Helen Woeste, Cc Tom Welter): OSTIF küçük bir ekip ve **şu anda Sable'ı üstlenemiyor** — dış güvenlik fonu; yaygın benimsenmiş projeleri, kritik altyapıyı veya güvenlikle ilgili/kırıcı değişiklikleri yayınlamak üzere olan yaygın katkılı projeleri hedefliyor; Sable erken aşamada. `github.com/mechko/awesome-maintainer-funding`, `github.com/ostif-org/best-practices-guide` ve `ostif.org/get-an-audit/` kaynaklarını önerdiler ve projenin durumu değişirse tekrar yazmamızı istediler. Angajman değildir. |
+| Anthropic OSS Scanner kaydı | 28 Ara 2026 | [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) PR'ı 28 Ara 2026'da **kayıt yapılmadan kapatıldı** (Sam Barani / `sb-`): "We're not able to enroll it at this time... If you believe it fits the enrollment criteria, please comment here." Tüm teknik kontroller geçmişti (CLA, trusted reporter, kontrol listesi 8/8, `tools/validate.py`, `tools/check`/Build 9m3s); otomatik triage projenin 8 günlük olduğunu, 0 yıldız/çatal/izleyici ve 0.14 kritiklik puanını gösteriyordu; bu nedenle kayıt kriterleri karşılanmadı. Tarama yapılmadı; dolayısıyla OSS Scanner raporu veya bulgusu yok. Proje ileride kaydedilirse OSS Scanner raporları insan incelemesinden geçmemiş, AI tarafından üretilen otomatik bulgular olur; bağımsız insan denetimi veya dış test değildir. |
 
 Bu tablodaki hiçbir şey OTF, OSTIF veya Anthropic'in onayı değildir. Bir angajman kabul
 edilip tamamlanırsa denetim firması, kapsam, tarih ve kamuya açık rapor bağlantısı burada
 kaydedilir; o zamana kadar doğru ifade yalnızca bağımsız denetim veya dış testin
-tamamlanmadığıdır. OTF başvuru kaydı
+tamamlanmadığıdır. OTF tek aktif başvuru olarak kalır; OSTIF ve OSS Scanner'a benimsenme
+ve kullanıcı tabanı büyüdükçe yeniden başvurulabilir. OTF başvuru kaydı
 [OTF_SECURITY_LAB_APPLICATION.en.md](OTF_SECURITY_LAB_APPLICATION.en.md) dosyasındadır.
 
 ## Neyin içinde, neyin dışında

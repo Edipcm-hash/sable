@@ -15,10 +15,11 @@ production SLA.
 
 **Independent audit status:** on 28 December 2026 applications were submitted for
 independent review: OTF Security Lab (submission `#24991`, under review), OSTIF intake
-(awaiting a reply) and Anthropic OSS Scanner enrolment
-([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935), open). No audit or
-external testing has been accepted or completed, no audit report exists, and no
-independent audit or external testing claim is made. See
+(replied: unable to take on the project at this time, as it is early-stage) and Anthropic
+OSS Scanner enrolment ([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935),
+closed without enrolment). No audit or external testing has been accepted or completed,
+no scan was run, no audit report exists, and no independent audit or external testing
+claim is made. See
 [STATUS](docs/STATUS.en.md#independent-audit-status-applications-only).
 
 ## Reporting a vulnerability
