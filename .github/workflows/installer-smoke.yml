@@ -18,13 +18,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run install.sh against the latest release
         run: |
-          SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          SABLE_VERSION=v2.3.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
           "$RUNNER_TEMP/sable-bin/sable" --version
           "$RUNNER_TEMP/sable-bin/sable" doctor --json > /tmp/doctor.json
           python3 - <<'PY'
           import json
           d=json.load(open('/tmp/doctor.json'))
-          assert d['version']=='2.1.0', d
+          assert d['version']=='2.3.0', d
           assert d['status']=='Beta / Experimental', d
           print('installer smoke OK:', d['version'], d['status'])
           PY
@@ -36,9 +36,9 @@ jobs:
       - name: Run install.sh on Linux ARM64
         run: |
           uname -m
-          SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          SABLE_VERSION=v2.3.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
           "$RUNNER_TEMP/sable-bin/sable" --version
-          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer arm64 OK:', d['version'], d['status'])"
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.3.0'; assert d['status']=='Beta / Experimental'; print('installer arm64 OK:', d['version'], d['status'])"
 
   install-sh-macos-arm64:
     runs-on: macos-15
@@ -47,9 +47,9 @@ jobs:
       - name: Run install.sh on macOS Apple Silicon
         run: |
           uname -m
-          SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          SABLE_VERSION=v2.3.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
           "$RUNNER_TEMP/sable-bin/sable" --version
-          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer macos arm64 OK:', d['version'], d['status'])"
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.3.0'; assert d['status']=='Beta / Experimental'; print('installer macos arm64 OK:', d['version'], d['status'])"
 
   install-sh-macos-intel:
     runs-on: macos-15
@@ -67,10 +67,10 @@ jobs:
           esac
           SH
           chmod +x "$RUNNER_TEMP/shim/uname"
-          PATH="$RUNNER_TEMP/shim:$PATH" SABLE_VERSION=v2.1.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
+          PATH="$RUNNER_TEMP/shim:$PATH" SABLE_VERSION=v2.3.0 SABLE_INSTALL_DIR="$RUNNER_TEMP/sable-bin" sh ./install.sh
           file "$RUNNER_TEMP/sable-bin/sable"
           "$RUNNER_TEMP/sable-bin/sable" --version
-          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.1.0'; assert d['status']=='Beta / Experimental'; print('installer macos intel OK:', d['version'], d['status'])"
+          "$RUNNER_TEMP/sable-bin/sable" doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version']=='2.3.0'; assert d['status']=='Beta / Experimental'; print('installer macos intel OK:', d['version'], d['status'])"
 
   install-ps1-x64:
     runs-on: windows-latest
@@ -79,10 +79,10 @@ jobs:
       - name: Run install.ps1 on Windows x64
         shell: pwsh
         run: |
-          ./install.ps1 -Version v2.1.0 -InstallDir "$env:RUNNER_TEMP\sable-bin" -NoPath
+          ./install.ps1 -Version v2.3.0 -InstallDir "$env:RUNNER_TEMP\sable-bin" -NoPath
           & "$env:RUNNER_TEMP\sable-bin\sable.exe" --version
           $d = & "$env:RUNNER_TEMP\sable-bin\sable.exe" doctor --json | ConvertFrom-Json
-          if ($d.version -ne "2.1.0") { throw "unexpected version" }
+          if ($d.version -ne "2.3.0") { throw "unexpected version" }
           if ($d.status -ne "Beta / Experimental") { throw "unexpected status" }
           Write-Host "installer win x64 OK: $($d.version) $($d.status)"
 
@@ -94,9 +94,9 @@ jobs:
         shell: pwsh
         run: |
           [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
-          ./install.ps1 -Version v2.1.0 -InstallDir "$env:RUNNER_TEMP\sable-bin" -NoPath
+          ./install.ps1 -Version v2.3.0 -InstallDir "$env:RUNNER_TEMP\sable-bin" -NoPath
           & "$env:RUNNER_TEMP\sable-bin\sable.exe" --version
           $d = & "$env:RUNNER_TEMP\sable-bin\sable.exe" doctor --json | ConvertFrom-Json
-          if ($d.version -ne "2.1.0") { throw "unexpected version" }
+          if ($d.version -ne "2.3.0") { throw "unexpected version" }
           if ($d.status -ne "Beta / Experimental") { throw "unexpected status" }
           Write-Host "installer win arm64 OK: $($d.version) $($d.status)"
