@@ -12,8 +12,9 @@ scope; release labels and security warnings did not change.
 > **Update for v2.3.0 (Blue Beetle):** native age v1 bridges (X25519, scrypt,
 > ssh-ed25519, ASCII armor), a classical OpenPGP encrypt/decrypt/verify bridge,
 > `sable passwd`, and an optional TPM 2.0-sealed passphrase are now published in
-> v2.3.0. RFC 9980 post-quantum OpenPGP, OpenPGP signing and a web of trust/policy
-> engine, KMS/HSM/ssh-agent, hardware-backed key operations and v3 remain
+> v2.3.0. OpenPGP signing (detached, clearsigned and signed-only) was added on main
+> after v2.3.0 and is unreleased. RFC 9980 post-quantum OpenPGP and a web of
+> trust/policy engine, KMS/HSM/ssh-agent, hardware-backed key operations and v3 remain
 > unimplemented. See [AGE_INTEROP](AGE_INTEROP.en.md),
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and [TPM](TPM.en.md).
 
@@ -62,8 +63,9 @@ Open items as of v2.3.0 (some earlier plan items are now partially or fully done
 
 - Direct file bridge to age 1.4 or RFC 9980/OpenPGP. The native age v1 bridge
   (X25519, scrypt, ssh-ed25519, ASCII armor) and classical OpenPGP
-  encrypt/decrypt/verify bridge shipped in v2.3.0; RFC 9980 post-quantum OpenPGP,
-  OpenPGP signing and a web of trust/policy engine remain unimplemented. An assisted
+  encrypt/decrypt/verify bridge shipped in v2.3.0; detached/clearsigned/signed-only
+  OpenPGP signing was added on main after v2.3.0 (unreleased). RFC 9980 post-quantum
+  OpenPGP and a web of trust/policy engine remain unimplemented. An assisted
   age 1.4 converter ([scripts/interop_age.py](../scripts/interop_age.py)) also exists.
   See [INTEROP](INTEROP.en.md).
 - KMS/HSM, ssh-agent and hardware-backed keys. An optional TPM 2.0-sealed passphrase

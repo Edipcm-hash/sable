@@ -10,6 +10,11 @@ sürdükçe biçim değişebilir.
 Kullanıcı hızlı başlangıcı [README](../README.tr.md) içindedir. Bu sayfa, eskiden
 README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 
+> **v2.3.0 sonrasında main'de yayınlanmamış:** `openpgp-sign` (ayrık, clearsigned ve
+> yalnız imzalı) ve bunun Rust/CLI/GnuPG birlikte çalışabilirlik kapsamı main'dedir.
+> Yayınlanmış v2.3.0 artefaktlarında yer almaz; aşağıdaki v2.3.0 satırları ve sürüm
+> geçmişi sürüm kanıtı olarak kalır.
+
 ## Güncel kontroller (v2.3.0)
 
 | Kontrol | Sonuç |

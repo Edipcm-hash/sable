@@ -10,8 +10,10 @@ sürümlerin etiketi ve güvenlik uyarıları değişmedi.
 > **v2.3.0 (Blue Beetle) güncellemesi:** yerel age v1 köprüleri (X25519, scrypt,
 > ssh-ed25519, ASCII armor), klasik OpenPGP şifreleme/çözme/doğrulama köprüsü,
 > `sable passwd` ve isteğe bağlı TPM 2.0 mühürlü parola artık v2.3.0'da yayınlandı.
-> RFC 9980 kuantum sonrası OpenPGP, OpenPGP imzalama ve güven ağı/politika motoru,
-> KMS/HSM/ssh-agent, donanım destekli anahtar işlemleri ve v3 hâlâ uygulanmadı. Bkz.
+> OpenPGP imzalama (ayrık, clearsigned ve yalnız imzalı) v2.3.0 sonrasında main'e
+> eklendi ve yayınlanmadı. RFC 9980 kuantum sonrası OpenPGP ve güven ağı/politika
+> motoru, KMS/HSM/ssh-agent, donanım destekli anahtar işlemleri ve v3 hâlâ uygulanmadı.
+> Bkz.
 > [AGE_INTEROP](AGE_INTEROP.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.md) ve
 > [TPM](TPM.md).
 
@@ -62,7 +64,8 @@ kısmen veya tamamen tamamlandı):
 
 - age 1.4 veya RFC 9980/OpenPGP ile doğrudan dosya köprüsü. Yerel age v1 köprüsü
   (X25519, scrypt, ssh-ed25519, ASCII armor) ve klasik OpenPGP şifreleme/çözme/doğrulama
-  köprüsü v2.3.0'da yayınlandı; RFC 9980 kuantum sonrası OpenPGP, OpenPGP imzalama ve
+  köprüsü v2.3.0'da yayınlandı; ayrık/clearsigned/yalnız imzalı OpenPGP imzalama
+  v2.3.0 sonrasında main'e eklendi (yayınlanmadı). RFC 9980 kuantum sonrası OpenPGP ve
   güven ağı/politika motoru hâlâ yok. Yardımcı age 1.4 dönüştürücüsü
   ([scripts/interop_age.py](../scripts/interop_age.py)) de var. Bkz. [INTEROP](INTEROP.md).
 - KMS/HSM, ssh-agent ve donanım anahtarı. İsteğe bağlı TPM 2.0 mühürlü parola var

@@ -10,6 +10,18 @@ This project aims to follow [Semantic Versioning](https://semver.org/) for versi
 numbers. While the Beta / Experimental label is active, format and API compatibility
 is not guaranteed.
 
+### [Unreleased] — after v2.3.0
+
+- **OpenPGP signing:** new `sable openpgp-sign` produces detached (binary or
+  `--armor`), clearsigned and signed-only OpenPGP messages with an explicitly supplied
+  secret key using SHA-256. Signing-capable subkeys are preferred by OpenPGP key flags,
+  with primary-key fallback; passphrase-protected keys work with `--passphrase-file` /
+  `--passphrase`. GnuPG 2.4.9 verifies Sable signatures in all three modes, including
+  an RSA key and a passphrase-protected key; missing/wrong passphrases and tampered
+  data are rejected with no output. Still no combined sign+encrypt, web of trust,
+  revocation/expiry policy, RFC 9980 PQ or clearsigned plaintext extraction in Sable.
+  This is on main after v2.3.0 and is not in the published v2.3.0 artifacts.
+
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — feature — 2026-12-28
 
 - **`sable passwd`:** changes an identity's passphrase in place while keeping the same
@@ -1218,6 +1230,19 @@ First MVP. **No independent audit; do not use in production.**
 Bu proje sürüm numaralarında [Semantic Versioning](https://semver.org/) yaklaşımını
 izlemeyi hedefler. Beta / Experimental etiketi sürdükçe biçim ve API uyumluluğu garanti
 edilmez.
+
+### [Yayınlanmadı] — v2.3.0 sonrası
+
+- **OpenPGP imzalama:** yeni `sable openpgp-sign`, açıkça verilen bir gizli anahtarla
+  SHA-256 kullanarak ayrık (ikili veya `--armor`), clearsigned ve yalnız imzalı OpenPGP
+  mesajları üretir. OpenPGP anahtar bayraklarına göre imzalama alt anahtarları tercih
+  edilir, birincil anahtara geri düşülür; parola korumalı anahtarlar
+  `--passphrase-file` / `--passphrase` ile çalışır. GnuPG 2.4.9 Sable imzalarını üç
+  kipte de doğrular; buna RSA anahtarı ve parola korumalı anahtar da dahildir.
+  Eksik/yanlış parola ve kurcalanmış veri çıktısız reddedilir. Sable'da hâlâ birleşik
+  imzala+şifrele, güven ağı, iptal/son kullanma politikası, RFC 9980 PQ veya
+  clearsigned düz metin çıkarımı yoktur. Bu, v2.3.0 sonrasında main'dedir ve
+  yayınlanmış v2.3.0 artefaktlarında yer almaz.
 
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) — özellik — 2026-12-28
 

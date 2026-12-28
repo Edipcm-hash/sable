@@ -281,3 +281,131 @@ fn openpgp_cli_refuses_overwrite_and_missing_inputs() {
     assert_failed(&out);
     assert_eq!(fs::read(&wrong).unwrap(), b"unchanged");
 }
+
+#[test]
+fn openpgp_cli_sign_modes_roundtrip_and_refuse_unsafe_outputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let (alice_sec, alice_pub) = make_key(5, "Sable Signer");
+    let (_, bob_pub) = make_key(6, "Other Signer");
+    let alice_sec_path = dir.path().join("alice.sec");
+    let alice_pub_path = dir.path().join("alice.pub");
+    let bob_pub_path = dir.path().join("bob.pub");
+    write_file(&alice_sec_path, &alice_sec);
+    write_file(&alice_pub_path, &alice_pub);
+    write_file(&bob_pub_path, &bob_pub);
+
+    let plain = dir.path().join("message.txt");
+    let content = b"Sable CLI signing test\n- dash-prefixed line\nSecond line.\n";
+    write_file(&plain, content);
+
+    let sign = |extra: &[&str], output: Option<&Path>| {
+        let mut command = sable();
+        command
+            .args(["openpgp-sign"])
+            .arg(&plain)
+            .arg("--key")
+            .arg(&alice_sec_path);
+        command.args(extra);
+        if let Some(output) = output {
+            command.arg("-o").arg(output);
+        }
+        command.output().unwrap()
+    };
+    let verify = |input: &Path, cert: &Path, extra: &[&str]| {
+        let mut command = sable();
+        command
+            .args(["openpgp-verify"])
+            .arg(input)
+            .arg("--key")
+            .arg(cert);
+        command.args(extra);
+        command.output().unwrap()
+    };
+
+    // Detached signatures: default binary name, explicit binary and armor.
+    assert_ok(&sign(&[], None));
+    let detached = dir.path().join("message.txt.sig");
+    assert!(detached.exists());
+    assert_ok(&verify(
+        &plain,
+        &alice_pub_path,
+        &["--signature", detached.to_str().unwrap()],
+    ));
+    assert_failed(&verify(
+        &plain,
+        &bob_pub_path,
+        &["--signature", detached.to_str().unwrap()],
+    ));
+
+    let armored = dir.path().join("message.sig.asc");
+    assert_ok(&sign(&["--armor"], Some(&armored)));
+    assert!(fs::read(&armored)
+        .unwrap()
+        .starts_with(b"-----BEGIN PGP SIGNATURE-----"));
+    assert_ok(&verify(
+        &plain,
+        &alice_pub_path,
+        &["--signature", armored.to_str().unwrap()],
+    ));
+
+    // A clearsigned message is ASCII-armored and verifies standalone.
+    let clear = dir.path().join("message.asc");
+    assert_ok(&sign(&["--clearsign"], Some(&clear)));
+    assert!(fs::read(&clear)
+        .unwrap()
+        .starts_with(b"-----BEGIN PGP SIGNED MESSAGE-----"));
+    assert_ok(&verify(&clear, &alice_pub_path, &[]));
+    assert_failed(&verify(&clear, &bob_pub_path, &[]));
+
+    // Signed-only messages (binary and armored) expose the original bytes.
+    for (armor, name) in [(false, "inline.signed"), (true, "inline.signed.asc")] {
+        let inline = dir.path().join(name);
+        let mut extra: Vec<&str> = vec!["--inline"];
+        if armor {
+            extra.push("--armor");
+        }
+        assert_ok(&sign(&extra, Some(&inline)));
+        let extracted = dir.path().join(format!("{name}.out"));
+        let out = verify(
+            &inline,
+            &alice_pub_path,
+            &["-o", extracted.to_str().unwrap()],
+        );
+        assert_ok(&out);
+        assert_eq!(fs::read(&extracted).unwrap(), content);
+    }
+
+    // Existing outputs are protected unless --force is supplied.
+    let existing = dir.path().join("existing.sig");
+    write_file(&existing, b"keep me");
+    assert_failed(&sign(&[], Some(&existing)));
+    assert_eq!(fs::read(&existing).unwrap(), b"keep me");
+    assert_ok(&sign(&["--force"], Some(&existing)));
+    assert_ne!(fs::read(&existing).unwrap(), b"keep me");
+
+    // The key and input are never valid outputs.
+    let key_before = fs::read(&alice_sec_path).unwrap();
+    assert_failed(&sign(&[], Some(&alice_sec_path)));
+    assert_eq!(fs::read(&alice_sec_path).unwrap(), key_before);
+    assert_failed(&sign(&[], Some(&plain)));
+    assert_eq!(fs::read(&plain).unwrap(), content);
+
+    // Clearsigned mode requires UTF-8 text and fails without publishing output.
+    let bad = dir.path().join("bad.bin");
+    write_file(&bad, &[0xff, 0xfe, 0x00, 0x41]);
+    let bad_out = dir.path().join("bad.bin.asc");
+    assert_failed(
+        &sable()
+            .args(["openpgp-sign"])
+            .arg(&bad)
+            .arg("--key")
+            .arg(&alice_sec_path)
+            .arg("--clearsign")
+            .output()
+            .unwrap(),
+    );
+    assert!(!bad_out.exists());
+
+    // --armor is rejected with --clearsign (clearsigned output is always armored).
+    assert_failed(&sign(&["--clearsign", "--armor"], None));
+}

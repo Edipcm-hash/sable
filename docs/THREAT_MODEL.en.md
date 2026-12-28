@@ -117,8 +117,11 @@ the container, and decrypting it with the recipient's secret key.
   signatures and reports that; with `--verify-key` or `openpgp-verify` it verifies
   embedded, standalone, detached or clearsigned signatures only against explicitly
   supplied certificates (no WoT, keyserver or revocation/expiry policy; clearsigned
-  plaintext extraction is not supported). OpenPGP key policy, smartcards and trust are
-  not handled. Exchanged files inherit age's / OpenPGP's metadata and security properties.
+  plaintext extraction is not supported). `openpgp-sign` creates classical detached,
+  clearsigned or signed-only signatures with a supplied secret key; it does not encrypt,
+  and revocation/expiry policy is not enforced. An OpenPGP signature is not a Sable
+  sender signature. OpenPGP key policy, smartcards and trust are not handled. Exchanged
+  files inherit age's / OpenPGP's metadata and security properties.
 - **TPM-sealed passphrase (`tpm-seal`):** seals the passphrase to the local TPM 2.0
   with hardware possession only (`AccessPolicy::None`); there is no PIN/biometric
   user-presence or PCR/attestation policy, no hardware-backed Sable keys, and no

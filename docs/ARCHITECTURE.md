@@ -40,11 +40,11 @@ Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkis
 | `src/armor.rs` | Sıkı `SABLE MESSAGE` ASCII armor kodlama/çözme |
 | `src/ssh.rs` | `-R` / `--ssh-key` için klasik X25519-SSH alıcı/çözme dönüşümü |
 | `src/age.rs` | age v1 köprüsü: X25519, scrypt, `ssh-ed25519`, armor |
-| `src/openpgp.rs` | rpgp ile OpenPGP SEIPD v1 şifreleme/çözme ve açık sertifikalı imza doğrulaması |
+| `src/openpgp.rs` | rpgp ile OpenPGP SEIPD v1 şifreleme/çözme, ayrık/clearsigned/yalnız imzalı imzalama ve açık sertifikalı imza doğrulaması |
 | `src/tpm.rs` | İsteğe bağlı TPM 2.0 mühürlü parola dosyası (`tpm-seal` ve saydam açma) |
 | `src/mem.rs`, `src/winacl.rs` | En iyi çaba kilitli/sıfırlanan tamponlar ve Windows DACL yardımcıları |
 | `src/error.rs` | Genel hata türleri; kimlik doğrulama hataları tek tip mesajla döner |
-| `src/main.rs` | CLI komutları: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `tpm-seal`; geçici dosya + yeniden adlandırma ile çıktı; parola okuma |
+| `src/main.rs` | CLI komutları: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`; geçici dosya + yeniden adlandırma ile çıktı; parola okuma |
 | `tests/roundtrip.rs` | Uçtan uca, parça sınırları, bozulma, yanlış anahtar, biçim reddi testleri |
 | `tests/signing.rs` | v2 imzalı konteyner turu, sınır boyutları, imza/footer bozulma ve red testleri |
 | `tests/cli.rs` | Gerçek ikiliyle süreç seviyesinde CLI testleri |
@@ -207,14 +207,21 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Resmi FIPS 203/204 sertifikasyonu/tam ACVP uyumu, bağımsız denetim, biçim kararlılığı.
 - Kullanıcı kimlik doğrulaması dışındaki yetkilendirme, çok kişili politika.
 - age v1 ve OpenPGP köprüleri ayrı klasik yollardır: RFC 9980 kuantum sonrası OpenPGP,
-  OpenPGP imzalama, güven ağı, iptal/son kullanma politikası veya clearsigned düz metin
-  çıkarımı yoktur. age tarafında `age1pq1`, `ssh-rsa` veya plugin desteği yoktur.
+  OpenPGP güven ağı, iptal/son kullanma politikası, clearsigned düz metin çıkarımı veya
+  birleşik OpenPGP imzala+şifrele yoktur. OpenPGP imzalama (`openpgp-sign`) v2.3.0
+  sonrasında main'e eklendi. age tarafında `age1pq1`, `ssh-rsa` veya plugin desteği
+  yoktur.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## 7. Güncel durum (v2.3.0)
 
-- **Testler ve CI:** Windows'ta 93, Unix'te 96 Rust testi; ayrıca `clippy -D warnings`,
+> **v2.3.0 sonrasında main'de yayınlanmamış:** `openpgp-sign` (ayrık, clearsigned ve
+> yalnız imzalı) kütüphane, CLI ve GnuPG interop kapsamıyla uygulandı. Aksi belirtilmedikçe
+> bu bölümdeki sayılar ve sürüm olguları v2.3.0 sürüm kanıtıdır.
+
+- **Testler ve CI:** v2.3.0'da Windows'ta 93, Unix'te 96 Rust testi; main iki OpenPGP
+  imzalama testi ekler. Ayrıca `clippy -D warnings`,
   doctest'ler, `cargo deny`, Test Me v11 (86 kontrol), age 1.4.0 interop, sabitlenmiş
   C2SP/CCTV testkit'i (128 geçti, 19 PQ vektörü atlandı), GnuPG 2.4.9 OpenPGP interop
   ve yerel TPM 2.0 kontrolü (12/12; barındırılan CI'da değil). Koşu kimlikleri ve güncel
@@ -230,7 +237,8 @@ Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md
   donanım destekli Sable anahtarları, ssh-agent veya escrow servisi yoktur.
 - **Birlikte çalışabilirlik:** klasik age v1 (X25519, scrypt, `ssh-ed25519`, ASCII
   armor) ve klasik OpenPGP (SEIPD v1 şifreleme/çözme; gömülü, yalnız imzalı,
-  clearsigned ve ayrık imzaların açık sertifikalı doğrulaması). Bu yollar Sable
+  clearsigned ve ayrık imzaların açık sertifikalı doğrulaması; v2.3.0 sonrasında main'de
+  `openpgp-sign` ile ayrık/clearsigned/yalnız imzalı imzalama). Bu yollar Sable
   konteynerlerinden ayrıdır ve kuantum sonrası değildir.
 - **Tedarik zinciri ve dağıtım:** CycloneDX 1.5 SBOM (255 bileşen / 256 düğüm),
   `cargo deny`, kontrollü yerel tekrarlanabilirlik ve bloklayıcı barındırılan Windows

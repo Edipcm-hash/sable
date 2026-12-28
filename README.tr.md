@@ -159,6 +159,11 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 - **Beta / Experimental.** Bağımsız güvenlik denetimi, dış sızma testi, FIPS/ACVP
   sertifikasyonu yok. Testler, KAT'ler, fuzz koşuları ve CI mühendislik kontrolleridir;
   kanıt değildir. Üretim verisi veya gerçek sırlar için kullanmayın.
+- **v2.3.0 sonrasında main'de yayınlanmamış:** OpenPGP imzalama (`sable openpgp-sign`:
+  ayrık, clearsigned ve yalnız imzalı mesajlar) main'de uygulandı ve GnuPG birlikte
+  çalışabilirlik testleriyle kapsanıyor. Bir sonraki sürüme kadar yayınlanmış v2.3.0
+  arşivlerinde, crate'te, Homebrew veya winget paketlerinde yer almaz. Bkz.
+  [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md).
 - v1.0–v1.9 **Format-Frozen** etiketi v2.0'da kaldırıldı. Eski sürüm notları bu tarihsel
   etiketi korur; güncel belgeler ve binary **Beta / Experimental** der.
 - [Tehdit modeli](docs/THREAT_MODEL.md) neyin korunduğunu ve neyin korunmadığını listeler:
@@ -198,7 +203,7 @@ Kişisel teknik hikâye: [Sable nasıl kuruldu](docs/STORY.md).
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md#turkce) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
   - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
   - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt, ssh-ed25519 ve ASCII armor; age1pq1/ssh-rsa/OpenPGP yok
-  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; açık sertifikalarla gömülü/bağımsız/ayrık/clearsigned doğrulama; imzalama veya RFC 9980 PQC yok
+  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; ayrık/clearsigned/yalnız imzalı imzalama ve açık sertifikalarla doğrulama (imzalama v2.3.0 sonrasında main'e eklendi); birleşik imzala+şifrele, güven ağı veya RFC 9980 PQC yok
   - [TPM mühürlü parola](docs/TPM.md) — Windows/Linux'ta isteğe bağlı TPM 2.0 mühürlü parola; donanım destekli Sable anahtarları değil
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 

@@ -41,11 +41,11 @@ On the symmetric side, AES-256-GCM and SHA-256/HKDF are used. AES-256 was chosen
 | `src/armor.rs` | Strict `SABLE MESSAGE` ASCII armor encoding and decoding |
 | `src/ssh.rs` | Classical X25519-SSH recipient/decrypt conversion for `-R` / `--ssh-key` |
 | `src/age.rs` | age v1 bridge: X25519, scrypt, `ssh-ed25519`, armor |
-| `src/openpgp.rs` | OpenPGP SEIPD v1 encrypt/decrypt and explicit-certificate signature verification via rpgp |
+| `src/openpgp.rs` | OpenPGP SEIPD v1 encrypt/decrypt, detached/clearsigned/signed-only signing and explicit-certificate signature verification via rpgp |
 | `src/tpm.rs` | Optional TPM 2.0-sealed passphrase file (`tpm-seal` and transparent unseal) |
 | `src/mem.rs`, `src/winacl.rs` | Best-effort locked/zeroized buffers and Windows DACL helpers |
 | `src/error.rs` | Public error types; authentication errors are returned with a uniform message |
-| `src/main.rs` | CLI commands: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `tpm-seal`; output via temporary file + rename; passphrase reading |
+| `src/main.rs` | CLI commands: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `openpgp-sign`, `tpm-seal`; output via temporary file + rename; passphrase reading |
 | `tests/roundtrip.rs` | End-to-end, chunk boundary, corruption, wrong key and format rejection tests |
 | `tests/signing.rs` | v2 signed container round-trip, boundary sizes, signature/footer corruption and rejection tests |
 | `tests/cli.rs` | Process-level CLI tests against the real binary |
@@ -215,14 +215,21 @@ successfully.
   stability.
 - Authorization beyond user authentication, multi-party policy.
 - The age v1 and OpenPGP bridges are separate classical paths: no RFC 9980
-  post-quantum OpenPGP, no OpenPGP signing, web of trust, revocation/expiry policy or
-  clearsigned plaintext extraction. age has no `age1pq1`, `ssh-rsa` or plugin support.
+  post-quantum OpenPGP, OpenPGP web of trust, revocation/expiry policy, clearsigned
+  plaintext extraction or combined OpenPGP sign+encrypt. OpenPGP signing
+  (`openpgp-sign`) was added on main after v2.3.0. age has no `age1pq1`, `ssh-rsa` or
+  plugin support.
 
 Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
 ## 7. Current state (v2.3.0)
 
-- **Tests and CI:** 93 Rust tests on Windows / 96 on Unix, plus `clippy -D warnings`,
+> **Unreleased on main after v2.3.0:** `openpgp-sign` (detached, clearsigned and
+> signed-only) is implemented with library, CLI and GnuPG interop coverage. Unless
+> noted, counts and release facts in this section are the v2.3.0 release evidence.
+
+- **Tests and CI:** 93 Rust tests on Windows / 96 on Unix at v2.3.0; main adds two
+  OpenPGP signing tests. Plus `clippy -D warnings`,
   doctests, `cargo deny`, Test Me v11 (86 checks), age 1.4.0 interop, the pinned
   C2SP/CCTV testkit (128 passed, 19 PQ vectors skipped), GnuPG 2.4.9 OpenPGP
   interop, and a local TPM 2.0 check (12/12; not in hosted CI). See
@@ -238,7 +245,8 @@ Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md
   hardware-backed Sable keys, ssh-agent, or escrow service.
 - **Interoperability:** classical age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor)
   and classical OpenPGP (SEIPD v1 encrypt/decrypt; explicit-certificate verification
-  of embedded, signed-only, clearsigned and detached signatures). These paths are
+  of embedded, signed-only, clearsigned and detached signatures; on main after v2.3.0,
+  detached/clearsigned/signed-only signing via `openpgp-sign`). These paths are
   separate from Sable containers and are not post-quantum.
 - **Supply chain and distribution:** CycloneDX 1.5 SBOM (255 components / 256 nodes),
   `cargo deny`, controlled local reproducibility and blocking hosted Windows

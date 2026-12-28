@@ -10,7 +10,7 @@ and do not replace the Rust tests. Run them from the repository root with Python
 | `build.ps1` | Windows development helper: sets local `dlltool`/PATH/temp and runs Cargo |
 | `test_me.py` | Black-box Test Me v11 smoke: 86 checks against a release binary |
 | `check_age_testkit.py` | C2SP/CCTV age testkit runner; downloads the pinned testkit tarball |
-| `check_openpgp_interop.py` | GnuPG 2.4.9 OpenPGP encrypt/decrypt/verify interop checks |
+| `check_openpgp_interop.py` | GnuPG 2.4.9 OpenPGP encrypt/decrypt/verify/sign interop checks |
 | `check_tpm.py` | Local TPM 2.0 seal/unseal and passphrase-rotation check |
 | `check_docs.py` | Local Markdown links, version/Test Me counts, support tables and README hash claim |
 | `trust_store.py` | Validate, export or import the local signer trust store; `--self-test` |

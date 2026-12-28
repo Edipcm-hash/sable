@@ -10,7 +10,7 @@ ve Rust testlerinin yerine geçmez. Depo kökünden Python 3 ile çalıştırın
 | `build.ps1` | Windows geliştirme yardımcısı: yerel `dlltool`/PATH/temp ayarlayıp Cargo çalıştırır |
 | `test_me.py` | Siyah kutu Test Me v11 smoke: sürüm ikilisine 86 kontrol |
 | `check_age_testkit.py` | C2SP/CCTV age testkit koşucusu; sabitlenmiş testkit tarball'ını indirir |
-| `check_openpgp_interop.py` | GnuPG 2.4.9 OpenPGP şifreleme/çözme/doğrulama interop kontrolleri |
+| `check_openpgp_interop.py` | GnuPG 2.4.9 OpenPGP şifreleme/çözme/doğrulama/imzalama interop kontrolleri |
 | `check_tpm.py` | Yerel TPM 2.0 mühürle/aç ve parola rotasyonu kontrolü |
 | `check_docs.py` | Yerel Markdown bağlantıları, sürüm/Test Me sayıları, destek tabloları ve README hash iddiası |
 | `trust_store.py` | Yerel imzalayan güven deposunu doğrula, dışa aktar veya içe aktar; `--self-test` |

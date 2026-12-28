@@ -7,7 +7,8 @@ passphrase-protected secret keys, armored messages, ZIP/ZLIB/BZIP2/none
 compression, signed+encrypted messages (optional embedded verification via
 `--verify-key`, correct/wrong certificate, unsigned message), standalone verification
 of detached/signed-only/clearsigned messages via `openpgp-verify`, and tamper/wrong-key
-rejection.
+rejection. Sable-generated detached, clearsigned and signed-only messages are also
+verified by GnuPG, including a passphrase-protected key and an RSA key.
 
 The test creates throwaway keys in an isolated GnuPG home under `--work-dir`
 and removes them afterwards. It needs `gpg` (and `gpgconf`, normally shipped
@@ -460,6 +461,181 @@ Expire-Date: 1y
         check("clearsigned --output rejected explicitly", result.returncode != 0, result.stdout + result.stderr)
         result = run([sable, "openpgp-verify", str(unsigned), "--key", alice_pub])
         check("openpgp-verify rejects encrypted message", result.returncode != 0, result.stdout + result.stderr)
+
+        # 5c. Sable signing -> GnuPG verification.
+        sign_text = temp / "sable-sign.txt"
+        sign_text.write_text(
+            "Sable OpenPGP signing test\n- dash-prefixed line\nSecond line.\n",
+            encoding="utf-8",
+        )
+
+        def gpg_verify(signature: Path, data: Path | None = None):
+            cmd = [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--status-fd", "1", "--verify", str(signature),
+            ]
+            if data is not None:
+                cmd.append(str(data))
+            return run(cmd, env=clean_env)
+
+        sable_detached = temp / "sable-detached.sig"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", alice_sec,
+                "-o", str(sable_detached),
+            ]
+        )
+        gresult = gpg_verify(sable_detached, sign_text)
+        check(
+            "gpg verifies sable detached signature",
+            result.returncode == 0
+            and sable_detached.exists()
+            and sable_detached.stat().st_size > 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout,
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", alice_sec,
+                "--armor", "-o", str(temp / "sable-detached.sig.asc"),
+            ]
+        )
+        sable_armored = temp / "sable-detached.sig.asc"
+        gresult = gpg_verify(sable_armored, sign_text)
+        check(
+            "gpg verifies armored sable detached signature",
+            result.returncode == 0
+            and sable_armored.read_bytes().startswith(b"-----BEGIN PGP SIGNATURE-----")
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout,
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+
+        sable_clearsigned = temp / "sable-clearsigned.asc"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", alice_sec,
+                "--clearsign", "-o", str(sable_clearsigned),
+            ]
+        )
+        gresult = gpg_verify(sable_clearsigned)
+        clear_out = temp / "gpg-clearsigned.out"
+        gdecrypt = gpg_decrypt(sable_clearsigned, clear_out)
+        clear_matches = (
+            clear_out.exists()
+            and clear_out.read_bytes().replace(b"\r\n", b"\n")
+            == sign_text.read_bytes().replace(b"\r\n", b"\n")
+        )
+        check(
+            "gpg verifies sable clearsigned message",
+            result.returncode == 0
+            and sable_clearsigned.read_bytes().startswith(b"-----BEGIN PGP SIGNED MESSAGE-----")
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout,
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+        check(
+            "gpg extracts sable clearsigned text with dash escaping restored",
+            gdecrypt.returncode == 0 and clear_matches,
+            gdecrypt.stdout + gdecrypt.stderr,
+        )
+
+        for armor, suffix in [(False, ".signed"), (True, ".signed.asc")]:
+            inline = temp / f"sable-inline{suffix}"
+            cmd = [
+                sable, "openpgp-sign", str(sign_text), "--key", alice_sec,
+                "--inline", "-o", str(inline),
+            ]
+            if armor:
+                cmd.append("--armor")
+            result = run(cmd)
+            gresult = gpg_verify(inline)
+            inline_out = temp / f"gpg-inline{suffix}.out"
+            gdecrypt = gpg_decrypt(inline, inline_out)
+            check(
+                f"gpg verifies sable signed-only message ({'armored' if armor else 'binary'})",
+                result.returncode == 0
+                and gresult.returncode == 0
+                and "GOODSIG" in gresult.stdout
+                and gdecrypt.returncode == 0
+                and inline_out.exists()
+                and inline_out.read_bytes() == sign_text.read_bytes(),
+                result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+            )
+
+        charlie_pass = temp / "charlie-pass.txt"
+        charlie_pass.write_text("test-pass-123", encoding="utf-8")
+        charlie_sig = temp / "sable-charlie.sig.asc"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", charlie_sec,
+                "--passphrase-file", str(charlie_pass), "--armor",
+                "-o", str(charlie_sig),
+            ]
+        )
+        gresult = gpg_verify(charlie_sig, sign_text)
+        check(
+            "gpg verifies sable signature from passphrase-protected key",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout,
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+        wrong_pass = temp / "wrong-pass.txt"
+        wrong_pass.write_text("not-the-passphrase", encoding="utf-8")
+        no_pass_out = temp / "sable-nopass.sig"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", charlie_sec,
+                "-o", str(no_pass_out),
+            ]
+        )
+        check(
+            "sable signing without passphrase fails with no output",
+            result.returncode != 0 and not no_pass_out.exists(),
+            result.stdout + result.stderr,
+        )
+        wrong_pass_out = temp / "sable-wrongpass.sig"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", charlie_sec,
+                "--passphrase-file", str(wrong_pass), "-o", str(wrong_pass_out),
+            ]
+        )
+        check(
+            "sable signing with wrong passphrase fails with no output",
+            result.returncode != 0 and not wrong_pass_out.exists(),
+            result.stdout + result.stderr,
+        )
+
+        rsa_sig = temp / "sable-rsa.sig"
+        result = run(
+            [
+                sable, "openpgp-sign", str(sign_text), "--key", rsa_sec,
+                "-o", str(rsa_sig),
+            ]
+        )
+        gresult = gpg_verify(rsa_sig, sign_text)
+        check(
+            "gpg verifies sable RSA detached signature",
+            result.returncode == 0
+            and gresult.returncode == 0
+            and "GOODSIG" in gresult.stdout,
+            result.stdout + result.stderr + gresult.stdout + gresult.stderr,
+        )
+
+        tampered_sign = temp / "sable-sign-tampered.txt"
+        tampered_sign.write_text(
+            "Sable OpenPGP signing test\n- dash-prefixed line\nSecond line!\n",
+            encoding="utf-8",
+        )
+        gresult = gpg_verify(sable_detached, tampered_sign)
+        check(
+            "gpg rejects sable detached signature over tampered data",
+            gresult.returncode != 0,
+            gresult.stdout + gresult.stderr,
+        )
 
         # 6. Tamper and wrong-key rejection.
         enc = temp / "tamper-base.gpg"

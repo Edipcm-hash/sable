@@ -1,14 +1,16 @@
 //! Native OpenPGP (RFC 4880 / RFC 9580-style v4 keys) interoperability using
 //! the `pgp` (rpgp) crate.
 //!
-//! This bridge encrypts to explicitly supplied OpenPGP public-key certificates
-//! and decrypts with explicitly supplied OpenPGP secret keys. It produces an
-//! OpenPGP encrypted message (SEIPD v1, AES-256, public-key recipient packets),
-//! not a Sable container. It does **not** sign messages or verify OpenPGP
-//! signatures, does not implement a web of trust, and does **not** support
-//! symmetric (password-only) OpenPGP messages. None of the OpenPGP algorithms
-//! used here is post-quantum; Sable's hybrid ML-KEM path applies only to Sable
-//! containers.
+//! This bridge encrypts to explicitly supplied OpenPGP public-key certificates,
+//! decrypts and verifies signatures with explicitly supplied OpenPGP secret
+//! keys/certificates, and signs with an explicitly supplied secret key. It
+//! produces OpenPGP messages (SEIPD v1, AES-256, public-key recipient packets),
+//! detached signatures, clearsigned text and signed-only messages, not Sable
+//! containers. Key signing capability comes from OpenPGP key flags, with an
+//! algorithm-level fallback for old keys without key flags; a web of trust,
+//! revocation/expiry policy and symmetric (password-only) OpenPGP messages are
+//! not implemented. None of the OpenPGP algorithms used here is post-quantum;
+//! Sable's hybrid ML-KEM path applies only to Sable containers.
 //!
 //! Beta / Experimental; no independent audit. Interoperability was tested
 //! locally against GnuPG 2.4.9.
@@ -18,15 +20,17 @@ use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 
 use pgp::composed::{
     ArmorOptions, CleartextSignedMessage, Deserializable, DetachedSignature, Message,
-    MessageBuilder, SignedPublicKey, SignedPublicSubKey, SignedSecretKey, TheRing,
-    VerificationResult,
+    MessageBuilder, SignedPublicKey, SignedPublicSubKey, SignedSecretKey, SignedSecretSubKey,
+    TheRing, VerificationResult,
 };
+use pgp::crypto::hash::HashAlgorithm;
 use pgp::crypto::sym::SymmetricKeyAlgorithm;
-use pgp::types::{KeyDetails, Password, VerifyingKey};
+use pgp::ser::Serialize;
+use pgp::types::{KeyDetails, Password, SigningKey, VerifyingKey};
 
 use crate::error::{Error, Result};
 
-/// One OpenPGP recipient certificate (public key) for encryption.
+/// One OpenPGP recipient certificate (public key) for encryption and verification.
 pub struct OpenPgpRecipient {
     cert: SignedPublicKey,
 }
@@ -52,7 +56,7 @@ impl OpenPgpRecipient {
     }
 }
 
-/// One OpenPGP secret key (with its public certificate) for decryption.
+/// One OpenPGP secret key (with its public certificate) for decryption and signing.
 pub struct OpenPgpIdentity {
     key: SignedSecretKey,
 }
@@ -60,7 +64,7 @@ pub struct OpenPgpIdentity {
 impl OpenPgpIdentity {
     /// Parses a single ASCII-armored or binary OpenPGP secret key and verifies
     /// its self-signatures. A passphrase-protected key can still be parsed; the
-    /// passphrase is supplied to [`decrypt_openpgp`].
+    /// passphrase is supplied to [`decrypt_openpgp`] or the signing functions.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
         let (key, _headers) = SignedSecretKey::from_reader_single(bytes).map_err(|_| {
             Error::Key(
@@ -72,6 +76,246 @@ impl OpenPgpIdentity {
         })?;
         Ok(Self { key })
     }
+}
+
+const OPENPGP_SIGN_HASH: HashAlgorithm = HashAlgorithm::Sha256;
+
+/// Shape of the OpenPGP signature produced by [`sign_openpgp_detached`],
+/// [`sign_openpgp_clearsigned`] and [`sign_openpgp_inline`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpenPgpSignKind {
+    /// A detached binary or ASCII-armored signature over a separate file.
+    Detached,
+    /// A clearsigned text message (`-----BEGIN PGP SIGNED MESSAGE-----`).
+    Clearsigned,
+    /// A signed-only OpenPGP message containing a literal data packet.
+    SignedMessage,
+}
+
+/// Describes which key produced an OpenPGP signature.
+#[derive(Debug, Clone)]
+pub struct OpenPgpSignInfo {
+    /// Shape of the generated signature.
+    pub kind: OpenPgpSignKind,
+    /// Fingerprint of the primary key or signing subkey that signed.
+    pub signer_fingerprint: String,
+    /// True when a signing subkey was used instead of the primary key.
+    pub signer_is_subkey: bool,
+}
+
+fn openpgp_password(passphrase: Option<&str>) -> Password {
+    match passphrase {
+        Some(value) => Password::from(value.to_owned()),
+        None => Password::empty(),
+    }
+}
+
+fn signature_key_flags(signature: &pgp::packet::Signature) -> Option<pgp::packet::KeyFlags> {
+    signature.config().and_then(|config| {
+        config
+            .hashed_subpackets()
+            .find_map(|packet| match &packet.data {
+                pgp::packet::SubpacketData::KeyFlags(flags) => Some(flags.clone()),
+                _ => None,
+            })
+    })
+}
+
+fn primary_signing_flags(key: &SignedSecretKey) -> (bool, bool) {
+    let mut present = false;
+    let mut allows = false;
+    for signature in key.details.direct_signatures.iter().chain(
+        key.details
+            .users
+            .iter()
+            .flat_map(|user| user.signatures.iter()),
+    ) {
+        if let Some(flags) = signature_key_flags(signature) {
+            present = true;
+            if flags.sign() {
+                allows = true;
+            }
+        }
+    }
+    (present, allows && key.algorithm().can_sign())
+}
+
+fn subkey_signing_flags(subkey: &SignedSecretSubKey) -> (bool, bool) {
+    let mut present = false;
+    let mut allows = false;
+    for signature in &subkey.signatures {
+        if let Some(flags) = signature_key_flags(signature) {
+            present = true;
+            if flags.sign() {
+                allows = true;
+            }
+        }
+    }
+    (present, allows && subkey.algorithm().can_sign())
+}
+
+/// Picks a signing-capable key. Explicit OpenPGP key flags win; signing
+/// subkeys are preferred over the primary key. Keys with no key-flag
+/// subpackets at all fall back to algorithm capability. Revocation and
+/// expiration are not evaluated here, matching the explicit-certificate
+/// verification policy.
+// rpgp's signing functions take `&impl SigningKey` (Sized); boxing the trait
+// object keeps one code path for primary keys and signing subkeys.
+#[allow(clippy::redundant_allocation)]
+fn signing_key(identity: &OpenPgpIdentity) -> Result<Box<&dyn SigningKey>> {
+    let mut any_flags = false;
+    for subkey in identity.key.secret_subkeys.iter().rev() {
+        let (present, allows) = subkey_signing_flags(subkey);
+        any_flags |= present;
+        if allows {
+            return Ok(Box::new(&subkey.key as &dyn SigningKey));
+        }
+    }
+    let (primary_present, primary_allows) = primary_signing_flags(&identity.key);
+    any_flags |= primary_present;
+    if primary_allows {
+        return Ok(Box::new(&identity.key.primary_key as &dyn SigningKey));
+    }
+    if !any_flags {
+        if let Some(subkey) = identity
+            .key
+            .secret_subkeys
+            .iter()
+            .rev()
+            .find(|subkey| subkey.algorithm().can_sign())
+        {
+            return Ok(Box::new(&subkey.key as &dyn SigningKey));
+        }
+        if identity.key.algorithm().can_sign() {
+            return Ok(Box::new(&identity.key.primary_key as &dyn SigningKey));
+        }
+    }
+    Err(Error::Key(
+        "OpenPGP gizli anahtarında imzalama yetkili bir (alt) anahtar bulunamadı",
+    ))
+}
+
+fn sign_info(
+    identity: &OpenPgpIdentity,
+    signer: &impl SigningKey,
+    kind: OpenPgpSignKind,
+) -> OpenPgpSignInfo {
+    OpenPgpSignInfo {
+        kind,
+        signer_fingerprint: signer.fingerprint().to_string(),
+        signer_is_subkey: signer.fingerprint() != identity.key.primary_key.fingerprint(),
+    }
+}
+
+fn sign_error(what: &'static str) -> Error {
+    Error::OpenPgp(what)
+}
+
+/// Produces a detached OpenPGP signature (binary by default, ASCII-armored
+/// when `armor` is true) with SHA-256 over `input`. The signing subkey (or
+/// primary key) is selected by [`signing_key`]; the passphrase applies to that
+/// key. Output must be written to a temporary file by callers that require
+/// all-or-nothing publication.
+pub fn sign_openpgp_detached<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    identity: &OpenPgpIdentity,
+    passphrase: Option<&str>,
+    armor: bool,
+) -> Result<OpenPgpSignInfo> {
+    let signer = signing_key(identity)?;
+    let password = openpgp_password(passphrase);
+    let mut rng = rand::rng();
+    let detached = DetachedSignature::sign_binary_data(
+        &mut rng,
+        &signer,
+        &password,
+        OPENPGP_SIGN_HASH,
+        input,
+    )
+    .map_err(|_| {
+        sign_error(
+            "OpenPGP ayrık imzası üretilemedi (gizli anahtar parola korumalıysa doğru parolayı verin)",
+        )
+    })?;
+    if armor {
+        detached
+            .to_armored_writer(output, ArmorOptions::default())
+            .map_err(|_| {
+                sign_error(
+                    "OpenPGP ayrık imzası yazılamadı (gizli anahtar parola korumalıysa doğru parolayı verin)",
+                )
+            })?;
+    } else {
+        detached.to_writer(output).map_err(|_| {
+            sign_error(
+                "OpenPGP ayrık imzası yazılamadı (gizli anahtar parola korumalıysa doğru parolayı verin)",
+            )
+        })?;
+    }
+    Ok(sign_info(identity, &signer, OpenPgpSignKind::Detached))
+}
+
+/// Produces a clearsigned OpenPGP text message. The whole input must be valid
+/// UTF-8 text; line endings are normalized by rpgp for hashing, as required by
+/// the OpenPGP cleartext signature framework. Output is always ASCII-armored.
+pub fn sign_openpgp_clearsigned<W: Write>(
+    text: &str,
+    output: &mut W,
+    identity: &OpenPgpIdentity,
+    passphrase: Option<&str>,
+) -> Result<OpenPgpSignInfo> {
+    let signer = signing_key(identity)?;
+    let password = openpgp_password(passphrase);
+    let mut rng = rand::rng();
+    let message = CleartextSignedMessage::sign(&mut rng, text, &signer, &password).map_err(|_| {
+        sign_error(
+            "OpenPGP clearsigned mesajı üretilemedi (gizli anahtar parola korumalıysa doğru parolayı verin)",
+        )
+    })?;
+    message
+        .to_armored_writer(output, ArmorOptions::default())
+        .map_err(|_| {
+            sign_error(
+                "OpenPGP clearsigned mesajı yazılamadı (gizli anahtar parola korumalıysa doğru parolayı verin)",
+            )
+        })?;
+    Ok(sign_info(identity, &signer, OpenPgpSignKind::Clearsigned))
+}
+
+/// Produces a signed-only OpenPGP message (binary by default, ASCII-armored
+/// when `armor` is true) carrying the input as literal data. `input` is read
+/// through rpgp's message builder; callers choose the output type.
+pub fn sign_openpgp_inline<R: Read, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    identity: &OpenPgpIdentity,
+    passphrase: Option<&str>,
+    armor: bool,
+) -> Result<OpenPgpSignInfo> {
+    let signer = signing_key(identity)?;
+    let password = openpgp_password(passphrase);
+    let mut rng = rand::rng();
+    let mut builder = MessageBuilder::from_reader("", input);
+    builder.sign(&signer, password, OPENPGP_SIGN_HASH);
+    if armor {
+        builder
+            .to_armored_writer(&mut rng, ArmorOptions::default(), output)
+            .map_err(|_| {
+                sign_error(
+                    "OpenPGP imzalı mesajı üretilemedi (gizli anahtar parola korumalıysa doğru parolayı verin)",
+                )
+            })?;
+    } else {
+        builder
+            .to_writer(&mut rng, output)
+            .map_err(|_| {
+                sign_error(
+                    "OpenPGP imzalı mesajı üretilemedi (gizli anahtar parola korumalıysa doğru parolayı verin)",
+                )
+            })?;
+    }
+    Ok(sign_info(identity, &signer, OpenPgpSignKind::SignedMessage))
 }
 
 fn flags_allow_encryption(key_flags: &pgp::packet::KeyFlags) -> bool {
@@ -546,5 +790,76 @@ mod tests {
         let mut out = Vec::new();
         decrypt_openpgp(&mut &ct[..], &mut out, &[identity], None).unwrap();
         assert_eq!(out, b"armored openpgp");
+    }
+
+    #[test]
+    fn openpgp_sign_detached_clearsigned_and_inline_roundtrip() {
+        use std::io::Cursor;
+
+        let (secret, public) = test_key(4);
+        let identity = OpenPgpIdentity::parse(&secret).unwrap();
+        let (_, other_public) = test_key(5);
+        let recipient = || OpenPgpRecipient::parse(&public).unwrap();
+        let other_recipient = || OpenPgpRecipient::parse(&other_public).unwrap();
+        let plain: Vec<u8> = (0..40_000usize).map(|i| (i % 251) as u8).collect();
+
+        // Detached binary signature, verified by the matching certificate only.
+        let mut signature = Vec::new();
+        let info =
+            sign_openpgp_detached(&mut &plain[..], &mut signature, &identity, None, false).unwrap();
+        assert_eq!(info.kind, OpenPgpSignKind::Detached);
+        assert!(info.signer_is_subkey);
+        assert!(!signature.starts_with(b"-----BEGIN PGP SIGNATURE-----"));
+        let verified =
+            verify_detached_openpgp(&mut Cursor::new(&plain), &signature, &[recipient()]).unwrap();
+        assert_eq!(verified.kind, OpenPgpVerifyKind::Detached);
+        assert!(verify_detached_openpgp(
+            &mut Cursor::new(&plain),
+            &signature,
+            &[other_recipient()]
+        )
+        .is_err());
+        let mut tampered = plain.clone();
+        tampered[123] ^= 1;
+        assert!(
+            verify_detached_openpgp(&mut Cursor::new(&tampered), &signature, &[recipient()])
+                .is_err()
+        );
+
+        // Armored detached signature.
+        let mut armored = Vec::new();
+        let info =
+            sign_openpgp_detached(&mut &plain[..], &mut armored, &identity, None, true).unwrap();
+        assert_eq!(info.kind, OpenPgpSignKind::Detached);
+        assert!(armored.starts_with(b"-----BEGIN PGP SIGNATURE-----"));
+        verify_detached_openpgp(&mut Cursor::new(&plain), &armored, &[recipient()]).unwrap();
+
+        // Clearsigned text preserves dash-escaped lines and is verified by the
+        // same certificate; another certificate must be rejected.
+        let text = "OpenPGP sign test\n- dash-prefixed line\nİkinci satır.\n";
+        let mut clearsigned = Vec::new();
+        let info = sign_openpgp_clearsigned(text, &mut clearsigned, &identity, None).unwrap();
+        assert_eq!(info.kind, OpenPgpSignKind::Clearsigned);
+        let clearsigned = String::from_utf8(clearsigned).unwrap();
+        assert!(clearsigned.starts_with("-----BEGIN PGP SIGNED MESSAGE-----"));
+        let verified = verify_clearsigned_openpgp(&clearsigned, &[recipient()]).unwrap();
+        assert_eq!(verified.kind, OpenPgpVerifyKind::Clearsigned);
+        assert!(verify_clearsigned_openpgp(&clearsigned, &[other_recipient()]).is_err());
+
+        // Signed-only message, binary and armored, extracts the original bytes.
+        for armor in [false, true] {
+            let mut inline = Vec::new();
+            let info =
+                sign_openpgp_inline(&mut &plain[..], &mut inline, &identity, None, armor).unwrap();
+            assert_eq!(info.kind, OpenPgpSignKind::SignedMessage);
+            if armor {
+                assert!(inline.starts_with(b"-----BEGIN PGP MESSAGE-----"));
+            }
+            let mut extracted = Vec::new();
+            let verified =
+                verify_signed_openpgp(&mut &inline[..], &mut extracted, &[recipient()]).unwrap();
+            assert_eq!(verified.kind, OpenPgpVerifyKind::SignedMessage);
+            assert_eq!(extracted, plain);
+        }
     }
 }

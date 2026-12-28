@@ -42,7 +42,9 @@ It is not a security or production-suitability claim.
 - `openpgp-encrypt` / `openpgp-decrypt` read and write OpenPGP SEIPD v1 messages
   (AES-256) for explicit certificates/secret keys; `openpgp-verify` verifies
   signed-only, clearsigned and detached signatures against explicit certificates.
-  This is classical OpenPGP, not RFC 9980 PQC and not OpenPGP signing.
+  `openpgp-sign` (added on main after v2.3.0; unreleased) produces detached,
+  clearsigned and signed-only signatures. `openpgp-encrypt` does not sign and combined
+  sign+encrypt is not provided. This is classical OpenPGP, not RFC 9980 PQC.
 - `passwd` changes the `.sdrk` passphrase in place with the same keys and fingerprints,
   using a fresh salt/Argon2id seal. `tpm-seal` writes a machine-bound passphrase file
   accepted anywhere `--passphrase-file` is accepted; it does not change `.sdrk`.

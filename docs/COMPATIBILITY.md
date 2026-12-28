@@ -41,8 +41,10 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   desteklenmez.
 - `openpgp-encrypt` / `openpgp-decrypt` açık sertifikalar/gizli anahtarlar için OpenPGP
   SEIPD v1 (AES-256) mesajlarını okur/yazar; `openpgp-verify` yalnız imzalı, clearsigned
-  ve ayrık imzaları açık sertifikalara karşı doğrular. Bu klasik OpenPGP'dir; RFC 9980
-  PQ veya OpenPGP imzalama değildir.
+  ve ayrık imzaları açık sertifikalara karşı doğrular. `openpgp-sign` (v2.3.0 sonrasında
+  main'e eklendi; yayınlanmadı) ayrık, clearsigned ve yalnız imzalı imzalar üretir.
+  `openpgp-encrypt` imzalamaz ve birleşik imzala+şifrele yoktur. Bu klasik OpenPGP'dir;
+  RFC 9980 PQ değildir.
 - `passwd`, `.sdrk` parolasını aynı anahtarlar ve parmak izleriyle yerinde değiştirir;
   yeni salt/Argon2id mührü kullanır. `tpm-seal`, `--passphrase-file` kabul edilen her
   yerde kullanılabilen makineye bağlı bir parola dosyası yazar; `.sdrk` biçimini
