@@ -30,7 +30,7 @@ jobs:
         run: python scripts/validate_sbom.py --sbom sbom.cdx.json
       - name: Package
         run: >-
-          python scripts/package_release.py --tag v2.1.0 --allow-untagged
+          python scripts/package_release.py --tag v2.2.0 --allow-untagged
           --binary target/aarch64-pc-windows-msvc/release/sable.exe
           --target-label windows-aarch64-msvc --output-dir target/ci-release-artifacts
       - name: Upload artifact
@@ -39,4 +39,5 @@ jobs:
           name: sable-build-windows-aarch64-msvc
           path: target/ci-release-artifacts
           if-no-files-found: error
+
 
