@@ -579,6 +579,8 @@ Expire-Date: 1y
 
         charlie_pass = temp / "charlie-pass.txt"
         charlie_pass.write_text("test-pass-123", encoding="utf-8")
+        if os.name != "nt":
+            charlie_pass.chmod(0o600)
         charlie_sig = temp / "sable-charlie.sig.asc"
         result = run(
             [
@@ -597,6 +599,8 @@ Expire-Date: 1y
         )
         wrong_pass = temp / "wrong-pass.txt"
         wrong_pass.write_text("not-the-passphrase", encoding="utf-8")
+        if os.name != "nt":
+            wrong_pass.chmod(0o600)
         no_pass_out = temp / "sable-nopass.sig"
         result = run(
             [

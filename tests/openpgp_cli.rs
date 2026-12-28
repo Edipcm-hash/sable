@@ -77,6 +77,17 @@ fn write_file(path: &Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
 }
 
+/// Writes a passphrase file with owner-only permissions on Unix; Sable refuses
+/// group/world-readable passphrase files on Unix and non-private DACLs on Windows.
+fn write_passphrase(path: &Path, bytes: &[u8]) {
+    write_file(path, bytes);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+}
+
 fn decrypt(age_file: &Path, key: &Path, out: &Path) -> Output {
     sable()
         .args(["openpgp-decrypt"])
@@ -561,11 +572,11 @@ fn openpgp_cli_symmetric_roundtrip_armor_and_wrong_password() {
     let content = b"OpenPGP password message\n- dash line\n";
     write_file(&plain, content);
     let pw_path = dir.path().join("message.pass");
-    write_file(&pw_path, b"correct horse battery staple");
+    write_passphrase(&pw_path, b"correct horse battery staple");
     let wrong_path = dir.path().join("wrong.pass");
-    write_file(&wrong_path, b"wrong password");
+    write_passphrase(&wrong_path, b"wrong password");
     let empty_path = dir.path().join("empty.pass");
-    write_file(&empty_path, b"");
+    write_passphrase(&empty_path, b"");
 
     // A symmetric message with no password source is a usage error.
     assert_failed(
@@ -748,9 +759,9 @@ fn openpgp_cli_signed_symmetric_requires_matching_certificate() {
     let content = b"Signed password-based OpenPGP message\n";
     write_file(&plain, content);
     let msg_pw = dir.path().join("message.pass");
-    write_file(&msg_pw, b"message password for symmetric test");
+    write_passphrase(&msg_pw, b"message password for symmetric test");
     let other_pw = dir.path().join("other.pass");
-    write_file(&other_pw, b"not the message password");
+    write_passphrase(&other_pw, b"not the message password");
 
     // With --sign-key, --passphrase* belongs to the signing key; the message
     // password must come from --message-passphrase*.
