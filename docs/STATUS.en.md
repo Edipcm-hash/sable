@@ -23,7 +23,7 @@ engineering evidence and release history that used to sit in the README.
 | SBOM | CycloneDX 1.5, root `sable-cli@2.3.0`, 255 components / 256 nodes |
 | Controlled local binary | `78049f5e36c7b4552e7c7fd0456a1f587321635ca89b96ebec89209290f396e3` — 8,363,008 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 pinned; blocking. v2.3.0 run `52211372969`: two builds byte-identical (`b32327fe…`, 8,370,688 B); v2.2.0 run `52094140380` (`6d62866a…`) |
-| v2.3.0 main CI | run `52211372969` success (includes `cargo-deny`, tests, age testkit 128/128, GnuPG OpenPGP interop, Test Me 86 and blocking Windows reproducibility) |
+| v2.3.0 main CI | run `52211372969` success (includes `cargo-deny`, tests, age testkit 128 passed / 19 PQ skipped, GnuPG OpenPGP interop, Test Me 86 and blocking Windows reproducibility) |
 | v2.1.0 tag CI | run `52111447244` success (includes blocking Windows reproducibility) |
 | v2.2.0 main CI | run `52192706401` success (includes `cargo-deny`, tests and blocking Windows reproducibility) |
 | v2.1.1 main CI | run `52184299250` success (includes `cargo-deny`, tests and blocking Windows reproducibility) |

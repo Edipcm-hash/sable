@@ -35,12 +35,12 @@ Her sürüme eklenir:
 | Varlık | Platform |
 |---|---|
 | `sable-vX.Y.Z-linux-x86_64-gnu.zip` | Linux x86_64, GNU libc |
-| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.2.0+) |
-| `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.2.0+ |
+| `sable-vX.Y.Z-linux-aarch64-gnu.zip` | Linux ARM64 (aarch64), GNU libc (v2.1.0+) |
+| `sable-vX.Y.Z-macos-x86_64.zip` | macOS Intel (x86_64), v2.1.0+ |
 | `sable-vX.Y.Z-macos-native.zip` | macOS Apple Silicon native runner derlemesi (ayrı Intel ZIP'i var) |
 | `sable-vX.Y.Z-windows-x86_64-msvc.zip` | Windows x86_64 MSVC |
 | `sable-vX.Y.Z-windows-x86_64-gnu.zip` | Windows x86_64 GNU (kontrollü tekrarlanabilir paket) |
-| `sable-vX.Y.Z-windows-aarch64-msvc.zip` | Windows ARM64 MSVC (v2.2.0+) |
+| `sable-vX.Y.Z-windows-aarch64-msvc.zip` | Windows ARM64 MSVC (v2.1.1+) |
 | `SHA256SUMS`, manifestler, `sbom.cdx.json` | Bütünlük üst verisi |
 
 Gözat: [GitHub Releases](https://github.com/Edipcm-hash/sable/releases).
@@ -64,11 +64,12 @@ cargo install sable-cli            # yayınlanan son sürüm
 cargo binstall sable-cli           # cargo-binstall kuruluysa
 ```
 
-Homebrew tap'i canlı: https://github.com/Edipcm-hash/homebrew-sable. Winget 2.1.1
-manifesti
+Homebrew tap'i canlı: https://github.com/Edipcm-hash/homebrew-sable. Winget
+manifestleri
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-olarak açık (doğrulama tamamlandı, henüz birleştirilmedi); 2.3.0 manifesti onu takip
-eder. Durum: [STATUS](STATUS.md).
+(2.1.1; doğrulama tamamlandı) ve
+[microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
+(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Durum: [STATUS](STATUS.md).
 
 ## Kaynaktan / diğer platformlar
 

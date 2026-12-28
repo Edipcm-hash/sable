@@ -23,7 +23,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | SBOM | CycloneDX 1.5, kök `sable-cli@2.3.0`, 255 bileşen / 256 düğüm |
 | Kontrollü yerel binary | `78049f5e36c7b4552e7c7fd0456a1f587321635ca89b96ebec89209290f396e3` — 8.363.008 B |
 | Hosted Windows reproducibility | GNU-host Rust 1.100.0 sabitli; bloklayıcı. v2.3.0 run `52211372969`: iki derleme bayt-özdeş (`b32327fe…`, 8.370.688 B); v2.2.0 run `52094140380` (`6d62866a…`) |
-| v2.3.0 main CI | run `52211372969` success (`cargo-deny`, testler, age testkit 128/128, GnuPG OpenPGP interop, Test Me 86 ve bloklayıcı Windows reproducibility dahil) |
+| v2.3.0 main CI | run `52211372969` success (`cargo-deny`, testler, age testkit 128 geçti / 19 PQ atlandı, GnuPG OpenPGP interop, Test Me 86 ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.0 tag CI | run `52111447244` success (bloklayıcı Windows reproducibility dahil) |
 | v2.2.0 main CI | run `52192706401` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
 | v2.1.1 main CI | run `52184299250` success (`cargo-deny`, testler ve bloklayıcı Windows reproducibility dahil) |
