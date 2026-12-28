@@ -1,4 +1,4 @@
-# Sable roadmap closure — v1.3–v2.1.1
+# Sable roadmap closure — v1.3–v2.2.0
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
@@ -23,6 +23,7 @@ scope; release labels and security warnings did not change.
 | v2.0 | Terra — Distribution & ASCII Armor Release | Beta label, user-focused README, `--armor`, installers, crate packaging prep, story/demo/thanks, Test Me v11 |
 | v2.1 | Bumblebee — SSH Classical Recipient Release | `-R`/`--ssh-key` SSH Ed25519 recipients, classical-only suite 2 (no ML-KEM), explicit security label |
 | v2.1.1 | Bumblebee — Windows ARM64 & dependency refresh | `field-offset 0.3.8`, Windows ARM64, `install.ps1` arch, binstall metadata, macOS Homebrew install |
+| v2.2.0 | Nightwing — Parallel & age Interop Release | parallel chunk streaming, `rekey`, native age v1 classical X25519 bridge, SLSA release attestation |
 
 Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.md),
 [v1.4](../release-notes/RELEASE_NOTES_v1.4.en.md),
@@ -33,7 +34,7 @@ Details are in the release notes: [v1.3](../release-notes/RELEASE_NOTES_v1.3.en.
 [v1.9](../release-notes/RELEASE_NOTES_v1.9.en.md),
 [v2.0](../release-notes/RELEASE_NOTES_v2.0.en.md),
 [v2.1](../release-notes/RELEASE_NOTES_v2.1.en.md),
-[v2.1.1](../release-notes/RELEASE_NOTES_v2.1.1.en.md).
+[v2.2.0](../release-notes/RELEASE_NOTES_v2.2.0.en.md).
 
 ## What came out of the plan
 

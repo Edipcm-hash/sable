@@ -5,7 +5,7 @@
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
-## [Unreleased] Beta / Experimental — after v2.1.1
+## [v2.2.0] Beta / Experimental (Nightwing — Parallel & age Interop Release) — feature — 2026-12-28
 
 - **Parallel bounded chunk streaming** with `rayon`: same 64 KiB wire format and
   nonce/AAD order; up to 8 workers and one chunk per worker per batch; `SABLE_THREADS`

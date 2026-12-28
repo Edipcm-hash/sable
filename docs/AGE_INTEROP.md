@@ -2,8 +2,7 @@
 
 > **Türkçe** | [English](AGE_INTEROP.en.md)
 
-**Durum:** v2.1.1 sonrası güncel geliştirme derlemesi (yayınlanan v2.1.1
-varlıklarında henüz yok). Beta / Experimental. Bağımsız denetim yok.
+**Durum:** **v2.2.0** (Nightwing) sürümünde mevcut. Beta / Experimental. Bağımsız denetim yok.
 
 Sable, **klasik X25519** alıcı türü (`age1…` / `AGE-SECRET-KEY-1…`) için sıradan
 **age v1** dosyalarını okuyup yazabilir. Baytlar age'in tel biçimidir, Sable

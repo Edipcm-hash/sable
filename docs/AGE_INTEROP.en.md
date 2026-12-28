@@ -2,8 +2,7 @@
 
 > [Türkçe](AGE_INTEROP.md) | **English**
 
-**Status:** current development build after v2.1.1 (not in the published v2.1.1
-artifacts yet). Beta / Experimental. No independent audit.
+**Status:** available in **v2.2.0** (Nightwing). Beta / Experimental. No independent audit.
 
 Sable can read and write ordinary **age v1** files for the **classical X25519**
 recipient type (`age1…` / `AGE-SECRET-KEY-1…`). The bytes are age's wire format,

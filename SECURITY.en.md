@@ -6,7 +6,8 @@
 
 | Version | Status |
 |---|---|
-| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Latest release; security fixes are made only for this release |
+| v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release) | Latest release; security fixes are made only for this release |
+| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Previous release; historical Beta / Experimental label |
 | v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release) | Previous release; historical Beta / Experimental label |
 | v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Previous release; historical Beta / Experimental label |
 | v2.0.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Previous release; historical Beta / Experimental label |
@@ -20,7 +21,7 @@
 | v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
 | v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
 
-Sable **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)** is the current release. SSH Ed25519 recipients use classical-only suite 2 (X25519, no ML-KEM) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
+Sable **v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release)** is the current release. SSH Ed25519 recipients and the age v1 bridge use classical-only X25519 (no ML-KEM; age files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
 

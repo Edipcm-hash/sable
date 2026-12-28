@@ -12,8 +12,8 @@ assets are not code-signed; see §4.
 - Visible name: `v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)`.
   Earlier names remain in historical notes (v2.0.1 Terra, v1.8 Kid Flash, v1.7 Aqualad, v1.6 Beast Boy, v1.5 Cyborg, v1.4 Starfire,
   v1.3 Raven, v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
-- Git tag: `v2.1.1`; the release commit and tag must point to the same commit.
-- Cargo version: `2.1.1`; `package_release.py` checks the tag mapping.
+- Git tag: `v2.2.0`; the release commit and tag must point to the same commit.
+- Cargo version: `2.2.0`; `package_release.py` checks the tag mapping.
 - Release notes: `release-notes/RELEASE_NOTES_v2.1.md` and `.en.md`; index
   `release-notes/README(.en).md`.
 - The working tree must be clean. Build from a checked-out tag or a commit whose
@@ -66,11 +66,11 @@ python scripts/test_me.py --binary target/release/sable.exe
 **Windows x86_64 GNU (primary package, controlled local build):**
 
 ```powershell
-python scripts/package_release.py --tag v2.1.1 `
+python scripts/package_release.py --tag v2.2.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-Outputs under `target/release-artifacts/`: `sable-v2.1.1-windows-x86_64-gnu.zip`,
+Outputs under `target/release-artifacts/`: `sable-v2.2.0-windows-x86_64-gnu.zip`,
 `RELEASE_MANIFEST.json`, `sbom.cdx.json` and `SHA256SUMS`. The ZIP contains
 `sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`, README (EN/TR), SECURITY
 (TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` and the release notes.
@@ -78,12 +78,12 @@ Outputs under `target/release-artifacts/`: `sable-v2.1.1-windows-x86_64-gnu.zip`
 **Other platforms (CI artifacts):**
 
 ```powershell
-gh workflow run platform-build.yml --ref v2.1.1 -f release_tag=v2.1.1
+gh workflow run platform-build.yml --ref v2.2.0 -f release_tag=v2.2.0
 ```
 
 Each artifact directory (`sable-build-linux-x86_64-gnu`, `sable-build-macos-native`,
 `sable-build-windows-x86_64-msvc`) contains its own
-`sable-v2.1.1-<target>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` and
+`sable-v2.2.0-<target>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` and
 `SHA256SUMS`. Each package has the same layout as the Windows GNU ZIP.
 
 **Release assets:** attach all four ZIPs, the Windows GNU `RELEASE_MANIFEST.json`,
@@ -100,9 +100,9 @@ as SSH-signed, code-signed or SLSA-attested.
 
 ## 4. Publishing the GitHub release
 
-1. Push the release commit and annotated tag `v2.1.1`.
+1. Push the release commit and annotated tag `v2.2.0`.
 2. Wait until required CI jobs are green.
-3. Dispatch `platform-build.yml` at `v2.1.1` with `release_tag=v2.1.1`; download the
+3. Dispatch `platform-build.yml` at `v2.2.0` with `release_tag=v2.2.0`; download the
    three platform artifacts and build the Windows GNU package locally at the tag.
 4. Create the normal (not prerelease) v2.1 release from
    `release-notes/RELEASE_NOTES_v2.1.md`; the title includes
@@ -111,8 +111,8 @@ as SSH-signed, code-signed or SLSA-attested.
 6. Verify:
 
 ```powershell
-gh release view v2.1.1 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v2.1.1-windows-x86_64-gnu.zip
+gh release view v2.2.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts\sable-v2.2.0-windows-x86_64-gnu.zip
 Get-Content .\target\release-artifacts\SHA256SUMS
 ```
 
@@ -136,7 +136,7 @@ before uploading, and verify downloaded assets again.
   differing hashes (24 bytes: PE TimeDateStamp, repeated timestamps and the RSDS PDB
   GUID) were traced to the default MSVC-host toolchain targeting windows-gnu. The
   hosted hash (`6d62866a…`) is not claimed to equal the local controlled hash
-  (`9e36cce3…`); cross-environment hash equality is not claimed.
+  (`bce3226c…`); cross-environment hash equality is not claimed.
 - macOS artifacts are native (`macos-native`) runner builds and are not universal
   binaries. Windows MSVC is not the controlled reproducible GNU package.
 

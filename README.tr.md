@@ -67,7 +67,7 @@ irm https://raw.githubusercontent.com/Edipcm-hash/sable/main/install.ps1 | iex
 Kurucular en son [GitHub sürümünü](https://github.com/Edipcm-hash/sable/releases) alır,
 Linux x86_64/ARM64 / macOS Apple Silicon/Intel / Windows x64/ARM64 için doğru binary'yi seçer, `SHA256SUMS`
 ile doğrular ve `sable`'ı PATH'e ekler. Sürüm ZIP'leri her sürüme doğrudan eklenir.
-(Windows ARM64 v2.1.1'den itibaren dahil; Linux ARM64 ve macOS Intel v2.1.0'a ilk
+(Windows ARM64 v2.2.0'den itibaren dahil; Linux ARM64 ve macOS Intel v2.1.0'a ilk
 varlıklardan sonra eklendi.)
 
 **Homebrew (macOS Apple Silicon/Intel, Linux x86_64/ARM64):**
@@ -80,22 +80,22 @@ brew install sable
 
 Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew-sable).
 Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
-doğrulanır. Windows winget manifesti 2.1.1 için
+doğrulanır. Windows winget manifesti 2.2.0 için
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 olarak açık ve katkıcı CLA'sını bekliyor. Bkz. [packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.1.1 yayında):**
+**Cargo (crates.io — v2.2.0 yayında):**
 
 ```sh
-cargo install sable-cli --version 2.1.1
+cargo install sable-cli --version 2.2.0
 # veya: cargo install sable-cli
 # veya cargo-binstall kuruluysa: cargo binstall sable-cli
 ```
 
 Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
 `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
-crates.io'dan doğrulandı: `cargo install sable-cli --version 2.1.1`,
-`sable 2.1.1 (Beta / Experimental)` kurdu. Git yedeği:
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.2.0`,
+`sable 2.2.0 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -167,12 +167,12 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
 | Kontrol | v2.0 |
 |---|---:|
-| Rust testleri (Windows / Unix) | 71 / 73 (üçü Unix'e özel) |
+| Rust testleri (Windows / Unix) | 78 / 80 (üçü Unix'e özel) |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.1.1; Ubuntu, Windows, macOS-15) |
-| SBOM | 142 bileşen / 143 düğüm |
+| Fuzz kampanyası | 120 sn/hedef × 7 hedef × 3 OS (v2.2.0; Ubuntu, Windows, macOS-15) |
+| SBOM | 150 bileşen / 151 düğüm |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:
 [Mühendislik durumu](docs/STATUS.md). Benchmark: [BENCHMARK](docs/BENCHMARK.md).

@@ -5,7 +5,7 @@
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 
-## [Unreleased] Beta / Experimental — v2.1.1 sonrası
+## [v2.2.0] Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) — özellik — 2026-12-28
 
 - **Paralel sınırlı parça akışı** (`rayon`): aynı 64 KiB tel biçimi, nonce/AAD sırası;
   en fazla 8 worker, parti başına worker başına bir parça; `SABLE_THREADS` ve

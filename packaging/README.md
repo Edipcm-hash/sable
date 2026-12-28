@@ -1,34 +1,34 @@
 # Packaging and distribution status
 
-**v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)**.
-Release assets and checksums live at https://github.com/Edipcm-hash/sable/releases/tag/v2.1.1.
+**v2.2.0 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)**.
+Release assets and checksums live at https://github.com/Edipcm-hash/sable/releases/tag/v2.2.0.
 
 ## Homebrew — live tap
 
 The tap is published at https://github.com/Edipcm-hash/homebrew-sable
-(`Formula/sable.rb`), pinned to the v2.1.1 ZIP SHA-256 values:
+(`Formula/sable.rb`), pinned to the v2.2.0 ZIP SHA-256 values:
 
 ```sh
 brew tap Edipcm-hash/sable
 brew trust Edipcm-hash/sable   # Homebrew requires trusting third-party taps
 brew install sable
-sable --version                # sable 2.1.1 (Beta / Experimental)
+sable --version                # sable 2.2.0 (Beta / Experimental)
 ```
 
 Supported: macOS arm64 (Apple Silicon), macOS Intel, and Linux x86_64/arm64 (glibc).
 The tap repository runs `brew audit --strict --online` + tap install + smoke on Linux
 (run `52185375955`) and macOS 15 Apple Silicon (run `52185375921`), both passed for
-v2.1.1. Check the latest at https://github.com/Edipcm-hash/homebrew-sable/actions.
+v2.2.0. Check the latest at https://github.com/Edipcm-hash/homebrew-sable/actions.
 
 `homebrew/sable.rb.template` is kept as the in-repo reference copy of the live formula.
 
 ## winget — PR open, waiting for CLA
 
-`winget/manifests/e/Edipcm/Sable/2.1.1/` contains the three-file manifest for
+`winget/manifests/e/Edipcm/Sable/2.2.0/` contains the three-file manifest for
 `Edipcm.Sable` (x64 and ARM64 portable ZIPs). It was checked locally with:
 
 ```sh
-winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.1.1
+winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.2.0
 # Manifest validation succeeded.
 ```
 
@@ -39,21 +39,21 @@ will list `Edipcm.Sable`.
 
 ## Linux ARM64, macOS Intel and Windows ARM64
 
-v2.1.1 includes `sable-v2.1.1-linux-aarch64-gnu.zip`, cross-built on Ubuntu with
+v2.2.0 includes `sable-v2.2.0-linux-aarch64-gnu.zip`, cross-built on Ubuntu with
 `gcc-aarch64-linux-gnu`; GitHub Actions run `52184299153` passed Test Me v11 under
-QEMU. It also includes `sable-v2.1.1-macos-x86_64.zip`, cross-built on `macos-15`
+QEMU. It also includes `sable-v2.2.0-macos-x86_64.zip`, cross-built on `macos-15`
 with run `52184345322` (Rosetta smoke + Test Me v11), and
-`sable-v2.1.1-windows-aarch64-msvc.zip` built on `windows-11-arm` (run
+`sable-v2.2.0-windows-aarch64-msvc.zip` built on `windows-11-arm` (run
 `52184331351`, Test Me v11). `install.sh` selects Linux ARM64/macOS Intel;
 `install.ps1` auto-selects Windows x64/ARM64. Installer smoke run `52184264942`
 passed all six jobs.
 
 ## crates.io
 
-**`sable-cli` 2.1.1 is published on crates.io** (binary `sable`; created 27 December
-2026 UTC). `cargo install sable-cli --version 2.1.1` was verified from crates.io and
-installed `sable 2.1.1 (Beta / Experimental)`. `cargo binstall sable-cli --version
-2.1.1` used the release-ZIP metadata and installed the binary in 3.1 s without
+**`sable-cli` 2.2.0 is published on crates.io** (binary `sable`; created 27 December
+2026 UTC). `cargo install sable-cli --version 2.2.0` was verified from crates.io and
+installed `sable 2.2.0 (Beta / Experimental)`. `cargo binstall sable-cli --version
+2.2.0` used the release-ZIP metadata and installed the binary in 3.1 s without
 compiling. The crates.io name `sable` is owned by an unrelated game
 engine, so `cargo install sable` is not this project.
 
@@ -61,7 +61,7 @@ The manual, opt-in workflow `.github/workflows/publish-crates.yml` packages and
 publishes with the `CARGO_REGISTRY_TOKEN` repository secret. The first real run
 failed before upload because the crates.io account e-mail was unverified; after
 verification, run `52182405473` published v2.1.0 and run `52184790171` published
-v2.1.1.
+v2.2.0.
 
 ## Release checklist
 

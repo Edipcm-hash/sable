@@ -4,7 +4,7 @@
 
 **Durum:** v1.5'te yazıldı, v2.0'de geçerli. 27 Aralık 2026.
 
-> **Güncelleme (28 Aralık 2026, v2.1.1 sonrası):** güncel geliştirme derlemesi
+> **Güncelleme (28 Aralık 2026, v2.2.0 sonrası):** güncel geliştirme derlemesi
 > **yalnız klasik X25519 age alıcıları** için yerel age v1 birlikte çalışabilirliği
 > ekler (`sable age-encrypt` / `sable age-decrypt`). `age1pq1` kuantum sonrası
 > alıcılar, scrypt/parola, SSH alıcıları, plugin'ler ve ASCII armor desteklenmez;

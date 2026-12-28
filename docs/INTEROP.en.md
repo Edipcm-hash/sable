@@ -4,7 +4,7 @@
 
 **Status:** written for v1.5; current as of v2.0. 27 December 2026.
 
-> **Update (28 December 2026, after v2.1.1):** the current development build adds
+> **Update (28 December 2026, after v2.2.0):** the current development build adds
 > native age v1 interoperability for **classical X25519 age recipients only**
 > (`sable age-encrypt` / `sable age-decrypt`). `age1pq1` post-quantum recipients,
 > scrypt/passphrase, SSH recipients, plugins and ASCII armor are not supported;

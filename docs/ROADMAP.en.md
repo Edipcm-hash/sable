@@ -5,7 +5,7 @@
 > Current status of Sable, completed work and pre-production requirements.
 > Basis: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) and NIST IR 8547.
 >
-> **New:** Roadmap closure for v1.3–v2.1.1:
+> **New:** Roadmap closure for v1.3–v2.2.0:
 > [ROADMAP_NEXT.en.md](ROADMAP_NEXT.en.md).
 
 ## Status summary
@@ -42,7 +42,8 @@
 | **v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release)** | ✅ **Verification/prototypes: bounded-memory & cold-cache checks, pqfe benchmark, GUI prototype, fuzz rerun, blocking Windows reproducibility fix; Test Me v10 (86); no wire/CLI/JSON change** |
 | **v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)** | ✅ **Beta label, user-focused README, ASCII armor (`--armor`), installers/crate packaging prep, story/demo/thanks; Test Me v11 (86); formats may change** |
 | **v2.1 Beta / Experimental (Bumblebee — SSH Classical Recipient Release)** | ✅ **SSH Ed25519 recipients (`-R`/`--ssh-key`), classical-only suite 2 (X25519; no ML-KEM), explicit security label; Test Me v11 (86); 71 Win / 73 Unix tests** |
-| **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)** | ✅ **`field-offset 0.3.8`, Windows ARM64, ARM64 `install.ps1`, binstall metadata, macOS Homebrew install verified; Test Me v11 (86)** |
+| **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh)** | ✅ **`field-offset 0.3.8`, Windows ARM64, ARM64 `install.ps1`, binstall metadata, macOS Homebrew install verified** |
+| **v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release)** | ✅ **parallel chunk streaming, `rekey`, native age v1 classical X25519 bridge, SLSA release attestation; 78 Win / 80 Unix tests** |
 | Sender signature (ML-DSA) | ✅ Hybrid Ed25519 + ML-DSA-65, v2 signature footer and `--sign`/`--from` flow |
 | Official KAT/ACVP, fuzzing, side channel | 🚧 Partial NIST ACVP vector tests + fuzz targets exist; no side-channel measurement or comprehensive fuzzing |
 | Independent security review / audit | ⬜ Mandatory before production |

@@ -6,7 +6,8 @@
 
 | Sürüm | Durum |
 |---|---|
-| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
+| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.1.0 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
 | v2.0.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
@@ -20,7 +21,7 @@
 | v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 | v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
 
-Sable **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme)** güncel sürümdür. SSH Ed25519 alıcıları classical-only suite 2 (X25519, ML-KEM yok) kullanır ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
+Sable **v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü)** güncel sürümdür. SSH Ed25519 alıcıları ve age v1 köprüsü yalnız klasik X25519 kullanır (ML-KEM yok; age dosyalarında Sable imzası yok) ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
 
