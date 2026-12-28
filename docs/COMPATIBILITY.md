@@ -1,8 +1,8 @@
-# Uyumluluk matrisi — v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)
+# Uyumluluk matrisi — v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)
 
 > **Türkçe** | [English](COMPATIBILITY.en.md)
 
-Bu belge **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) için güncel
+Bu belge **v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü) için güncel
 biçim ve CLI uyumluluk sözleşmesini** özetler. Format-Frozen etiketi kaldırıldı; Beta /
 Experimental etiketi sürdükçe biçim ve CLI JSON'u dış geri bildirimle değişebilir.
 v1/v2 konteynerleri burada okunur; v2.1–v2.3'te Sable tel biçiminde değişiklik yapılmadı;
@@ -33,7 +33,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 - Desteklenen parça boyutu 65536 bayt ve suite 1'dir; `inspect` bunu `chunk_size=65536`,
   `suite=1` olarak raporlar. Diğer sürüm/suite değerleri reddedilir.
 
-**Köprüler ve anahtar yönetimi komutları (v2.3.0):**
+**Köprüler ve anahtar yönetimi komutları (v2.4.0):**
 
 - `age-encrypt` / `age-decrypt` klasik X25519, scrypt parolaları ve OpenSSH
   `ssh-ed25519` alıcıları için sıradan age v1 dosyalarını ikili veya sıkı ASCII armor
@@ -41,10 +41,9 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   desteklenmez.
 - `openpgp-encrypt` / `openpgp-decrypt` açık sertifikalar/gizli anahtarlar için OpenPGP
   SEIPD v1 (AES-256) mesajlarını okur/yazar; `openpgp-verify` yalnız imzalı, clearsigned
-  ve ayrık imzaları açık sertifikalara karşı doğrular. `openpgp-sign` (v2.3.0 sonrasında
-  main'e eklendi; yayınlanmadı) ayrık, clearsigned ve yalnız imzalı imzalar üretir;
-  `openpgp-encrypt --sign-key` şifrelemeden önce imza ekler. Bu klasik OpenPGP'dir;
-  RFC 9980 PQ değildir.
+  ve ayrık imzaları açık sertifikalara karşı doğrular. `openpgp-sign` ayrık, clearsigned
+  ve yalnız imzalı imzalar üretir; `openpgp-encrypt --sign-key` şifrelemeden önce imza
+  ekler. Bu klasik OpenPGP'dir; RFC 9980 PQ değildir.
 - `passwd`, `.sdrk` parolasını aynı anahtarlar ve parmak izleriyle yerinde değiştirir;
   yeni salt/Argon2id mührü kullanır. `tpm-seal`, `--passphrase-file` kabul edilen her
   yerde kullanılabilen makineye bağlı bir parola dosyası yazar; `.sdrk` biçimini
@@ -66,7 +65,7 @@ güvenlik veya üretim uygunluğu iddiası değildir.
 
 ## 3. Rust kütüphanesi ve sürümleme
 
-- Cargo sürümü: `2.3.0`; görünen ad `v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)`.
+- Cargo sürümü: `2.4.0`; görünen ad `v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)`.
 - v1.0 mevcut biçim/CLI JSON sözleşmesini dondurdu; v1.1–v1.9 bunu korudu ve v1/v2
   konteynerleri v2.0'da da okunur. v2.0 **Format-Frozen** etiketini kaldırıp **Beta /
   Experimental**'a geçer: bu etiket sürdükçe tel biçimi ve JSON için geriye uyumluluk
@@ -79,7 +78,8 @@ güvenlik veya üretim uygunluğu iddiası değildir.
   JSON alan kümeleri değişmez. v2.1 classical-only SSH Ed25519 alıcılarını ekledi; v2.2.0
   paralel parça akışı, `rekey` ve age v1 X25519 köprüsünü ekledi; v2.3.0 `passwd`,
   genişletilmiş age v1 köprüsü, klasik OpenPGP köprüsü ve isteğe bağlı TPM mühürlü
-  parolaları Sable v1/v2 biçimini değiştirmeden ekler.
+  parolaları Sable v1/v2 biçimini değiştirmeden ekler; v2.4.0 OpenPGP imzalama,
+  imzalı+şifreli mesajlar ve build-time provenance ekler.
   1.0 öncesi hiçbir API için geriye uyumluluk garantisi yoktu.
 - v0.1–v0.9 alpha biçimleri ve vB-0.1–vB-0.9 beta davranışları bu matriste tarihsel
   olarak korunur; eski sürüm etiketleri değiştirilmez.

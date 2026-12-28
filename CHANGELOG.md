@@ -10,7 +10,7 @@ This project aims to follow [Semantic Versioning](https://semver.org/) for versi
 numbers. While the Beta / Experimental label is active, format and API compatibility
 is not guaranteed.
 
-### [Unreleased] — after v2.3.0
+### [v2.4.0] Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) — feature — 2026-12-28
 
 - **OpenPGP signing:** new `sable openpgp-sign` produces detached (binary or
   `--armor`), clearsigned and signed-only OpenPGP messages with an explicitly supplied
@@ -22,8 +22,7 @@ is not guaranteed.
   key, and decrypts/verifies signed+encrypted messages (binary, armored and protected
   signing key). Missing/wrong passphrases and tampered data are rejected with no
   output. Still no web of trust, revocation/expiry policy, RFC 9980 PQ or clearsigned
-  plaintext extraction in Sable. This is on main after v2.3.0 and is not in the
-  published v2.3.0 artifacts.
+  plaintext extraction in Sable. Shipped in v2.4.0.
 
 - **Build-time SLSA provenance:** the four release-package build workflows
   (`platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v230.yml`) now
@@ -36,8 +35,7 @@ is not guaranteed.
   macOS attempt was cancelled because GitHub could not allocate a macOS arm64 runner,
   and the retry succeeded. The locally built Windows GNU package and combined release
   files remain release-file attested. No SLSA level claim, reproducible-build proof,
-  code signing or notarization. This is on main after v2.3.0 and is not in the published
-  v2.3.0 artifacts.
+  code signing or notarization. Shipped in v2.4.0.
 
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — feature — 2026-12-28
 
@@ -1248,7 +1246,7 @@ Bu proje sürüm numaralarında [Semantic Versioning](https://semver.org/) yakla
 izlemeyi hedefler. Beta / Experimental etiketi sürdükçe biçim ve API uyumluluğu garanti
 edilmez.
 
-### [Yayınlanmadı] — v2.3.0 sonrası
+### [v2.4.0] Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü) — özellik — 2026-12-28
 
 - **OpenPGP imzalama:** yeni `sable openpgp-sign`, açıkça verilen bir gizli anahtarla
   SHA-256 kullanarak ayrık (ikili veya `--armor`), clearsigned ve yalnız imzalı OpenPGP
@@ -1261,8 +1259,7 @@ edilmez.
   korumalı anahtar da dahildir; imzalı+şifreli mesajları da (ikili, zırhlı ve korumalı
   imza anahtarıyla) çözer ve doğrular. Eksik/yanlış parola ve kurcalanmış veri çıktısız
   reddedilir. Sable'da hâlâ güven ağı, iptal/son kullanma politikası, RFC 9980 PQ veya
-  clearsigned düz metin çıkarımı yoktur. Bu, v2.3.0 sonrasında main'dedir ve
-  yayınlanmış v2.3.0 artefaktlarında yer almaz.
+  clearsigned düz metin çıkarımı yoktur. v2.4.0'da yayınlandı.
 
 - **Build-time SLSA provenance:** dört sürüm paketi build workflow'u
   (`platform-build.yml`, `linux-arm64.yml`, `windows-arm64.yml`, `macos-v230.yml`)
@@ -1274,8 +1271,8 @@ edilmez.
   ARM64, macOS Intel; macOS native iki workflow tarafından da derlendi); ilk macOS denemesi GitHub macOS arm64 runner tahsis edemediği için iptal
   edildi, yeniden deneme başarılı oldu. Yerelde derlenen Windows GNU paketi ve birleşik
   sürüm dosyaları sürüm dosyası attestation'ı olarak kalır. SLSA seviye iddiası,
-  reproducible-build kanıtı, kod imzalama veya notarization yoktur. Bu, v2.3.0
-  sonrasında main'dedir ve yayınlanmış v2.3.0 artefaktlarında yer almaz.
+  reproducible-build kanıtı, kod imzalama veya notarization yoktur. v2.4.0'da
+  yayınlandı.
 
 ### [v2.3.0] Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) — özellik — 2026-12-28
 

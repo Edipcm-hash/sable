@@ -7,6 +7,7 @@ the repository root stays tidy and historical releases are in one place.
 
 | Release | Nickname | Notes |
 |---|---|---|
+| v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) | Jericho — OpenPGP Signing & Provenance Release | [EN](RELEASE_NOTES_v2.4.0.en.md) · [TR](RELEASE_NOTES_v2.4.0.md) |
 | v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) | Blue Beetle — Key Management & Interoperability Release | [EN](RELEASE_NOTES_v2.3.0.en.md) · [TR](RELEASE_NOTES_v2.3.0.md) |
 | v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release) | Nightwing — Parallel & age Interop Release | [EN](RELEASE_NOTES_v2.2.0.en.md) · [TR](RELEASE_NOTES_v2.2.0.md) |
 | v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Bumblebee — Windows ARM64 & dependency refresh | [EN](RELEASE_NOTES_v2.1.1.en.md) · [TR](RELEASE_NOTES_v2.1.1.md) |

@@ -5,7 +5,7 @@
 > Sable'ın mevcut durumu, tamamlanan çalışmalar ve üretim öncesi gereksinimleri.
 > Dayanak: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) ve NIST IR 8547.
 >
-> **Yeni:** v1.3–v2.3.0 yol haritası kapanışı:
+> **Yeni:** v1.3–v2.4.0 yol haritası kapanışı:
 > [ROADMAP_NEXT.md](ROADMAP_NEXT.md).
 
 ## Durum özeti
@@ -45,6 +45,7 @@
 | **v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme)** | ✅ **`field-offset 0.3.8`, Windows ARM64, ARM64 `install.ps1`, binstall metadata, macOS Homebrew kurulumu doğrulandı** |
 | **v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü)** | ✅ **paralel parça akışı, `rekey`, yerel age v1 klasik X25519 köprüsü, SLSA sürüm attestation'ı; 78 Win / 80 Unix testi** |
 | **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)** | ✅ **`passwd`, age scrypt/ssh-ed25519/armor, OpenPGP şifrele/çöz/doğrula, TPM mühürlü parola, escrow/kurtarma runbook'u; 93 Win / 96 Unix testi** |
+| **v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)** | ✅ **OpenPGP imzalama ve imzalı+şifreli mesajlar, CI'da derlenen altı platform etiketi (7 ZIP) için build-time SLSA provenance, yenilenmiş demo; 97 Win / 99 Unix testi** |
 | Gönderen imzası (ML-DSA) | ✅ Hibrit Ed25519 + ML-DSA-65, v2 imza footer'ı ve `--sign`/`--from` akışı |
 | Resmi KAT/ACVP, fuzzing, yan kanal | 🚧 NIST ACVP kısmi vektör testleri + fuzz hedefleri var; yan kanal ölçümü ve kapsamlı fuzzing yok |
 | Bağımsız güvenlik incelemesi / denetim | ⬜ Üretim öncesi zorunlu |

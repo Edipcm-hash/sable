@@ -4,7 +4,7 @@
 
 Bu sayfa Sable'ı kendi ortamında denemek, kırmaya çalışmak veya bağımsız olarak
 değerlendirmek isteyenler içindir. Bir güvenlik denetimi raporu değildir; bir **davet
-ve yol haritasıdır**. Sable v2.3.0 Beta / Experimental, bağımsız bir dış denetimden
+ve yol haritasıdır**. Sable v2.4.0 Beta / Experimental, bağımsız bir dış denetimden
 geçmemiştir.
 
 > **Güvenlik notu:** Yalnızca sentetik/yedeklenmiş verilerle ve izole bir ortamda test
@@ -37,7 +37,7 @@ biçimini ve `--force` altında dizin çıktısının reddini eklemişti. v4; `d
 eklemişti. v5; yerel güven deposunu (`trust add/list/check/remove`), `--trusted` ile
 bilinmeyen imzalayan reddini ve trusted verify/decrypt roundtrip'ini ekler. v6–v10
 beklenen sürümü 1.9.0'a kadar güncellemişti; v11 2.0.0'a güncelledi, sonraki sürümler
-ise güncel 2.3.0'a taşır. Kontrol sayısı değişmez. Daha yeni `passwd`, `rekey`, age,
+ise güncel 2.4.0'a taşır. Kontrol sayısı değişmez. Daha yeni `passwd`, `rekey`, age,
 OpenPGP (`openpgp-sign` ve `openpgp-encrypt --sign-key` dahil) ve TPM yolları Rust/CLI testleri ile `check_age_testkit.py`,
 `check_openpgp_interop.py` ve `check_tpm.py` betikleriyle kapsanır; bu 86 kontrollük
 smoke kapsamında değildir. İnsan okunur CLI çıktısı ve `--help` yalnız Türkçedir;

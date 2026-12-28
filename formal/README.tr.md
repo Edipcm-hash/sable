@@ -2,7 +2,7 @@
 
 > [English](README.md) | **Türkçe**
 
-**Durum:** v2.3.0 için geçerlidir; yedi kontrol v1.1'de eklenmiştir ve değişmemiştir.
+**Durum:** v2.4.0 için geçerlidir; yedi kontrol v1.1'de eklenmiştir ve değişmemiştir.
 
 Kontrol betiği, `src/container.rs` içinde kullanılan parça çerçeveleme aritmetiği ve alan ayrımı
 için model düzeyinde SMT kanıtları sağlar. Betik `scripts/check_formal.py`,

@@ -4,7 +4,7 @@
 
 **Durum:** Beta / Experimental; 28 Aralık 2026.
 
-## Mevcut olan (v2.1.1, v2.2.0 ve v2.3.0)
+## Mevcut olan (v2.1.1–v2.4.0)
 
 v2.1.1 sürüm dosyaları için
 [`.github/workflows/attest-release.yml`](../.github/workflows/attest-release.yml)
@@ -40,10 +40,14 @@ x86_64 ZIP'lerinde çalıştırıldı; 0 döndü. v2.1.1/v2.2.0 sonucu `buildSig
 `a74f362be7a00d0ca8b8060a2047c2184eeaab37` (tag commit'i) ve beklenen SHA-256'yı
 attestation konu listesinde gösterdi.
 
-## v2.3.0 sonrasında eklenen build-time provenance (yayınlanmadı)
+v2.4.0'da altı CI-derlenen platform paketi build-time provenance taşır (sonraki bölüm);
+yerelde derlenen Windows GNU paketi ve birleşik sürüm dosyaları sürüm dosyası
+attestation'ı taşır. Sürüm koşu kimlikleri [STATUS](STATUS.md) belgesinde kayıtlıdır.
 
-v2.3.0 sonrasında `main` üzerinde dört sürüm paketi workflow'u build-time provenance'ı
-kendisi üretir; paketlemeden hemen sonra ve artifact yüklemesinden önce:
+## v2.4.0 build-time provenance
+
+v2.4.0'da dört sürüm paketi workflow'u build-time provenance'ı kendisi üretir;
+paketlemeden hemen sonra ve artifact yüklemesinden önce:
 
 - `.github/workflows/platform-build.yml` — Linux x86_64 GNU, macOS native, Windows
   x86_64 MSVC.
@@ -57,7 +61,7 @@ Her biri paketlenen dosyaları subject olarak `actions/attest-build-provenance` 
 ifadesi ZIP, platform manifesti, `sbom.cdx.json` ve `SHA256SUMS` özetlerini build
 workflow'una, kaynak commit/ref'ine ve workflow run'ına bağlar.
 
-`0f4a82a` commit'inde test koşuları (yayınlanmış sürüm değil; artifact'lar
+`0f4a82a` commit'inde yayın öncesi test koşuları (yayınlanmış sürüm değil; artifact'lar
 `--allow-untagged` ile üretildi ve ARM64 workflow'ları test artifact'larında `v2.3.0`
 etiketini kullanır):
 
@@ -75,8 +79,8 @@ da derlendi). JSON sonucu `buildSignerURI` olarak `refs/heads/main` üzerindeki 
 build run'ını gösterdi (örneğin `platform-build` için
 `.../actions/runs/52231390878`). macOS native hem `platform-build.yml` hem
 `macos-v230.yml` üzerinden, Intel paketi ise `macos-v230.yml` üzerinden doğrulandı. Bu
-workflow'lar gelecekte bir sürüm için etikette tetiklendiğinde attestation'ın tag
-ref'ini ve commit'ini kaydetmesi beklenir; bu sürüm zamanı yolu henüz denenmedi.
+workflow'lar `v2.4.0` etiketinde tetiklendiğinde attestation tag ref'ini ve commit'ini
+kaydeder; sürüm koşu kimlikleri [STATUS](STATUS.md) belgesinde kayıtlıdır.
 
 Build workflow'unu zorunlu signer olarak doğrulayın, örnek:
 
@@ -95,7 +99,8 @@ onlar da sürüm dosyası attestation'ı olarak kalır.
 ## Sınırlar — bunu okuyun
 
 - **v2.1.1–v2.3.0 yayınlanmış varlıkları yalnız sürüm dosyası attestation'ı taşır.**
-  Bu workflow yayınlanmış varlıkları indirip özetlerini onaylar. Binary'lerin etiketli
+  v2.4.0, altı CI-derlenen platform paketi için build-time provenance ekler. Tarihsel
+  sürüm dosyası workflow'u yayınlanmış varlıkları indirip özetlerini onaylar. Binary'lerin etiketli
   kaynaktan derlendiğini, build'in izole veya tekrarlanabilir olduğunu ya da
   hatalardan arınmış olduğunu **kanıtlamaz**. Derleme ayrı platform workflow'larında
   yapılmıştır.
@@ -122,9 +127,6 @@ onlar da sürüm dosyası attestation'ı olarak kalır.
 ## Mevcut olmayan
 
 - Windows Authenticode / macOS Developer ID imzalama / notarization.
-- Build-time provenance taşıyan yayınlanmış bir sürüm (workflow desteği v2.3.0
-  sonrasında `main`'e eklendi; v2.3.0 varlıkları yalnız sürüm dosyası attestation'ı
-  taşır).
 - Yerelde derlenen Windows GNU paketi veya birleşik sürüm dosyaları (birleşik
   `SHA256SUMS` ve sürüm manifestleri) için build-time provenance.
 - Reproducible-build attestation'ı.
@@ -133,9 +135,9 @@ onlar da sürüm dosyası attestation'ı olarak kalır.
 
 ## Yol haritası
 
-Sonraki sürümde bu build workflow'ları etikette tetiklenmeli ki build-time provenance
-tag ref'ini/commit'ini kaydetsin; build-time attestation yerelde derlenen Windows GNU
-paketi ile birleşik sürüm dosyalarına da genişletilmelidir. İmzalama adımları bakımcının
-sağlayacağı sertifikalara bağlı kalır. O zamana kadar mevcut attestation'ları build
-bütünlüğü, tekrarlanabilir derleme veya üretim hazırlığı kanıtı değil, bütünlük ve
-provenance kaydı olarak değerlendirin.
+Gelecek sürümlerde bu build workflow'ları etikette tetiklenmeye devam etmeli ki
+build-time provenance tag ref'ini/commit'ini kaydetsin; build-time attestation yerelde
+derlenen Windows GNU paketi ile birleşik sürüm dosyalarına da genişletilmelidir.
+İmzalama adımları bakımcının sağlayacağı sertifikalara bağlı kalır. Mevcut
+attestation'ları build bütünlüğü, tekrarlanabilir derleme veya üretim hazırlığı kanıtı
+değil, bütünlük ve provenance kaydı olarak değerlendirin.

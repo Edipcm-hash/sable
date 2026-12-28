@@ -1,0 +1,47 @@
+name: macOS v2.4.0 artifacts
+on:
+  push:
+    branches: [macos-v240]
+    paths:
+      - .github/workflows/macos-v240.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust and Intel target
+        run: rustup target add x86_64-apple-darwin
+      - name: Build Apple Silicon release and smoke
+        run: |
+          cargo build --release --locked
+          python3 scripts/test_me.py --binary target/release/sable
+          python3 scripts/package_release.py --tag v2.4.0 --allow-untagged --binary target/release/sable --target-label macos-native --output-dir target/ci-macos-native
+      - name: Build Intel release and smoke (Rosetta)
+        run: |
+          cargo build --release --locked --target x86_64-apple-darwin
+          python3 scripts/test_me.py --binary target/x86_64-apple-darwin/release/sable
+          python3 scripts/package_release.py --tag v2.4.0 --allow-untagged --binary target/x86_64-apple-darwin/release/sable --target-label macos-x86_64 --output-dir target/ci-macos-x86_64
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@62fc1d596301d0ab9914e1fec14dc5c8d93f65cd # v3.2.0
+        with:
+          subject-path: |
+            target/ci-macos-native/*
+            target/ci-macos-x86_64/*
+      - name: Upload Apple Silicon artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sable-build-macos-native
+          path: target/ci-macos-native
+          if-no-files-found: error
+      - name: Upload Intel artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sable-build-macos-x86_64
+          path: target/ci-macos-x86_64
+          if-no-files-found: error

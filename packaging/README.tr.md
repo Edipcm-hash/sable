@@ -2,7 +2,7 @@
 
 > [English](README.md) | **Türkçe**
 
-**v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)**.
+**v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)**.
 Sürüm varlıkları ve checksum'lar
 https://github.com/Edipcm-hash/sable/releases/tag/v2.3.0 adresindedir (16 dosya;
 derleme ve doğrulama koşu kimlikleri için [STATUS](../docs/STATUS.md) belgesine bakın).

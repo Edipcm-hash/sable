@@ -3,11 +3,10 @@
 > **Türkçe** | [English](OPENPGP_INTEROP.en.md)
 
 **Durum:** şifreleme, çözme ve açık sertifikalı doğrulama **v2.3.0** (Blue Beetle)
-sürümünde yayınlandı. **OpenPGP imzalama** (`openpgp-sign`: ayrık, clearsigned ve yalnız
-imzalı mesajlar) ve **imzalı+şifreli mesajlar** (`openpgp-encrypt --sign-key`) v2.3.0
-sonrasında `main` dalına eklendi ve **yayınlanmadı**; yayınlanmış v2.3.0 arşivleri, crate,
-Homebrew ve winget paketleri bir sonraki sürüme kadar bunları içermez. Beta /
-Experimental. Bağımsız denetim yok. `pgp` (rpgp) 0.23.1 crate'i üzerine kuruludur.
+sürümünde yayınlandı; **OpenPGP imzalama** (`openpgp-sign`: ayrık, clearsigned ve yalnız
+imzalı mesajlar) ve **imzalı+şifreli mesajlar** (`openpgp-encrypt --sign-key`) **v2.4.0**
+(Jericho) sürümünde yayınlandı. Beta / Experimental. Bağımsız denetim yok. `pgp` (rpgp)
+0.23.1 crate'i üzerine kuruludur.
 
 Sable, açıkça verilen OpenPGP sertifikaları ve gizli anahtarları için sıradan
 **OpenPGP** mesajlarını şifreleyip çözebilir ve sıradan **OpenPGP imzaları** üretebilir.

@@ -6,10 +6,10 @@
 
 | Version | Status |
 |---|---|
-| v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) | Latest release; security fixes are made only for this release |
-| Earlier releases (v0.1–v2.2.0) | Historical, not supported; see the [status release history](docs/STATUS.en.md#release-history) |
+| v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release) | Latest release; security fixes are made only for this release |
+| Earlier releases (v0.1–v2.3.0) | Historical, not supported; see the [status release history](docs/STATUS.en.md#release-history) |
 
-Sable **v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)** is the current release. SSH Ed25519 recipients, the age v1 bridge and the OpenPGP bridge use classical cryptography (no ML-KEM; age and OpenPGP files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. OpenPGP signature verification is explicit-certificate only (no web of trust, revocation or expiry policy). The optional TPM-sealed passphrase protects a passphrase at rest with the local TPM 2.0 (hardware possession only; no PIN/biometric/PCR policy) and is not a hardware-backed Sable key. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
+Sable **v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)** is the current release. SSH Ed25519 recipients, the age v1 bridge and the OpenPGP bridge use classical cryptography (no ML-KEM; age and OpenPGP files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. OpenPGP signing, signed+encrypted messages and signature verification use classical OpenPGP cryptography with explicitly supplied keys; verification is explicit-certificate only (no web of trust, revocation or expiry policy). The optional TPM-sealed passphrase protects a passphrase at rest with the local TPM 2.0 (hardware possession only; no PIN/biometric/PCR policy) and is not a hardware-backed Sable key. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
 
@@ -63,7 +63,7 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
 - Format v1/v2, identity v1/v2 and the current CLI JSON field sets have been kept
-  compatible since v1.0 and remain readable in v2.3.0. While the project is Beta /
+  compatible since v1.0 and remain readable in v2.4.0. While the project is Beta /
   Experimental this is a compatibility target, not a guarantee or a security or
   production-suitability claim. SL-128 is experimental research in the separate Sable
   Lab repository.

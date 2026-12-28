@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:873ece8c-c89b-56fa-a9c7-744befa5ad40",
+  "serialNumber": "urn:uuid:21b6399b-a0af-5535-8c89-f13bcc8d6a6a",
   "version": 1,
   "metadata": {
     "tools": {
@@ -15,10 +15,10 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:cargo/sable-cli@2.3.0",
+      "bom-ref": "pkg:cargo/sable-cli@2.4.0",
       "name": "sable-cli",
-      "version": "2.3.0",
-      "purl": "pkg:cargo/sable-cli@2.3.0",
+      "version": "2.4.0",
+      "purl": "pkg:cargo/sable-cli@2.4.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6039,7 +6039,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/sable-cli@2.3.0",
+      "ref": "pkg:cargo/sable-cli@2.4.0",
       "dependsOn": [
         "pkg:cargo/aes-gcm@0.11.1",
         "pkg:cargo/aes@0.9.4",

@@ -86,20 +86,21 @@ doğrulanır. Windows winget manifestleri
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 (2.1.1; doğrulama tamamlandı, CLA kabul edildi) ve
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
-(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Bkz. [paketleme](packaging/README.tr.md).
+(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Açık 2.3.0 PR'ının ardından bir
+2.4.0 manifesti gelir. Bkz. [paketleme](packaging/README.tr.md).
 
-**Cargo (crates.io — v2.3.0 yayında):**
+**Cargo (crates.io — v2.4.0 yayında):**
 
 ```sh
-cargo install sable-cli --version 2.3.0
+cargo install sable-cli --version 2.4.0
 # veya: cargo install sable-cli
 # veya cargo-binstall kuruluysa: cargo binstall sable-cli
 ```
 
 Crate **`sable-cli`** adıyla yayında ve `sable` binary'sini kurar. `crates.io`'daki
 `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable` bu proje değildir.
-crates.io'dan doğrulandı: `cargo install sable-cli --version 2.3.0`,
-`sable 2.3.0 (Beta / Experimental)` kurdu. Git yedeği:
+crates.io'dan doğrulandı: `cargo install sable-cli --version 2.4.0`,
+`sable 2.4.0 (Beta / Experimental)` kurdu. Git yedeği:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -154,17 +155,34 @@ değildir. Gönderen imzası (`--sign`) hibrit Ed25519 + ML-DSA-65 olarak kalır
 `.sdrpub` ve SSH alıcıları tek konteynerde karıştırılamaz. RSA/ECDSA SSH anahtarları
 reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
+### OpenPGP imzalama (v2.4.0)
+
+`sable openpgp-sign`, açıkça verilen bir gizli anahtarla (SHA-256) ayrık (ikili veya
+`--armor`), clearsigned ve yalnız imzalı OpenPGP imzaları üretir.
+`openpgp-encrypt --sign-key` şifrelemeden önce OpenPGP imzası ekler; alıcı bunu
+`openpgp-decrypt --verify-key` ile doğrular.
+
+```sh
+sable openpgp-sign rapor.txt --key alice.sec.asc --armor -o rapor.txt.sig.asc
+gpg --verify rapor.txt.sig.asc rapor.txt
+sable openpgp-encrypt rapor.txt --recipient bob.asc --sign-key alice.sec.asc -o rapor.txt.gpg
+sable openpgp-decrypt rapor.txt.gpg --key bob.sec.asc --verify-key alice.asc -o rapor.txt
+```
+
+Bu klasik OpenPGP'dir (RSA/ECDH/EdDSA); kuantum sonrası değildir ve Sable gönderen imzası
+değildir. Doğrulama yalnız açık sertifikalara dayanır; güven ağı veya RFC 9980 kuantum
+sonrası destek yoktur. Ayrıntılar ve sınırlar: [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md).
+
 ## Durum ve sınırlar
 
 - **Beta / Experimental.** Bağımsız güvenlik denetimi, dış sızma testi, FIPS/ACVP
   sertifikasyonu yok. Testler, KAT'ler, fuzz koşuları ve CI mühendislik kontrolleridir;
   kanıt değildir. Üretim verisi veya gerçek sırlar için kullanmayın.
-- **v2.3.0 sonrasında main'de yayınlanmamış:** OpenPGP imzalama (`sable openpgp-sign`:
-  ayrık, clearsigned ve yalnız imzalı mesajlar) ve imzalı+şifreli mesajlar
-  (`sable openpgp-encrypt --sign-key`) main'de uygulandı ve GnuPG birlikte çalışabilirlik
-  testleriyle kapsanıyor. Bir sonraki sürüme kadar yayınlanmış v2.3.0 arşivlerinde,
-  crate'te, Homebrew veya winget paketlerinde yer almaz. Bkz.
-  [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md).
+- **v2.4.0'da yeni:** OpenPGP imzalama (`sable openpgp-sign`: ayrık, clearsigned ve
+  yalnız imzalı) ve imzalı+şifreli mesajlar (`sable openpgp-encrypt --sign-key`)
+  yayınlandı; CI'da derlenen platform paketleri artık build-time SLSA provenance taşıyor.
+  İkisi de eklemelidir ve Sable v1/v2 biçimlerini değiştirmez. Bkz.
+  [v2.4.0 sürüm notları](release-notes/RELEASE_NOTES_v2.4.0.md).
 - v1.0–v1.9 **Format-Frozen** etiketi v2.0'da kaldırıldı. Eski sürüm notları bu tarihsel
   etiketi korur; güncel belgeler ve binary **Beta / Experimental** der.
 - [Tehdit modeli](docs/THREAT_MODEL.md) neyin korunduğunu ve neyin korunmadığını listeler:
@@ -175,14 +193,15 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
 ## Doğrulama özeti
 
-| Kontrol | v2.3.0 |
+| Kontrol | v2.4.0 |
 |---|---:|
-| Rust testleri (Windows / Unix) | 93 / 96 (üçü Unix'e özel) |
+| Rust testleri (Windows / Unix) | 97 / 99 (`--all-targets`) ve 1 doctest |
 | Test Me v11 smoke | 86 kontrol |
 | ACVP vektörleri | 115 (kısmi NIST projeksiyonları) |
 | SMT çerçeveleme kontrolleri | 7 |
-| Fuzz kampanyası | v2.2.0: 120 sn/hedef × 7 hedef × 3 OS (Ubuntu, Windows, macOS-15); yeni rpgp/TPM yolları için yeni v2.3.0 kampanyası yok |
+| Fuzz kampanyası | v2.2.0: 120 sn/hedef × 7 hedef × 3 OS (Ubuntu, Windows, macOS-15); yeni rpgp/TPM/imzalama yolları için yeni v2.3.0/v2.4.0 kampanyası yok |
 | SBOM | 255 bileşen / 256 düğüm |
+| Build-time provenance | 7 CI-derlenen ZIP (6 platform etiketi) `gh attestation verify` ile doğrulandı; yerel Windows GNU ve birleşik sürüm dosyaları sürüm dosyası attestation'ı taşır |
 
 Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:
 [Mühendislik durumu](docs/STATUS.md). Benchmark: [BENCHMARK](docs/BENCHMARK.md).
@@ -202,9 +221,9 @@ Kişisel teknik hikâye: [Sable nasıl kuruldu](docs/STORY.md).
 - [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md#turkce) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
-  - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore sürüm dosyası attestation'ları (v2.3.0) ve v2.3.0 sonrasında main'e eklenen build-time provenance; kod imzalama değil
+  - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore build-time provenance (v2.4.0) ve sürüm dosyası attestation'ları; kod imzalama değil
   - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt, ssh-ed25519 ve ASCII armor; age1pq1/ssh-rsa/OpenPGP yok
-  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; ayrık/clearsigned/yalnız imzalı imzalama, `--sign-key` imzalı+şifreli mesajlar ve açık sertifikalarla doğrulama (imzalama v2.3.0 sonrasında main'e eklendi); güven ağı veya RFC 9980 PQC yok
+  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; ayrık/clearsigned/yalnız imzalı imzalama, `--sign-key` imzalı+şifreli mesajlar ve açık sertifikalarla doğrulama; güven ağı veya RFC 9980 PQC yok
   - [TPM mühürlü parola](docs/TPM.md) — Windows/Linux'ta isteğe bağlı TPM 2.0 mühürlü parola; donanım destekli Sable anahtarları değil
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 

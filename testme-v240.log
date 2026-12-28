@@ -1,0 +1,4 @@
+Sable Test Me v11 smoke | binary: C:\Users\Administrator\Desktop\DigEngine\target\repro-a\release\sable.exe
+Temporary synthetic-data directory: C:\Users\Administrator\Desktop\DigEngine\target\sable-test-me-_antfq_0
+This is a functional smoke test, not an audit; never use real secrets here.
+PASS: 86 checks in 0.4s

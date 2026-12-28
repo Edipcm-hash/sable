@@ -1,9 +1,9 @@
-# Compatibility matrix — v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)
+# Compatibility matrix — v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)
 
 > [Türkçe](COMPATIBILITY.md) | **English**
 
 This document summarises the **current format and CLI compatibility contract** for
-v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release). The
+v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release). The
 Format-Frozen label is retired; while Beta / Experimental is active the format and CLI
 JSON may change with external feedback. The v1/v2 containers remain readable here,
 and no Sable wire change was made in v2.1–v2.3; new commands add age/OpenPGP bridges,
@@ -33,7 +33,7 @@ It is not a security or production-suitability claim.
 - Supported chunk size is 65536 bytes and suite is 1; `inspect` reports this as
   `chunk_size=65536`, `suite=1`. Other version/suite values are rejected.
 
-**Bridges and key-management commands (v2.3.0):**
+**Bridges and key-management commands (v2.4.0):**
 
 - `age-encrypt` / `age-decrypt` read and write ordinary age v1 files for classical
   X25519, scrypt passphrases and OpenSSH `ssh-ed25519` recipients, binary or strict
@@ -42,9 +42,9 @@ It is not a security or production-suitability claim.
 - `openpgp-encrypt` / `openpgp-decrypt` read and write OpenPGP SEIPD v1 messages
   (AES-256) for explicit certificates/secret keys; `openpgp-verify` verifies
   signed-only, clearsigned and detached signatures against explicit certificates.
-  `openpgp-sign` (added on main after v2.3.0; unreleased) produces detached,
-  clearsigned and signed-only signatures; `openpgp-encrypt --sign-key` adds a signature
-  before encryption. This is classical OpenPGP, not RFC 9980 PQC.
+  `openpgp-sign` produces detached, clearsigned and signed-only signatures;
+  `openpgp-encrypt --sign-key` adds a signature before encryption. This is classical
+  OpenPGP, not RFC 9980 PQC.
 - `passwd` changes the `.sdrk` passphrase in place with the same keys and fingerprints,
   using a fresh salt/Argon2id seal. `tpm-seal` writes a machine-bound passphrase file
   accepted anywhere `--passphrase-file` is accepted; it does not change `.sdrk`.
@@ -65,7 +65,7 @@ It is not a security or production-suitability claim.
 
 ## 3. Rust library and versioning
 
-- Cargo version: `2.3.0`; visible name `v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)`.
+- Cargo version: `2.4.0`; visible name `v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)`.
 - v1.0 froze the existing format/CLI JSON contract; v1.1–v1.9 kept it frozen and the
   v1/v2 containers remain readable in v2.0. v2.0 retires **Format-Frozen** and adopts
   **Beta / Experimental**: backward compatibility of the wire format and JSON is no
@@ -79,7 +79,9 @@ It is not a security or production-suitability claim.
   existing JSON field sets are unchanged. v2.1 added classical-only SSH Ed25519
   recipients; v2.2.0 added parallel chunk streaming, `rekey` and the age v1 X25519
   bridge; v2.3.0 adds `passwd`, the expanded age v1 bridge, the classical OpenPGP
-  bridge and optional TPM-sealed passphrases without changing Sable v1/v2 formats.
+  bridge and optional TPM-sealed passphrases; v2.4.0 adds OpenPGP signing,
+  signed+encrypted messages and build-time provenance without changing Sable v1/v2
+  formats.
   Before 1.0 no backward-compatibility
   guarantee existed.
 - v0.1–v0.9 alpha formats and vB-0.1–vB-0.9 beta behavior remain historical in this

@@ -88,20 +88,21 @@ install smoke test. Windows winget manifests are open as
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 (2.1.1; validation complete, CLA accepted) and
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
-(2.3.0); neither is merged yet. See [packaging](packaging/README.md).
+(2.3.0); neither is merged yet. A 2.4.0 manifest follows the open 2.3.0 PR. See
+[packaging](packaging/README.md).
 
-**Cargo (crates.io — v2.3.0 published):**
+**Cargo (crates.io — v2.4.0 published):**
 
 ```sh
-cargo install sable-cli --version 2.3.0
+cargo install sable-cli --version 2.4.0
 # or: cargo install sable-cli
 # or, with cargo-binstall: cargo binstall sable-cli
 ```
 
 The crate is **`sable-cli`** and installs the `sable` binary. The crates.io name
 `sable` is owned by an unrelated game engine, so `cargo install sable` is not this
-project. Verified from crates.io: `cargo install sable-cli --version 2.3.0`
-installed `sable 2.3.0 (Beta / Experimental)`. Git fallback:
+project. Verified from crates.io: `cargo install sable-cli --version 2.4.0`
+installed `sable 2.4.0 (Beta / Experimental)`. Git fallback:
 
 ```sh
 cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
@@ -157,17 +158,34 @@ post-quantum; the sender signature (`--sign`) remains hybrid Ed25519 + ML-DSA-65
 Sable `.sdrpub` and SSH recipients cannot be mixed in one container. RSA/ECDSA SSH keys
 are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 
+### OpenPGP signing (v2.4.0)
+
+`sable openpgp-sign` creates detached (binary or `--armor`), clearsigned and signed-only
+OpenPGP signatures with an explicitly supplied secret key (SHA-256).
+`openpgp-encrypt --sign-key` adds an OpenPGP signature before encryption; the recipient
+verifies it with `openpgp-decrypt --verify-key`.
+
+```sh
+sable openpgp-sign report.txt --key alice.sec.asc --armor -o report.txt.sig.asc
+gpg --verify report.txt.sig.asc report.txt
+sable openpgp-encrypt report.txt --recipient bob.asc --sign-key alice.sec.asc -o report.txt.gpg
+sable openpgp-decrypt report.txt.gpg --key bob.sec.asc --verify-key alice.asc -o report.txt
+```
+
+This is classical OpenPGP (RSA/ECDH/EdDSA), not post-quantum and not a Sable sender
+signature. Verification is explicit-certificate only; there is no web of trust or
+RFC 9980 post-quantum support. Details and limits: [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md).
+
 ## Status and limits
 
 - **Beta / Experimental.** No independent security audit, no external penetration test,
   no FIPS/ACVP certification. Tests, KATs, fuzz runs and CI are engineering checks, not
   proof. Do not use for production data or real secrets yet.
-- **Unreleased on main after v2.3.0:** OpenPGP signing (`sable openpgp-sign`: detached,
-  clearsigned and signed-only messages) and signed+encrypted messages
-  (`sable openpgp-encrypt --sign-key`) are implemented on main and covered by GnuPG
-  interoperability tests. They are not part of the published v2.3.0 archives, crate,
-  Homebrew or winget packages until the next release. See the
-  [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md).
+- **New in v2.4.0:** OpenPGP signing (`sable openpgp-sign`: detached, clearsigned and
+  signed-only) and signed+encrypted messages (`sable openpgp-encrypt --sign-key`) are
+  released; CI-built platform packages now carry build-time SLSA provenance. Both are
+  additive and do not change Sable v1/v2 formats. See the
+  [v2.4.0 release notes](release-notes/RELEASE_NOTES_v2.4.0.en.md).
 - The v1.0–v1.9 **Format-Frozen** label was retired in v2.0. Earlier release notes keep
   that historical label; current docs and the binary say **Beta / Experimental**.
 - The [threat model](docs/THREAT_MODEL.en.md) lists what is protected and what is not:
@@ -178,14 +196,15 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 
 ## Verification snapshot
 
-| Check | v2.3.0 |
+| Check | v2.4.0 |
 |---|---:|
-| Rust tests (Windows / Unix) | 93 / 96 (three Unix-only) |
+| Rust tests (Windows / Unix) | 97 / 99 (`--all-targets`) plus 1 doctest |
 | Test Me v11 smoke | 86 checks |
 | ACVP vectors | 115 (partial NIST projections) |
 | SMT framing checks | 7 |
-| Fuzz campaign | v2.2.0: 120 s/target × 7 targets × 3 OS (Ubuntu, Windows, macOS-15); no new v2.3.0 campaign for the new rpgp/TPM paths |
+| Fuzz campaign | v2.2.0: 120 s/target × 7 targets × 3 OS (Ubuntu, Windows, macOS-15); no new v2.3.0/v2.4.0 campaign for the new rpgp/TPM/signing paths |
 | SBOM | 255 components / 256 nodes |
+| Build-time provenance | 7 CI-built ZIPs (6 platform labels) verified with `gh attestation verify`; local Windows GNU and combined release files are release-file attested |
 
 Full history, release table and how to reproduce these numbers:
 [Engineering status](docs/STATUS.en.md). Benchmark numbers:
@@ -206,9 +225,9 @@ technical story: [How Sable was built](docs/STORY.en.md).
 - [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
 - [Engineering status](docs/STATUS.en.md) · [Test Me](docs/TEST_ME.en.md) · [Benchmark](docs/BENCHMARK.en.md) · [Compatibility](docs/COMPATIBILITY.en.md)
   - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.md#english) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
-  - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore release-file attestations (v2.3.0) and build-time provenance added on main after v2.3.0; not code signing
+  - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore build-time provenance (v2.4.0) plus release-file attestations; not code signing
   - [age v1 bridge](docs/AGE_INTEROP.en.md) — native X25519, scrypt, ssh-ed25519 and ASCII armor; no age1pq1/ssh-rsa/OpenPGP
-  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; detached/clearsigned/signed-only signing, `--sign-key` signed+encrypted messages and explicit-certificate verification (signing added on main after v2.3.0); no web of trust or RFC 9980 PQC
+  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; detached/clearsigned/signed-only signing, `--sign-key` signed+encrypted messages and explicit-certificate verification; no web of trust or RFC 9980 PQC
   - [TPM-sealed passphrase](docs/TPM.en.md) — optional TPM 2.0-sealed passphrase on Windows/Linux; not hardware-backed Sable keys
 - [GUI prototype](docs/GUI_PROTOTYPE.en.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Credits](CREDITS.en.md)
 

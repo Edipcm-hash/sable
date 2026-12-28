@@ -2,7 +2,7 @@
 
 > **English** | [Türkçe](README.tr.md)
 
-**v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)**.
+**v2.4.0 Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)**.
 Release assets and checksums live at https://github.com/Edipcm-hash/sable/releases/tag/v2.3.0
 (16 files; see [STATUS](../docs/STATUS.en.md) for build and verification run IDs).
 

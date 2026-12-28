@@ -1,21 +1,22 @@
-# Sable sürüm süreci — v2.3.0 (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)
+# Sable sürüm süreci — v2.4.0 (Jericho — OpenPGP İmzalama ve Provenance Sürümü)
 
 > **Türkçe** | [English](RELEASE_PROCESS.en.md)
 
-Bu belge Sable v2.3.0 sürümünün nasıl doğrulandığını, paketlendiğini ve yayınlandığını
+Bu belge Sable v2.4.0 sürümünün nasıl doğrulandığını, paketlendiğini ve yayınlandığını
 anlatır. **Beta / Experimental: bağımsız dış denetim yoktur; üretimde kullanmayın.**
 Checksum ve manifestler bütünlük kontrolüne yardımcı olur. Güncel sürüm varlıkları kod
 imzalı değildir; bkz. §4.
 
 ## 1. Sürüm kimliği ve kaynak durumu
 
-- Görünen ad: `v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)`.
-  Önceki adlar tarihsel notlarda kalır (v2.2.0 Nightwing, v2.1.1/v2.1 Bumblebee,
-  v2.0.x Terra, v1.8 Kid Flash, v1.7 Aqualad, v1.6 Beast Boy, v1.5 Cyborg, v1.4
+- Görünen ad: `v2.4.0 Beta / Experimental (Jericho — OpenPGP İmzalama ve Provenance Sürümü)`.
+  Önceki adlar tarihsel notlarda kalır (v2.3.0 Blue Beetle, v2.2.0 Nightwing,
+  v2.1.1/v2.1 Bumblebee, v2.0.x Terra, v1.8 Kid Flash, v1.7 Aqualad, v1.6 Beast Boy,
+  v1.5 Cyborg, v1.4
   Starfire, v1.3 Raven, v1.2 Buttercup, v1.1 Blossom, v1.0 Robin).
-- Git etiketi: `v2.3.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
-- Cargo sürümü: `2.3.0`; `package_release.py` etiket eşlemesini denetler.
-- Sürüm notları: `release-notes/RELEASE_NOTES_v2.3.0.md` ve `.en.md`; dizin
+- Git etiketi: `v2.4.0`; sürüm commit'i ve etiket aynı commit'i göstermelidir.
+- Cargo sürümü: `2.4.0`; `package_release.py` etiket eşlemesini denetler.
+- Sürüm notları: `release-notes/RELEASE_NOTES_v2.4.0.md` ve `.en.md`; dizin
   `release-notes/README(.en).md`.
 - Çalışma ağacı temiz olmalıdır. Etiketli bir checkout'tan veya `Cargo.toml` sürümü
   etiketle eşleşen bir commit'ten derleyin.
@@ -63,23 +64,23 @@ python scripts/check_tpm.py --sable target/repro-a/release/sable.exe   # yalnız
 - age 1.4 binary interop, C2SP/CCTV testkit (sabitlenmiş tarball) ve GnuPG 2.4.9
   OpenPGP interop mühendislik kontrolleridir; dış denetim değildir.
 - `platform-build.yml` Linux x86_64 GNU, macOS native ve Windows x86_64 MSVC
-  paketlerini derleyip smoke test eder. Sürüm için etikette `release_tag=v2.3.0` ile
+  paketlerini derleyip smoke test eder. Sürüm için etikette `release_tag=v2.4.0` ile
   tetikleyin; artifact'ları sürüm varlıklarına terfi eder.
-- v2.3.0 sonrasında main'de paket build workflow'ları artifact'ları için build-time
-  provenance da üretir (bkz. [PROVENANCE](PROVENANCE.md)). Yayınlanmış v2.3.0 varlıkları
-  yalnız sürüm dosyası attestation'ı taşır.
+- v2.4.0 paket build workflow'ları artifact'ları için build-time provenance üretir (bkz.
+  [PROVENANCE](PROVENANCE.md)); yayınlanmış v2.3.0 varlıkları yalnız sürüm dosyası
+  attestation'ı taşır.
 
 ## 3. Paketleme ve checksum'lar
 
 **Windows x86_64 GNU (birincil paket, kontrollü yerel derleme):**
 
 ```powershell
-python scripts/package_release.py --tag v2.3.0 `
+python scripts/package_release.py --tag v2.4.0 `
   --binary target/repro-a/release/sable.exe --target-label windows-x86_64-gnu
 ```
 
-Çıktılar `target/release-artifacts-v230/` altındadır:
-`sable-v2.3.0-windows-x86_64-gnu.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
+Çıktılar `target/release-artifacts-v240/` altındadır:
+`sable-v2.4.0-windows-x86_64-gnu.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
 `SHA256SUMS`. ZIP içinde `sable.exe`, `sbom.cdx.json`, `RELEASE_MANIFEST.json`,
 README (EN/TR), SECURITY (TR/EN), `LICENSE-MIT`, `LICENSE-APACHE` ve sürüm notları
 bulunur.
@@ -87,10 +88,10 @@ bulunur.
 **Diğer platformlar (CI artifact'ları):**
 
 ```powershell
-gh workflow run platform-build.yml --ref v2.3.0 -f release_tag=v2.3.0
+gh workflow run platform-build.yml --ref v2.4.0 -f release_tag=v2.4.0
 gh workflow run linux-arm64.yml --ref main
 gh workflow run windows-arm64.yml --ref main
-# macOS native ve Intel: sürüm commit'ini macos-v230 dalına itin (macos-v230.yml)
+# macOS native ve Intel: sürüm commit'ini macos-v240 dalına itin (macos-v240.yml)
 ```
 
 | Hedef etiketi | Kaynak iş akışı | Notlar |
@@ -99,12 +100,12 @@ gh workflow run windows-arm64.yml --ref main
 | `linux-aarch64-gnu` | `linux-arm64.yml` | Cross derleme; QEMU altında Test Me v11 |
 | `windows-x86_64-msvc` | `platform-build.yml` | Windows MSVC runner |
 | `windows-aarch64-msvc` | `windows-arm64.yml` | `windows-11-arm` runner |
-| `macos-native` | `platform-build.yml` veya `macos-v230` | Apple Silicon runner derlemesi |
-| `macos-x86_64` | `macos-v230` | `macos-15` üzerinde Intel derleme, Rosetta smoke |
+| `macos-native` | `platform-build.yml` veya `macos-v240` | Apple Silicon runner derlemesi |
+| `macos-x86_64` | `macos-v240` | `macos-15` üzerinde Intel derleme, Rosetta smoke |
 | `windows-x86_64-gnu` | kontrollü yerel derleme | Birincil tekrarlanabilir paket |
 
 Her artifact dizini (`sable-build-<hedef>`) kendi
-`sable-v2.3.0-<hedef>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
+`sable-v2.4.0-<hedef>.zip`, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
 `SHA256SUMS` dosyalarını içerir. Her paket Windows GNU ZIP'iyle aynı düzendedir.
 macOS artifact'ları yerel mimari derlemeleridir; universal binary değildir.
 
@@ -118,52 +119,54 @@ sabit zaman damgası (1980-01-01) ve sıralı girdiler kullanır.
 
 **İmzalama durumu:** v1.2 sürüm varlıkları `release-keys/sable-release.pub` ile
 SSH-imzalıydı; bu o sürüm için bütünlük kanıtıydı, kod imzalama veya SLSA değildi.
-v2.3.0 varlıkları yükleme sonrasında üretilen bir **sürüm dosyası attestation'ı**
-taşır; koşu kimliği [PROVENANCE](PROVENANCE.md) belgesinde kayıtlıdır. Bunları kod
+v2.4.0 CI-derlenen paketleri build workflow'larından **build-time SLSA provenance**
+taşır; birleşik sürüm dosyaları yükleme sonrasında üretilen bir **sürüm dosyası
+attestation'ı** taşır; koşu kimlikleri [PROVENANCE](PROVENANCE.md) belgesinde kayıtlıdır.
+Yerelde derlenen Windows GNU paketi sürüm dosyası attestation'ı taşır. Hiçbir varlığı kod
 imzalı veya notarized olarak adlandırmayın.
 
-**Build-time provenance (v2.3.0 sonrasında yayınlanmadı):** `platform-build.yml`,
-`linux-arm64.yml`, `windows-arm64.yml` ve `macos-v230.yml` workflow'ları artık
-paketlemeden sonra `actions/attest-build-provenance` çağırır. Sonraki sürümde bunları
-etikette tetikleyin ve CI'da derlenen her paketi build workflow'unu zorunlu signer
-yaparak (`--signer-workflow`) doğrulayın. Yerelde derlenen Windows GNU paketi ve birleşik
-sürüm dosyaları sürüm dosyası attestation'ı olarak kalır; test koşuları, kapsam ve
-sınırlar için [PROVENANCE](PROVENANCE.md) belgesine bakın.
+**Build-time provenance (v2.4.0):** `platform-build.yml`,
+`linux-arm64.yml`, `windows-arm64.yml` ve `macos-v240.yml` workflow'ları artık
+paketlemeden sonra `actions/attest-build-provenance` çağırır. Bunları etikette tetikleyin
+ve CI'da derlenen her paketi build workflow'unu zorunlu signer yaparak
+(`--signer-workflow`) doğrulayın. Yerelde derlenen Windows GNU paketi ve birleşik sürüm
+dosyaları sürüm dosyası attestation'ı olarak kalır; test koşuları, kapsam ve sınırlar
+için [PROVENANCE](PROVENANCE.md) belgesine bakın.
 
 ## 4. GitHub sürümünü yayınlama
 
-1. Sürüm commit'ini ve açıklamalı `v2.3.0` etiketini itin.
+1. Sürüm commit'ini ve açıklamalı `v2.4.0` etiketini itin.
 2. Gerekli CI işleri yeşile dönene kadar bekleyin; bloklayıcı Windows reproducibility
    dahil.
-3. `platform-build.yml` iş akışını `v2.3.0` etiketinde `release_tag=v2.3.0` ile
-   tetikleyin; Linux ARM64 ve Windows ARM64 iş akışlarını koşun ve macOS
-   native/Intel için `macos-v230` dalını itin. Windows GNU paketini etiketten yerelde
-   derleyin.
-4. Normal (prerelease değil) v2.3.0 sürümünü
-   `release-notes/RELEASE_NOTES_v2.3.0.en.md`den oluşturun; başlık
-   `Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)`
+3. `platform-build.yml` iş akışını `v2.4.0` etiketinde `release_tag=v2.4.0` ile
+   tetikleyin; `linux-arm64.yml`, `windows-arm64.yml` ve `macos-v240.yml` iş akışlarını
+   `v2.4.0` etiketinde tetikleyin; Windows GNU paketini etiketten yerelde derleyin.
+   Build workflow'ları paketleri için build-time provenance üretir.
+4. Normal (prerelease değil) v2.4.0 sürümünü
+   `release-notes/RELEASE_NOTES_v2.4.0.en.md`den oluşturun; başlık
+   `Beta / Experimental (Jericho — OpenPGP Signing & Provenance Release)`
    içerir.
 5. Yedi ZIP, altı platform manifesti, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
    birleşik `SHA256SUMS` ekleyin.
 6. Doğrulayın:
 
 ```powershell
-gh release view v2.3.0 --json assets --jq '.assets[].name'
-Get-FileHash -Algorithm SHA256 .\target\release-artifacts-v230\sable-v2.3.0-windows-x86_64-gnu.zip
-Get-Content .\target\release-artifacts-v230\SHA256SUMS
+gh release view v2.4.0 --json assets --jq '.assets[].name'
+Get-FileHash -Algorithm SHA256 .\target\release-artifacts-v240\sable-v2.4.0-windows-x86_64-gnu.zip
+Get-Content .\target\release-artifacts-v240\SHA256SUMS
 ```
 
 Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 `python scripts/check_reproducible.py --offline --bundle-dir <windows-gnu-bundle>`
 çalıştırın ve indirilen varlıkları yeniden doğrulayın.
 
-7. `sable-cli` 2.3.0'ı elle tetiklenen `.github/workflows/publish-crates.yml`
+7. `sable-cli` 2.4.0'ı elle tetiklenen `.github/workflows/publish-crates.yml`
    (`dry_run=false`) ile yayınlayın; crates.io'dan `cargo install` ve `cargo binstall`
    doğrulayın.
-8. Homebrew tap formülünü/checksum'larını v2.3.0 için güncelleyin ve Linux/macOS
-   doğrulamasını koşun. Winget manifestini güncelleyin (2.1.1 PR #519258 hâlâ açık
+8. Homebrew tap formülünü/checksum'larını v2.4.0 için güncelleyin ve Linux/macOS
+   doğrulamasını koşun. Winget manifestini güncelleyin (2.3.0 PR #519378 hâlâ açık
    olabilir).
-9. Birleşik sürüm dosyaları için `attest-release.yml` iş akışını `tag=v2.3.0` ile
+9. Birleşik sürüm dosyaları için `attest-release.yml` iş akışını `tag=v2.4.0` ile
    tetikleyin; build workflow'larından gelen paketler için ayrıca
    `gh attestation verify <dosya> --repo Edipcm-hash/sable --signer-workflow <workflow>`
    ile build-time provenance'ı doğrulayın ve koşu kimliklerini
@@ -175,20 +178,20 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 
 ## 5. Kapsam ve sınırlar
 
-- v2.3.0 yedi paket yayınlar: Windows x86_64 GNU, Linux x86_64 GNU, macOS native,
+- v2.4.0 yedi paket yayınlar: Windows x86_64 GNU, Linux x86_64 GNU, macOS native,
   macOS Intel, Linux ARM64, Windows x86_64 MSVC ve Windows ARM64 MSVC. Windows GNU
   paketi kontrollü yerel ortamda; diğer altısı ilgili runner'larda GitHub Actions ile
   derlenir.
-- v2.3.0'da kod imzalama, notarization, derleme zamanı SLSA provenance'ı, bağımsız
-  yeniden derleme veya dış denetim yoktur. Sürüm dosyası attestation'ı yayınlanan dosya
-  özetlerini attestation iş akışına bağlar; binary'lerin nasıl derlendiğini kanıtlamaz.
-  v1.2'nin SSH imzaları o sürümün varlıklarına özeldi. Gelecekteki CI-derlenen paketler
-  için build-time provenance v2.3.0 sonrasında main'e eklendi; bkz.
+- v2.4.0'da kod imzalama, notarization, bağımsız yeniden derleme veya dış denetim yoktur.
+  Build-time provenance altı CI-derlenen platform paketini build workflow'larına, kaynak
+  commit/ref'ine ve koşuya bağlar; tekrarlanabilir derlemeyi veya hatasızlığı kanıtlamaz.
+  Yerelde derlenen Windows GNU paketi ve birleşik sürüm dosyaları sürüm dosyası
+  attestation'ı olarak kalır. v1.2'nin SSH imzaları o sürümün varlıklarına özeldi. Bkz.
   [PROVENANCE](PROVENANCE.md).
 - Manifestler ortamı ve hash'leri kaydeder; tek başına artifact'ın güvenilir bir
   kaynaktan geldiğini kanıtlamaz. Checksum doğrulaması yalnız indirme bütünlüğünü
   denetler; kötü niyetli bir yayıncıya karşı korumaz.
-- Kontrollü yerel Windows GNU yeniden derlemesi bayt-özdeştir (`78049f5e…`, 8.363.008 B).
+- Kontrollü yerel Windows GNU yeniden derlemesi bayt-özdeştir (`a9d45cf3…`, 8.765.440 B).
   Barındırılan Windows GNU işi GNU-host Rust 1.100.0 sabitler ve iki derlemenin
   bayt-özdeş olmasını şart koşar. Barındırılan ve yerel hash'lerin eşitliği iddia
   edilmez; ortamlar arası hash eşitliği iddia edilmez.
@@ -196,8 +199,8 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
   MSVC ve ARM64, kontrollü tekrarlanabilir GNU paketi değildir.
 - OpenPGP desteği açık sertifikalı doğrulamalı klasik SEIPD v1 köprüsüdür; `openpgp-sign`
   (ayrık, clearsigned ve yalnız imzalı) ve `openpgp-encrypt --sign-key` (imzalı+şifreli
-  mesajlar) v2.3.0 sonrasında main'e eklendi ve yayınlanmadı. Güven ağı, iptal/son
-  kullanma politikası veya RFC 9980 PQ yoktur. age
+  mesajlar) v2.4.0'da yayınlandı. Güven ağı, iptal/son kullanma politikası veya RFC 9980
+  PQ yoktur. age
   köprüsü klasiktir (X25519, scrypt, ssh-ed25519); `age1pq1`, `ssh-rsa` veya plugin
   yoktur. TPM desteği yalnız parolayı bekleyişte mühürler (yalnız donanım varlığı);
   donanım destekli Sable anahtarları, KMS, HSM veya ssh-agent değildir.
@@ -209,9 +212,10 @@ bakım moduna geçer. v1.7 ilk bakım sürümü; v1.8 kripto/RNG bağımlılık 
 doğrulama/sınırlı bellek kontrolleri; v2.0 dağıtımı açtı (Beta etiketi, ASCII armor,
 kurucular); v2.1 classical-only SSH Ed25519 alıcılarını; v2.1.1 Windows ARM64 ve
 bağımlılık tazelemesini; v2.2.0 paralel akışı, `rekey`'i, age v1 X25519 köprüsünü ve
-SLSA sürüm dosyası attestation'ını; v2.3.0 `passwd`, genişletilmiş age köprüsü, klasik
-OpenPGP köprüsü ve TPM mühürlü parolaları ekler. Hiçbiri Sable v1/v2 tel biçimini
-değiştirmez. v3'ün yeniden açılma koşulları [V3_DECISION.md](V3_DECISION.md) ve
+  SLSA sürüm dosyası attestation'ını; v2.3.0 `passwd`, genişletilmiş age köprüsü, klasik
+  OpenPGP köprüsü ve TPM mühürlü parolaları; v2.4.0 OpenPGP imzalama, imzalı+şifreli
+  mesajlar ve build-time provenance ekler. Hiçbiri Sable v1/v2 tel biçimini değiştirmez.
+  v3'ün yeniden açılma koşulları [V3_DECISION.md](V3_DECISION.md) ve
 [ROADMAP_NEXT.md](ROADMAP_NEXT.md) içindedir. Dış denetim, kapsamlı dış test ve uzman
 incelemesi hâlâ yoktur; `Beta / Experimental` bunları kapsamaz.
 

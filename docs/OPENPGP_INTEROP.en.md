@@ -3,11 +3,10 @@
 > [Türkçe](OPENPGP_INTEROP.md) | **English**
 
 **Status:** encryption, decryption and explicit-certificate verification shipped in
-**v2.3.0** (Blue Beetle). **OpenPGP signing** (`openpgp-sign`: detached, clearsigned and
+**v2.3.0** (Blue Beetle); **OpenPGP signing** (`openpgp-sign`: detached, clearsigned and
 signed-only messages) and **signed+encrypted messages** (`openpgp-encrypt --sign-key`)
-were added on `main` after v2.3.0 and are **unreleased**; published v2.3.0 archives,
-crate, Homebrew and winget packages do not contain them until the next release.
-Beta / Experimental. No independent audit. Built on the `pgp` (rpgp) 0.23.1 crate.
+shipped in **v2.4.0** (Jericho). Beta / Experimental. No independent audit. Built on the
+`pgp` (rpgp) 0.23.1 crate.
 
 Sable can encrypt and decrypt ordinary **OpenPGP** messages and produce ordinary
 **OpenPGP signatures** for explicitly supplied OpenPGP certificates and secret keys.
