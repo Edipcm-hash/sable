@@ -193,7 +193,7 @@ Kişisel teknik hikâye: [Sable'ın altı yılı](docs/STORY.md).
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
   - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
-  - [age v1 klasik X25519 köprüsü](docs/AGE_INTEROP.md) — yerel `age-encrypt` / `age-decrypt`; age1pq1/OpenPGP yok
+  - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt ve ssh-ed25519; age1pq1/ssh-rsa/OpenPGP yok
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 
 ## Katkıda bulunanlar — teşekkürler

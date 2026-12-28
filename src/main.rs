@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -72,9 +72,9 @@ enum Command {
     Decrypt(DecryptArgs),
     /// Çözer ve içeriği yeni alıcılar için taze anahtarla yeniden şifreler
     Rekey(RekeyArgs),
-    /// Klasik age v1 X25519 alıcıları için age biçiminde şifreler
+    /// age v1 biçiminde şifreler (X25519, ssh-ed25519 veya scrypt parola)
     AgeEncrypt(AgeEncryptArgs),
-    /// Klasik age v1 X25519 kimliğiyle age dosyasını çözer
+    /// age v1 dosyasını açar (X25519, ssh-ed25519 veya scrypt parola)
     AgeDecrypt(AgeDecryptArgs),
     /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
     Verify(VerifyArgs),
@@ -257,13 +257,27 @@ struct AgeEncryptArgs {
     #[arg(value_name = "DOSYA")]
     input: PathBuf,
     /// Klasik age X25519 alıcısı (age1…); birden fazla için tekrarlayın
-    #[arg(
-        short = 'r',
-        long = "age-recipient",
-        value_name = "AGE_RECIPIENT",
-        required = true
-    )]
+    #[arg(short = 'r', long = "age-recipient", value_name = "AGE_RECIPIENT")]
     recipients: Vec<String>,
+    /// OpenSSH ssh-ed25519 açık anahtar dosyası; birden fazla için tekrarlayın
+    #[arg(long = "ssh-key", value_name = "SSH_PUBLIC_KEY")]
+    ssh_keys: Vec<PathBuf>,
+    /// age dosyasını parola ile şifrele (scrypt); alıcılarla birleştirilemez
+    #[arg(
+        long = "passphrase",
+        conflicts_with_all = ["recipients", "ssh_keys", "passphrase_file"]
+    )]
+    passphrase: bool,
+    /// scrypt parolasını dosyadan oku; alıcılarla birleştirilemez
+    #[arg(
+        long = "passphrase-file",
+        value_name = "DOSYA",
+        conflicts_with_all = ["recipients", "ssh_keys"]
+    )]
+    passphrase_file: Option<PathBuf>,
+    /// scrypt work factor (log2 N); yalnız parola kipinde, varsayılan 18
+    #[arg(long = "work-factor", default_value_t = sable::age::DEFAULT_SCRYPT_WORK_FACTOR, value_name = "N")]
+    work_factor: u8,
     /// Çıktı dosyası (varsayılan: <girdi>.age)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -277,9 +291,16 @@ struct AgeDecryptArgs {
     /// Çözülecek age v1 dosyası
     #[arg(value_name = "DOSYA")]
     input: PathBuf,
-    /// Klasik AGE-SECRET-KEY-1… kimlik dosyası (age-keygen -pq=false)
-    #[arg(long = "age-identity", value_name = "AGE_KEY_FILE", required = true)]
-    identity: PathBuf,
+    /// Klasik AGE-SECRET-KEY-1… veya parolasız OpenSSH ssh-ed25519 kimliği
+    /// (birden fazla için tekrarlayın; karışık alıcılı dosyalar için gerekir)
+    #[arg(long = "age-identity", value_name = "AGE_KEY_FILE")]
+    identity: Vec<PathBuf>,
+    /// scrypt parolasını dosyadan oku
+    #[arg(long = "passphrase-file", value_name = "DOSYA")]
+    passphrase_file: Option<PathBuf>,
+    /// scrypt parolasını etkileşimli sor
+    #[arg(long = "passphrase", conflicts_with = "passphrase_file")]
+    passphrase: bool,
     /// Çıktı dosyası (varsayılan: .age uzantısı kaldırılmış ad)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -1301,11 +1322,38 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
             args.input.display()
         )));
     }
-    let recipients: Vec<[u8; 32]> = args
-        .recipients
-        .iter()
-        .map(|value| sable::age::parse_age_recipient(value))
-        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let use_passphrase = args.passphrase || args.passphrase_file.is_some();
+    let mut recipients: Vec<sable::age::AgeRecipient> = Vec::new();
+    for value in &args.recipients {
+        recipients.push(sable::age::AgeRecipient::X25519(
+            sable::age::parse_age_recipient(value)?,
+        ));
+    }
+    for path in &args.ssh_keys {
+        let text = fs::read_to_string(path).map_err(|e| {
+            CliError::msg(format!(
+                "SSH açık anahtar dosyası okunamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        let public = sable::age::parse_ssh_ed25519_recipient(&text).map_err(|e| {
+            CliError::msg(format!(
+                "SSH açık anahtarı kullanılamadı ({}): {e}",
+                path.display()
+            ))
+        })?;
+        recipients.push(sable::age::AgeRecipient::SshEd25519(public));
+    }
+    if !use_passphrase && recipients.is_empty() {
+        return Err(CliError::msg(
+            "en az bir -r/--age-recipient, --ssh-key veya --passphrase/--passphrase-file gerekli",
+        ));
+    }
+    let passphrase = if use_passphrase {
+        Some(obtain_passphrase(args.passphrase_file.as_deref(), true)?)
+    } else {
+        None
+    };
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -1319,7 +1367,15 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
             File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
         let mut reader = BufReader::new(file);
         let mut writer = BufWriter::new(tmp.as_file());
-        sable::age::encrypt_age(&mut reader, &mut writer, &recipients)?;
+        match &passphrase {
+            Some(passphrase) => sable::age::encrypt_age_with_passphrase(
+                &mut reader,
+                &mut writer,
+                passphrase.as_str(),
+                args.work_factor,
+            )?,
+            None => sable::age::encrypt_age_to(&mut reader, &mut writer, &recipients)?,
+        }
         writer.flush()?;
     }
     persist_age_output(tmp, &output, args.force)?;
@@ -1327,6 +1383,13 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
     println!(
         "UYARI: bu age uyumlu yoldur; Sable hibrit PQ şifrelemesi veya gönderen imzası içermez."
     );
+    if passphrase.is_some() {
+        println!("UYARI: scrypt parola tabanlı şifrelemedir; klasiktir, kuantum sonrası değildir.");
+    } else if !args.ssh_keys.is_empty() {
+        println!(
+            "UYARI: ssh-ed25519 alıcıları klasiktir ve başlıkta 32-bit açık anahtar parmak izi taşır."
+        );
+    }
     Ok(())
 }
 
@@ -1346,11 +1409,13 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
         }
     };
     ensure_distinct(&args.input, &output, "girdi ve çıktı aynı dosya olamaz")?;
-    ensure_distinct(
-        &args.identity,
-        &output,
-        "çıktı dosyası age kimlik dosyasının üzerine yazamaz",
-    )?;
+    for identity in &args.identity {
+        ensure_distinct(
+            identity,
+            &output,
+            "çıktı dosyası age kimlik dosyasının üzerine yazamaz",
+        )?;
+    }
     ensure_output_replaceable(&output)?;
     if output.exists() && !args.force {
         return Err(CliError::msg(format!(
@@ -1364,18 +1429,33 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
             args.input.display()
         )));
     }
-    let text = fs::read_to_string(&args.identity).map_err(|e| {
-        CliError::msg(format!(
-            "age kimlik dosyası okunamadı ({}): {e}",
-            args.identity.display()
-        ))
-    })?;
-    let identities = sable::age::parse_age_identity_file(&text).map_err(|e| {
-        CliError::msg(format!(
-            "age kimlik dosyası kullanılamadı ({}): {e}",
-            args.identity.display()
-        ))
-    })?;
+    let use_passphrase = args.passphrase || args.passphrase_file.is_some();
+    if args.identity.is_empty() && !use_passphrase {
+        return Err(CliError::msg(
+            "en az bir --age-identity, --passphrase veya --passphrase-file gerekli",
+        ));
+    }
+    let mut identities = Vec::new();
+    for identity in &args.identity {
+        let text = fs::read_to_string(identity).map_err(|e| {
+            CliError::msg(format!(
+                "age kimlik dosyası okunamadı ({}): {e}",
+                identity.display()
+            ))
+        })?;
+        let parsed = sable::age::parse_age_identity_file(&text).map_err(|e| {
+            CliError::msg(format!(
+                "age kimlik dosyası kullanılamadı ({}): {e}",
+                identity.display()
+            ))
+        })?;
+        identities.extend(parsed);
+    }
+    let passphrase = if use_passphrase {
+        Some(obtain_passphrase(args.passphrase_file.as_deref(), false)?)
+    } else {
+        None
+    };
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -1393,14 +1473,20 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
             File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
         let mut reader = BufReader::new(file);
         let mut writer = BufWriter::new(tmp.as_file());
-        sable::age::decrypt_age(&mut reader, &mut writer, &identities)?;
+        sable::age::decrypt_age_with(
+            &mut reader,
+            &mut writer,
+            &identities,
+            passphrase.as_ref().map(|p| p.as_str()),
+        )?;
         writer.flush()?;
     }
     persist_age_output(tmp, &output, args.force)?;
     println!("age dosyası çözüldü: {}", output.display());
-    println!(
-        "UYARI: age v1 klasik X25519 yolu; Sable gönderen imzası doğrulanmadı (age imza taşımaz)."
-    );
+    println!("UYARI: age v1 yolu; Sable gönderen imzası doğrulanmadı (age imza taşımaz).");
+    if passphrase.is_some() {
+        println!("UYARI: scrypt parola tabanlı şifrelemedir; klasiktir, kuantum sonrası değildir.");
+    }
     Ok(())
 }
 

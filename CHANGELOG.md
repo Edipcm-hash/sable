@@ -9,6 +9,18 @@
   özel geçici dosyayla atomik yazar, yanlış eski parolada dosyayı değiştirmez;
   entegrasyon testleri eklendi. Mevcut `encrypt`/`decrypt` araçlarıyla escrow/kurtarma
   runbook'u eklendi; parola kurtarma veya KMS/HSM yok.
+- **age v1 köprüsü genişletildi:** yerel **scrypt parola** (`--passphrase`,
+  `--passphrase-file`, `--work-factor` varsayılan 18 / kabul 10–22) ve **OpenSSH
+  `ssh-ed25519`** (`--ssh-key`) alıcıları, karışık alıcılı dosyalar için tekrarlanabilir
+  `--age-identity` (parolasız OpenSSH Ed25519 gizli anahtarları dahil). Başlık
+  ayrıştırıcısı artık genel ve sıkı: büyük/küçük harf duyarlı stanza türleri, kanonik
+  padsiz Base64 argümanları, tam 64 sütunluk gövde satırları, çok satırlı gövdeler,
+  scrypt yalnız tek stanza olmalı, work factor >22 reddedilir, düşük mertebeli X25519
+  iptal eder. age 1.4.0 ile iki yönde 0/1/65535/65536/65537/131077 bayt ve karışık
+  alıcılarla doğrulandı; C2SP/CCTV age testkit desteklenen kapsamı **92 geçti,
+  0 başarısız** (kapsam dışı 55 vektör atlandı); isteğe bağlı
+  `scripts/check_age_testkit.py`. Hâlâ `age1pq1`, `ssh-rsa`, plugin, ASCII armor veya
+  OpenPGP/RFC 9980 yok. Yeni bağımlılık: `scrypt` 0.12.0.
 
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.

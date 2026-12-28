@@ -50,7 +50,9 @@ iddiası değildir.
 
 ## Ne değildir?
 
-- OpenPGP/RFC 9980 yerine geçmez, age ile tel uyumlu değildir.
+- OpenPGP/RFC 9980 yerine geçmez. Sable'ın kendi konteyneri age ile tel uyumlu
+  değildir; ayrı bir klasik age v1 köprüsü (X25519, scrypt, ssh-ed25519) vardır —
+  bkz. [AGE_INTEROP](AGE_INTEROP.md).
 - Anahtar yönetim servisi, HSM/KMS istemcisi, üst veri koruyan mesajlaşma aracı veya
   güvenli silme aracı değildir.
 - Bağımsız denetimin yerine geçmez. Bkz. [STATUS](STATUS.md),

@@ -96,16 +96,22 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
 
 ## Neyin içinde, neyin dışında
 
-**İçinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 + ML-KEM-768),
-hibrit gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması, parçalı
-AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`-R` / `--ssh-key`,
-suite 2; ML-KEM yok)**, yerel güven deposu, doctor/quickstart, deterministik KAT'ler,
-fuzz hedefleri, SBOM ve çoklu platform paketleri.
+**v2.2.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +
+ML-KEM-768), hibrit gönderen imzaları (Ed25519 + ML-DSA-65), Argon2id kimlik koruması,
+parçalı AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 alıcıları (`-R` /
+`--ssh-key`, suite 2; ML-KEM yok)**, paralel sınırlı parça akışı, `sable rekey`, klasik
+X25519 alıcıları için yerel age v1 köprüsü, SLSA sürüm dosyası attestation'ı, yerel
+güven deposu, doctor/quickstart, deterministik KAT'ler, fuzz hedefleri, SBOM ve çoklu
+platform paketleri.
 
-**v2.1'de dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, üst veri gizliliği/ileri
-gizlilik/anti-replay içeren v3 biçimi, KMS/HSM/TPM entegrasyonu, paralel parça akışı,
-anahtar kurtarma/escrow, üretim seviyesinde GUI. SSH alıcıları yalnız classical-only
-suite 2'dir (ML-KEM yok); bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md) ve
+**v2.2.0'de dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, üst veri
+gizliliği/ileri gizlilik/anti-replay içeren v3 biçimi, KMS/HSM/TPM entegrasyonu veya
+donanım destekli anahtarlar, parola kurtarma ve yönetilen escrow servisi, üretim
+seviyesinde GUI. age köprüsü `age1pq1`, `ssh-rsa`, plugin ve ASCII armor desteklemez.
+v2.2.0 sonrası yayınlanmamış geliştirme derlemesi `sable passwd`, scrypt ve
+`ssh-ed25519` age alıcılarını ve anahtar escrow/kurtarma runbook'unu (kurtarma servisi
+değil) ekler. SSH alıcıları yalnız classical-only suite 2'dir (ML-KEM yok); bkz.
+[SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md), [AGE_INTEROP](AGE_INTEROP.md) ve
 [tehdit modeli](THREAT_MODEL.md).
 
 ## Sürüm geçmişi

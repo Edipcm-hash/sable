@@ -51,7 +51,9 @@ Sable is production-hardened or audited.
 
 ## What it is not
 
-- Not an OpenPGP/RFC 9980 replacement and not wire-compatible with age.
+- Not an OpenPGP/RFC 9980 replacement. Sable's own container is not wire-compatible
+  with age; a separate classical age v1 bridge (X25519, scrypt, ssh-ed25519) exists
+  — see [AGE_INTEROP](AGE_INTEROP.en.md).
 - Not a key-management service, HSM/KMS client, metadata-protecting messenger or
   secure-deletion tool.
 - Not a substitute for an independent audit. See [STATUS](STATUS.en.md),

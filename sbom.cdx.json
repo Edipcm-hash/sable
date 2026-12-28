@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:e0636f87-aff3-5a8f-bc93-c922bdbe3c35",
+  "serialNumber": "urn:uuid:76494a4e-06b0-518e-88f9-6c725ee08fef",
   "version": 1,
   "metadata": {
     "tools": {
@@ -1965,6 +1965,42 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/salsa20@0.11.0",
+      "name": "salsa20",
+      "version": "0.11.0",
+      "purl": "pkg:cargo/salsa20@0.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f874456e72520ff1375a06c588eaf074b0f01f9e9e1aada45bd9b7954a6e42c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/scrypt@0.12.0",
+      "name": "scrypt",
+      "version": "0.12.0",
+      "purl": "pkg:cargo/scrypt@0.12.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d87af57419b594aa23fa95f09f0e06d80d84ba01c26148c43844cad6ff4485f0"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/semver@1.0.28",
       "name": "semver",
       "version": "1.0.28",
@@ -3317,7 +3353,8 @@
     {
       "ref": "pkg:cargo/pbkdf2@0.13.0",
       "dependsOn": [
-        "pkg:cargo/digest@0.11.3"
+        "pkg:cargo/digest@0.11.3",
+        "pkg:cargo/hmac@0.13.0"
       ]
     },
     {
@@ -3477,6 +3514,7 @@
         "pkg:cargo/rayon@1.12.0",
         "pkg:cargo/region@4.0.2",
         "pkg:cargo/rpassword@7.5.5",
+        "pkg:cargo/scrypt@0.12.0",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/ssh-key@0.7.1",
@@ -3485,6 +3523,22 @@
         "pkg:cargo/windows-acl@0.3.0",
         "pkg:cargo/x25519-dalek@3.0.0",
         "pkg:cargo/zeroize@1.9.2"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/salsa20@0.11.0",
+      "dependsOn": [
+        "pkg:cargo/cfg-if@1.0.5",
+        "pkg:cargo/cipher@0.5.3"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/scrypt@0.12.0",
+      "dependsOn": [
+        "pkg:cargo/cfg-if@1.0.5",
+        "pkg:cargo/pbkdf2@0.13.0",
+        "pkg:cargo/salsa20@0.11.0",
+        "pkg:cargo/sha2@0.11.3"
       ]
     },
     {

@@ -1,8 +1,13 @@
-//! CLI tests for the classical age v1 X25519 interoperability path.
+//! CLI tests for the age v1 interoperability path (X25519, scrypt, ssh-ed25519).
 
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
+
+use ed25519_dalek::SigningKey;
+use ssh_key::private::{Ed25519Keypair, Ed25519PrivateKey};
+use ssh_key::public::Ed25519PublicKey;
+use ssh_key::PrivateKey;
 
 fn sable() -> Command {
     Command::new(env!("CARGO_BIN_EXE_sable"))
@@ -33,6 +38,25 @@ fn assert_failed(output: &Output) {
 
 fn write_file(path: &Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
+}
+
+/// Builds a throwaway OpenSSH Ed25519 key pair in memory; no private key
+/// fixture is stored in the repository.
+fn test_ssh_keys(seed: [u8; 32]) -> (String, String) {
+    let signing = SigningKey::from_bytes(&seed);
+    let keypair = Ed25519Keypair {
+        public: Ed25519PublicKey::from(&signing.verifying_key()),
+        private: Ed25519PrivateKey::from_bytes(&seed),
+    };
+    let private = PrivateKey::from(keypair);
+    let public = private.public_key().to_openssh().unwrap();
+    (
+        private
+            .to_openssh(ssh_key::LineEnding::LF)
+            .unwrap()
+            .to_string(),
+        public,
+    )
 }
 
 #[test]
@@ -132,4 +156,215 @@ fn age_rejects_post_quantum_age1pq1_records() {
         .unwrap();
     assert_failed(&out);
     assert!(text(&out.stderr).contains("PQ"));
+}
+
+#[test]
+fn age_scrypt_passphrase_roundtrip_and_wrong_passphrase() {
+    let dir = tempfile::tempdir().unwrap();
+    let plain = dir.path().join("secret.txt");
+    let data = b"age scrypt passphrase interop test payload\n";
+    write_file(&plain, data);
+    let pass = dir.path().join("pass.txt");
+    write_file(&pass, b"correct horse battery staple\n");
+    let wrong = dir.path().join("wrong.txt");
+    write_file(&wrong, b"incorrect passphrase\n");
+    let age_file = dir.path().join("secret.txt.age");
+    assert_ok(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("--passphrase-file")
+            .arg(&pass)
+            .arg("--work-factor")
+            .arg("10")
+            .arg("-o")
+            .arg(&age_file)
+            .output()
+            .unwrap(),
+    );
+    let bytes = fs::read(&age_file).unwrap();
+    assert!(bytes.starts_with(b"age-encryption.org/v1\n-> scrypt "));
+    assert!(
+        String::from_utf8_lossy(&bytes[..200]).contains(" 10\n"),
+        "work factor should be recorded in the header"
+    );
+
+    let decoded = dir.path().join("decoded.txt");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("--passphrase-file")
+            .arg(&pass)
+            .arg("-o")
+            .arg(&decoded)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&decoded).unwrap(), data);
+
+    let bad_out = dir.path().join("bad.txt");
+    assert_failed(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("--passphrase-file")
+            .arg(&wrong)
+            .arg("-o")
+            .arg(&bad_out)
+            .output()
+            .unwrap(),
+    );
+    assert!(!bad_out.exists());
+
+    // No identity and no passphrase must fail instead of guessing.
+    assert_failed(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("-o")
+            .arg(dir.path().join("none.txt"))
+            .output()
+            .unwrap(),
+    );
+    // A passphrase cannot be combined with recipients.
+    assert_failed(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("-r")
+            .arg("age1zvkyg2lqzraa2lnjvqej32nkuu0ues2s82hzrye869xeexvn73equnujwj")
+            .arg("--passphrase-file")
+            .arg(&pass)
+            .arg("-o")
+            .arg(dir.path().join("mixed.age"))
+            .output()
+            .unwrap(),
+    );
+}
+
+#[test]
+fn age_ssh_ed25519_roundtrip() {
+    let dir = tempfile::tempdir().unwrap();
+    let (private, public) = test_ssh_keys([0x5au8; 32]);
+    let private_path = dir.path().join("id_ed25519");
+    let public_path = dir.path().join("id_ed25519.pub");
+    write_file(&private_path, private.as_bytes());
+    write_file(&public_path, format!("{public}\n").as_bytes());
+    let plain = dir.path().join("ssh-plain.bin");
+    let data: Vec<u8> = (0..70_000usize).map(|i| (i % 251) as u8).collect();
+    write_file(&plain, &data);
+    let age_file = dir.path().join("ssh-plain.bin.age");
+    assert_ok(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("--ssh-key")
+            .arg(&public_path)
+            .arg("-o")
+            .arg(&age_file)
+            .output()
+            .unwrap(),
+    );
+    let bytes = fs::read(&age_file).unwrap();
+    assert!(bytes.starts_with(b"age-encryption.org/v1\n-> ssh-ed25519 "));
+    let decoded = dir.path().join("ssh-decoded.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("--age-identity")
+            .arg(&private_path)
+            .arg("-o")
+            .arg(&decoded)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&decoded).unwrap(), data);
+
+    // A different SSH key must not open the file.
+    let (other_private, _) = test_ssh_keys([0x13u8; 32]);
+    let other_path = dir.path().join("other_ed25519");
+    write_file(&other_path, other_private.as_bytes());
+    let bad_out = dir.path().join("ssh-bad.bin");
+    assert_failed(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("--age-identity")
+            .arg(&other_path)
+            .arg("-o")
+            .arg(&bad_out)
+            .output()
+            .unwrap(),
+    );
+    assert!(!bad_out.exists());
+}
+
+#[test]
+fn age_mixed_x25519_and_ssh_recipients_open_with_either_identity() {
+    let recipient = "age1zvkyg2lqzraa2lnjvqej32nkuu0ues2s82hzrye869xeexvn73equnujwj";
+    let identity = "AGE-SECRET-KEY-1GFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPQ4EGAEX";
+    let dir = tempfile::tempdir().unwrap();
+    let age_key = dir.path().join("age-key.txt");
+    write_file(&age_key, format!("{identity}\n").as_bytes());
+    let (private, public) = test_ssh_keys([0x77u8; 32]);
+    let ssh_private = dir.path().join("id_ed25519");
+    let ssh_public = dir.path().join("id_ed25519.pub");
+    write_file(&ssh_private, private.as_bytes());
+    write_file(&ssh_public, format!("{public}\n").as_bytes());
+    let plain = dir.path().join("mixed.bin");
+    let data: Vec<u8> = (0..40_000usize).map(|i| (i % 253) as u8).collect();
+    write_file(&plain, &data);
+    let age_file = dir.path().join("mixed.bin.age");
+    assert_ok(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("-r")
+            .arg(recipient)
+            .arg("--ssh-key")
+            .arg(&ssh_public)
+            .arg("-o")
+            .arg(&age_file)
+            .output()
+            .unwrap(),
+    );
+    let header = String::from_utf8_lossy(&fs::read(&age_file).unwrap()).into_owned();
+    assert!(header.contains("-> X25519 "));
+    assert!(header.contains("-> ssh-ed25519 "));
+
+    // Either identity alone opens the file.
+    for (label, key) in [("age", &age_key), ("ssh", &ssh_private)] {
+        let out = dir.path().join(format!("decoded-{label}.bin"));
+        assert_ok(
+            &sable()
+                .args(["age-decrypt"])
+                .arg(&age_file)
+                .arg("--age-identity")
+                .arg(key)
+                .arg("-o")
+                .arg(&out)
+                .output()
+                .unwrap(),
+        );
+        assert_eq!(fs::read(&out).unwrap(), data, "identity {label}");
+    }
+
+    // Repeating --age-identity also works.
+    let both = dir.path().join("decoded-both.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&age_file)
+            .arg("--age-identity")
+            .arg(&age_key)
+            .arg("--age-identity")
+            .arg(&ssh_private)
+            .arg("-o")
+            .arg(&both)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&both).unwrap(), data);
 }

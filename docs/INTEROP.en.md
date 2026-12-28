@@ -5,10 +5,11 @@
 **Status:** written for v1.5; current as of v2.0. 27 December 2026.
 
 > **Update (28 December 2026, after v2.2.0):** the current development build adds
-> native age v1 interoperability for **classical X25519 age recipients only**
-> (`sable age-encrypt` / `sable age-decrypt`). `age1pq1` post-quantum recipients,
-> scrypt/passphrase, SSH recipients, plugins and ASCII armor are not supported;
-> OpenPGP/RFC 9980 still has no bridge. See [AGE_INTEROP](AGE_INTEROP.en.md).
+> native age v1 interoperability for **classical X25519, scrypt passphrase and
+> OpenSSH `ssh-ed25519` recipients** (`sable age-encrypt` / `sable age-decrypt`).
+> X25519 shipped in v2.2.0; scrypt and `ssh-ed25519` are newer and unreleased.
+> `age1pq1` post-quantum recipients, `ssh-rsa`, plugins and ASCII armor are not
+> supported; OpenPGP/RFC 9980 still has no bridge. See [AGE_INTEROP](AGE_INTEROP.en.md).
 
 This note describes the differences between Sable and age 1.4, RFC 9980/OpenPGP and
 SAFE, and which bridges were not built. It is not a compatibility commitment.

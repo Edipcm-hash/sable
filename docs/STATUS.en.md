@@ -97,17 +97,22 @@ guarantee. Hosted and local hashes are not claimed equal. See
 
 ## What is in and what is not
 
-**In:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),
+**In v2.2.0:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),
 hybrid sender signatures (Ed25519 + ML-DSA-65), Argon2id identity protection, chunked
 AES-256-GCM, ASCII armor, **classical-only SSH Ed25519 recipients (`-R` / `--ssh-key`, suite 2;
-no ML-KEM)**, local trust store, doctor/quickstart, deterministic KATs, fuzz targets,
-SBOM and multi-platform packages.
+no ML-KEM)**, parallel bounded chunk streaming, `sable rekey`, a native age v1 bridge for
+classical X25519 recipients, SLSA release-file attestation, local trust store,
+doctor/quickstart, deterministic KATs, fuzz targets, SBOM and multi-platform packages.
 
-**Not in v2.1:** independent audit/external testing, OpenPGP/RFC 9980, v3 format with
-metadata privacy/forward secrecy/anti-replay, KMS/HSM/TPM integration, parallel chunk
-streaming, key recovery/escrow, production-hardened GUI. SSH recipients exist only as
-classical-only suite 2 (no ML-KEM); see [SSH_KEYS](SSH_KEYS.en.md),
-[V3_DECISION](V3_DECISION.en.md) and the [threat model](THREAT_MODEL.en.md).
+**Not in v2.2.0:** independent audit/external testing, OpenPGP/RFC 9980, v3 format with
+metadata privacy/forward secrecy/anti-replay, KMS/HSM/TPM integration or hardware-backed
+keys, passphrase recovery and a managed escrow service, production-hardened GUI.
+The age bridge does not support `age1pq1`, `ssh-rsa`, plugins or ASCII armor. The
+unreleased development build after v2.2.0 adds `sable passwd`, scrypt and `ssh-ed25519`
+age recipients, and a key-escrow/recovery runbook (not a recovery service). SSH
+recipients exist only as classical-only suite 2 (no ML-KEM); see
+[SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md),
+[AGE_INTEROP](AGE_INTEROP.en.md) and the [threat model](THREAT_MODEL.en.md).
 
 ## Release history
 

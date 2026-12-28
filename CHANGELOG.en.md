@@ -9,6 +9,18 @@
   atomically via a private temp file, leaves the file untouched on a wrong old
   passphrase, and has integration tests. Escrow/recovery runbook added using existing
   `encrypt`/`decrypt` tools; no passphrase recovery or KMS/HSM.
+- **age v1 bridge expanded:** native **scrypt passphrase** (`--passphrase`,
+  `--passphrase-file`, `--work-factor` default 18 / accepted 10–22) and **OpenSSH
+  `ssh-ed25519`** (`--ssh-key`) recipients, repeatable `--age-identity` (including
+  unencrypted OpenSSH Ed25519 private keys) for mixed-recipient files. The header
+  parser is now generic and strict: case-sensitive stanza types, canonical unpadded
+  Base64 arguments, exact 64-column body lines, multi-line bodies, scrypt must be the
+  only stanza, work factor >22 rejected, low-order X25519 aborts. Verified against
+  age 1.4.0 in both directions at 0/1/65535/65536/65537/131077 bytes and with mixed
+  recipients; C2SP/CCTV age testkit supported scope **92 passed, 0 failed** (55
+  out-of-scope vectors skipped); optional `scripts/check_age_testkit.py`. Still no
+  `age1pq1`, `ssh-rsa`, plugins, ASCII armor or OpenPGP/RFC 9980. New dependency:
+  `scrypt` 0.12.0.
 
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
