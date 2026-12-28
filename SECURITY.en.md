@@ -23,6 +23,10 @@ independent audit or external testing claim is made. See
 
 ## Reporting a vulnerability
 
+**Security contact:** `edipcam0@icloud.com` (project maintainer, Edipcm-hash). The
+preferred channel is GitHub private vulnerability reporting below; the e-mail address is
+a fallback and for OSS Scanner / Security Lab contact verification.
+
 This repository uses **GitHub private vulnerability reporting**. If you have found a
 security vulnerability, please:
 
