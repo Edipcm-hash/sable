@@ -22,8 +22,7 @@ sable --version                # sable 2.4.0 (Beta / Experimental)
 Desteklenenler: macOS arm64 (Apple Silicon), macOS Intel ve Linux x86_64/arm64
 (glibc). Tap deposu Linux ve macOS 15 Apple Silicon üzerinde `brew audit --strict
 --online` + tap kurulumu + smoke çalıştırır. v2.4.0 için Linux doğrulaması
-`52242200522` koşusunda geçti; macOS 15 Apple Silicon doğrulaması `52242200459`
-koşusuyla tetiklendi ve yazım sırasında hâlâ runner kuyruğundaydı. Son durum:
+`52242200522` ve macOS 15 Apple Silicon doğrulaması `52242200459` koşusunda geçti. Son durum:
 https://github.com/Edipcm-hash/homebrew-sable/actions.
 
 `homebrew/sable.rb.template`, canlı formülün depo içindeki referans kopyasıdır.
@@ -39,10 +38,10 @@ winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.4.0
 ```
 
 v2.4.0 manifesti **https://github.com/microsoft/winget-pkgs/pull/519512** olarak
-açıktır. Yazım sırasında Pull Request Validation, Manifest Validation, URLs Validation,
-URL Domain Validation ve Manifest Policy Validation geçmişti; Installers Scan,
-Installation Validation, Installer Metadata Validation, Catalog Content Verification ve
-Validation Completed hâlâ bekliyordu. Önceki 2.3.0 manifesti
+açıktır. Yazım sırasında 01–07 kontrolleri (Pull Request Validation, Manifest
+Validation, URLs Validation, URL Domain Validation, Manifest Policy Validation, Catalog
+Content Verification ve Installers Scan) geçmişti; Installation Validation, Installer
+Metadata Validation ve Validation Completed hâlâ bekliyordu. Önceki 2.3.0 manifesti
 (`winget/manifests/e/Edipcm/Sable/2.3.0/`)
 **https://github.com/microsoft/winget-pkgs/pull/519378** ve 2.1.1 manifesti
 (`winget/manifests/e/Edipcm/Sable/2.1.1/`)
@@ -66,10 +65,10 @@ dosyaları sürüm dosyası attestation'ı taşır (koşu `52242109579`, 16/16 d
 doğrulandı). Bkz. [PROVENANCE](../docs/PROVENANCE.md).
 
 `install.sh` Linux ARM64/macOS Intel'i; `install.ps1` Windows x64/ARM64'ü otomatik
-seçer. v2.4.0 için installer smoke koşusu `52242113420`, `install.sh` betiğini Linux
-x86_64/ARM64 ve `install.ps1` betiğini Windows x64/ARM64 üzerinde geçmişti; iki macOS
-işi yazım sırasında hâlâ runner kuyruğundaydı. Koşu tamamlanana kadar macOS installer
-smoke'unu geçmiş saymayın.
+seçer. v2.4.0 için installer smoke koşusu `52242113420`, üçüncü denemede altı işin
+tümünü geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1`
+Windows x64/ARM64. 1. ve 2. denemelerde macOS ARM64 işi runner bulunamadan 15 dakika
+sonra iptal edilmişti; 3. deneme başarılı oldu.
 
 ## crates.io
 

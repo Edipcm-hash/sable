@@ -70,9 +70,11 @@ Sürüm varlıkları yedi platform ZIP'ini hedefler (`linux-x86_64-gnu`,
 etiketi build-time provenance taşır; Windows GNU paketi yerelde derlenir ve kontrollü
 yerel tekrarlanabilirlik kanıtı ile sürüm dosyası attestation'ını taşır; birleşik sürüm
 dosyaları da sürüm dosyası attestation'ı taşır. crates.io `sable-cli` 2.4.0 ve Homebrew
-tap bu sürüm için güncellendi. Installer smoke koşusu `52242113420`, `install.sh`
-betiğini Linux x86_64/ARM64 ve `install.ps1` betiğini Windows x64/ARM64 üzerinde geçti;
-iki macOS işi yazım sırasında hâlâ kuyruktaydı. winget 2.4.0 manifesti
+tap bu sürüm için güncellendi; tap Linux (`52242200522`) ve macOS 15 Apple Silicon
+(`52242200459`) üzerinde geçti. Installer smoke koşusu `52242113420`, üçüncü denemede
+altı işin tümünü geçti (`install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel,
+`install.ps1` Windows x64/ARM64); 1. ve 2. denemelerde macOS ARM64 işi runner
+bulunamadığı için kaybedilmişti. winget 2.4.0 manifesti
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
 olarak açık ve doğrulaması sürüyor; 2.3.0 (#519378) ve 2.1.1 (#519258) PR'ları açık.
 

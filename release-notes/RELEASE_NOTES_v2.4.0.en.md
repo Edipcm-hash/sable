@@ -69,10 +69,12 @@ Release assets target seven platform ZIPs (`linux-x86_64-gnu`, `linux-aarch64-gn
 `sbom.cdx.json` and `SHA256SUMS`. The six CI-built platform labels carry build-time
 provenance; the Windows GNU package is built locally and carries the controlled local
 reproducibility evidence plus the release-file attestation, as do the combined release
-files. crates.io `sable-cli` 2.4.0 and the Homebrew tap are updated for this release.
-Installer smoke run `52242113420` passed `install.sh` on Linux x86_64/ARM64 and
-`install.ps1` on Windows x64/ARM64; the two macOS jobs were still queued at the time of
-writing. The winget 2.4.0 manifest is open as
+files. crates.io `sable-cli` 2.4.0 and the Homebrew tap are updated for this release;
+the tap passed on Linux (`52242200522`) and macOS 15 Apple Silicon (`52242200459`).
+Installer smoke run `52242113420` passed all six jobs on attempt 3 (`install.sh` on
+Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64);
+attempts 1 and 2 lost the macOS ARM64 job to runner unavailability. The winget 2.4.0
+manifest is open as
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
 with validation in progress; the 2.3.0 (#519378) and 2.1.1 (#519258) PRs remain open.
 

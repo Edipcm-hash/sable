@@ -21,8 +21,8 @@ sable --version                # sable 2.4.0 (Beta / Experimental)
 Supported: macOS arm64 (Apple Silicon), macOS Intel, and Linux x86_64/arm64 (glibc).
 The tap repository runs `brew audit --strict --online` + tap install + smoke on Linux
 and macOS 15 Apple Silicon. For v2.4.0 the Linux validation passed in run
-`52242200522`; the macOS 15 Apple Silicon validation was dispatched as run
-`52242200459` and was still queued for a runner at the time of writing. Check the
+`52242200522` and the macOS 15 Apple Silicon validation passed in run `52242200459`.
+Check the
 latest at https://github.com/Edipcm-hash/homebrew-sable/actions.
 
 `homebrew/sable.rb.template` is kept as the in-repo reference copy of the live formula.
@@ -39,10 +39,10 @@ winget validate --manifest packaging/winget/manifests/e/Edipcm/Sable/2.4.0
 
 The v2.4.0 manifest is open as
 **https://github.com/microsoft/winget-pkgs/pull/519512**. At the time of writing,
-Pull Request Validation, Manifest Validation, URLs Validation, URL Domain Validation
-and Manifest Policy Validation had passed; Installers Scan, Installation Validation,
-Installer Metadata Validation, Catalog Content Verification and Validation Completed
-were still pending. The earlier 2.3.0 manifest
+checks 01–07 (Pull Request Validation, Manifest Validation, URLs Validation, URL Domain
+Validation, Manifest Policy Validation, Catalog Content Verification and Installers
+Scan) had passed; Installation Validation, Installer Metadata Validation and
+Validation Completed were still pending. The earlier 2.3.0 manifest
 (`winget/manifests/e/Edipcm/Sable/2.3.0/`) is open as
 **https://github.com/microsoft/winget-pkgs/pull/519378** and the 2.1.1 manifest
 (`winget/manifests/e/Edipcm/Sable/2.1.1/`) as
@@ -65,10 +65,10 @@ combined release files carry release-file attestations (run `52242109579`, 16/16
 verified). See [PROVENANCE](../docs/PROVENANCE.en.md).
 
 `install.sh` selects Linux ARM64/macOS Intel; `install.ps1` auto-selects Windows
-x64/ARM64. For v2.4.0 the installer smoke run `52242113420` had passed `install.sh` on
-Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64; the two macOS jobs were
-still queued for runners at the time of writing. Do not treat the macOS installer
-smoke as passed until the run completes.
+x64/ARM64. For v2.4.0 the installer smoke run `52242113420` passed all six jobs on
+attempt 3: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on
+Windows x64/ARM64. Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability
+(cancelled after 15 minutes each); attempt 3 succeeded.
 
 ## crates.io
 

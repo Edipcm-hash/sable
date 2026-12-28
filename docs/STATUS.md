@@ -17,8 +17,9 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 > x86_64, macOS native, Windows x86_64 MSVC), `52239658121` (Linux ARM64),
 > `52239661735` (Windows ARM64) ve `52239665115` (macOS native + Intel) başarılı oldu;
 > sürüm dosyası attestation'ı `52242109579` 16 dosyanın tümünü doğruladı ve crates.io
-> yayını `52242359100` başarılı oldu. Installer smoke `52242113420` ve Homebrew macOS
-> doğrulaması `52242200459` yazım sırasında hâlâ macOS runner kuyruğundaydı; aşağıdaki
+> yayını `52242359100` başarılı oldu ve Homebrew macOS doğrulaması `52242200459` geçti.
+> Installer smoke `52242113420` üçüncü denemede altı işin tümünü geçti; macOS ARM64 işi
+> 1. ve 2. denemelerde runner bulunamadan 15 dakika sonra iptal edilmişti. Aşağıdaki
 > dağıtım bölümüne bakın.
 
 ## Güncel kontroller (v2.4.0)
@@ -52,7 +53,7 @@ README'de duran mühendislik kanıtları ve sürüm geçmişidir.
 | v2.3.0 derlemeleri | platform `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS arm64 + Intel `52211496221` — success |
 | Installer smoke (v2.3.0) | run `52213016460` — altı iş de geçti |
 | v2.4.0 derlemeleri | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, `v2.4.0` etiketinde |
-| Installer smoke (v2.4.0) | run `52242113420` — `install.sh` Linux x86_64/ARM64 ve `install.ps1` Windows x64/ARM64 geçti; iki macOS işi yazım sırasında hâlâ kuyruktaydı |
+| Installer smoke (v2.4.0) | run `52242113420` — üçüncü denemede altı iş de geçti: `install.sh` Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. 1. ve 2. denemelerde macOS ARM64 işi runner bulunamadan 15 dk sonra iptal edildi |
 | v2.0.1 tag CI | run `52107783436` success (bloklayıcı Windows reproducibility dahil) |
 | v2.0 tag CI | run `52102736771` success (bloklayıcı Windows reproducibility dahil) |
 | CLI binary | `sable` (crate paketi: `sable-cli`) |
@@ -103,16 +104,15 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   v2.2.0 ve v2.3.0 aynı workflow ile crates.io e-posta doğrulamasından sonra yayınlandı
   (ilk gerçek koşu yüklemeden önce "verified email required" hatasıyla durdu).
 - Homebrew tap'i **canlı**: https://github.com/Edipcm-hash/homebrew-sable (v2.4.0;
-  macOS arm64/Intel + Linux x86_64/arm64). v2.4.0 için Linux tap CI'ı
-  `52242200522` koşusunda geçti (`brew audit --strict --online`/kurulum/smoke); macOS 15
-  Apple Silicon doğrulaması `52242200459` yazım sırasında hâlâ runner kuyruğundaydı.
-  v2.3.0 Linux (`52212988332`) ve macOS 15 Apple Silicon (`52212988319`) üzerinde
-  geçmişti; v2.2.0 Linux (`52196682359`) ve macOS (`52196682406`) koşularında geçmişti.
-  Üçüncü taraf tap'leri için `brew trust` gerekir.
+  macOS arm64/Intel + Linux x86_64/arm64). v2.4.0 için tap CI'ı Linux
+  (`52242200522`) ve macOS 15 Apple Silicon (`52242200459`) koşularında geçti:
+  `brew audit --strict --online`/kurulum/smoke. v2.3.0 Linux (`52212988332`) ve macOS 15
+  Apple Silicon (`52212988319`) üzerinde geçmişti; v2.2.0 Linux (`52196682359`) ve macOS
+  (`52196682406`) koşularında geçmişti. Üçüncü taraf tap'leri için `brew trust` gerekir.
 - `Edipcm.Sable` 2.4.0 winget manifestleri `packaging/winget/` altında, yerel
   `winget validate` geçiyor ve **microsoft/winget-pkgs#519512** olarak açık. Yazım
-  sırasında 01–06 kontrolleri (Pull Request, Manifest, URLs, URL Domain, Manifest
-  Policy, Catalog Content) geçmişti; 07–10 (Installers Scan, Installation Validation,
+  sırasında 01–07 kontrolleri (Pull Request, Manifest, URLs, URL Domain, Manifest
+  Policy, Catalog Content, Installers Scan) geçmişti; 08–10 (Installation Validation,
   Installer Metadata Validation, Validation Completed) bekliyordu. 2.3.0 manifesti
   **#519378**, 2.1.1 manifesti **#519258** olarak açıktır (CLA kabul edildi, doğrulama
   tamamlandı). Yazım sırasında hiçbiri birleştirilmedi.
@@ -122,9 +122,9 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   arm64 + Intel `52239665115`. Sürüm seti 16 dosyadır; 16 hash'in tümü taze indirmeden
   doğrulandı (`target/release-v240-download`) ve 16 dosyanın tümü `gh attestation
   verify` ile `attest-release.yml` imzalayanına karşı geçti (koşu `52242109579`).
-  Installer smoke run `52242113420`, `install.sh` betiğini Linux x86_64/ARM64 ve
-  `install.ps1` betiğini Windows x64/ARM64 üzerinde geçmişti; iki macOS işi yazım
-  sırasında hâlâ kuyruktaydı, bu nedenle macOS installer smoke geçti sayılmaz.
+  Installer smoke run `52242113420`, üçüncü denemede altı işin tümünü geçti: `install.sh`
+  Linux x86_64/ARM64 ve macOS arm64/Intel, `install.ps1` Windows x64/ARM64. 1. ve 2.
+  denemelerde macOS ARM64 işi runner bulunamadan 15 dakika sonra iptal edilmişti.
   Yerelde derlenen Windows GNU paketi, tag commit'i `53cc788…` üzerinde temiz ağaçla
   üretilen tekrarlanabilir binary `a9d45cf3…` (8.765.440 B) için `c572f168…`
   (3.454.612 B) hash'ine sahiptir; o ve birleşik sürüm dosyaları yalnız sürüm dosyası

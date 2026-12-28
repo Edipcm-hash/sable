@@ -17,8 +17,9 @@ engineering evidence and release history that used to sit in the README.
 > x86_64, macOS native, Windows x86_64 MSVC), `52239658121` (Linux ARM64),
 > `52239661735` (Windows ARM64) and `52239665115` (macOS native + Intel) succeeded;
 > release-file attestation `52242109579` verified all 16 files and crates.io publish
-> `52242359100` succeeded. Installer smoke `52242113420` and Homebrew macOS validation
-> `52242200459` still awaited macOS runners at the time of writing; see the distribution
+> `52242359100` succeeded and Homebrew macOS validation `52242200459` passed. Installer
+> smoke `52242113420` passed all six jobs on attempt 3; the macOS ARM64 job had been
+> cancelled after 15 minutes without a runner on attempts 1 and 2. See the distribution
 > section below.
 
 ## Current checks (v2.4.0)
@@ -52,7 +53,7 @@ engineering evidence and release history that used to sit in the README.
 | v2.3.0 builds | platform `52211411091`; Linux ARM64 `52211375568`; Windows ARM64 `52211375627`; macOS arm64 + Intel `52211496221` — success |
 | Installer smoke (v2.3.0) | run `52213016460` — all six jobs passed |
 | v2.4.0 builds | platform `52239654997`; Linux ARM64 `52239658121`; Windows ARM64 `52239661735`; macOS arm64 + Intel `52239665115` — success, at the `v2.4.0` tag |
-| Installer smoke (v2.4.0) | run `52242113420` — `install.sh` on Linux x86_64/ARM64 and `install.ps1` on Windows x64/ARM64 passed; the two macOS jobs were still queued at the time of writing |
+| Installer smoke (v2.4.0) | run `52242113420` — all six jobs passed on attempt 3: `install.sh` on Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64. Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability (cancelled after 15 min each) |
 | v2.0.1 tag CI | run `52107783436` success (includes blocking Windows reproducibility) |
 | v2.0 tag CI | run `52102736771` success (includes blocking Windows reproducibility) |
 | CLI binary | `sable` (crate package: `sable-cli`) |
@@ -104,16 +105,15 @@ guarantee. Hosted and local hashes are not claimed equal. See
   v2.2.0 and v2.3.0 were published through the same workflow after crates.io e-mail
   verification (the first real run failed with "verified email required" before upload).
 - The Homebrew tap is **live** at https://github.com/Edipcm-hash/homebrew-sable
-  (v2.4.0). For v2.4.0 the Linux tap CI passed in run `52242200522`
-  (`brew audit --strict --online`/install/smoke); the macOS 15 Apple Silicon validation
-  `52242200459` was still queued for a runner at the time of writing. v2.3.0 passed on
-  Linux (`52212988332`) and macOS 15 Apple Silicon (`52212988319`); v2.2.0 passed on
-  Linux (`52196682359`) and macOS (`52196682406`). `brew trust` is required for
-  third-party taps.
+  (v2.4.0). For v2.4.0 the Linux tap CI passed in run `52242200522` (Linux) and
+  `52242200459` (macOS 15 Apple Silicon): `brew audit --strict --online`/install/smoke.
+  v2.3.0 passed on Linux (`52212988332`) and macOS 15 Apple Silicon (`52212988319`);
+  v2.2.0 passed on Linux (`52196682359`) and macOS (`52196682406`). `brew trust` is
+  required for third-party taps.
 - winget manifests for `Edipcm.Sable` 2.4.0 are in `packaging/winget/`, pass local
   `winget validate`, and are open as **microsoft/winget-pkgs#519512**. At the time of
-  writing checks 01–06 (Pull Request, Manifest, URLs, URL Domain, Manifest Policy,
-  Catalog Content) had passed and 07–10 (Installers Scan, Installation Validation,
+  writing checks 01–07 (Pull Request, Manifest, URLs, URL Domain, Manifest Policy,
+  Catalog Content, Installers Scan) had passed and 08–10 (Installation Validation,
   Installer Metadata Validation, Validation Completed) were pending. The 2.3.0 manifest
   is **#519378** and the 2.1.1 manifest is **#519258** (CLA accepted and validation
   completed). None was merged at the time of writing.
@@ -123,9 +123,10 @@ guarantee. Hosted and local hashes are not claimed equal. See
   arm64 + Intel `52239665115`. The release set is 16 files; all 16 hashes were verified
   from a fresh download (`target/release-v240-download`) and all 16 passed
   `gh attestation verify` with signer `attest-release.yml` (run `52242109579`).
-  Installer smoke run `52242113420` had passed `install.sh` on Linux x86_64/ARM64 and
-  `install.ps1` on Windows x64/ARM64; the two macOS jobs were still queued at the time
-  of writing, so macOS installer smoke is not claimed. The locally built Windows GNU
+  Installer smoke run `52242113420` passed all six jobs on attempt 3: `install.sh` on
+  Linux x86_64/ARM64 and macOS arm64/Intel, `install.ps1` on Windows x64/ARM64.
+  Attempts 1 and 2 lost the macOS ARM64 job to runner unavailability (cancelled after
+  15 minutes each). The locally built Windows GNU
   package is `c572f168…` (3,454,612 B) from the reproducible binary `a9d45cf3…`
   (8,765,440 B) at tag commit `53cc788…` with a clean tree; it and the combined release
   files are release-file attested only. The six CI-built packages carry build-time
