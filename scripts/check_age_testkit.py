@@ -6,8 +6,9 @@ scrypt passphrases, ASCII-armored files, and general header/stream vectors.
 Vectors that require features Sable's bridge intentionally does not implement are
 skipped: hybrid PQ (`age1pq1`) identities, SSH-vector files, and zlib-compressed
 bodies. It runs in CI's main test job and needs network access the first time to
-download vectors from GitHub. The C2SP/CCTV commit is pinned so the check does
-not silently change when upstream adds vectors.
+download one pinned tarball from GitHub; transient network failures are retried
+with backoff. The C2SP/CCTV commit is pinned so the check does not silently change
+when upstream adds vectors.
 
 Usage:
     python scripts/check_age_testkit.py --binary target/debug/sable.exe
@@ -17,10 +18,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
+import io
 import os
 import subprocess
 import sys
+import tarfile
+import time
 import urllib.request
 import zlib
 from pathlib import Path
@@ -29,14 +32,56 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXED_IDENTITY = "AGE-SECRET-KEY-1GFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPQ4EGAEX"
 HEADERS = {"User-Agent": "Sable-age-testkit-conformance"}
 CCTV_COMMIT = "b88c4b206254ac543df240097e0f1fcc6a664821"
-LISTING = f"https://api.github.com/repos/C2SP/CCTV/contents/age/testdata?ref={CCTV_COMMIT}"
-RAW = f"https://raw.githubusercontent.com/C2SP/CCTV/{CCTV_COMMIT}/age/testdata/{{name}}"
+CCTV_TARBALL = f"https://codeload.github.com/C2SP/CCTV/tar.gz/{CCTV_COMMIT}"
+CCTV_TARBALL_PREFIX = f"CCTV-{CCTV_COMMIT}/age/testdata/"
 
 
-def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return response.read()
+def fetch(url: str, attempts: int = 5) -> bytes:
+    """Downloads a URL, retrying transient failures with exponential backoff."""
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=120) as response:
+                return response.read()
+        except Exception as error:  # noqa: BLE001 - retry any network/HTTP failure
+            last_error = error
+            if attempt == attempts:
+                break
+            delay = min(2**attempt, 15)
+            print(
+                f"warning: download attempt {attempt} failed ({error}); retrying in {delay}s",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+    raise RuntimeError(f"failed to download {url}: {last_error}")
+
+
+def ensure_vectors(vector_dir: Path) -> list[str]:
+    """Extracts the pinned CCTV age vectors once and returns their file names."""
+    marker = vector_dir / ".cctv-ready"
+    if not marker.exists():
+        data = fetch(CCTV_TARBALL)
+        count = 0
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+            for member in archive.getmembers():
+                if not member.isfile() or not member.name.startswith(CCTV_TARBALL_PREFIX):
+                    continue
+                name = member.name[len(CCTV_TARBALL_PREFIX) :]
+                if not name or "/" in name or name.startswith("."):
+                    continue
+                extracted = archive.extractfile(member)
+                if extracted is None:
+                    continue
+                (vector_dir / name).write_bytes(extracted.read())
+                count += 1
+        if count == 0:
+            raise RuntimeError("CCTV tarball did not contain age/testdata vectors")
+        marker.write_text(f"{count} vectors at {CCTV_COMMIT}\n", encoding="utf-8")
+        print(f"fetched {count} age testkit vectors from {CCTV_COMMIT[:12]}")
+    return sorted(
+        item.name for item in vector_dir.iterdir() if item.is_file() and not item.name.startswith(".")
+    )
 
 
 def run_vector(
@@ -122,16 +167,15 @@ def main() -> int:
     cache.mkdir(parents=True, exist_ok=True)
     work = cache / "_work"
     work.mkdir(exist_ok=True)
+    vector_dir = cache / f"cctv-{CCTV_COMMIT[:12]}"
+    vector_dir.mkdir(exist_ok=True)
 
-    listing = json.loads(fetch(LISTING))
-    names = sorted(item["name"] for item in listing if item["type"] == "file")
+    names = ensure_vectors(vector_dir)
     passed = 0
     skipped: list[str] = []
     failures: list[str] = []
     for name in names:
-        path = cache / name
-        if not path.exists():
-            path.write_bytes(fetch(RAW.format(name=name)))
+        path = vector_dir / name
         status, detail = run_vector(sable, name, path.read_bytes(), work)
         if status == "pass":
             passed += 1
