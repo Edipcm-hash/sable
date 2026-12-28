@@ -15,7 +15,7 @@ büyük yeniden yazmalardan çok küçük ve dikkatli değişiklikler daha fayda
 
 ## Geliştirme ortamı
 
-Rust 1.87 veya üstü gerekir.
+Rust 1.89 veya üstü gerekir.
 
 ```sh
 cargo fmt --check

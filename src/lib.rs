@@ -42,6 +42,7 @@ pub mod container;
 pub mod error;
 pub mod identity;
 mod mem;
+pub mod openpgp;
 mod rng_bridge;
 pub mod signing;
 pub mod ssh;

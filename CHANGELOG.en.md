@@ -21,6 +21,19 @@
   out-of-scope vectors skipped); optional `scripts/check_age_testkit.py`. Still no
   `age1pq1`, `ssh-rsa`, plugins, ASCII armor or OpenPGP/RFC 9980. New dependency:
   `scrypt` 0.12.0.
+- **Native OpenPGP bridge (classical public-key encryption):** `sable openpgp-encrypt`
+  and `sable openpgp-decrypt` using rpgp (`pgp` 0.23.1): SEIPD v1 with AES-256, one or
+  more certificates selected by key flags, binary or `--armor` output, streaming,
+  passphrase-protected OpenPGP secret keys, repeatable `--recipient`/`--key`, ZIP/
+  ZLIB/BZIP2 decompression, explicit warning that OpenPGP signatures are not verified.
+  Verified locally against GnuPG 2.4.9 in both directions (boundary sizes, RSA-2048
+  and Ed25519+cv25519 keys, multiple recipients/keys, compression, armor,
+  signed+encrypted, tamper/wrong-key rejection); optional
+  `scripts/check_openpgp_interop.py` runs in CI. No OpenPGP signing/verification, no
+  symmetric-only messages, no smartcard/gpg-agent, no RFC 9980 PQC, no trust engine.
+  Declared MSRV raised to **Rust 1.89** (matching already-required dependencies);
+  `cargo deny` allow list adds permissive `Zlib` and `bzip2-1.0.6` for the new
+  dependency tree.
 
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.

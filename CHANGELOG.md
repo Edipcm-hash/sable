@@ -21,6 +21,19 @@
   0 başarısız** (kapsam dışı 55 vektör atlandı); isteğe bağlı
   `scripts/check_age_testkit.py`. Hâlâ `age1pq1`, `ssh-rsa`, plugin, ASCII armor veya
   OpenPGP/RFC 9980 yok. Yeni bağımlılık: `scrypt` 0.12.0.
+- **Yerel OpenPGP köprüsü (klasik açık anahtarlı şifreleme):** rpgp (`pgp` 0.23.1)
+  kullanan `sable openpgp-encrypt` ve `sable openpgp-decrypt`: AES-256 ile SEIPD v1,
+  anahtar bayraklarıyla seçilen bir veya daha fazla sertifika, ikili veya `--armor`
+  çıktı, akış, parola korumalı OpenPGP gizli anahtarları, tekrarlanabilir
+  `--recipient`/`--key`, ZIP/ZLIB/BZIP2 açma, OpenPGP imzalarının doğrulanmadığına dair
+  açık uyarı. Yerelde GnuPG 2.4.9 ile iki yönde doğrulandı (sınır boyutları, RSA-2048
+  ve Ed25519+cv25519 anahtarları, çoklu alıcı/anahtar, sıkıştırma, armor,
+  imzalı+şifreli, kurcalama/yanlış anahtar reddi); isteğe bağlı
+  `scripts/check_openpgp_interop.py` CI'da koşar. OpenPGP imzalama/doğrulama, yalnız
+  simetrik mesajlar, akıllı kart/gpg-agent, RFC 9980 PQC ve güven motoru yoktur.
+  İlan edilen MSRV **Rust 1.89**'a yükseltildi (zaten gereken bağımlılıklarla uyumlu);
+  `cargo deny` izin listesine yeni bağımlılık ağacı için izin verici `Zlib` ve
+  `bzip2-1.0.6` eklendi.
 
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.

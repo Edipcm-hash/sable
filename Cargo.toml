@@ -2,7 +2,7 @@
 name = "sable-cli"
 version = "2.2.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.89"
 description = "Sable - post-quantum hybrid file encryption (X25519 + ML-KEM-768) with Ed25519 + ML-DSA-65 sender signatures, ASCII armor and distribution packaging (Beta / Experimental)"
 license = "MIT OR Apache-2.0"
 publish = true
@@ -48,6 +48,7 @@ tempfile = "3.27.0"
 x25519-dalek = { version = "3.0.0", features = ["static_secrets", "zeroize"] }
 zeroize = { version = "1.9.2", features = ["derive"] }
 scrypt = "0.12.0"
+pgp = "0.23.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-acl = "0.3.0"

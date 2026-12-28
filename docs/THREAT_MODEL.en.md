@@ -110,6 +110,11 @@ the container, and decrypting it with the recipient's secret key.
 - **Limit of the post-quantum claim:** resistance depends on the security of ML-KEM-768
   and the correctness of the combiner; there is no formal security proof or
   certification.
+- **Interoperability bridges (age v1, OpenPGP):** these paths are separate from Sable's
+  container and signatures. They are classical (not post-quantum); age files carry no
+  Sable signature; `openpgp-decrypt` does not verify OpenPGP signatures and reports
+  that; OpenPGP key policy, smartcards and trust are not handled. Exchanged files
+  inherit age's / OpenPGP's metadata and security properties.
 - **Format stability, compliance, FIPS 140-3, Common Criteria, ACVP and independent
   audit.**
 

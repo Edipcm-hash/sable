@@ -26,6 +26,10 @@ allow = [
     "BSD-3-Clause",
     "Unicode-3.0",
     "NCSA",
+    # OpenPGP bridge (pgp 0.23) brings zlib-rs (DEFLATE) and bzip2 0.6
+    # (BZIP2); both permissive. Mirrors the root deny.toml policy.
+    "Zlib",
+    "bzip2-1.0.6",
 ]
 confidence-threshold = 0.9
 

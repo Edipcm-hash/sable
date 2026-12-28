@@ -52,7 +52,7 @@ cargo install --git https://github.com/Edipcm-hash/sable --locked --bin sable
 ```
 
 Depodan derler ve `sable` binary'sini kurar. Crate'in `rust-version` değeriyle uyumlu
-bir Rust araç zinciri gerekir (şu an 1.87 veya yenisi).
+bir Rust araç zinciri gerekir (şu an 1.89 veya yenisi).
 
 **crates.io:** **`sable-cli` 2.2.0 yayında** ve `sable` binary'sini kurar.
 crates.io'daki `sable` adı ilgisiz bir oyun motoruna aittir; `cargo install sable`

@@ -109,10 +109,13 @@ metadata privacy/forward secrecy/anti-replay, KMS/HSM/TPM integration or hardwar
 keys, passphrase recovery and a managed escrow service, production-hardened GUI.
 The age bridge does not support `age1pq1`, `ssh-rsa`, plugins or ASCII armor. The
 unreleased development build after v2.2.0 adds `sable passwd`, scrypt and `ssh-ed25519`
-age recipients, and a key-escrow/recovery runbook (not a recovery service). SSH
-recipients exist only as classical-only suite 2 (no ML-KEM); see
+age recipients, a key-escrow/recovery runbook (not a recovery service), and a
+classical OpenPGP public-key encrypt/decrypt bridge built on rpgp 0.23.1 (no OpenPGP
+signing verification, no RFC 9980 post-quantum OpenPGP, no smartcard/gpg-agent
+integration). SSH recipients exist only as classical-only suite 2 (no ML-KEM); see
 [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md),
-[AGE_INTEROP](AGE_INTEROP.en.md) and the [threat model](THREAT_MODEL.en.md).
+[AGE_INTEROP](AGE_INTEROP.en.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and the
+[threat model](THREAT_MODEL.en.md).
 
 ## Release history
 

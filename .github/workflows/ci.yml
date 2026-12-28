@@ -40,6 +40,7 @@ jobs:
           python3 -m compileall -q scripts
           python3 scripts/interop_age.py --help > /dev/null
           python3 scripts/bench_age.py --help > /dev/null
+          python3 scripts/check_openpgp_interop.py --help > /dev/null
 
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
@@ -58,6 +59,14 @@ jobs:
 
       - name: Age v1 testkit conformance (supported scope)
         run: python3 scripts/check_age_testkit.py --binary target/release/sable
+
+      - name: OpenPGP interoperability with GnuPG
+        run: |
+          if ! command -v gpg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y gnupg
+          fi
+          python3 scripts/check_openpgp_interop.py --sable target/release/sable --require-gpg
 
       - name: Generate CycloneDX SBOM
         run: python3 scripts/generate_sbom.py --output sbom.cdx.json

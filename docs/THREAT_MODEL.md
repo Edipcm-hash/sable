@@ -105,6 +105,12 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
   / güç / önbellek saldırıları, hata enjeksiyonu bu sürümde ele alınmamıştır.
 - **Post-kuantum iddiasının sınırı:** dayanıklılık ML-KEM-768'in güvenliğine ve
   birleştiricinin doğruluğuna bağlıdır; resmi bir güvenlik kanıtı veya sertifikasyon yoktur.
+- **Birlikte çalışabilirlik köprüleri (age v1, OpenPGP):** bu yollar Sable'ın
+  konteynerinden ve imzalarından ayrıdır. Klasiktir (kuantum sonrası değil); age
+  dosyaları Sable imzası taşımaz; `openpgp-decrypt` OpenPGP imzalarını doğrulamaz ve
+  bunu bildirir; OpenPGP anahtar politikası, akıllı kartlar ve güven yönetilmez.
+  Değiş tokuş edilen dosyalar age/OpenPGP'nin üst veri ve güvenlik özelliklerini
+  devralır.
 - **Biçim kararlılığı, uyumluluk, FIPS 140-3, Common Criteria, ACVP ve bağımsız denetim.**
 
 ## 6. Yanlış kullanım ve operasyonel tehditler

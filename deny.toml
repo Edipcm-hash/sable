@@ -24,6 +24,11 @@ allow = [
     "BSD-2-Clause",
     "BSD-3-Clause",
     "Unicode-3.0",
+    # Added with the OpenPGP bridge (rpgp/pgp): zlib-rs for DEFLATE (flate2)
+    # and bzip2 0.6 (libbz2-rs-sys) for BZIP2-compressed OpenPGP messages.
+    # Both are permissive, OSI-approved/FSF-libre licenses.
+    "Zlib",
+    "bzip2-1.0.6",
 ]
 confidence-threshold = 0.9
 

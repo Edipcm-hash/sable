@@ -9,7 +9,10 @@
 > OpenSSH `ssh-ed25519` recipients** (`sable age-encrypt` / `sable age-decrypt`).
 > X25519 shipped in v2.2.0; scrypt and `ssh-ed25519` are newer and unreleased.
 > `age1pq1` post-quantum recipients, `ssh-rsa`, plugins and ASCII armor are not
-> supported; OpenPGP/RFC 9980 still has no bridge. See [AGE_INTEROP](AGE_INTEROP.en.md).
+> supported. A separate **classical OpenPGP** bridge now exists for public-key
+> encryption/decryption via rpgp; it does not verify OpenPGP signatures and does not
+> implement RFC 9980 post-quantum OpenPGP. See [AGE_INTEROP](AGE_INTEROP.en.md) and
+> [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md).
 
 This note describes the differences between Sable and age 1.4, RFC 9980/OpenPGP and
 SAFE, and which bridges were not built. It is not a compatibility commitment.
