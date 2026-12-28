@@ -7,20 +7,7 @@
 | Version | Status |
 |---|---|
 | v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) | Latest release; security fixes are made only for this release |
-| v2.2.0 Beta / Experimental (Nightwing — Parallel & age Interop Release) | Previous release; historical Beta / Experimental label |
-| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) | Previous release; historical Beta / Experimental label |
-| v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release) | Previous release; historical Beta / Experimental label |
-| v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Previous release; historical Beta / Experimental label |
-| v2.0.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Previous release; historical Beta / Experimental label |
-| v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Previous release; historical Format-Frozen label |
-| v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Previous release; frozen formats/APIs are preserved |
-| v1.7 Format-Frozen, Unaudited (Aqualad — Maintenance Release) | Previous release; frozen formats/APIs are preserved |
-| v1.6 Format-Frozen, Unaudited (Beast Boy — Decision Release) | Previous release; frozen formats/APIs are preserved |
-| v1.5 Format-Frozen, Unaudited (Cyborg) | Previous release; frozen formats/APIs are preserved |
-| v1.4 Format-Frozen, Unaudited (Starfire) | Previous release; frozen formats/APIs are preserved |
-| v1.3 Format-Frozen, Unaudited (Raven) | Previous release; frozen formats/APIs are preserved |
-| v1.2 Format-Frozen, Unaudited | Previous release; frozen formats/APIs are preserved |
-| v1.1 Stable Untested (Blossom) | Previous release; frozen formats/APIs are preserved |
+| Earlier releases (v0.1–v2.2.0) | Historical, not supported; see the [status release history](docs/STATUS.en.md#release-history) |
 
 Sable **v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)** is the current release. SSH Ed25519 recipients, the age v1 bridge and the OpenPGP bridge use classical cryptography (no ML-KEM; age and OpenPGP files carry no Sable signature) and are not post-quantum for confidentiality; Sable recipients and sender signatures remain hybrid. OpenPGP signature verification is explicit-certificate only (no web of trust, revocation or expiry policy). The optional TPM-sealed passphrase protects a passphrase at rest with the local TPM 2.0 (hardware possession only; no PIN/biometric/PCR policy) and is not a hardware-backed Sable key. The Format-Frozen label of v1.0–v1.9 is retired; formats may change while the project is Experimental. It has not undergone external testing or an independent audit. There is no version supported for
 production use. Security fixes are made only for the latest release; this is not a
@@ -75,10 +62,11 @@ For details, see [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md) and
   or a full side-channel measurement; no masking/DPA-resistance is implemented.
 - Independent audit of the libraries used is not guaranteed; the READMEs of the `ml-kem` and `ml-dsa`
   crates state that there has been no independent audit.
-- Format v1/v2, identity v1/v2 and the CLI JSON contract are frozen since v1.0 and are
-  preserved in v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release); this is a compatibility target, not a security or
-  production-suitability claim. SL-128 is experimental research in the separate Sable Lab
-  repository.
+- Format v1/v2, identity v1/v2 and the current CLI JSON field sets have been kept
+  compatible since v1.0 and remain readable in v2.3.0. While the project is Beta /
+  Experimental this is a compatibility target, not a guarantee or a security or
+  production-suitability claim. SL-128 is experimental research in the separate Sable
+  Lab repository.
 - Windows ACL hardening is partial: `--passphrase-file` DACL checks and `.sdrk`/
   temporary-file restrictions are enforced on Windows (best-effort); the optional
   TPM 2.0-sealed passphrase protects a passphrase file with the local TPM, but there is

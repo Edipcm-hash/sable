@@ -112,7 +112,7 @@ reproducibility check is not a security proof.
 ## 6. References
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
 - [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
 - [sbom.cdx.json](../sbom.cdx.json)

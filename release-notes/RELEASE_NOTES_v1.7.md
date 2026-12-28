@@ -97,7 +97,7 @@ içermez**. Kod imzası veya SLSA provenance yoktur.
 
 ## 6. Katkılar
 
-Takım Lideri: Edipcm. Geliştirme desteği: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
+Takım Lideri: Edipcm. Topluluk desteği ve geri bildirim: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
 NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard,
 DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid,
 B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon,

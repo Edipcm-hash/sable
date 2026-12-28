@@ -230,7 +230,7 @@ B-062 (osv-scan) and the Windows ACL part of B-001/B-005 are all addressed in v1
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.en.md](README.en.md) / [release-notes/README.md](README.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/FORMAT.en.md](../docs/FORMAT.en.md) / [Türkçe](../docs/FORMAT.md)
 - [docs/JSON_CONTRACT.en.md](../docs/JSON_CONTRACT.en.md) / [Türkçe](../docs/JSON_CONTRACT.md)
 - [docs/COMPATIBILITY.en.md](../docs/COMPATIBILITY.en.md) / [Türkçe](../docs/COMPATIBILITY.md)

@@ -155,6 +155,7 @@ notes keep the label that applied at that release.
 
 ## Historical notes
 
+- Historical research and verification records: [docs/research](research/README.en.md).
 - The repository no longer contains a `lab/` directory. The experimental SL-128
   research lives in [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
   and is not linked into Sable.

@@ -2,8 +2,8 @@
 
 > **Türkçe** | [English](FORMAT.en.md)
 
-> Durum: v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) — tel v1/v2 ve
-> kimlik v1/v2 artık **dondurulmuş değildir**; Beta / Experimental etiketi sürdükçe biçim
+> Durum: v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) — tel v1/v2 ve
+> kimlik v1/v2 **v2.0'dan beri değişmedi**; Beta / Experimental etiketi sürdükçe biçim
 > dış geri bildirimle değişebilir (bkz. docs/COMPATIBILITY.md).
 > Tüm çok baytlı tamsayılar **küçük endian**'dır (açıkça belirtilmedikçe).
 > Boyutlar bayttır. Bu belgede "MUST" gereklilik, "SHOULD" öneri anlamındadır.
@@ -15,7 +15,8 @@ açık anahtarı (`.sigpub`).
 v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) konteyner biçiminde
 hiçbir şeyi değiştirmez: tel v1/v2, kimlik v1/v2 ve bu belgedeki tüm offset/boyutlar
 v1.9 ile bayt bayt aynıdır. **Format-Frozen** etiketi kaldırıldı; Beta / Experimental
-etiketi sürdükçe gelecek v2.x sürümleri biçimi değiştirebilir.
+etiketi sürdükçe gelecek v2.x sürümleri biçimi değiştirebilir. v2.1–v2.3.0'da tel
+biçiminde değişiklik yapılmadı.
 
 ## 1. Açık anahtar metni (`.sdrpub`)
 

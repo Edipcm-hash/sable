@@ -49,7 +49,7 @@ Winget: 2.1.1 manifest PR'ı (microsoft/winget-pkgs#519258) doğrulamadaydı; 2.
 
 ## 5. Katkıda bulunanlar ve bağlantılar
 
-Team Lead: Edipcm. Geliştirme desteği: Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker. Bkz. [CREDITS](../CREDITS.md).
+Team Lead: Edipcm. Topluluk desteği ve geri bildirim: Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker. Bkz. [CREDITS](../CREDITS.md).
 
 - [README](../README.tr.md) · [age köprüsü](../docs/AGE_INTEROP.md) · [Anahtar yönetimi](../docs/KEY_MANAGEMENT.md)
 - [Provenance](../docs/PROVENANCE.md) · [Benchmark](../docs/BENCHMARK.md) · [Durum](../docs/STATUS.md)

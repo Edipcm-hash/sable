@@ -153,6 +153,7 @@ o sürümde geçerli olan etiketi korur.
 
 ## Tarihsel notlar
 
+- Tarihsel araştırma ve doğrulama kayıtları: [docs/research](research/README.md).
 - Depoda artık `lab/` dizini yoktur. Deneysel SL-128 araştırması
   [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) deposundadır ve
   Sable'a bağlı değildir.

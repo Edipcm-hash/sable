@@ -99,7 +99,7 @@ vectors or the presence of an SBOM are not a security proof.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)
 - [sbom.cdx.json](../sbom.cdx.json)
 - [scripts/generate_sbom.py](../scripts/generate_sbom.py)

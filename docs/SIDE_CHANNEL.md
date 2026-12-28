@@ -2,6 +2,10 @@
 
 > **Türkçe** | [English](SIDE_CHANNEL.en.md)
 
+**Kapsam notu:** bu not v2.0 ölçümlerini kaydeder. v2.1–v2.3 özellikleri (SSH
+alıcıları, paralel akış, age/OpenPGP köprüleri, TPM mühürlü parola) için yeni yan kanal
+ölçümü yapılmadı.
+
 Bu not, `examples/timing_probe.rs` içindeki **keşifsel DudeCT problarını** ve Sable
 v2.0'nın bellek hijyeni kapsamını açıklar. Bir güvenlik denetimi, sabit zamanlılık
 kanıtı, tam yan kanal değerlendirmesi veya maskeleme iddiası değildir.

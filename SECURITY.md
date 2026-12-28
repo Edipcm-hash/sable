@@ -7,20 +7,7 @@
 | Sürüm | Durum |
 |---|---|
 | v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) | En son sürüm; güvenlik düzeltmeleri yalnızca bu sürüm için yapılır |
-| v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
-| v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
-| v2.1.0 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
-| v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
-| v2.0.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | Önceki sürüm; tarihsel Beta / Experimental etiketi |
-| v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | Önceki sürüm; tarihsel Format-Frozen etiketi |
-| v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.5 Format-Frozen, Unaudited (Cyborg) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.4 Format-Frozen, Unaudited (Starfire) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.3 Format-Frozen, Unaudited (Raven) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.2 Format-Frozen, Unaudited | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
-| v1.1 Stable Untested (Blossom) | Önceki sürüm; dondurulmuş biçim/API'ler korunur |
+| Önceki sürümler (v0.1–v2.2.0) | Tarihsel, desteklenmez; bkz. [durum sürüm geçmişi](docs/STATUS.md#sürüm-geçmişi) |
 
 Sable **v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)** güncel sürümdür. SSH Ed25519 alıcıları, age v1 köprüsü ve OpenPGP köprüsü klasik kriptografi kullanır (ML-KEM yok; age ve OpenPGP dosyalarında Sable imzası yok) ve gizlilik açısından kuantum sonrası değildir; Sable alıcıları ve gönderen imzaları hibrit kalır. OpenPGP imza doğrulaması yalnız açık sertifikalara dayanır (güven ağı, iptal veya son kullanma politikası yok). İsteğe bağlı TPM mühürlü parola, bir parolayı yerel TPM 2.0 ile bekleyişte korur (yalnız donanım varlığı; PIN/biyometrik/PCR politikası yok) ve donanım destekli Sable anahtarı değildir. v1.0–v1.9'un Format-Frozen etiketi kaldırıldı; proje Experimental etiketi taşırken biçimler değişebilir. Dışarıdan test edilmemiş ve bağımsız denetlenmemiştir. Üretim kullanımı için desteklenen bir sürüm
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
@@ -76,9 +63,10 @@ Ayrıntılar için [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) ve
   tam yan kanal ölçümü değildir; maskeleme/DPA dayanıklılığı uygulanmamıştır.
 - Kullanılan kütüphanelerin bağımsız denetimi garanti edilmez; `ml-kem` ve `ml-dsa`
   crate'lerinin README'leri bağımsız denetim olmadığını belirtir.
-- Biçim v1/v2, kimlik v1/v2 ve CLI JSON sözleşmesi v1.0'dan beri dondurulmuştur ve
-  v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü)'da korunur; bu bir uyumluluk hedefidir, güvenlik veya üretim
-  uygunluğu iddiası değildir. SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
+- Biçim v1/v2, kimlik v1/v2 ve mevcut CLI JSON alan kümeleri v1.0'dan beri uyumlu
+  tutulmuştur ve v2.3.0'da okunabilir kalır. Proje Beta / Experimental olduğu sürece bu
+  bir uyumluluk hedefidir; garanti, güvenlik veya üretim uygunluğu iddiası değildir.
+  SL-128, ayrı Sable Lab deposunda deneysel araştırmadır.
 - Windows ACL sertleştirmesi kısmidir: `--passphrase-file` DACL denetimi ve `.sdrk`/
   geçici dosya kısıtlaması Windows'ta uygulanır (en iyi çaba); isteğe bağlı TPM 2.0
   mühürlü parola bir parola dosyasını yerel TPM ile korur; ancak KMS/HSM entegrasyonu,

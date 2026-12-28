@@ -10,11 +10,11 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 | v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü) | Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü | [EN](RELEASE_NOTES_v2.3.0.en.md) · [TR](RELEASE_NOTES_v2.3.0.md) |
 | v2.2.0 Beta / Experimental (Nightwing — Paralel Akış ve age Köprüsü Sürümü) | Nightwing — Paralel Akış ve age Köprüsü Sürümü | [EN](RELEASE_NOTES_v2.2.0.en.md) · [TR](RELEASE_NOTES_v2.2.0.md) |
 | v2.1.1 Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) | Bumblebee — Windows ARM64 ve bağımlılık tazeleme | [EN](RELEASE_NOTES_v2.1.1.en.md) · [TR](RELEASE_NOTES_v2.1.1.md) |
-| v2.1.0 Beta / Experimental (Bumblebee — SSH Classical Recipient Release) | Bumblebee — SSH Classical Recipient Release | [EN](RELEASE_NOTES_v2.1.en.md) · [TR](RELEASE_NOTES_v2.1.md) |
-| v2.0.1 Beta / Experimental (Terra — ASCII Armor hotfix) | Terra — ASCII Armor hotfix | [EN](RELEASE_NOTES_v2.0.1.en.md) · [TR](RELEASE_NOTES_v2.0.1.md) |
-| v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) | Terra — Distribution & ASCII Armor Release | [EN](RELEASE_NOTES_v2.0.en.md) · [TR](RELEASE_NOTES_v2.0.md) |
-| v1.9 Format-Frozen, Unaudited (Speedy — Verification & Prototype Release) | Speedy — Verification & Prototype Release | [EN](RELEASE_NOTES_v1.9.en.md) · [TR](RELEASE_NOTES_v1.9.md) |
-| v1.8 Format-Frozen, Unaudited (Kid Flash — Dependency Migration) | Kid Flash — Dependency Migration | [EN](RELEASE_NOTES_v1.8.en.md) · [TR](RELEASE_NOTES_v1.8.md) |
+| v2.1.0 Beta / Experimental (Bumblebee — SSH Klasik Alıcı Sürümü) | Bumblebee — SSH Klasik Alıcı Sürümü | [EN](RELEASE_NOTES_v2.1.en.md) · [TR](RELEASE_NOTES_v2.1.md) |
+| v2.0.1 Beta / Experimental (Terra — ASCII Armor düzeltmesi) | Terra — ASCII Armor düzeltmesi | [EN](RELEASE_NOTES_v2.0.1.en.md) · [TR](RELEASE_NOTES_v2.0.1.md) |
+| v2.0 Beta / Experimental (Terra — Dağıtım ve ASCII Armor Sürümü) | Terra — Dağıtım ve ASCII Armor Sürümü | [EN](RELEASE_NOTES_v2.0.en.md) · [TR](RELEASE_NOTES_v2.0.md) |
+| v1.9 Format-Frozen, Unaudited (Speedy — Doğrulama ve Prototip Sürümü) | Speedy — Doğrulama ve Prototip Sürümü | [EN](RELEASE_NOTES_v1.9.en.md) · [TR](RELEASE_NOTES_v1.9.md) |
+| v1.8 Format-Frozen, Unaudited (Kid Flash — Bağımlılık Geçişi) | Kid Flash — Bağımlılık Geçişi | [EN](RELEASE_NOTES_v1.8.en.md) · [TR](RELEASE_NOTES_v1.8.md) |
 | v1.7 Format-Frozen, Unaudited (Aqualad — Bakım Sürümü) | Aqualad — Bakım Sürümü | [TR](RELEASE_NOTES_v1.7.md) · [EN](RELEASE_NOTES_v1.7.en.md) |
 | v1.6 Format-Frozen, Unaudited (Beast Boy — Karar Sürümü) | Beast Boy — Karar Sürümü | [TR](RELEASE_NOTES_v1.6.md) · [EN](RELEASE_NOTES_v1.6.en.md) |
 | v1.5 Format-Frozen, Unaudited (Cyborg) | Cyborg | [TR](RELEASE_NOTES_v1.5.md) · [EN](RELEASE_NOTES_v1.5.en.md) |
@@ -42,4 +42,4 @@ depo kökü sade kalır ve geçmiş sürümler tek yerde bulunur.
 | v0.2.0-alpha.1 | Samurai Jack | [TR](RELEASE_NOTES_v0.2.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.2.0-alpha.1.en.md) |
 | v0.1.0-alpha.1 | Finn the Human | [TR](RELEASE_NOTES_v0.1.0-alpha.1.md) · [EN](RELEASE_NOTES_v0.1.0-alpha.1.en.md) |
 
-Geri dön: [README.tr.md](../README.tr.md) · [Değişiklik günlüğü](../CHANGELOG.md) · [Sable Lab sürüm notları](https://github.com/Edipcm-hash/sable-lab/tree/main/release-notes)
+Geri dön: [README.tr.md](../README.tr.md) · [Değişiklik günlüğü](../CHANGELOG.md#turkce) · [Sable Lab sürüm notları](https://github.com/Edipcm-hash/sable-lab/tree/main/release-notes)

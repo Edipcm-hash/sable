@@ -109,7 +109,7 @@ of the deterministic regression net to the signature path.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.en.md](README.en.md) / [release-notes/README.md](README.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/TEST_ME.en.md](../docs/TEST_ME.en.md) / [docs/TEST_ME.md](../docs/TEST_ME.md)
 - [docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md](../docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md) /
   [Turkish](../docs/ROADMAP_v1.0_STABLE_UNTESTED.md)

@@ -161,7 +161,7 @@ cargo +nightly fuzz run inspect
   [docs/FORMAT.md](../docs/FORMAT.md), [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
 - [tests/vectors/README.tr.md](../tests/vectors/README.tr.md) — ACVP kaynağı ve filtreleri
 - [fuzz/README.tr.md](../fuzz/README.tr.md)
-- [CHANGELOG.md](../CHANGELOG.md), [SECURITY.md](../SECURITY.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce), [SECURITY.md](../SECURITY.md)
 - NIST ACVP-Server: <https://github.com/usnistgov/ACVP-Server>
 - FIPS 203: <https://csrc.nist.gov/pubs/fips/203/final>; FIPS 204:
   <https://csrc.nist.gov/pubs/fips/204/final>; RFC 8032: <https://www.rfc-editor.org/rfc/rfc8032>

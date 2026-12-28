@@ -7,12 +7,13 @@ small, careful changes are more useful than large rewrites.
 
 ## Before you start
 
-- Read [SECURITY.md](SECURITY.md) and [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md).
+- Read [SECURITY.en.md](SECURITY.en.md) and [docs/THREAT_MODEL.en.md](docs/THREAT_MODEL.en.md).
 - Do not open a public issue for a security problem. Use the private channel described
-  in SECURITY.md.
+  in SECURITY.en.md.
 - Check existing issues before opening a new one.
-- The wire formats and CLI JSON contract are frozen. Changing them needs a new format
-  version and a design note, not a drive-by PR.
+- v1/v2 containers and the current JSON field sets are compatibility targets. Changing
+  them needs a new format version and a design note, not a drive-by PR; while the
+  project is Beta / Experimental, compatibility is not guaranteed.
 
 ## Development setup
 
@@ -51,9 +52,9 @@ docs: correct the v1.4 test count
 
 ## Release and versioning
 
-Formats are frozen at v1.0. Releases are tagged `vX.Y.0` and named after fictional
-characters; the list is in [CREDITS.md](CREDITS.md). Maintainers handle releases and
-release notes.
+The v1/v2 formats remain the current wire versions. Releases are tagged `vX.Y.0` and
+named after fictional characters; the list is in [CREDITS.en.md](CREDITS.en.md).
+Maintainers handle releases and release notes.
 
 ## Questions
 

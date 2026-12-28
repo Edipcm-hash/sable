@@ -86,7 +86,7 @@ decision release.
 - [docs/INTEROP.en.md](../docs/INTEROP.en.md) / [Türkçe](../docs/INTEROP.md)
 - [docs/BENCHMARK.en.md](../docs/BENCHMARK.en.md) / [Türkçe](../docs/BENCHMARK.md)
 - [ROADMAP_NEXT.en.md](../docs/ROADMAP_NEXT.en.md) / [Türkçe](../docs/ROADMAP_NEXT.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [Türkçe](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Türkçe](../CHANGELOG.md#turkce)
 - [v1.4 release notes](RELEASE_NOTES_v1.4.en.md) / [Türkçe](RELEASE_NOTES_v1.4.md)
 
 **This software is provided as-is under the terms of MIT OR Apache-2.0.**

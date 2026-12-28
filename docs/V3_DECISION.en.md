@@ -4,8 +4,11 @@
 
 **Date:** 27 December 2026
 **Release:** v2.0 (Terra — Distribution & ASCII Armor Release)
-**Decision:** Wire format v3 will not be implemented now. v1/v2 stay frozen.
+**Decision:** Wire format v3 will not be implemented now. v1/v2 remain the current wire versions.
 **Review:** when independent evaluation or sufficient external demand exists.
+
+**Current status:** this decision record was written for v2.0; no v3 work had started
+as of v2.3.0.
 
 Sable v2.0 leaves the v1 and v2 wire formats unchanged. These v3 candidates were not
 implemented: metadata privacy (file names, recipient identifiers), key commitment,

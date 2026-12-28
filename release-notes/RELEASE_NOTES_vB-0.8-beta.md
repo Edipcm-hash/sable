@@ -106,7 +106,7 @@ sözleşmesi, uyumluluk matrisi, yeni sözleşme testi ve Test Me v2.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/JSON_CONTRACT.md](../docs/JSON_CONTRACT.md) / [English](../docs/JSON_CONTRACT.en.md)
 - [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md) / [English](../docs/COMPATIBILITY.en.md)
 - [docs/TEST_ME.md](../docs/TEST_ME.md) / [docs/TEST_ME.en.md](../docs/TEST_ME.en.md)

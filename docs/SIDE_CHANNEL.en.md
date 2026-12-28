@@ -2,6 +2,10 @@
 
 > [Türkçe](SIDE_CHANNEL.md) | **English**
 
+**Scope note:** this note records v2.0 measurements. No new side-channel
+measurement was made for the v2.1–v2.3 features (SSH recipients, parallel streaming,
+age/OpenPGP bridges, TPM-sealed passphrase).
+
 This note explains the **exploratory DudeCT probes** in `examples/timing_probe.rs` and
 the memory-hygiene scope of Sable v2.0. It is not a security audit, a constant-time
 proof, a complete side-channel evaluation or a masking claim.

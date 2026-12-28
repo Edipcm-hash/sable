@@ -1,8 +1,8 @@
-# Performance measurements — v1.5–v2.1
+# Performance measurements — v1.5–v2.2.0
 
 > [Türkçe](BENCHMARK.md) | **English**
 
-**Date:** 27 December 2026 · **Release:** v1.5 baseline, v1.6 update, v1.8 re-measurement, v2.1 SSH/hybrid probe
+**Date:** 28 December 2026 · **Release:** v1.5 baseline, v1.6 update, v1.8 re-measurement, v2.1 SSH/hybrid probe, v2.2.0 parallel-streaming observation
 
 Sections 2–4 record the v1.6.0 measurements for history. v1.8 migrates the crypto
 dependencies and improves throughput; the v1.8 numbers are in §1a, measured with the
@@ -10,6 +10,7 @@ v1.8.0 released binary.
 
 `§1b` adds a v2.1.0 probe of hybrid vs classical SSH recipients and signing overhead;
 `§1c` adds a fresh v2.1.0 vs age 1.4.0 comparison using the cached age binary.
+`§1d` records the v2.2.0 observation quoted by later release notes.
 
 Measurements from one development machine. They are not a guarantee and not a
 same-feature comparison between tools. Environment for the CLI runs below:
@@ -111,6 +112,14 @@ Against v1.8 (§1a), v2.1 throughput is in the same range within run-to-run nois
 "at least 80% of age 1.4 at 1 GiB" target is still **not met** for encryption and the
 smaller sizes. SSH `-R` (classical-only) and hybrid SSH/hybrid probe numbers are in
 §1b; these age rows cover the normal hybrid Sable recipient path only.
+
+## 1d. v2.2.0 parallel streaming — one-machine observation
+
+The [v2.2.0 release notes](../release-notes/RELEASE_NOTES_v2.2.0.en.md) record best
+observed results at 64/128/1024 MiB: encrypt 900.8 / 941.9 / 1,003.4 MiB/s
+(≈82 / 80.5 / 79.9% of age) and decrypt 572.7 / 705.2 / 846.0 MiB/s
+(≈52 / 58 / 63% of age). These are noisy single-machine observations; no multi-run
+raw table was retained, and the 80% target was not reliably met.
 
 ## 2. End-to-end CLI comparison
 

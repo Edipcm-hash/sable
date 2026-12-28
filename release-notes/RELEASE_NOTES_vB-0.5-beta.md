@@ -110,7 +110,7 @@ regresyon ağının imza yoluna genişletilmesi.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/TEST_ME.md](../docs/TEST_ME.md) / [docs/TEST_ME.en.md](../docs/TEST_ME.en.md)
 - [docs/ROADMAP_v1.0_STABLE_UNTESTED.md](../docs/ROADMAP_v1.0_STABLE_UNTESTED.md) /
   [English](../docs/ROADMAP_v1.0_STABLE_UNTESTED.en.md)

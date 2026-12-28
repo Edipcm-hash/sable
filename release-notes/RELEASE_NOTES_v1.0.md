@@ -121,7 +121,7 @@ bağımsız güvenlik denetimi veya kapsamlı dış değerlendirme olmadığın�
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/V1_RELEASE_CHECKLIST.md](../docs/V1_RELEASE_CHECKLIST.md) / [English](../docs/V1_RELEASE_CHECKLIST.en.md)
 - [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md) / [English](../docs/COMPATIBILITY.en.md)
 - [docs/JSON_CONTRACT.md](../docs/JSON_CONTRACT.md) / [English](../docs/JSON_CONTRACT.en.md)

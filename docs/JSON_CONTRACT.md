@@ -1,12 +1,13 @@
-# CLI JSON sözleşmesi — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) (dondurulmuş)
+# CLI JSON sözleşmesi — v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)
 
 > **Türkçe** | [English](JSON_CONTRACT.en.md)
 
 Bu belge `inspect --json`, `verify --json`, `identity --json` ve `decrypt --json`
 komutlarının başarı çıktısını ve hata davranışını tanımlar. `inspect`/`verify`/
-`identity` alan kümeleri v1.0'da dondurulmuştur ve 1.x'te korunur; `decrypt --json`
-v1.2'de ayrı, yeni bir alan kümesi olarak eklenir. Alan adları, tipleri ve anlamları
-1.x'te değişmez; değişiklik yeni bir major sürüm ve sürüm notu gerektirir. Bu bir
+`identity` alan kümeleri v1.0'da eklenmiştir ve v2.3.0'a kadar değişmedi; `decrypt
+--json` v1.2'de ayrı, yeni bir alan kümesi olarak eklendi. Alan adları, tipleri ve
+anlamları güncel sürümde kararlıdır; Beta / Experimental olduğu sürece uyumluluk
+garanti edilmez, değişiklik sürüm notu (kırıcıysa yeni bir major sürüm) gerektirir. Bu bir
 güvenlik iddiası veya biçim doğrulaması değildir. v1.2'deki tek bilinçli değişiklik
 `inspect --json` içindeki `signature_verified` alanının değeridir: artık `false`
 yerine `null`'dur (bkz. §2); alan kümesinin kendisi değişmemiştir.

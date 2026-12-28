@@ -243,7 +243,7 @@ Test ve lint komutları: `.\scripts\build.ps1 test --offline --quiet`,
 - [README.tr.md](../README.tr.md), [docs/FORMAT.md](../docs/FORMAT.md),
   [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md),
   [docs/ROADMAP.md](../docs/ROADMAP.md), [SECURITY.md](../SECURITY.md),
-  [CHANGELOG.md](../CHANGELOG.md).
+  [Changelog (Türkçe)](../CHANGELOG.md#turkce).
 - [lab/docs/ANALYSIS_v0.2.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.md),
   [lab/docs/DESIGN.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.md), [lab/README.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.md).
 - Bağımsız doğrulama: [lab/docs/research/independent-verification.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.md)

@@ -42,4 +42,4 @@ the repository root stays tidy and historical releases are in one place.
 | v0.2.0-alpha.1 | Samurai Jack | [EN](RELEASE_NOTES_v0.2.0-alpha.1.en.md) · [TR](RELEASE_NOTES_v0.2.0-alpha.1.md) |
 | v0.1.0-alpha.1 | Finn the Human | [EN](RELEASE_NOTES_v0.1.0-alpha.1.en.md) · [TR](RELEASE_NOTES_v0.1.0-alpha.1.md) |
 
-Back: [README.md](../README.md) · [Changelog](../CHANGELOG.en.md) · [Sable Lab release notes](https://github.com/Edipcm-hash/sable-lab/tree/main/release-notes)
+Back: [README.md](../README.md) · [Changelog](../CHANGELOG.md#english) · [Sable Lab release notes](https://github.com/Edipcm-hash/sable-lab/tree/main/release-notes)

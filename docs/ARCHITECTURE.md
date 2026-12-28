@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ARCHITECTURE.en.md)
 
-> Durum: v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
+> Durum: v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü). Bağımsız denetim yok. Bu belge tasarımı anlatır; güvenlik
 > iddiası olarak okunmamalıdır. Tehditler ve karşı önlemler
 > [THREAT_MODEL.md](THREAT_MODEL.md) dosyasındadır.
 
@@ -37,18 +37,25 @@ Simetrik tarafta AES-256-GCM ve SHA-256/HKDF kullanılır. AES-256, Grover etkis
 | `src/identity.rs` | X25519 + ML-KEM-768 gizli/açık anahtar çifti; açık anahtar metni; 16 baytlık alıcı kimliği ve SHA-256 parmak izi; Argon2id + AES-256-GCM ile `.sdrk` sarması |
 | `src/container.rs` | Hibrit KEM sarması, HKDF, 64 KiB parçalı AES-256-GCM akışı, başlık kodlama/doğrulama, `inspect` |
 | `src/signing.rs` | Ed25519 + ML-DSA-65 hibrit imza anahtarları, 64 baytlık özet imzalama/doğrulama, `.sigpub` kodlaması |
+| `src/armor.rs` | Sıkı `SABLE MESSAGE` ASCII armor kodlama/çözme |
+| `src/ssh.rs` | `-R` / `--ssh-key` için klasik X25519-SSH alıcı/çözme dönüşümü |
+| `src/age.rs` | age v1 köprüsü: X25519, scrypt, `ssh-ed25519`, armor |
+| `src/openpgp.rs` | rpgp ile OpenPGP SEIPD v1 şifreleme/çözme ve açık sertifikalı imza doğrulaması |
+| `src/tpm.rs` | İsteğe bağlı TPM 2.0 mühürlü parola dosyası (`tpm-seal` ve saydam açma) |
+| `src/mem.rs`, `src/winacl.rs` | En iyi çaba kilitli/sıfırlanan tamponlar ve Windows DACL yardımcıları |
 | `src/error.rs` | Genel hata türleri; kimlik doğrulama hataları tek tip mesajla döner |
-| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`, `--json`, `--require-signature`), `inspect`, `identity` komutları; geçici dosya + yeniden adlandırma ile çıktı (`--force` yolunda mevcut çıktı yedek ada taşınır ve yayın başarısız olursa geri yüklenir); parola okuma |
+| `src/main.rs` | CLI komutları: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `tpm-seal`; geçici dosya + yeniden adlandırma ile çıktı; parola okuma |
 | `tests/roundtrip.rs` | Uçtan uca, parça sınırları, bozulma, yanlış anahtar, biçim reddi testleri |
 | `tests/signing.rs` | v2 imzalı konteyner turu, sınır boyutları, imza/footer bozulma ve red testleri |
 | `tests/cli.rs` | Gerçek ikiliyle süreç seviyesinde CLI testleri |
 
-Kütüphane `#![forbid(unsafe_code)]` içerir. Kriptografik işlemler için kullanılan başlıca
-kütüphaneler: `ml-kem 0.3.8` (RustCrypto, `zeroize` özelliği açık), `ml-dsa 0.1.3`
-(RustCrypto, `zeroize`), `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0` (ikisi de
-`curve25519-dalek 5.1.0`),
-`aes-gcm 0.10.3`, `hkdf 0.13.0`, `sha2 0.11.3`, `argon2 0.5.3`. Sürümler `Cargo.lock`
-içinde pinlidir. `ml-dsa` README'si bağımsız denetim yapılmadığını belirtir.
+Kütüphane `#![forbid(unsafe_code)]` içerir. Doğrudan kripto bağımlılıkları `Cargo.lock`
+içinde `ml-kem 0.3.8`, `ml-dsa 0.1.3`, `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0`
+(`curve25519-dalek 5.1.0`), `aes-gcm 0.11.1`, `hkdf 0.13.0`, `sha2 0.11.3`,
+`argon2 0.6.0`, `pgp 0.23.1` ve `scrypt 0.12.0` sürümlerine çözülür. İsteğe bağlı
+`hardwareseal 0.1.1` bağımlılığı TPM desteği için eski bir RustCrypto nesli getirir; bu
+yinelenen sürümler `deny.toml` içinde kayıtlıdır. `ml-dsa` README'si bağımsız denetim
+yapılmadığını belirtir.
 
 ## 3. Anahtar hiyerarşisi
 
@@ -182,14 +189,16 @@ işlem ancak başarıyla biterse hedef ada taşınır.
 - Gizli malzeme hata mesajlarına, stdout'a veya hata ayıklama çıktısına yazılmaz
   (`Identity` ve `RecipientPublic` `Debug` çıktıları sınırlıdır).
 
-## 6. Bilinçli olarak kapsam dışı — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)
+## 6. Bilinçli olarak kapsam dışı — v2.3.0 Beta / Experimental (Blue Beetle — Anahtar Yönetimi ve Birlikte Çalışabilirlik Sürümü)
 
 - Gönderen imzasının zorunlu olması, PKI/trust anchor, anahtar sahipliği, iptal/rotasyon ve
   imza tekrarına karşı tazelik (nonce/zaman damgası). v2 isteğe bağlı imza sunar; imzasız
   v1 kabul edilir ve `--from` ancak kullanıcı isterse imzayı zorunlu kılar.
 - Metadata gizliliği, dolgu (padding) ile boyut gizleme.
 - Anahtar değişimi protokolü, sunucu, çok kullanıcılı erişim yönetimi, anahtar rotasyonu,
-  iptal, kurtarma, HSM/TPM entegrasyonu.
+  iptal, kurtarma, KMS/HSM entegrasyonu, donanım destekli Sable anahtarları ve
+  ssh-agent. TPM 2.0 yalnızca bir parolayı bekleyişte mühürlemek için kullanılır
+  (yalnız donanım varlığı).
 - İleriye dönük gizlilik (alıcı uzun vadeli anahtarı ele geçerse geçmiş dosyaların
   korunması), post-compromise security.
 - Yan kanal sertleştirmesi (maskeleme, sabit zamanlama kanıtı) ve tam bellek kilitleme
@@ -197,60 +206,39 @@ işlem ancak başarıyla biterse hedef ada taşınır.
   yalnızca kısa ömürlü tamponlarda en iyi çaba `mlock`/`VirtualLock` vardır.
 - Resmi FIPS 203/204 sertifikasyonu/tam ACVP uyumu, bağımsız denetim, biçim kararlılığı.
 - Kullanıcı kimlik doğrulaması dışındaki yetkilendirme, çok kişili politika.
+- age v1 ve OpenPGP köprüleri ayrı klasik yollardır: RFC 9980 kuantum sonrası OpenPGP,
+  OpenPGP imzalama, güven ağı, iptal/son kullanma politikası veya clearsigned düz metin
+  çıkarımı yoktur. age tarafında `age1pq1`, `ssh-rsa` veya plugin desteği yoktur.
 
 Ayrıntılı tehdit listesi ve artık riskler: [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## 7. Mevcut durum
+## 7. Güncel durum (v2.3.0)
 
-- Derleme: `cargo build --offline` — başarılı (bu ortamda `scripts/build.ps1` ile).
-- Testler: Windows'ta **38**, Unix'te **39** test başarılı (12 birim, 5 ACVP vektör, 4 CLI,
-  2 sağlamlık, 9 uçtan uca, 3 imzalı konteyner, 1 deterministik known-answer, 1 JSON
-  sözleşme, 1 doküman;
-  Unix'e özel 1 dosya izni testi).
-  `cargo clippy --all-targets -- -D warnings` ve `cargo fmt --check` temiz.
-- Doğrulama: `tests/acvp.rs` NIST ACVP-Server vektörleriyle ML-KEM-768 ve ML-DSA-65
-  için **115 vaka**; `tests/robustness.rs` mutasyon/rastgele girdi ve anahtar metni
-  testleri; v1.2'de `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748
-  X25519, RFC 8032 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM vektörleri),
-  `tests/truncation_matrix.rs` ve `tests/guards.rs` eklendi; `fuzz/` altında
-  `inspect`, `decrypt`, `public_keys`, `identity`, `verify`,
-  `valid_mutations` (geçerli imzalı konteyner üzerine XOR mutasyonu) hedefleri;
-  `tests/known_answer.rs` sabit altyapılı deterministik konteyner/AEAD
-  altın özetleri; CI `.github/workflows/ci.yml`.
-- Bellek/sertleştirme: `src/mem.rs` sayfa hizalı `LockedBytes<N>` (mlock/VirtualLock,
-  kilit reddedilirse yine `zeroize`); 64 KiB `LockedBuffer` parça düz metni/kimlik
-  serileştirmesi, 4 KiB kullanılabilir alanlı `LockedKey` ise geçici CEK ve KEK için
-  kullanılır; `examples/timing_probe.rs` keşifsel DudeCT probu (sabit zamanlılık
-  kanıtı değildir).
-- Performans: AES-256-GCM parça şifreleme/çözme yerinde (in-place) yapılır ve parça
-  başına ciphertext tamponu yeniden kullanılır; `examples/transform_bench.rs` bellek
-  içi throughput ölçümü sağlar (yaklaşık sonuçlar sürüm notlarında; gürültülü smoke).
-- Kullanılabilirlik: `sable inspect <dosya> --json` başlık özetini kararlı JSON
-  alanlarıyla yazar; `signature_verified` `null`'dır çünkü inspect imza doğrulamaz
-  (doğrulanmış sonuç için `verify --json` / `decrypt --json` kullanın).
-- Değerlendirme: `scripts/test_me.py` (Test Me v11) geçici klasörde sentetik veriyle
-  black-box smoke çalıştırır (86 kontrol); `docs/TEST_ME.md` dış değerlendiriciler için L0–L7 yol
-  haritasıdır; CI bu smoke betiğini de çalıştırır. Sürüm notları `release-notes/`
-  klasöründe toplanır.
-- Otomasyon: `sable verify <dosya> --json`, `sable identity <anahtar> --json` ve
-  (v1.2) `sable decrypt <dosya> --json` başarıda kararlı JSON yazar; hatalar
-  stderr + sıfır dışı çıkış kodudur ve başarı JSON'u basılmaz.
-- İmza doğrulama: `sable verify <dosya> [--from <sigpub>]` v2 imzasını şifre çözmeden
-  ve parola olmadan doğrular; imzalayanın parmak izini yazdırır, `--from` ile beklenen
-  anahtarı sabitler, v1/bozuk/kesik konteynerleri reddeder.
-- Tedarik zinciri: `scripts/generate_sbom.py` Cargo metadata'sından CycloneDX 1.5 SBOM
-  üretir (`sbom.cdx.json`); `deny.toml` ile `cargo deny check` (advisory, lisans, ban,
-  kaynak) CI'da çalışır. `scripts/check_reproducible.py` iki release derlemesini
-  yol eşleme ve `SOURCE_DATE_EPOCH=0` ile karşılaştırır; CI'da ayrı `reproducible`
-  işi vardır (kontrollü ortam kontrolü, ortamlar arası garanti değil). Belgeler
-  İngilizce/Türkçe çift dosyalar ve sayfa başındaki dil bağlantılarıyla sunulur.
-  `scripts/validate_sbom.py` SBOM'un yapısal tutarlılığını doğrular;
-  `scripts/package_release.py` sürüm arşivi, `RELEASE_MANIFEST.json` ve
-  `SHA256SUMS` üretir. Artefaktlar GitHub sürümüne eklenir; imza/SLSA provenance
-  yoktur. Ayrıntılar [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
-  Sable Lab ayrı [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab)
-  deposundadır; bu depo CI'ı Lab testlerini çalıştırmaz.
-- Elle CLI duman testi: kimlik üretimi (v2 + `.sigpub`), iki alıcılı şifreleme,
-  imzalı v2 şifreleme, `--from` ile imza doğrulama/yanlış gönderen reddi,
-  yanlış parola/anahtar reddi, başlık/gövde/imza bozulması reddi, çıktı üzerine yazma koruması.
-- Sonraki adımlar: [ROADMAP.md](ROADMAP.md).
+- **Testler ve CI:** Windows'ta 93, Unix'te 96 Rust testi; ayrıca `clippy -D warnings`,
+  doctest'ler, `cargo deny`, Test Me v11 (86 kontrol), age 1.4.0 interop, sabitlenmiş
+  C2SP/CCTV testkit'i (128 geçti, 19 PQ vektörü atlandı), GnuPG 2.4.9 OpenPGP interop
+  ve yerel TPM 2.0 kontrolü (12/12; barındırılan CI'da değil). Koşu kimlikleri ve güncel
+  sayılar için [STATUS](STATUS.md) belgesine bakın.
+- **Biçim ve tehdit tasarımı:** v1/v2 konteynerleri, hibrit KEM/imza transcript'leri,
+  AES-256-GCM parça çerçevelemesi ve JSON çıktıları bu dosya, [FORMAT](FORMAT.md) ve
+  [THREAT_MODEL](THREAT_MODEL.md) belgelerinde anlatılır. SMT modeli yedi
+  çerçeveleme/alan-ayırma kontrolünü; yedi libFuzzer hedefi ayrıştırma, şifre çözme,
+  anahtar kodlama, imza ve mutasyon yollarını kapsar. rpgp veya TPM kod yolları için
+  yeni bir v2.3.0 fuzz kampanyası koşulmadı.
+- **Anahtar yönetimi:** Argon2id korumalı `.sdrk` dosyaları, `passwd` ile yerinde
+  rotasyon, yerel imzalayan güven deposu ve isteğe bağlı TPM mühürlü parola. KMS/HSM,
+  donanım destekli Sable anahtarları, ssh-agent veya escrow servisi yoktur.
+- **Birlikte çalışabilirlik:** klasik age v1 (X25519, scrypt, `ssh-ed25519`, ASCII
+  armor) ve klasik OpenPGP (SEIPD v1 şifreleme/çözme; gömülü, yalnız imzalı,
+  clearsigned ve ayrık imzaların açık sertifikalı doğrulaması). Bu yollar Sable
+  konteynerlerinden ayrıdır ve kuantum sonrası değildir.
+- **Tedarik zinciri ve dağıtım:** CycloneDX 1.5 SBOM (255 bileşen / 256 düğüm),
+  `cargo deny`, kontrollü yerel tekrarlanabilirlik ve bloklayıcı barındırılan Windows
+  tekrarlanabilirliği, yedi platform ZIP'i, crates.io, Homebrew, kurucular ve winget
+  manifestleri. Sürüm dosyaları GitHub/Sigstore SLSA sürüm dosyası attestation'ı taşır;
+  build-time provenance değildir; kod imzalama veya notarization yoktur. Bkz.
+  [RELEASE_PROCESS](RELEASE_PROCESS.md) ve [PROVENANCE](PROVENANCE.md).
+- **Belgeler:** güncel kullanıcı belgeleri İngilizce/Türkçe çiftler halinde tutulur.
+  Bazı katkıcı belgeleri ve tarihsel doğrulama kayıtları yalnız İngilizcedir. README
+  demo GIF'i `scripts/make_demo.py` tarafından üretilir.
+- **Sonraki adımlar:** [ROADMAP_NEXT](ROADMAP_NEXT.md).

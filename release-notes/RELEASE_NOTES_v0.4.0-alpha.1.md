@@ -97,7 +97,7 @@ veya SBOM'un varlığı güvenlik kanıtı değildir.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)
 - [sbom.cdx.json](../sbom.cdx.json)
 - [scripts/generate_sbom.py](../scripts/generate_sbom.py)

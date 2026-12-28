@@ -18,6 +18,9 @@ okuma "Access is denied" ile başarısız oluyordu. v2.0.1 geçici çözülmüş
 armor girdisinin dizininde oluşturur; yalnız bu başarısız olursa sistem TEMP'ine düşer.
 Tel biçimi, CLI seçeneği veya JSON alanı değişmedi.
 
+v2.0 sürümü aynı dört platform paketini ve aşağıdaki v2.0.1 yama setini yayınlamaya
+devam eder.
+
 ## 2. Doğrulama özeti
 
 | Kontrol | Sonuç |

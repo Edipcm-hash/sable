@@ -122,7 +122,7 @@ evaluation. **This is not a security approval or a production-readiness claim.**
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.en.md](README.en.md) / [release-notes/README.md](README.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/V1_RELEASE_CHECKLIST.en.md](../docs/V1_RELEASE_CHECKLIST.en.md) / [Türkçe](../docs/V1_RELEASE_CHECKLIST.md)
 - [docs/COMPATIBILITY.en.md](../docs/COMPATIBILITY.en.md) / [Türkçe](../docs/COMPATIBILITY.md)
 - [docs/JSON_CONTRACT.en.md](../docs/JSON_CONTRACT.en.md) / [Türkçe](../docs/JSON_CONTRACT.md)

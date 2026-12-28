@@ -1,12 +1,14 @@
-# CLI JSON contract — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) (frozen)
+# CLI JSON contract — v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)
 
 > [Türkçe](JSON_CONTRACT.md) | **English**
 
 This document defines the success output and failure behavior of `inspect --json`,
 `verify --json`, `identity --json` and `decrypt --json`. The `inspect`/`verify`/
-`identity` field sets were frozen in v1.0 and remain frozen in 1.x; `decrypt --json`
-is added in v1.2 as a new, separate field set. Field names, types and meanings do not
-change in 1.x; any change requires a new major version and a release note. This is not
+`identity` field sets were introduced in v1.0 and have remained unchanged through
+v2.3.0; `decrypt --json` was added in v1.2 as a new, separate field set. Field names,
+types and meanings are stable in the current release; while Beta / Experimental,
+compatibility is not guaranteed, and any change requires a release note (and a new
+major version if breaking). This is not
 a security claim or format validation. The only deliberate change in v1.2 is the
 value of `signature_verified` in `inspect --json`: it is now `null` instead of
 `false` (see §2); the field set itself is unchanged.

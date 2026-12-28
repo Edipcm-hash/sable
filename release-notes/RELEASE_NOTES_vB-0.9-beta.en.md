@@ -106,7 +106,7 @@ are assessed in
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.en.md](README.en.md) / [release-notes/README.md](README.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/RELEASE_CHECKLIST.en.md](../docs/RELEASE_CHECKLIST.en.md) / [Türkçe](../docs/RELEASE_CHECKLIST.md)
 - [docs/JSON_CONTRACT.en.md](../docs/JSON_CONTRACT.en.md) / [Türkçe](../docs/JSON_CONTRACT.md)
 - [docs/COMPATIBILITY.en.md](../docs/COMPATIBILITY.en.md) / [Türkçe](../docs/COMPATIBILITY.md)

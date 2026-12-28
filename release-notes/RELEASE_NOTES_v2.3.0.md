@@ -119,12 +119,12 @@ takip eder.
 
 ## 5. Katkılar ve bağlantılar
 
-Proje lideri: Edipcm. Geliştirme desteği: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
+Proje lideri: Edipcm. Topluluk desteği ve geri bildirim: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
 NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard,
 DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid,
 B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon,
 Vo1dWalker. Bkz. [CREDITS](../CREDITS.md).
 
-- [README](../README.md) · [age köprüsü](../docs/AGE_INTEROP.md) · [OpenPGP köprüsü](../docs/OPENPGP_INTEROP.md) · [TPM mühürlü parola](../docs/TPM.md)
+- [README](../README.tr.md) · [age köprüsü](../docs/AGE_INTEROP.md) · [OpenPGP köprüsü](../docs/OPENPGP_INTEROP.md) · [TPM mühürlü parola](../docs/TPM.md)
 - [Anahtar yönetimi](../docs/KEY_MANAGEMENT.md) · [Provenance](../docs/PROVENANCE.md) · [Benchmark](../docs/BENCHMARK.md) · [Durum](../docs/STATUS.md)
 - [v2.2.0 sürüm notları](RELEASE_NOTES_v2.2.0.md) · [Tüm sürüm notları](README.md)

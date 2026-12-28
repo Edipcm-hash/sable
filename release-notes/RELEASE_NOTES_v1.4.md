@@ -106,7 +106,7 @@ Henüz yapılmayan / sonraki sürümlere kalanlar:
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [ROADMAP_NEXT.md](../docs/ROADMAP_NEXT.md) / [English](../docs/ROADMAP_NEXT.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [English](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [English](../CHANGELOG.md#english)
 - [docs/TEST_ME.md](../docs/TEST_ME.md) / [English](../docs/TEST_ME.en.md)
 - [release-notes/README.md](README.md) / [English](README.en.md)
 - [v1.3 sürüm notları](RELEASE_NOTES_v1.3.md) / [English](RELEASE_NOTES_v1.3.en.md)

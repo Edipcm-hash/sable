@@ -119,7 +119,7 @@ kampanya henüz kanıtlanmadı.
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [LICENSE-MIT](../LICENSE-MIT) / [LICENSE-APACHE](../LICENSE-APACHE)
 - [formal/README.md](../formal/README.md) / [Türkçe](../formal/README.tr.md)
 - [docs/SIDE_CHANNEL.md](../docs/SIDE_CHANNEL.md) / [English](../docs/SIDE_CHANNEL.en.md)

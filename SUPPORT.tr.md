@@ -11,7 +11,7 @@ Sable küçük, bakım modunda bir açık kaynak projedir. Destek en iyi çabad�
 - **Güvenlik açığı:** genel issue açmayın.
   [GitHub özel güvenlik açığı bildirimi](https://github.com/Edipcm-hash/sable/security/advisories/new)
   kullanın; bkz. [SECURITY.md](SECURITY.md).
-- **Kullanım veya değerlendirme sorusu:** önce [README.md](README.tr.md),
+- **Kullanım veya değerlendirme sorusu:** önce [README.tr.md](README.tr.md),
   [Test Me](docs/TEST_ME.md), [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) ve
   [Tehdit modeli](docs/THREAT_MODEL.md) belgelerine bakın; hâlâ belirsizse issue açın.
 

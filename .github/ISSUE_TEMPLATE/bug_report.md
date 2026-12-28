@@ -26,4 +26,4 @@ Paste stdout/stderr or `--json` output. Remove paths and personal data if needed
 ## Checks
 
 - [ ] I searched existing issues.
-- [ ] This is not a security vulnerability (those go through SECURITY.md).
+- [ ] This is not a security vulnerability (those go through SECURITY.en.md).

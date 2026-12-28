@@ -144,7 +144,7 @@ vektörlerinin veya `cargo deny` sonucunun geçmesi güvenlik kanıtı değildir
 ## 8. Kaynaklar
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/ROADMAP.md](../docs/ROADMAP.md) / [docs/ROADMAP.en.md](../docs/ROADMAP.en.md)
 - [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) / [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md)
 - [SECURITY.md](../SECURITY.md) / [SECURITY.en.md](../SECURITY.en.md)

@@ -5,14 +5,14 @@
 ## Takım
 
 - **Takım Lideri:** Edipcm ([GitHub: Edipcm-hash](https://github.com/Edipcm-hash))
-- **Geliştirme desteği:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar,
+- **Topluluk desteği ve geri bildirim:** Xander1, GLoi, OneOneCat, SinaiT, Valar1, NeoCode, Andar,
   IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard, DarkC0der,
   Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid, B1naryBoy,
   KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon, Vo1dWalker
 - **Geliştirme ve bakım:** Sable katkıcıları
 - **Bağımsız denetim/dış test:** yok (bu sürümde kapsam dışı; bkz. [SECURITY.md](SECURITY.md))
 
-Geliştirme desteği listesindeki arkadaşlara ve Sable'ı deneyen, test eden, belgeleyen,
+Topluluk desteği ve geri bildirim listesindeki arkadaşlara ve Sable'ı deneyen, test eden, belgeleyen,
 hata bildiren herkese teşekkürler. Proje; RustCrypto bağımlılıklarının, açık kaynak
 kriptografi topluluğunun, age/OpenPGP ekosistemlerinin ve NIST post-kuantum
 çalışmalarının üzerine kurulu.
@@ -30,7 +30,7 @@ Bubbles (v0.9), Mordecai (vB-0.1), Rigby (vB-0.2), Darwin Watterson (vB-0.3), Be
 (vB-0.9), Robin (v1.0, geriye dönük), Blossom (v1.1), Buttercup (v1.2), Raven (v1.3),
 Starfire (v1.4), Cyborg (v1.5), Beast Boy (v1.6), Aqualad (v1.7), Kid Flash (v1.8), Speedy (v1.9), Terra (v2.0), Bumblebee (v2.1), Nightwing (v2.2), Blue Beetle (v2.3).
 
-Gerçek katkıcı listesi için depodaki commit geçmişine ve
+Kod ve belge commit geçmişi için depo günlüğüne ve
 [GitHub katkılarına](https://github.com/Edipcm-hash/sable/graphs/contributors) bakılabilir.
 
 ## Açık kaynak bileşenleri

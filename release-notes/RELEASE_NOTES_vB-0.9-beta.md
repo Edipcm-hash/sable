@@ -106,7 +106,7 @@ v1.0 etiketi bu sürümle verilmez. v1.0 giriş kapısı ve aşağıdaki açık 
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md) / [English](../docs/RELEASE_CHECKLIST.en.md)
 - [docs/JSON_CONTRACT.md](../docs/JSON_CONTRACT.md) / [English](../docs/JSON_CONTRACT.en.md)
 - [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md) / [English](../docs/COMPATIBILITY.en.md)

@@ -108,7 +108,7 @@ protected by the existing round-trip/signature/ACVP tests; no new behavior is ad
 ## 7. References
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [CHANGELOG.md](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Changelog (Türkçe)](../CHANGELOG.md#turkce)
 - [docs/ROADMAP.en.md](../docs/ROADMAP.en.md) / [docs/ROADMAP.md](../docs/ROADMAP.md)
 - [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md) / [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md)
 - [SECURITY.en.md](../SECURITY.en.md) / [SECURITY.md](../SECURITY.md)

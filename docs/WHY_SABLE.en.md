@@ -46,7 +46,7 @@ Sable is production-hardened or audited.
 - **One file, one command.** `encrypt --sign` is the default happy path; verification
   is built in rather than bolted on.
 - **Text-friendly.** `--armor` makes the same authenticated container pasteable.
-- **Honest status.** Beta / Experimental, no audit claim; the old Format-Frozen label
+- **Current status.** Beta / Experimental, no audit claim; the old Format-Frozen label
   was retired so the container can still learn from external feedback.
 
 ## What it is not

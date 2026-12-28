@@ -10,8 +10,9 @@ büyük yeniden yazmalardan çok küçük ve dikkatli değişiklikler daha fayda
 - [SECURITY.md](SECURITY.md) ve [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) belgelerini oku.
 - Güvenlik sorunu için herkese açık issue açma; SECURITY.md'deki özel kanalı kullan.
 - Yeni bir issue açmadan önce mevcut issue'lara bak.
-- Tel biçimleri ve CLI JSON sözleşmesi dondurulmuş. Değişiklik yeni bir biçim sürümü
-  ve tasarım notu ister; tek seferlik bir PR yeterli değil.
+- v1/v2 konteynerleri ve mevcut JSON alan kümeleri uyumluluk hedefleridir; bunları
+  değiştirmek yeni bir biçim sürümü ve tasarım notu gerektirir, hızlı bir PR değil.
+  Proje Beta / Experimental olduğu sürece uyumluluk garanti edilmez.
 
 ## Geliştirme ortamı
 
@@ -50,7 +51,7 @@ docs: v1.4 test sayısını düzelt
 
 ## Sürüm ve sürümleme
 
-Biçimler v1.0'da donduruldu. Sürümler `vX.Y.0` olarak etiketlenir ve kurgusal
+v1/v2 biçimleri güncel tel sürümleri olarak kalır. Sürümler `vX.Y.0` olarak etiketlenir ve kurgusal
 karakter adlarıyla adlandırılır; liste [CREDITS.md](CREDITS.md) içinde. Sürümleri ve
 sürüm notlarını bakımcılar yönetir.
 

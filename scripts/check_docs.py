@@ -239,10 +239,11 @@ def main() -> int:
     cargo_version, status, tm_version, check_count, _ = read_versions()
     versions = check_security_versions()
     check_reproducible_claim(cargo_version)
+    row_label = "supported-version table row" if versions == 1 else "supported-version table rows"
     print(
         f"docs check OK: {file_count} Markdown files, {link_count} local links; "
         f"Sable {cargo_version} ({status}); Test Me v{tm_version}, {check_count} checks; "
-        f"{versions} supported versions"
+        f"{versions} {row_label}"
     )
     return 0
 

@@ -164,7 +164,7 @@ Aşağıdaki bulgular v1.2'de ele alındı:
 - Yeni `tests/truncation_matrix.rs` (truncation matrisi) ve `tests/guards.rs` (Argon2
   parametre sınırları ve `MAX_RECIPIENTS` guard'ları).
 - `tests/cli.rs` ve `tests/json_contract.rs` genişletildi.
-- Test sayıları: **Windows'ta 57, Unix'te 59 Rust testi**.
+- Test sayıları: **Windows'ta 62, Unix'te 64 Rust testi**.
 - Yeni fuzz hedefi `valid_structural` (uzunluk değiştiren yapısal mutasyonlar) ve
   commit'li seed corpus (`fuzz/corpus_seed/`); çoklu-OS fuzz workflow'u artık yedi
   hedef çalıştırıyor ve corpus'tan besleniyor.
@@ -189,7 +189,7 @@ Aşağıdaki bulgular v1.2'de ele alındı:
 
 | Kontrol | Sonuç |
 |---|---|
-| Sable Rust testleri | **Windows'ta 57 / Unix'te 59** |
+| Sable Rust testleri | **Windows'ta 62 / Unix'te 64** |
 | Test Me v3 | **55 kontrol** (değişmedi) |
 | ACVP | **115 vaka** (değişmedi) |
 | Tekrarlanabilir binary | **61925ce25fc0db33c563ab3aece31d4bdba89484d748b1d9a71880d4346e702a** — **1.465.856 bayt** |
@@ -229,7 +229,7 @@ CI), B-062 (osv-scan) ve B-001/B-005'in Windows ACL kısmı — hepsi v1.2'de el
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [release-notes/README.md](README.md) / [release-notes/README.en.md](README.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [CHANGELOG.en.md](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [Changelog (English)](../CHANGELOG.md#english)
 - [docs/FORMAT.md](../docs/FORMAT.md) / [English](../docs/FORMAT.en.md)
 - [docs/JSON_CONTRACT.md](../docs/JSON_CONTRACT.md) / [English](../docs/JSON_CONTRACT.en.md)
 - [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md) / [English](../docs/COMPATIBILITY.en.md)

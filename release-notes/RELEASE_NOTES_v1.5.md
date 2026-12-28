@@ -83,7 +83,7 @@ KMS/HSM, donanım anahtarı, GUI prototipi ve tam benchmark karşılaştırması
 - [docs/INTEROP.md](../docs/INTEROP.md) / [English](../docs/INTEROP.en.md)
 - [docs/BENCHMARK.md](../docs/BENCHMARK.md) / [English](../docs/BENCHMARK.en.md)
 - [ROADMAP_NEXT.md](../docs/ROADMAP_NEXT.md) / [English](../docs/ROADMAP_NEXT.en.md)
-- [CHANGELOG.md](../CHANGELOG.md) / [English](../CHANGELOG.en.md)
+- [Changelog (Türkçe)](../CHANGELOG.md#turkce) / [English](../CHANGELOG.md#english)
 - [v1.4 sürüm notları](RELEASE_NOTES_v1.4.md) / [English](RELEASE_NOTES_v1.4.en.md)
 
 **Bu yazılım olduğu gibi sunulur; MIT OR Apache-2.0 koşullarıyla sağlanır.**

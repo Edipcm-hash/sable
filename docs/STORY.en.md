@@ -3,7 +3,8 @@
 > [Türkçe](STORY.md) | **English**
 
 This is the story behind the code, written by the maintainer. It is not a security
-claim; the honest status is in [STATUS](STATUS.en.md).
+claim; the current status is in [STATUS](STATUS.en.md). The essay was written at the
+v2.0 release; later capabilities and limits are recorded in the README and STATUS.
 
 ## Where it started
 
@@ -15,7 +16,7 @@ both classical and post-quantum, and still let the recipient know who sent it?
 The first versions were deliberately small — a hybrid KEM, a framed AES-GCM payload, a
 key file protected by a passphrase. I gave the releases Cartoon Network character
 names because engineering should still be fun. Finn, Samurai Jack, Dexter, Raven,
-Starfire, Beast Boy, Aqualad, Kid Flash, Speedy, and now **Terra** for v2.0.
+Starfire, Beast Boy, Aqualad, Kid Flash, Speedy, and **Terra** for v2.0.
 
 ## What got harder
 
@@ -31,7 +32,7 @@ Starfire, Beast Boy, Aqualad, Kid Flash, Speedy, and now **Terra** for v2.0.
   files, Windows ACLs, passphrase handling and accidental overwrite behaviour caused
   more bugs than the maths. I kept adding tests and small operational commands
   (`doctor`, `quickstart`, `trust`) because those are where users feel the product.
-- **Honesty is a feature.** I added explicit notes about what is not protected:
+- **Limits are part of the design.** I added explicit notes about what is not protected:
   metadata, forward secrecy, key recovery, hardware keys, side channels. A tool that
   tells you its shape is easier to evaluate. That is also why the separate SL-128
   research left this repository — it was a learning project, never a Sable primitive,
@@ -46,7 +47,7 @@ functional Test Me smoke. And a growing list of people who tested, argued, repor
 and encouraged me along the way. Their nicknames are on the repository home page; I
 am grateful to every one of them.
 
-## Where v2.0 goes
+## Where v2.0 was heading
 
 v2.0 is a deliberate opening:
 

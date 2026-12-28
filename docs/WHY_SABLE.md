@@ -45,7 +45,7 @@ iddiası değildir.
   HKDF-SHA-256, AES-256-GCM, Argon2id, Ed25519 ve ML-DSA-65 (FIPS 204).
 - **Tek dosya, tek komut.** `encrypt --sign` ana yoldur; doğrulama sonradan eklenmez.
 - **Metin dostu.** `--armor` aynı doğrulanmış konteyneri yapıştırılabilir yapar.
-- **Dürüst durum.** Beta / Experimental; denetim iddiası yok. Eski Format-Frozen
+- **Güncel durum.** Beta / Experimental; denetim iddiası yok. Eski Format-Frozen
   etiketi, konteyner dış geri bildirimle gelişebilsin diye kaldırıldı.
 
 ## Ne değildir?

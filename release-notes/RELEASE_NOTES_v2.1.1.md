@@ -67,7 +67,7 @@ dışındadır. Sürüm Beta / Experimental kalır.
 
 ## 5. Katkıda bulunanlar ve bağlantılar
 
-Team Lead: Edipcm. Geliştirme desteği: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
+Team Lead: Edipcm. Topluluk desteği ve geri bildirim: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
 NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard,
 DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid,
 B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon,

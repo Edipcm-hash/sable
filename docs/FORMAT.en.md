@@ -2,8 +2,8 @@
 
 > [Türkçe](FORMAT.md) | **English**
 
-> Status: v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) — wire v1/v2
-> and identity v1/v2 are **no longer frozen**; while Beta / Experimental is active the
+> Status: v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release) — wire v1/v2
+> and identity v1/v2 are **unchanged since v2.0**; while Beta / Experimental is active the
 > format may change with external feedback (see docs/COMPATIBILITY.en.md).
 > All multi-byte integers are **little-endian** (unless explicitly stated otherwise).
 > Sizes are in bytes. In this document, "MUST" means requirement and "SHOULD" means
@@ -16,7 +16,8 @@ signing public key (`.sigpub`).
 v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release) changes nothing in
 the container format: wire v1/v2, identity v1/v2 and every offset/size in this document
 are byte-for-byte identical to v1.9. The **Format-Frozen** label is retired; future v2.x
-releases may change the format while the Beta / Experimental label is active.
+releases may change the format while the Beta / Experimental label is active. No wire
+change was made in v2.1–v2.3.0.
 
 ## 1. Public key text (`.sdrpub`)
 

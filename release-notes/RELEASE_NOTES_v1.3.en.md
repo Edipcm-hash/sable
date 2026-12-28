@@ -103,7 +103,7 @@ Internal verification reports are not independent audits; we do not claim "audit
 
 - [README.md](../README.md) / [README.tr.md](../README.tr.md)
 - [ROADMAP_NEXT.en.md](../docs/ROADMAP_NEXT.en.md) / [Türkçe](../docs/ROADMAP_NEXT.md)
-- [CHANGELOG.en.md](../CHANGELOG.en.md) / [Türkçe](../CHANGELOG.md)
+- [Changelog (English)](../CHANGELOG.md#english) / [Türkçe](../CHANGELOG.md#turkce)
 - [docs/TEST_ME.en.md](../docs/TEST_ME.en.md) / [Türkçe](../docs/TEST_ME.md)
 - [release-notes/README.en.md](README.en.md) / [Türkçe](README.md)
 - [v1.2 release notes](RELEASE_NOTES_v1.2.en.md) / [Türkçe](RELEASE_NOTES_v1.2.md)

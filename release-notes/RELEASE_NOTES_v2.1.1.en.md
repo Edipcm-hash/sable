@@ -67,7 +67,7 @@ out of this patch. The release stays Beta / Experimental.
 
 ## 5. Credits and links
 
-Team Lead: Edipcm. Development support: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
+Team Lead: Edipcm. Community support and feedback: Xander1, GLoi, OneOneCat, SinaiT, Valar1,
 NeoCode, Andar, IstariDAT, DevKiller, C0deGhost, SyntaxError, NuLLPo1nt, ByteWizard,
 DarkC0der, Ph4ntomX, R00tKing, CyberNinja, H4x0rLord, DebugDemon, Scr1ptKid,
 B1naryBoy, KernelPnc, LogicLord, P1xelPirate, StackOverlow, QueryQueen, C0dagon,

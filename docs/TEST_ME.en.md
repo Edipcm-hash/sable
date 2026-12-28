@@ -4,7 +4,7 @@
 
 This page is for people who want to try Sable in their own environment, attempt to
 break it, or evaluate it independently. It is not a security-audit report; it is an
-**invitation and a roadmap**. Sable v1.9 Format-Frozen, Unaudited has not undergone an
+**invitation and a roadmap**. Sable v2.3.0 Beta / Experimental has not undergone an
 independent external audit.
 
 > **Safety note:** Test only with synthetic or expendable data in an isolated
@@ -36,7 +36,13 @@ help/version status, unpinned verify, v1 inspect, missing-input error shape and
 directory-output rejection under `--force`. v4 added `doctor` (JSON, human output,
 passphrase file, version/status), a full `quickstart` run, and help command visibility. v5
 adds the local trust store (`trust add/list/check/remove`), unknown-signer rejection
- with `--trusted`, and trusted verify/decrypt roundtrips. v6 updated the expected version to 1.5.0; v7 updated it to 1.6.0; v8 updated it to 1.7.0; v9 updated it to 1.8.0; v10 updated it to 1.9.0; v11 updates it to 2.0.0. The check count is unchanged.
+with `--trusted`, and trusted verify/decrypt roundtrips. v6–v10 updated the expected
+version through 1.9.0; v11 updated it to 2.0.0, and later releases update it to the
+current 2.3.0. The check count is unchanged. Newer `passwd`, `rekey`, age,
+OpenPGP and TPM paths are covered by Rust/CLI tests and the dedicated
+`check_age_testkit.py`, `check_openpgp_interop.py` and `check_tpm.py` scripts, not by
+this 86-check smoke. The human-readable CLI output and `--help` are Turkish-only;
+command names, flags and JSON keys are the stable identifiers.
 v2's exact JSON field sets, types, hex lengths and failure output checks are retained.
 This is a **narrow smoke test**; it does not cover every API, fuzzing, side channels or
 the supply chain.

@@ -3,7 +3,8 @@
 > **Türkçe** | [English](STORY.en.md)
 
 Bu, kodun arkasındaki hikâye; bakımcı tarafından yazıldı. Bir güvenlik iddiası değildir;
-dürüst durum [STATUS](STATUS.md) belgesindedir.
+güncel durum [STATUS](STATUS.md) belgesindedir. Bu yazı v2.0 sürümünde yazıldı; sonraki
+yetenekler ve sınırlar README ve STATUS belgelerinde kayıtlıdır.
 
 ## Nasıl başladı?
 
@@ -16,7 +17,7 @@ olduğunu bilebilir mi?
 İlk sürümler bilinçli olarak küçüktü: hibrit KEM, parçalı AES-GCM yükü, parolayla
 korunan anahtar dosyası. Sürümlere Cartoon Network karakter adları verdim; mühendislik
 biraz da eğlenceli olmalı. Finn, Samurai Jack, Dexter, Raven, Starfire, Beast Boy,
-Aqualad, Kid Flash, Speedy ve şimdi v2.0 için **Terra**.
+Aqualad, Kid Flash, Speedy ve v2.0 için **Terra**.
 
 ## Neyin zorlaştığı
 
@@ -32,7 +33,7 @@ Aqualad, Kid Flash, Speedy ve şimdi v2.0 için **Terra**.
   Windows ACL'leri, parola işleme ve yanlışlıkla üzerine yazma davranışı matematikten
   daha çok hata üretti. `doctor`, `quickstart`, `trust` gibi küçük operasyonel
   komutlar ve testler eklemeyi sürdürdüm; kullanıcı ürünü buralarda hissediyor.
-- **Dürüstlük bir özellik.** Neyin korunmadığını açıkça yazdım: üst veri, ileri
+- **Sınırlar tasarımın parçası.** Neyin korunmadığını açıkça yazdım: üst veri, ileri
   gizlilik, anahtar kurtarma, donanım anahtarları, yan kanallar. Şeklini söyleyen bir
   aracı değerlendirmek daha kolay. Ayrı SL-128 araştırmasının bu depodan çıkması da
   bu yüzden: bir öğrenme projesiydi, hiçbir zaman Sable primitifi değildi ve buradaki
@@ -46,7 +47,7 @@ yerel güven deposu, tekrarlanabilir derlemeler, SBOM, çoklu platform paketleri
 ve işlevsel Test Me smoke. Bir de yol boyunca test eden, tartışan, bildiren ve
 cesaretlendiren insanlar. Takma adları depo ana sayfasında; her birine minnettarım.
 
-## v2.0 nereye gidiyor?
+## v2.0 nereye gidiyordu?
 
 v2.0 bilinçli bir açılım:
 

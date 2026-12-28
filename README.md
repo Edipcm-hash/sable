@@ -1,10 +1,12 @@
 # Sable
 
+> **English** | [Türkçe](README.tr.md)
+
 > **Post-quantum file encryption with a built-in sender signature — one command, one file, one verifiable envelope.**
 
-![15 saniyelik Sable demosu: şifrele, imzala, ASCII armor, doğrula, çöz](docs/assets/why-sable-demo.gif)
+![15-second Sable demo (Turkish CLI output): encrypt, sign, ASCII armor, verify, decrypt](docs/assets/why-sable-demo.gif)
 
-[![Status: Beta / Experimental](https://img.shields.io/badge/status-Beta%20%2F%20Experimental-d97706)](#status-and-honesty)
+[![Status: Beta / Experimental](https://img.shields.io/badge/status-Beta%20%2F%20Experimental-d97706)](#status-and-limits)
 [![Language: Rust](https://img.shields.io/badge/language-Rust-orange)](https://www.rust-lang.org/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
@@ -155,7 +157,7 @@ post-quantum; the sender signature (`--sign`) remains hybrid Ed25519 + ML-DSA-65
 Sable `.sdrpub` and SSH recipients cannot be mixed in one container. RSA/ECDSA SSH keys
 are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 
-## Status and honesty
+## Status and limits
 
 - **Beta / Experimental.** No independent security audit, no external penetration test,
   no FIPS/ACVP certification. Tests, KATs, fuzz runs and CI are engineering checks, not
@@ -168,7 +170,7 @@ are rejected. Details and limits: [SSH keys](docs/SSH_KEYS.en.md).
 - v1/v2 wire containers remain readable, but format stability is no longer promised
   across v2.x while the label is Experimental.
 
-## Verified facts, not marketing
+## Verification snapshot
 
 | Check | v2.3.0 |
 |---|---:|
@@ -197,14 +199,14 @@ technical story: [Six years of building Sable](docs/STORY.en.md).
 - [Why Sable?](docs/WHY_SABLE.en.md) · [Format specification](docs/FORMAT.en.md) · [Threat model](docs/THREAT_MODEL.en.md) · [Security policy](SECURITY.en.md)
 - [Installation](docs/INSTALL.en.md) · [Key management](docs/KEY_MANAGEMENT.en.md) · [SSH key note](docs/SSH_KEYS.en.md)
 - [Engineering status](docs/STATUS.en.md) · [Test Me](docs/TEST_ME.en.md) · [Benchmark](docs/BENCHMARK.en.md) · [Compatibility](docs/COMPATIBILITY.en.md)
-  - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.en.md) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
+  - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.md#english) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
   - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore attestation; not code signing
   - [age v1 bridge](docs/AGE_INTEROP.en.md) — native X25519, scrypt, ssh-ed25519 and ASCII armor; no age1pq1/ssh-rsa/OpenPGP
   - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; embedded/standalone/detached/clearsigned verification with explicit certificates; no signing or RFC 9980 PQC
   - [TPM-sealed passphrase](docs/TPM.en.md) — optional TPM 2.0-sealed passphrase on Windows/Linux; not hardware-backed Sable keys
 - [GUI prototype](docs/GUI_PROTOTYPE.en.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Credits](CREDITS.en.md)
 
-## Contributors — thank you
+## Acknowledgements
 
 Sable is possible because people gave their time, nicknames and feedback. Thank you:
 **Edipcm** (Team Lead), **Xander1**, **GLoi**, **OneOneCat**, **SinaiT**, **Valar1**,

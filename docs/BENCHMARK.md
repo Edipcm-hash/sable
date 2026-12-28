@@ -1,8 +1,8 @@
-# Performans ölçümleri — v1.5–v2.1
+# Performans ölçümleri — v1.5–v2.2.0
 
 > **Türkçe** | [English](BENCHMARK.en.md)
 
-**Tarih:** 27 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi, v1.8 yeniden ölçümü, v2.1 SSH/hibrit probu
+**Tarih:** 28 Aralık 2026 · **Sürüm:** v1.5 temeli, v1.6 güncellemesi, v1.8 yeniden ölçümü, v2.1 SSH/hibrit probu, v2.2.0 paralel akış gözlemi
 
 Bölüm 2–4, Sable 1.6.0 ölçümlerini tarihsel olarak kaydeder. v1.8 kripto
 bağımlılıklarını geçirir ve hızı artırır; v1.8 rakamları §1a'dadır ve yayınlanan
@@ -10,6 +10,7 @@ v1.8.0 binary'si ile ölçülmüştür.
 
 `§1b`, hibrit ile klasik SSH alıcılarını ve imza ek yükünü v2.1.0 üzerinde ölçer;
 `§1c`, önbellekteki age binary'siyle taze bir v2.1.0–age 1.4.0 karşılaştırması ekler.
+`§1d` sonraki sürüm notlarının andığı v2.2.0 gözlemini kaydeder.
 
 Tek bir geliştirme makinesindeki ölçümler. Garanti değil; araçlar arasında
 özellik-eşit bir karşılaştırma da değil. Aşağıdaki CLI koşullarının ortamı:
@@ -111,6 +112,14 @@ v1.8'e (§1a) göre v2.1 hızı koşu gürültüsü içinde aynı aralıktadır 
 az %80'i" hedefi şifrelemede ve küçük boyutlarda hâlâ **karşılanmıyor**. SSH `-R`
 (classical-only) ve hibrit/SSH probu §1b'dedir; bu age satırları yalnız normal hibrit
 Sable alıcı yolunu kapsar.
+
+## 1d. v2.2.0 paralel akış — tek makine gözlemi
+
+[v2.2.0 sürüm notları](../release-notes/RELEASE_NOTES_v2.2.0.md) 64/128/1024 MiB için en
+iyi gözlenen sonuçları kaydeder: şifreleme 900,8 / 941,9 / 1.003,4 MiB/s (age'in
+≈%82 / %80,5 / %79,9'u) ve çözme 572,7 / 705,2 / 846,0 MiB/s (age'in ≈%52 / %58 /
+%63'ü). Bunlar gürültülü tek makine gözlemleridir; çok koşulu ham tablo saklanmadı ve
+%80 hedefi güvenilir biçimde karşılanmadı.
 
 ## 2. Uçtan uca CLI karşılaştırması
 

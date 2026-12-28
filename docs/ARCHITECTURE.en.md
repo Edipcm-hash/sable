@@ -2,7 +2,7 @@
 
 > [Türkçe](ARCHITECTURE.md) | **English**
 
-> Status: v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release). No independent audit. This document describes the design; it
+> Status: v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release). No independent audit. This document describes the design; it
 > should not be read as a security claim. Threats and countermeasures are in
 > [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
@@ -38,18 +38,25 @@ On the symmetric side, AES-256-GCM and SHA-256/HKDF are used. AES-256 was chosen
 | `src/identity.rs` | X25519 + ML-KEM-768 secret/public key pair; public key text; 16-byte recipient identity and SHA-256 fingerprint; `.sdrk` wrapping with Argon2id + AES-256-GCM |
 | `src/container.rs` | Hybrid KEM wrapping, HKDF, 64 KiB chunked AES-256-GCM stream, header encoding/validation, `inspect` |
 | `src/signing.rs` | Ed25519 + ML-DSA-65 hybrid signing keys, 64-byte digest signing/verification, `.sigpub` encoding |
+| `src/armor.rs` | Strict `SABLE MESSAGE` ASCII armor encoding and decoding |
+| `src/ssh.rs` | Classical X25519-SSH recipient/decrypt conversion for `-R` / `--ssh-key` |
+| `src/age.rs` | age v1 bridge: X25519, scrypt, `ssh-ed25519`, armor |
+| `src/openpgp.rs` | OpenPGP SEIPD v1 encrypt/decrypt and explicit-certificate signature verification via rpgp |
+| `src/tpm.rs` | Optional TPM 2.0-sealed passphrase file (`tpm-seal` and transparent unseal) |
+| `src/mem.rs`, `src/winacl.rs` | Best-effort locked/zeroized buffers and Windows DACL helpers |
 | `src/error.rs` | Public error types; authentication errors are returned with a uniform message |
-| `src/main.rs` | `keygen`, `encrypt` (`--sign`), `decrypt` (`--from`, `--json`, `--require-signature`), `inspect`, `identity` commands; output via temporary file + rename (existing output is moved to a backup name on the `--force` path and restored if publish fails); password reading |
+| `src/main.rs` | CLI commands: `doctor`, `quickstart`, `trust`, `keygen`, `passwd`, `encrypt`, `decrypt`, `rekey`, `verify`, `inspect`, `identity`, `age-encrypt`, `age-decrypt`, `openpgp-encrypt`, `openpgp-decrypt`, `openpgp-verify`, `tpm-seal`; output via temporary file + rename; passphrase reading |
 | `tests/roundtrip.rs` | End-to-end, chunk boundary, corruption, wrong key and format rejection tests |
 | `tests/signing.rs` | v2 signed container round-trip, boundary sizes, signature/footer corruption and rejection tests |
 | `tests/cli.rs` | Process-level CLI tests against the real binary |
 
-The library contains `#![forbid(unsafe_code)]`. The main libraries used for cryptographic
-operations: `ml-kem 0.3.8` (RustCrypto, `zeroize` feature enabled), `ml-dsa 0.1.3`
-(RustCrypto, `zeroize`), `ed25519-dalek 3.0.0`, `x25519-dalek 3.0.0` (both
-`curve25519-dalek 5.1.0`), `aes-gcm 0.10.3`, `hkdf 0.13.0`, `sha2 0.11.3`,
-`argon2 0.5.3`. Versions are pinned in `Cargo.lock`. The `ml-dsa` README states that no
-independent audit has been performed.
+The library contains `#![forbid(unsafe_code)]`. Direct crypto dependencies resolve in
+`Cargo.lock` to `ml-kem 0.3.8`, `ml-dsa 0.1.3`, `ed25519-dalek 3.0.0`,
+`x25519-dalek 3.0.0` (`curve25519-dalek 5.1.0`), `aes-gcm 0.11.1`, `hkdf 0.13.0`,
+`sha2 0.11.3`, `argon2 0.6.0`, `pgp 0.23.1` and `scrypt 0.12.0`. The optional
+`hardwareseal 0.1.1` dependency pulls an older RustCrypto generation for TPM support;
+those duplicate versions are recorded in `deny.toml`. The `ml-dsa` README states that
+no independent audit has been performed.
 
 ## 3. Key hierarchy
 
@@ -190,14 +197,15 @@ successfully.
 - Secret material is not written to error messages, stdout or debug output (`Identity`
   and `RecipientPublic` `Debug` output is limited).
 
-## 6. Deliberately out of scope — v2.0 Beta / Experimental (Terra — Distribution & ASCII Armor Release)
+## 6. Deliberately out of scope — v2.3.0 Beta / Experimental (Blue Beetle — Key Management & Interoperability Release)
 
 - Mandatory sender signatures, PKI/trust anchor, key ownership, revocation/rotation and
   freshness against signature replay (nonce/timestamp). v2 offers optional signing;
   unsigned v1 is accepted, and `--from` enforces a signature only if the user wishes it.
 - Metadata privacy and hiding size with padding.
 - Key exchange protocol, server, multi-user access management, key rotation, revocation,
-  recovery, HSM/TPM integration.
+  recovery, KMS/HSM integration, hardware-backed Sable keys and ssh-agent. TPM 2.0 is
+  used only to seal a passphrase at rest (hardware possession only).
 - Forward secrecy (protection of past files if the recipient's long-term key is
   compromised), post-compromise security.
 - Side-channel hardening (masking, constant-time evidence) and full memory-lock
@@ -206,62 +214,39 @@ successfully.
 - Official FIPS 203/204 certification/full ACVP compliance, independent audit, format
   stability.
 - Authorization beyond user authentication, multi-party policy.
+- The age v1 and OpenPGP bridges are separate classical paths: no RFC 9980
+  post-quantum OpenPGP, no OpenPGP signing, web of trust, revocation/expiry policy or
+  clearsigned plaintext extraction. age has no `age1pq1`, `ssh-rsa` or plugin support.
 
 Detailed threat list and residual risks: [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
 
-## 7. Current state
+## 7. Current state (v2.3.0)
 
-- Build: `cargo build --offline` — successful (with `scripts/build.ps1` in this environment).
-- Tests: **38 tests on Windows and 39 on Unix** pass (12 unit, 5 ACVP vectors, 4 CLI, 2
-  robustness, 9 end-to-end, 3 signed container, 1 deterministic known-answer, 1 JSON
-  contract, 1 documentation; one Unix-only file permission test). `cargo clippy --all-targets -- -D warnings`
-  and `cargo fmt --check` are clean.
-- Validation: `tests/acvp.rs` **115 cases** for ML-KEM-768 and ML-DSA-65 with NIST
-  ACVP-Server vectors; `tests/robustness.rs` mutation/random input and public key text
-  tests; v1.2 added `tests/primitive_vectors.rs` (RFC 5869 HKDF-SHA-256, RFC 7748
-  X25519, RFC 8032 Ed25519, RFC 9106 Argon2id, NIST AES-256-GCM vectors),
-  `tests/truncation_matrix.rs` and `tests/guards.rs`; `fuzz/` targets `inspect`,
-  `decrypt`, `public_keys`, `identity`, `verify`, `valid_mutations` (XOR mutations
-  over a valid signed container); CI
-  `.github/workflows/ci.yml`; `tests/known_answer.rs` fixed deterministic container/AEAD
-  golden digests.
-- Memory/hardening: `src/mem.rs` page-aligned `LockedBytes<N>` (`mlock`/`VirtualLock`,
-  still zeroized if locking is refused); the 64 KiB `LockedBuffer` holds chunk plaintext
-  or identity-secret serialization, while `LockedKey` (4 KiB usable payload) holds
-  transient CEK and KEK material; `examples/timing_probe.rs` exploratory DudeCT probe
-  (not a constant-time proof).
-- Performance: AES-256-GCM chunk encryption/decryption is in-place and reuses a
-  per-chunk ciphertext buffer; `examples/transform_bench.rs` provides an in-memory
-  throughput probe (approximate numbers in the release notes; a noisy smoke test).
-- Usability: `sable inspect <file> --json` writes the header summary as stable JSON
-  fields; `signature_verified` is `null` because inspect does not verify signatures
-  (use `verify --json` / `decrypt --json` for a verified result).
-- Evaluation: `scripts/test_me.py` (Test Me v11) runs a black-box smoke in a temporary
-  folder with synthetic data (86 checks); `docs/TEST_ME.en.md` is the L0–L7 roadmap for external
-  evaluators; CI also runs this smoke script. Release notes are collected in
-  `release-notes/`.
-- Automation: `sable verify <file> --json`, `sable identity <key> --json` and (v1.2)
-  `sable decrypt <file> --json` write stable JSON on success; failures go to stderr
-  with a non-zero exit and no success JSON.
-- Signature verification: `sable verify <file> [--from <sigpub>]` verifies a v2
-  signature without decrypting or a passphrase; prints the signer fingerprint, pins
-  the expected key with `--from`, and rejects v1/corrupt/truncated containers.
-- Supply chain: `scripts/generate_sbom.py` generates a CycloneDX 1.5 SBOM from Cargo
-  metadata (`sbom.cdx.json`); `cargo deny check` with `deny.toml` covers advisories,
-  licenses, bans and sources in CI. `scripts/check_reproducible.py` compares two
-  release builds with path remapping and `SOURCE_DATE_EPOCH=0`; a separate CI
-  `reproducible` job runs it (a controlled-environment check, not a cross-environment
-  guarantee). Documentation is provided in English/Turkish pairs with language
-  switches at the top of each page. `scripts/validate_sbom.py` checks structural SBOM
-  consistency;
-  `scripts/package_release.py` produces a release archive, `RELEASE_MANIFEST.json`
-  and `SHA256SUMS`. Artifacts are attached to the GitHub release; there is no code
-  signing or SLSA provenance. See [RELEASE_PROCESS.en.md](RELEASE_PROCESS.en.md).
-  Sable Lab lives in the separate
-  [Edipcm-hash/sable-lab](https://github.com/Edipcm-hash/sable-lab) repository; this
-  repository's CI does not run Lab tests.
-- Manual CLI smoke test: identity generation (v2 + `.sigpub`), two-recipient encryption,
-  signed v2 encryption, signature verification/wrong-sender rejection with `--from`,
-  wrong password/key rejection, header/body/signature corruption rejection, output
-  overwrite protection.
-- Next steps: [ROADMAP.en.md](ROADMAP.en.md).
+- **Tests and CI:** 93 Rust tests on Windows / 96 on Unix, plus `clippy -D warnings`,
+  doctests, `cargo deny`, Test Me v11 (86 checks), age 1.4.0 interop, the pinned
+  C2SP/CCTV testkit (128 passed, 19 PQ vectors skipped), GnuPG 2.4.9 OpenPGP
+  interop, and a local TPM 2.0 check (12/12; not in hosted CI). See
+  [STATUS](STATUS.en.md) for run IDs and current counts.
+- **Format and threat design:** v1/v2 containers, the hybrid KEM/signature transcripts,
+  AES-256-GCM chunk framing and JSON outputs are described in this file,
+  [FORMAT](FORMAT.en.md) and [THREAT_MODEL](THREAT_MODEL.en.md). The SMT model covers
+  seven framing/domain-separation checks; seven libFuzzer targets cover parser,
+  decryption, key decoding, signature and mutation paths. No new v2.3.0 fuzz campaign
+  was run for the rpgp or TPM code paths.
+- **Key management:** Argon2id-protected `.sdrk` files, `passwd` in-place rotation, a
+  local signer trust store, and an optional TPM-sealed passphrase. No KMS/HSM,
+  hardware-backed Sable keys, ssh-agent, or escrow service.
+- **Interoperability:** classical age v1 (X25519, scrypt, `ssh-ed25519`, ASCII armor)
+  and classical OpenPGP (SEIPD v1 encrypt/decrypt; explicit-certificate verification
+  of embedded, signed-only, clearsigned and detached signatures). These paths are
+  separate from Sable containers and are not post-quantum.
+- **Supply chain and distribution:** CycloneDX 1.5 SBOM (255 components / 256 nodes),
+  `cargo deny`, controlled local reproducibility and blocking hosted Windows
+  reproducibility, seven platform ZIPs, crates.io, Homebrew, installers and winget
+  manifests. Release files carry GitHub/Sigstore SLSA release-file attestations, not
+  build-time provenance; there is no code signing or notarization. See
+  [RELEASE_PROCESS](RELEASE_PROCESS.en.md) and [PROVENANCE](PROVENANCE.en.md).
+- **Documentation:** current user-facing docs are maintained in English/Turkish pairs.
+  Some contributor-facing material and historical verification records are English-only.
+  The README demo GIF is generated by `scripts/make_demo.py`.
+- **Next steps:** [ROADMAP_NEXT](ROADMAP_NEXT.en.md).

@@ -249,7 +249,7 @@ Test and lint commands: `.\scripts\build.ps1 test --offline --quiet`,
 - [README.md](../README.md), [docs/FORMAT.en.md](../docs/FORMAT.en.md),
   [docs/ARCHITECTURE.en.md](../docs/ARCHITECTURE.en.md), [docs/THREAT_MODEL.en.md](../docs/THREAT_MODEL.en.md),
   [docs/ROADMAP.en.md](../docs/ROADMAP.en.md), [SECURITY.en.md](../SECURITY.en.md),
-  [CHANGELOG.en.md](../CHANGELOG.en.md).
+  [Changelog (English)](../CHANGELOG.md#english).
 - [lab/docs/ANALYSIS_v0.2.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/ANALYSIS_v0.2.en.md),
   [lab/docs/DESIGN.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/DESIGN.en.md), [lab/README.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/README.en.md).
 - Independent verification: [lab/docs/research/independent-verification.en.md](https://github.com/Edipcm-hash/sable-lab/blob/main/docs/research/independent-verification.en.md)

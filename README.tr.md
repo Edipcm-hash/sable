@@ -1,10 +1,12 @@
 # Sable
 
+> [English](README.md) | **Türkçe**
+
 > **Kuantum sonrası dosya şifreleme, yerleşik gönderen imzasıyla — tek komut, tek dosya, tek doğrulanabilir zarf.**
 
 ![15 saniyelik Sable demosu: şifrele, imzala, ASCII armor, doğrula, çöz](docs/assets/why-sable-demo.gif)
 
-[![Durum: Beta / Experimental](https://img.shields.io/badge/durum-Beta%20%2F%20Experimental-d97706)](#durum-ve-dürüstlük)
+[![Durum: Beta / Experimental](https://img.shields.io/badge/durum-Beta%20%2F%20Experimental-d97706)](#durum-ve-sınırlar)
 [![Dil: Rust](https://img.shields.io/badge/dil-Rust-orange)](https://www.rust-lang.org/)
 [![Lisans: MIT OR Apache-2.0](https://img.shields.io/badge/lisans-MIT%20OR%20Apache--2.0-blue)](#lisans)
 
@@ -84,7 +86,7 @@ doğrulanır. Windows winget manifestleri
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
 (2.1.1; doğrulama tamamlandı, CLA kabul edildi) ve
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
-(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Bkz. [packaging](packaging/README.md).
+(2.3.0) olarak açık; ikisi de henüz birleştirilmedi. Bkz. [paketleme](packaging/README.tr.md).
 
 **Cargo (crates.io — v2.3.0 yayında):**
 
@@ -152,7 +154,7 @@ değildir. Gönderen imzası (`--sign`) hibrit Ed25519 + ML-DSA-65 olarak kalır
 `.sdrpub` ve SSH alıcıları tek konteynerde karıştırılamaz. RSA/ECDSA SSH anahtarları
 reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 
-## Durum ve dürüstlük
+## Durum ve sınırlar
 
 - **Beta / Experimental.** Bağımsız güvenlik denetimi, dış sızma testi, FIPS/ACVP
   sertifikasyonu yok. Testler, KAT'ler, fuzz koşuları ve CI mühendislik kontrolleridir;
@@ -165,7 +167,7 @@ reddedilir. Ayrıntılar ve sınırlar: [SSH anahtarları](docs/SSH_KEYS.md).
 - v1/v2 tel konteynerleri okunmaya devam eder; ancak Experimental etiketi sürdükçe
   v2.x içinde biçim kararlılığı vaat edilmez.
 
-## Doğrulanmış gerçekler, pazarlama değil
+## Doğrulama özeti
 
 | Kontrol | v2.3.0 |
 |---|---:|
@@ -193,14 +195,14 @@ Kişisel teknik hikâye: [Sable'ın altı yılı](docs/STORY.md).
 - [Neden Sable?](docs/WHY_SABLE.md) · [Biçim belgesi](docs/FORMAT.md) · [Tehdit modeli](docs/THREAT_MODEL.md) · [Güvenlik politikası](SECURITY.md)
 - [Kurulum](docs/INSTALL.md) · [Anahtar yönetimi](docs/KEY_MANAGEMENT.md) · [SSH anahtar notu](docs/SSH_KEYS.md)
 - [Mühendislik durumu](docs/STATUS.md) · [Test Me](docs/TEST_ME.md) · [Benchmark](docs/BENCHMARK.md) · [Uyumluluk](docs/COMPATIBILITY.md)
-  - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
+  - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md#turkce) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
   - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
   - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt, ssh-ed25519 ve ASCII armor; age1pq1/ssh-rsa/OpenPGP yok
   - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; açık sertifikalarla gömülü/bağımsız/ayrık/clearsigned doğrulama; imzalama veya RFC 9980 PQC yok
   - [TPM mühürlü parola](docs/TPM.md) — Windows/Linux'ta isteğe bağlı TPM 2.0 mühürlü parola; donanım destekli Sable anahtarları değil
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 
-## Katkıda bulunanlar — teşekkürler
+## Teşekkürler
 
 Sable, zamanını, takma adını ve geri bildirimini veren insanlar sayesinde var. Teşekkürler:
 **Edipcm** (Team Lead), **Xander1**, **GLoi**, **OneOneCat**, **SinaiT**, **Valar1**,
