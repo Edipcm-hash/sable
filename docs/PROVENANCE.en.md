@@ -31,6 +31,12 @@ tag; `gh attestation verify` succeeded for all 16 v2.5.0 release files with sign
 `attest-release.yml`, and the result showed `...@refs/tags/v2.5.0` with
 `buildSignerDigest` = `564ed758850f1fbb378ca1568b5a915b4f81ca5e` (the tag commit).
 
+The v2.6.0 release files were attested with the same workflow in run
+**`52301144295`** — success (16 files, attempt 1). The workflow was dispatched at the
+`v2.6.0` tag; `gh attestation verify` succeeded for all 16 v2.6.0 release files with
+signer `attest-release.yml`, and the result showed `...@refs/tags/v2.6.0` with
+`buildSignerDigest` = `03e8a2971e33d540598ac94e79be2feabc9cfacc` (the tag commit).
+
 The attestation is an in-toto statement with a **SLSA build provenance v1** predicate
 and binds SHA-256 digests of all 16 published files (all seven ZIPs, six manifests,
 `RELEASE_MANIFEST.json`, `SHA256SUMS`, `sbom.cdx.json`) to the workflow run. Verify a
@@ -44,11 +50,12 @@ gh attestation verify sable-v2.2.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.3.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.4.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 gh attestation verify sable-v2.5.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
+gh attestation verify sable-v2.6.0-linux-x86_64-gnu.zip --repo Edipcm-hash/sable
 ```
 
-`gh attestation verify` was run on all 16 v2.5.0 release files and exited 0; it was
-also run on all 16 v2.4.0 and v2.3.0 release files and on the v2.1.1 and v2.2.0 Linux
-x86_64 ZIPs.
+`gh attestation verify` was run on all 16 v2.6.0 release files and exited 0; it was
+also run on all 16 v2.5.0, v2.4.0 and v2.3.0 release files and on the v2.1.1 and v2.2.0
+Linux x86_64 ZIPs.
 The v2.1.1/v2.2.0 result showed `buildSignerURI` =
 `.../.github/workflows/attest-release.yml@refs/heads/main`; the v2.3.0 result showed
 `...@refs/tags/v2.3.0` with `buildSignerDigest` =
@@ -56,16 +63,19 @@ The v2.1.1/v2.2.0 result showed `buildSignerURI` =
 the attested subject list. The v2.4.0 result showed `...@refs/tags/v2.4.0` with
 `buildSignerDigest` = `53cc788d0d235cbb62c02c25e4b09b11a02999c9`; the v2.5.0 result
 showed `...@refs/tags/v2.5.0` with `buildSignerDigest` =
-`564ed758850f1fbb378ca1568b5a915b4f81ca5e`.
+`564ed758850f1fbb378ca1568b5a915b4f81ca5e`; the v2.6.0 result showed
+`...@refs/tags/v2.6.0` with `buildSignerDigest` =
+`03e8a2971e33d540598ac94e79be2feabc9cfacc`.
 
-For v2.4.0 and v2.5.0, the six CI-built platform packages carry build-time provenance
-(next section); the locally built Windows GNU package and combined release files carry
-release-file attestations. Release run IDs are recorded in [STATUS](STATUS.en.md).
+For v2.4.0, v2.5.0 and v2.6.0, the six CI-built platform packages carry build-time
+provenance (next section); the locally built Windows GNU package and combined release
+files carry release-file attestations. Release run IDs are recorded in
+[STATUS](STATUS.en.md).
 
-## Build-time provenance in v2.4.0 and v2.5.0
+## Build-time provenance in v2.4.0, v2.5.0 and v2.6.0
 
-In v2.4.0 and v2.5.0, four release-package workflows generate build-time provenance
-themselves, immediately after packaging and before artifact upload:
+In v2.4.0, v2.5.0 and v2.6.0, four release-package workflows generate build-time
+provenance themselves, immediately after packaging and before artifact upload:
 
 - `.github/workflows/platform-build.yml` — Linux x86_64 GNU, macOS native, Windows
   x86_64 MSVC.
@@ -73,7 +83,7 @@ themselves, immediately after packaging and before artifact upload:
 - `.github/workflows/windows-arm64.yml` — Windows ARM64.
 - `.github/workflows/macos-v240.yml` — macOS native and Intel for v2.4.0 (the
   pre-release exercise below used `macos-v230.yml`); `.github/workflows/macos-v250.yml`
-  does the same for v2.5.0.
+  does the same for v2.5.0 and `.github/workflows/macos-v260.yml` for v2.6.0.
 
 Each calls `actions/attest-build-provenance` v3.2.0 (pinned SHA) with the packaged files
 as subjects. This is the same action used by `attest-release.yml`, but here it runs
@@ -133,6 +143,23 @@ came from `platform-build.yml` `52253382023` and the Intel ZIP from `macos-v250.
 seven ZIPs). The JSON result showed `buildSignerURI` at `@refs/tags/v2.5.0`,
 `buildSignerDigest` = `564ed758...` and `sourceRepositoryRef` = `refs/tags/v2.5.0`.
 
+The v2.6.0 release was built at the tag as well:
+
+| Workflow / run | Packages | Result |
+|---|---|---|
+| `platform-build.yml` `52281651035` | Linux x86_64 GNU, macOS native, Windows x86_64 MSVC | success; all three ZIPs verified |
+| `linux-arm64.yml` `52281655109` | Linux ARM64 | success; ZIP verified |
+| `windows-arm64.yml` `52281659184` | Windows ARM64 | success; ZIP verified |
+| `macos-v260.yml` `52298522350` | macOS native + Intel | success; both ZIPs verified. Earlier attempts (`52281663350`, `52283277228`, `52285843761`, `52295996356`) were cancelled after 15 minutes each because GitHub could not allocate a `macos-15` runner; the fifth attempt succeeded. |
+
+For the six CI-built v2.6.0 release packages (seven ZIPs; the released macOS native ZIP
+came from `platform-build.yml` `52281651035` and the Intel ZIP from `macos-v260.yml`
+`52298522350`), `gh attestation verify` was run with `--signer-workflow`,
+`--source-ref refs/tags/v2.6.0` and `--source-digest
+03e8a2971e33d540598ac94e79be2feabc9cfacc`, and passed (six signer checks covering all
+seven ZIPs). The JSON result showed `buildSignerURI` at `@refs/tags/v2.6.0`,
+`buildSignerDigest` = `03e8a297...` and `sourceRepositoryRef` = `refs/tags/v2.6.0`.
+
 Verify with the build workflow as the required signer, for example:
 
 ```sh
@@ -149,8 +176,8 @@ release-file attested as well.
 
 ## Limits — read this
 
-- **v2.1.1–v2.3.0 published assets carry release-file attestations only.** v2.4.0 and
-  v2.5.0 add build-time provenance for the six CI-built platform packages. The historical
+- **v2.1.1–v2.3.0 published assets carry release-file attestations only.** v2.4.0,
+  v2.5.0 and v2.6.0 add build-time provenance for the six CI-built platform packages. The historical
   workflow downloads the already-published release assets and attests their digests.
   It does **not** prove that the binaries were built from the tagged source, that the
   build was isolated or reproducible, or that the binaries are free of defects. The
@@ -170,7 +197,8 @@ release-file attested as well.
   the workflow commit on `main` (`2a47421` for v2.1.1), not the tag commit; those tags
   are unchanged. The v2.3.0 workflow was run at the tag, so its recorded source commit
   is the v2.3.0 tag commit (`a74f362`); the v2.4.0 release-file attestation was run at
-  the tag and records `53cc788`; v2.5.0 records `564ed75`. This still does not make the
+  the tag and records `53cc788`; v2.5.0 records `564ed75`; v2.6.0 records `03e8a29`. This
+  still does not make the
   release-file attestation a build-time provenance record.
 - The attestation was added after v2.1.1's release assets were published; the file
   hashes are the same as the SHA256SUMS attached to the release.

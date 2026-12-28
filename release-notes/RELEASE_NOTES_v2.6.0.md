@@ -75,7 +75,7 @@ dış test yoktur.
 | GnuPG 2.4.9 OpenPGP interop | `failures=0`, 81 PASS kontrol (v2.5.0 ile aynı kapsam; OpenPGP kodu değişmedi) |
 | age 1.4.0 interop / C2SP-CCTV testkit | v2.5.0'dan değişmedi (age kodu değişmedi); tag CI'da yeniden koşuldu |
 | TPM 2.0 donanım kontrolü (Windows, yerel) | v2.6.0 sürüm binary'siyle **12/12** kontrol geçti; barındırılan CI'da koşulmuyor |
-| Sürüm provenance'ı ve CI | tag koşuları tamamlanınca [STATUS](../docs/STATUS.md) belgesine kaydedilir: tag CI, platform/Linux ARM64/Windows ARM64/macOS derlemeleri, sürüm dosyası attestation'ı, crates.io yayını ve Homebrew doğrulaması |
+| Sürüm provenance'ı ve CI | tag CI `52277137557` success; derlemeler `52281651035` (platform), `52281655109` (Linux ARM64), `52281659184` (Windows ARM64), `52298522350` (macOS native + Intel); sürüm dosyası attestation'ı `52301144295` (16/16 doğrulandı); crates.io yayını `52284253655`; Homebrew Linux `52301749481` geçti (macOS doğrulama yeniden denemesi `52301749472` beklemede); installer smoke `52301148935` (altı iş, 1. deneme); winget PR `#519774` |
 
 Bağımsız güvenlik denetimi veya dış test yoktur. Yeni bir v2.6.0 fuzz kampanyası
 koşulmadı; kurtarma yolları birim/CLI/Python çapraz kontrol testleriyle kapsanır, fuzz
@@ -91,10 +91,11 @@ platform etiketi `refs/tags/v2.6.0` etiketine bağlı build-time provenance taş
 Windows GNU paketi yerelde derlenir ve kontrollü yerel tekrarlanabilirlik kanıtı ile
 sürüm dosyası attestation'ını taşır; birleşik sürüm dosyaları da sürüm dosyası
 attestation'ı taşır. crates.io `sable-cli` 2.6.0 ve Homebrew tap bu sürüm için
-güncellendi. winget 2.6.0 manifest başvurusu ve doğrulaması
-[STATUS](../docs/STATUS.md) ve [paketleme](../packaging/README.tr.md) belgelerinde
-izlenir; önceki 2.4.0, 2.3.0 ve 2.1.1 PR'ları doğrulamayı tamamladı ve dış inceleme ile
-birleştirmeyi bekliyor.
+güncellendi. winget 2.6.0 manifesti
+**https://github.com/microsoft/winget-pkgs/pull/519774** olarak açıktır (01–07
+kontrolleri ve CLA geçti; 08–10 yazım sırasında beklemede); 2.5.0, 2.4.0, 2.3.0 ve
+2.1.1 PR'ları doğrulamayı tamamladı ve dış inceleme ile birleştirmeyi bekliyor. Bkz.
+[STATUS](../docs/STATUS.md) ve [paketleme](../packaging/README.tr.md).
 
 ## 4. Sınırlar / teslim edilmeyenler
 

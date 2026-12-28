@@ -88,10 +88,12 @@ doğrulanır. Windows winget manifestleri
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
 (2.3.0; doğrulama tamamlandı),
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
-(2.4.0; doğrulama tamamlandı) ve
+(2.4.0; doğrulama tamamlandı),
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
-(2.5.0; doğrulama sürüyor) olarak açık; hiçbiri henüz birleştirilmedi. Bkz.
-[paketleme](packaging/README.tr.md).
+(2.5.0; doğrulama tamamlandı) ve
+[microsoft/winget-pkgs#519774](https://github.com/microsoft/winget-pkgs/pull/519774)
+(2.6.0; 01–07 kontrolleri geçti, 08–10 yazım sırasında beklemede) olarak açık; hiçbiri
+henüz birleştirilmedi. Bkz. [paketleme](packaging/README.tr.md).
 
 **Cargo (crates.io — v2.6.0 yayında):**
 

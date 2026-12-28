@@ -90,9 +90,12 @@ install smoke test. Windows winget manifests are open as
 [microsoft/winget-pkgs#519378](https://github.com/microsoft/winget-pkgs/pull/519378)
 (2.3.0; validation complete),
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
-(2.4.0; validation complete) and
+(2.4.0; validation complete),
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
-(2.5.0; validation in progress); none is merged yet. See [packaging](packaging/README.md).
+(2.5.0; validation complete) and
+[microsoft/winget-pkgs#519774](https://github.com/microsoft/winget-pkgs/pull/519774)
+(2.6.0; checks 01–07 pass, 08–10 pending at the time of writing); none is merged yet.
+See [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.6.0 published):**
 

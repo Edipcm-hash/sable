@@ -74,7 +74,7 @@ audit or external testing exists.
 | GnuPG 2.4.9 OpenPGP interop | `failures=0`, 81 PASS checks (same coverage as v2.5.0; OpenPGP code unchanged) |
 | age 1.4.0 interop / C2SP-CCTV testkit | unchanged from v2.5.0 (age code unchanged); re-run in tag CI |
 | TPM 2.0 hardware check (Windows, local) | **12/12** checks passed with the v2.6.0 release binary; not run in hosted CI |
-| Release provenance and CI | recorded in [STATUS](../docs/STATUS.en.md) once the tag runs complete: tag CI, platform/Linux ARM64/Windows ARM64/macOS builds, release-file attestation, crates.io publish and Homebrew validation |
+| Release provenance and CI | tag CI `52277137557` success; builds `52281651035` (platform), `52281655109` (Linux ARM64), `52281659184` (Windows ARM64), `52298522350` (macOS native + Intel); release-file attestation `52301144295` (16/16 verified); crates.io publish `52284253655`; Homebrew Linux `52301749481` passed (macOS validation retry `52301749472` pending); installer smoke `52301148935` (six jobs, attempt 1); winget PR `#519774` |
 
 No independent security audit or external testing. No new v2.6.0 fuzz campaign was run;
 the recovery paths are covered by unit/CLI/Python cross-check tests, not fuzz targets.
@@ -88,10 +88,11 @@ Release assets target seven platform ZIPs (`linux-x86_64-gnu`, `linux-aarch64-gn
 build-time provenance bound to `refs/tags/v2.6.0`; the Windows GNU package is built
 locally and carries controlled local reproducibility evidence plus the release-file
 attestation, as do the combined release files. crates.io `sable-cli` 2.6.0 and the
-Homebrew tap are updated for this release. The winget 2.6.0 manifest submission and
-validation are tracked in [STATUS](../docs/STATUS.en.md) and
-[packaging](../packaging/README.md); the earlier 2.4.0, 2.3.0 and 2.1.1 PRs have
-completed validation and await external review and merge.
+Homebrew tap are updated for this release. The winget 2.6.0 manifest is open as
+**https://github.com/microsoft/winget-pkgs/pull/519774** (checks 01–07 and CLA passed;
+08–10 pending at the time of writing); the 2.5.0, 2.4.0, 2.3.0 and 2.1.1 PRs have
+completed validation and await external review and merge. See
+[STATUS](../docs/STATUS.en.md) and [packaging](../packaging/README.md).
 
 ## 4. Limits / not delivered
 

@@ -5,23 +5,23 @@ class Sable < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/Edipcm-hash/sable/releases/download/v2.5.0/sable-v2.5.0-macos-native.zip"
-      sha256 "7b38eacbf4eb21f8804e565d747d79b15dfab0e51e5a23640063f9a975a5308a"
+      url "https://github.com/Edipcm-hash/sable/releases/download/v2.6.0/sable-v2.6.0-macos-native.zip"
+      sha256 "59852576306e08eeabb0d785a58c41aafbc6445fc75aaf93584e6ae157498b2e"
     end
     on_intel do
-      url "https://github.com/Edipcm-hash/sable/releases/download/v2.5.0/sable-v2.5.0-macos-x86_64.zip"
-      sha256 "db703cd6e658051b17c01214f7b1f3deeafdae00c9fc213cf2aa4c44206937af"
+      url "https://github.com/Edipcm-hash/sable/releases/download/v2.6.0/sable-v2.6.0-macos-x86_64.zip"
+      sha256 "a4ff605bb493fa83dfda96de93b813c9301b299e3f021bb9bcc13a2d70c4ae97"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/Edipcm-hash/sable/releases/download/v2.5.0/sable-v2.5.0-linux-x86_64-gnu.zip"
-      sha256 "af675e10693a5d59d14b5fb3978a8e1fa016b74496c7f182032ba354b0e73b2a"
+      url "https://github.com/Edipcm-hash/sable/releases/download/v2.6.0/sable-v2.6.0-linux-x86_64-gnu.zip"
+      sha256 "547db049aff202aff3ac95fb1eeac3896667e030c333c139bfb1bcbb0e3c9301"
     end
     on_arm do
-      url "https://github.com/Edipcm-hash/sable/releases/download/v2.5.0/sable-v2.5.0-linux-aarch64-gnu.zip"
-      sha256 "f5f14f98d8120bfde075dc1decc84f2c4111be7d37e4b9d24aa13ce951d22b1a"
+      url "https://github.com/Edipcm-hash/sable/releases/download/v2.6.0/sable-v2.6.0-linux-aarch64-gnu.zip"
+      sha256 "76505f27d28b379e25e9061306e1401d19a6ac0b7d028db3f3d18904e4835d1a"
     end
   end
 
@@ -30,6 +30,6 @@ class Sable < Formula
   end
 
   test do
-    assert_match "2.5.0", shell_output("#{bin}/sable --version")
+    assert_match "2.6.0", shell_output("#{bin}/sable --version")
   end
 end

@@ -74,8 +74,9 @@ manifests are open as
 [microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
 (2.4.0; validation complete) and
 [microsoft/winget-pkgs#519604](https://github.com/microsoft/winget-pkgs/pull/519604)
-(2.5.0; validation complete); none is merged yet and no 2.6.0 manifest has been
-submitted yet. Status: [STATUS](STATUS.en.md).
+(2.5.0; validation complete) and 2.6.0 is open as
+[microsoft/winget-pkgs#519774](https://github.com/microsoft/winget-pkgs/pull/519774)
+(checks 01–07 pass, 08–10 pending); none is merged yet. Status: [STATUS](STATUS.en.md).
 
 ## From source / other platforms
 
