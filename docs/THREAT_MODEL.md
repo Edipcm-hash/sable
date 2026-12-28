@@ -109,10 +109,11 @@ saklanması/taşınması ve alıcının gizli anahtarıyla çözülmesi.
 - **Birlikte çalışabilirlik köprüleri (age v1, OpenPGP):** bu yollar Sable'ın
   konteynerinden ve imzalarından ayrıdır. Klasiktir (kuantum sonrası değil); age
   dosyaları Sable imzası taşımaz. `--verify-key` olmadan `openpgp-decrypt` OpenPGP
-  imzalarını doğrulamaz ve bunu bildirir; `--verify-key` ile yalnız gömülü imzaları
-  açıkça verilen sertifikalara karşı doğrular (güven ağı, anahtar sunucusu,
-  iptal/son kullanma politikası veya ayrık/clearsigned doğrulama yoktur). OpenPGP
-  anahtar politikası, akıllı kartlar ve güven yönetilmez. Değiş tokuş edilen dosyalar
+  imzalarını doğrulamaz ve bunu bildirir; `--verify-key` veya `openpgp-verify` ile
+  gömülü, bağımsız, ayrık veya clearsigned imzaları yalnız açıkça verilen
+  sertifikalara karşı doğrular (güven ağı, anahtar sunucusu veya iptal/son kullanma
+  politikası yoktur; clearsigned düz metin çıkarımı desteklenmez). OpenPGP anahtar
+  politikası, akıllı kartlar ve güven yönetilmez. Değiş tokuş edilen dosyalar
   age/OpenPGP'nin üst veri ve güvenlik özelliklerini devralır.
 - **TPM mühürlü parola (`tpm-seal`):** parolayı yalnız donanım varlığıyla yerel TPM
   2.0'e mühürler (`AccessPolicy::None`); PIN/biyometrik kullanıcı varlığı veya

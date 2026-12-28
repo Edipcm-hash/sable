@@ -51,8 +51,15 @@
   anahtarı veya imzalama alt anahtarıyla doğrulanmasını zorunlu kılar; imzasız veya
   yanlış anahtarlı mesajlar çıktısız başarısız olur, seçenek verilmezse önceki
   uyararak-çözme davranışı korunur. GnuPG 2.4.9 imzalı+şifreli mesajlarla doğrulandı
-  (doğru, yanlış ve imzasız). Bağımsız/ayrık/clearsigned doğrulama, OpenPGP imzalama,
-  güven ağı/iptal politikası ve RFC 9980 PQ hâlâ desteklenmez.
+  (doğru, yanlış ve imzasız). OpenPGP imzalama, güven ağı/iptal politikası ve RFC 9980
+  PQ hâlâ desteklenmez.
+- **OpenPGP bağımsız doğrulama:** yeni `sable openpgp-verify`, yalnız imzalı OpenPGP
+  mesajlarını (ikili veya armorlu; `-o` gömülü düz metni yazar), clearsigned mesajları
+  (yalnız doğrulama) ve ayrık imzaları (`--signature <SIG>`, girdi veri dosyasıdır)
+  açık `--key` sertifikalarına karşı doğrular; birincil anahtarlar ve imzalama alt
+  anahtarları denenir. Yanlış sertifikalar, kurcalanmış veri, şifreli girdiler ve
+  clearsigned `--output` reddedilir. GnuPG 2.4.9 ayrık/yalnız-imzalı/clearsigned
+  mesajlarla doğrulandı. İmzalama, güven ağı veya RFC 9980 PQ yoktur.
 
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.

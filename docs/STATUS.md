@@ -111,8 +111,8 @@ seviyesinde GUI. age köprüsü `age1pq1`, `ssh-rsa` veya plugin desteklemez.
 v2.2.0 sonrası yayınlanmamış geliştirme derlemesi `sable passwd`, scrypt ve
 `ssh-ed25519` age alıcılarını, age dosyaları için sıkı ASCII armor'u, anahtar
 escrow/kurtarma runbook'unu (kurtarma servisi değil) ve rpgp 0.23.1 üzerine kurulu
-klasik OpenPGP açık anahtarlı şifreleme/çözme köprüsünü ekler (OpenPGP imzalama veya
-bağımsız/ayrık doğrulama yok; `--verify-key` ile gömülü imza doğrulaması var; RFC 9980
+klasik OpenPGP açık anahtarlı şifreleme/çözme köprüsünü ekler (OpenPGP imzalama yok;
+doğrulama yalnız açık sertifikalarla `--verify-key` veya `openpgp-verify` ile; RFC 9980
 kuantum sonrası OpenPGP,
 akıllı kart/gpg-agent entegrasyonu yok). SSH alıcıları yalnız classical-only suite
 2'dir (ML-KEM yok); ayrıca isteğe bağlı bir TPM 2.0 mühürlü parola seçeneği

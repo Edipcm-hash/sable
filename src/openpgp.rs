@@ -14,11 +14,12 @@
 //! locally against GnuPG 2.4.9.
 
 use std::fmt::Debug;
-use std::io::{BufReader, Read, Write};
+use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 
 use pgp::composed::{
-    ArmorOptions, Deserializable, Message, MessageBuilder, SignedPublicKey, SignedPublicSubKey,
-    SignedSecretKey, TheRing, VerificationResult,
+    ArmorOptions, CleartextSignedMessage, Deserializable, DetachedSignature, Message,
+    MessageBuilder, SignedPublicKey, SignedPublicSubKey, SignedSecretKey, TheRing,
+    VerificationResult,
 };
 use pgp::crypto::sym::SymmetricKeyAlgorithm;
 use pgp::types::{KeyDetails, Password, VerifyingKey};
@@ -265,50 +266,205 @@ fn decrypt_openpgp_inner<R: Read + Debug + Send, W: Write>(
                 "OpenPGP mesajı imza taşımıyor; --verify-key ile imza zorunludur",
             ));
         }
-        let mut refs: Vec<&dyn VerifyingKey> = Vec::new();
-        let mut owners: Vec<usize> = Vec::new();
-        for (index, key) in verify_keys.iter().enumerate() {
-            if key.cert.primary_key.algorithm().can_sign() {
-                refs.push(&key.cert as &dyn VerifyingKey);
-                owners.push(index);
-            }
-            for subkey in &key.cert.public_subkeys {
-                if subkey.algorithm().can_sign() {
-                    refs.push(subkey as &dyn VerifyingKey);
-                    owners.push(index);
-                }
-            }
-        }
-        if refs.is_empty() {
-            return Err(Error::OpenPgp(
-                "OpenPGP doğrulama sertifikasında imza için uygun anahtar yok",
-            ));
-        }
-        let results = msg
-            .verify_nested(&refs)
-            .map_err(|_| Error::OpenPgp("OpenPGP imzası doğrulanamadı"))?;
-        let mut matched = vec![false; verify_keys.len()];
-        for (owner, result) in owners.iter().zip(results.iter()) {
-            if matches!(result, VerificationResult::Valid(_)) {
-                matched[*owner] = true;
-            }
-        }
-        let verified: Vec<String> = verify_keys
-            .iter()
-            .zip(matched)
-            .filter(|(_, ok)| *ok)
-            .map(|(key, _)| key.fingerprint())
-            .collect();
-        if verified.is_empty() {
-            return Err(Error::OpenPgp(
-                "OpenPGP imzası verilen doğrulama anahtarlarının hiçbiriyle doğrulanamadı",
-            ));
-        }
-        verified
+        verify_embedded_signature(&msg, verify_keys)?
     };
     Ok(OpenPgpDecryptInfo {
         signed,
         compressed,
+        verified_by,
+    })
+}
+
+fn verify_embedded_signature(msg: &Message<'_>, keys: &[OpenPgpRecipient]) -> Result<Vec<String>> {
+    let mut refs: Vec<&dyn VerifyingKey> = Vec::new();
+    let mut owners: Vec<usize> = Vec::new();
+    for (index, key) in keys.iter().enumerate() {
+        if key.cert.primary_key.algorithm().can_sign() {
+            refs.push(&key.cert as &dyn VerifyingKey);
+            owners.push(index);
+        }
+        for subkey in &key.cert.public_subkeys {
+            if subkey.algorithm().can_sign() {
+                refs.push(subkey as &dyn VerifyingKey);
+                owners.push(index);
+            }
+        }
+    }
+    if refs.is_empty() {
+        return Err(Error::OpenPgp(
+            "OpenPGP doğrulama sertifikasında imza için uygun anahtar yok",
+        ));
+    }
+    let results = msg
+        .verify_nested(&refs)
+        .map_err(|_| Error::OpenPgp("OpenPGP imzası doğrulanamadı"))?;
+    let mut matched = vec![false; keys.len()];
+    for (owner, result) in owners.iter().zip(results.iter()) {
+        if matches!(result, VerificationResult::Valid(_)) {
+            matched[*owner] = true;
+        }
+    }
+    let verified: Vec<String> = keys
+        .iter()
+        .zip(matched)
+        .filter(|(_, ok)| *ok)
+        .map(|(key, _)| key.fingerprint())
+        .collect();
+    if verified.is_empty() {
+        return Err(Error::OpenPgp(
+            "OpenPGP imzası verilen doğrulama anahtarlarının hiçbiriyle doğrulanamadı",
+        ));
+    }
+    Ok(verified)
+}
+
+/// Kind of standalone OpenPGP verification performed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OpenPgpVerifyKind {
+    /// A signed-only OpenPGP message (not encrypted).
+    #[default]
+    SignedMessage,
+    /// A clearsigned (`-----BEGIN PGP SIGNED MESSAGE-----`) text message.
+    Clearsigned,
+    /// A detached signature over a separate data file.
+    Detached,
+}
+
+/// Result of a successful standalone OpenPGP verification.
+#[derive(Debug, Clone, Default)]
+pub struct OpenPgpVerifyInfo {
+    /// Which kind of signature was verified.
+    pub kind: OpenPgpVerifyKind,
+    /// Fingerprints of supplied certificates that validated the signature.
+    pub verified_by: Vec<String>,
+}
+
+/// Verifies a signed-only OpenPGP message (binary or ASCII armor), writing
+/// the embedded literal data to `output`. Encrypted messages, unsigned
+/// messages and signatures that no supplied certificate validates are
+/// rejected. A primary key or signing subkey of a supplied certificate must
+/// validate at least one signature.
+pub fn verify_signed_openpgp<R: Read + Debug + Send, W: Write>(
+    input: &mut R,
+    output: &mut W,
+    keys: &[OpenPgpRecipient],
+) -> Result<OpenPgpVerifyInfo> {
+    if keys.is_empty() {
+        return Err(Error::Key(
+            "en az bir OpenPGP doğrulama sertifikası gerekli",
+        ));
+    }
+    let (mut msg, _headers) = Message::from_reader(BufReader::new(input))
+        .map_err(|_| Error::OpenPgp("OpenPGP imzalı mesajı okunamadı"))?;
+    while msg.is_compressed() {
+        msg = msg
+            .decompress()
+            .map_err(|_| Error::OpenPgp("OpenPGP sıkıştırılmış mesaj açılamadı"))?;
+    }
+    if msg.is_encrypted() {
+        return Err(Error::OpenPgp(
+            "OpenPGP mesajı şifreli; openpgp-decrypt --verify-key kullanın",
+        ));
+    }
+    if !msg.is_signed() {
+        return Err(Error::OpenPgp("OpenPGP mesajı imza taşımıyor"));
+    }
+    std::io::copy(&mut msg, output)?;
+    let verified_by = verify_embedded_signature(&msg, keys)?;
+    Ok(OpenPgpVerifyInfo {
+        kind: OpenPgpVerifyKind::SignedMessage,
+        verified_by,
+    })
+}
+
+/// Verifies a clearsigned OpenPGP text message against supplied certificates.
+/// The clearsigned plaintext is not extracted by this function.
+pub fn verify_clearsigned_openpgp(
+    text: &str,
+    keys: &[OpenPgpRecipient],
+) -> Result<OpenPgpVerifyInfo> {
+    if keys.is_empty() {
+        return Err(Error::Key(
+            "en az bir OpenPGP doğrulama sertifikası gerekli",
+        ));
+    }
+    let (clearsigned, _headers) = CleartextSignedMessage::from_string(text)
+        .map_err(|_| Error::OpenPgp("clearsigned OpenPGP mesajı okunamadı"))?;
+    let mut verified_by = Vec::new();
+    for key in keys {
+        let mut valid = false;
+        if key.cert.primary_key.algorithm().can_sign() && clearsigned.verify(&key.cert).is_ok() {
+            valid = true;
+        }
+        if !valid {
+            for subkey in &key.cert.public_subkeys {
+                if subkey.algorithm().can_sign() && clearsigned.verify(subkey).is_ok() {
+                    valid = true;
+                    break;
+                }
+            }
+        }
+        if valid {
+            verified_by.push(key.fingerprint());
+        }
+    }
+    if verified_by.is_empty() {
+        return Err(Error::OpenPgp(
+            "clearsigned OpenPGP imzası verilen doğrulama anahtarlarının hiçbiriyle doğrulanamadı",
+        ));
+    }
+    Ok(OpenPgpVerifyInfo {
+        kind: OpenPgpVerifyKind::Clearsigned,
+        verified_by,
+    })
+}
+
+/// Verifies a detached OpenPGP signature over data read from `data` (which
+/// must be seekable so each candidate key can be tried from the start).
+/// `signature` may be binary or ASCII-armored OpenPGP signature data.
+pub fn verify_detached_openpgp<R: Read + Seek>(
+    data: &mut R,
+    signature: &[u8],
+    keys: &[OpenPgpRecipient],
+) -> Result<OpenPgpVerifyInfo> {
+    if keys.is_empty() {
+        return Err(Error::Key(
+            "en az bir OpenPGP doğrulama sertifikası gerekli",
+        ));
+    }
+    let (detached, _headers) = DetachedSignature::from_reader_single(signature)
+        .map_err(|_| Error::OpenPgp("ayrık OpenPGP imzası okunamadı"))?;
+    let mut verified_by = Vec::new();
+    for key in keys {
+        let mut valid = false;
+        if key.cert.primary_key.algorithm().can_sign() {
+            data.seek(SeekFrom::Start(0))?;
+            if detached.signature.verify(&key.cert, &mut *data).is_ok() {
+                valid = true;
+            }
+        }
+        if !valid {
+            for subkey in &key.cert.public_subkeys {
+                if subkey.algorithm().can_sign() {
+                    data.seek(SeekFrom::Start(0))?;
+                    if detached.signature.verify(subkey, &mut *data).is_ok() {
+                        valid = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if valid {
+            verified_by.push(key.fingerprint());
+        }
+    }
+    if verified_by.is_empty() {
+        return Err(Error::OpenPgp(
+            "ayrık OpenPGP imzası verilen doğrulama anahtarlarının hiçbiriyle doğrulanamadı",
+        ));
+    }
+    Ok(OpenPgpVerifyInfo {
+        kind: OpenPgpVerifyKind::Detached,
         verified_by,
     })
 }

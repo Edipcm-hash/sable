@@ -12,7 +12,7 @@ scope; release labels and security warnings did not change.
 > **Update after v2.2.0 (unreleased development build):** native age v1 bridges
 > (X25519, scrypt, ssh-ed25519, ASCII armor) and a classical OpenPGP public-key
 > encrypt/decrypt bridge now exist. RFC 9980 post-quantum OpenPGP, OpenPGP signing and
-> standalone/detached verification, KMS/HSM, hardware-backed key operations and v3 remain unimplemented;
+> a web of trust/policy engine, KMS/HSM, hardware-backed key operations and v3 remain unimplemented;
 > an optional TPM 2.0-sealed passphrase exists. See [AGE_INTEROP](AGE_INTEROP.en.md),
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md) and [TPM](TPM.en.md).
 

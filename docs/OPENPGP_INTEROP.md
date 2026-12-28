@@ -11,7 +11,9 @@ Sable, açıkça verilen OpenPGP sertifikaları ve gizli anahtarları için sır
 OpenPGP mesajıdır, Sable konteyneri değildir ve Sable gönderen imzası taşımaz. **Klasik
 OpenPGP** açık anahtar algoritmalarını (RSA, ECDH Curve25519, EdDSA) kullanır. RFC
 9980'in kuantum sonrası OpenPGP uzantısını **uygulamaz**. Gömülü imzalar isteğe bağlı
-olarak açıkça verilen sertifikalarla `--verify-key` ile doğrulanabilir.
+olarak açıkça verilen sertifikalarla `--verify-key` ile doğrulanabilir; `openpgp-verify`
+ayrıca yalnız imzalı mesajları, clearsigned mesajları ve ayrık imzaları verilen
+sertifikalarla doğrular.
 
 ```sh
 # Bir veya daha fazla OpenPGP sertifikasına şifrele (ikili veya ASCII zırhlı anahtar dosyası)
@@ -37,9 +39,14 @@ sable openpgp-decrypt rapor.txt.gpg --key bob-secret.asc --key alice-secret.asc 
 # Gömülü OpenPGP imzasını verilen sertifikayla zorunlu olarak doğrula
 sable openpgp-decrypt rapor.txt.gpg --key alice-secret.asc \
   --verify-key alice.asc -o rapor.txt
+
+# Yalnız imzalı, clearsigned ve ayrık OpenPGP imzalarının bağımsız doğrulaması
+sable openpgp-verify imzali-mesaj.asc --key alice.asc -o rapor.txt
+sable openpgp-verify rapor.txt --key alice.asc --signature rapor.txt.sig
 ```
 
-`--recipient`, `--key` ve `--verify-key` tekrarlanabilir. Anahtar dosyaları ASCII zırhlı veya ikili
+`--recipient`, `--key` ve `--verify-key` tekrarlanabilir. `openpgp-verify` içinde `--key`
+doğrulama sertifikalarını adlandırır. Anahtar dosyaları ASCII zırhlı veya ikili
 olabilir ve her biri 8 MiB ile sınırlıdır. Varsayılan çıktı adı şifrelemede
 `<girdi>.gpg` (`--armor` ile `<girdi>.gpg.asc`), çözmede `.gpg`/`.asc` uzantısı
 kaldırılmış girdi adıdır; açıkça seçmek için `-o` kullanın. Var olan çıktı dosyaları
@@ -69,6 +76,15 @@ kaldırılmış girdi adıdır; açıkça seçmek için `-o` kullanın. Var olan
   silinir ve çıktı dosyası bırakılmaz. `--verify-key` verilmezse imzalar doğrulanmaz
   ve CLI açık uyarı basar. Bu yalnız açık sertifika doğrulamasıdır: güven ağı, anahtar
   sunucusu, iptal/son kullanma politikası veya RFC 9980 PQ imzası yoktur.
+- **Bağımsız doğrulama (`openpgp-verify`):** yalnız imzalı OpenPGP mesajlarını (ikili
+  veya armorlu; `-o` ile gömülü düz metni yazar), clearsigned mesajları (yalnız
+  doğrulama; clearsigned düz metin çıkarımı desteklenmez) ve ayrık imzaları
+  (`--signature <SIG>`, girdi veri dosyasıdır) doğrular. `--key <CERT>` doğrulama
+  sertifikalarını verir; birincil anahtarlar ve imzalama alt anahtarları denenir.
+  Yanlış sertifikalar, kurcalanmış veri/mesajlar, geçersiz imzalar ve şifreli girdiler
+  reddedilir. Başarısız yalnız-imzalı doğrulama çıktı dosyası bırakmaz. Bu yalnız açık
+  sertifika doğrulamasıdır: güven ağı, anahtar sunucusu, iptal/son kullanma politikası
+  veya RFC 9980 PQ imzası yoktur.
 - **Çıktı güvenliği:** çıktı, çıktı dizinindeki geçici dosyaya yazılır ve başarıda
   yeniden adlandırılır; Windows'ta çözülmüş düz metin geçici dosyaları mümkün olduğunca
   ACL ile sıkılaştırılır ve hatada silinir. Başarısız çözme çıktı dosyası bırakmaz.
@@ -88,6 +104,8 @@ yok) GnuPG 2.4.9 kullandı. İki yön de çalıştırıldı:
 | GPG sıkıştırması ZIP, ZLIB, BZIP2 ve yok → Sable | eşleşti |
 | ASCII zırhlı mesajlar, iki yön | eşleşti |
 | GPG imzalı+şifreli mesaj → Sable | düz metin çözüldü; `--verify-key` yoksa uyarır; doğru `--verify-key` ile doğrulanan parmak izini bildirir; yanlış sertifika veya imzasız mesaj çıktısız reddedildi |
+| Veri üzerinde GPG ayrık imzası → `sable openpgp-verify` | doğru sertifika doğrulandı; yanlış sertifika ve kurcalanmış veri reddedildi |
+| GPG yalnız imzalı ve clearsigned mesajlar → `sable openpgp-verify` | doğru sertifikayla doğrulandı; yanlış sertifika reddedildi; yalnız imzalı düz metin yazıldı, clearsigned `--output` reddedildi |
 | Kurcalanmış şifreli metin ve yanlış OpenPGP anahtarı | çıktısız reddedildi |
 
 [`scripts/check_openpgp_interop.py`](../scripts/check_openpgp_interop.py) betiği bu
@@ -99,12 +117,14 @@ kapsar.
 
 ## Açıkça desteklenmeyenler
 
-- **OpenPGP imzalama, bağımsız doğrulama, ayrık imzalar, clearsigned mesajlar, güven
-  ağı, anahtar sunucuları, WKD ve anahtar keşfi.** `openpgp-encrypt` imzalamaz. İmza
-  doğrulama yalnız `openpgp-decrypt --verify-key <CERT>` sırasında gömülü imzalarla
-  sınırlıdır; bu seçenek olmadan imzalar doğrulanmaz ve CLI uyarır. Yalnız imzalı,
-  ayrık imzalı veya clearsigned mesajlar için `openpgp-verify` komutu yoktur. Çözülen
-  OpenPGP düz metnini `--verify-key` başarılı olmadıkça imzayla doğrulanmış saymayın.
+- **OpenPGP imzalama, güven ağı, anahtar sunucuları, WKD ve anahtar keşfi.**
+  `openpgp-encrypt` imzalamaz. Doğrulama yalnız açık sertifikalarla yapılır (gömülü
+  imzalar `openpgp-decrypt --verify-key`, bağımsız imzalar `openpgp-verify` ile);
+  iptal/son kullanma politikası ve clearsigned düz metin çıkarımı yoktur; şifreli
+  mesajların imzaları ancak `openpgp-decrypt --verify-key` ile çözülerek kontrol
+  edilebilir. `--verify-key` veya `openpgp-verify` kullanılmazsa imzalar doğrulanmaz
+  ve CLI uyarır. Doğrulama başarılı olmadıkça çözülen OpenPGP düz metnini imzayla
+  doğrulanmış saymayın.
 - **Simetrik/yalnız parolalı OpenPGP mesajları** (SKESK, `gpg --symmetric`). Yalnız
   verilen gizli anahtarlarla açık anahtarlı şifrelenmiş mesajlar desteklenir.
 - **RFC 9980 kuantum sonrası OpenPGP algoritmaları** (ML-KEM/ML-DSA/SLH-DSA

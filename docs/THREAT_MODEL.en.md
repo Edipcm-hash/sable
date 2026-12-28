@@ -114,9 +114,10 @@ the container, and decrypting it with the recipient's secret key.
 - **Interoperability bridges (age v1, OpenPGP):** these paths are separate from Sable's
   container and signatures. They are classical (not post-quantum); age files carry no
   Sable signature. Without `--verify-key`, `openpgp-decrypt` does not verify OpenPGP
-  signatures and reports that; with `--verify-key` it verifies embedded signatures only
-  against explicitly supplied certificates (no WoT, keyserver, revocation/expiry policy
-  or detached/clearsigned verification). OpenPGP key policy, smartcards and trust are
+  signatures and reports that; with `--verify-key` or `openpgp-verify` it verifies
+  embedded, standalone, detached or clearsigned signatures only against explicitly
+  supplied certificates (no WoT, keyserver or revocation/expiry policy; clearsigned
+  plaintext extraction is not supported). OpenPGP key policy, smartcards and trust are
   not handled. Exchanged files inherit age's / OpenPGP's metadata and security properties.
 - **TPM-sealed passphrase (`tpm-seal`):** seals the passphrase to the local TPM 2.0
   with hardware possession only (`AccessPolicy::None`); there is no PIN/biometric

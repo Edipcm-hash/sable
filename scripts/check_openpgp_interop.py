@@ -5,7 +5,8 @@ Sable's OpenPGP bridge (`sable openpgp-encrypt` / `openpgp-decrypt`) is tested
 against real GnuPG in both directions: boundary sizes, multiple recipients,
 passphrase-protected secret keys, armored messages, ZIP/ZLIB/BZIP2/none
 compression, signed+encrypted messages (optional embedded verification via
-`--verify-key`, correct/wrong certificate, unsigned message), and tamper/wrong-key
+`--verify-key`, correct/wrong certificate, unsigned message), standalone verification
+of detached/signed-only/clearsigned messages via `openpgp-verify`, and tamper/wrong-key
 rejection.
 
 The test creates throwaway keys in an isolated GnuPG home under `--work-dir`
@@ -351,6 +352,89 @@ Expire-Date: 1y
             gresult.returncode == 0 and result.returncode != 0 and not unsigned_out.exists(),
             result.stdout + result.stderr,
         )
+
+        # 5b. Standalone openpgp-verify: detached, signed-only and clearsigned.
+        verify_text = temp / "message.txt"
+        verify_text.write_text("OpenPGP standalone verification test\nSecond line.\n", encoding="utf-8")
+
+        def gpg_sign(extra: list[str], target: Path, source: Path):
+            cmd = [
+                gpg, "--homedir", gpg_home_value, "--batch", "--yes", "--no-tty",
+                "--pinentry-mode", "loopback", "--passphrase", "",
+                "--local-user", "sable-gpg@example.invalid", "--armor", *extra,
+                "--output", str(target), str(source),
+            ]
+            return run(cmd, env=clean_env)
+
+        detached_sig = temp / "message.txt.sig.asc"
+        gresult = gpg_sign(["--detach-sign"], detached_sig, verify_text)
+        result = run(
+            [
+                sable, "openpgp-verify", str(verify_text), "--key", alice_pub,
+                "--signature", str(detached_sig),
+            ]
+        )
+        check(
+            "detached signature verified with supplied certificate",
+            gresult.returncode == 0 and result.returncode == 0 and "doğrulandı" in result.stdout,
+            result.stdout + result.stderr,
+        )
+        result = run(
+            [
+                sable, "openpgp-verify", str(verify_text), "--key", bob_pub,
+                "--signature", str(detached_sig),
+            ]
+        )
+        check("detached signature with wrong certificate rejected", result.returncode != 0, result.stdout + result.stderr)
+        tampered_text = temp / "message-tampered.txt"
+        tampered_text.write_text("OpenPGP standalone verification test\nSecond line!\n", encoding="utf-8")
+        result = run(
+            [
+                sable, "openpgp-verify", str(tampered_text), "--key", alice_pub,
+                "--signature", str(detached_sig),
+            ]
+        )
+        check("detached signature over tampered data rejected", result.returncode != 0, result.stdout + result.stderr)
+
+        signed_only = temp / "signed-only.asc"
+        gresult = gpg_sign(["--sign"], signed_only, verify_text)
+        signed_out = temp / "signed-only.out"
+        result = run([sable, "openpgp-verify", str(signed_only), "--key", alice_pub, "-o", str(signed_out)])
+        check(
+            "signed-only message verified and plaintext written",
+            gresult.returncode == 0
+            and result.returncode == 0
+            and signed_out.exists()
+            and signed_out.read_bytes() == verify_text.read_bytes(),
+            result.stdout + result.stderr,
+        )
+        wrong_signed = temp / "signed-only-wrong.out"
+        result = run([sable, "openpgp-verify", str(signed_only), "--key", bob_pub, "-o", str(wrong_signed)])
+        check(
+            "signed-only message with wrong certificate rejected with no output",
+            result.returncode != 0 and not wrong_signed.exists(),
+            result.stdout + result.stderr,
+        )
+
+        clearsigned = temp / "clearsigned.asc"
+        gresult = gpg_sign(["--clearsign"], clearsigned, verify_text)
+        result = run([sable, "openpgp-verify", str(clearsigned), "--key", alice_pub])
+        check(
+            "clearsigned message verified with supplied certificate",
+            gresult.returncode == 0 and result.returncode == 0 and "doğrulandı" in result.stdout,
+            result.stdout + result.stderr,
+        )
+        result = run([sable, "openpgp-verify", str(clearsigned), "--key", bob_pub])
+        check("clearsigned message with wrong certificate rejected", result.returncode != 0, result.stdout + result.stderr)
+        result = run(
+            [
+                sable, "openpgp-verify", str(clearsigned), "--key", alice_pub,
+                "-o", str(temp / "clearsigned.out"),
+            ]
+        )
+        check("clearsigned --output rejected explicitly", result.returncode != 0, result.stdout + result.stderr)
+        result = run([sable, "openpgp-verify", str(unsigned), "--key", alice_pub])
+        check("openpgp-verify rejects encrypted message", result.returncode != 0, result.stdout + result.stderr)
 
         # 6. Tamper and wrong-key rejection.
         enc = temp / "tamper-base.gpg"

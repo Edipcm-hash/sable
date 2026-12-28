@@ -198,7 +198,7 @@ technical story: [Six years of building Sable](docs/STORY.en.md).
   - [Release process](docs/RELEASE_PROCESS.en.md) · [Changelog](CHANGELOG.en.md) · [All release notes](release-notes/README.en.md) · [Roadmap closure](docs/ROADMAP_NEXT.en.md)
   - [Release provenance](docs/PROVENANCE.en.md) — GitHub/Sigstore attestation; not code signing
   - [age v1 bridge](docs/AGE_INTEROP.en.md) — native X25519, scrypt, ssh-ed25519 and ASCII armor; no age1pq1/ssh-rsa/OpenPGP
-  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; embedded signature verification with `--verify-key`; no signing or RFC 9980 PQC
+  - [OpenPGP bridge](docs/OPENPGP_INTEROP.en.md) — classical public-key encrypt/decrypt via rpgp; embedded/standalone/detached/clearsigned verification with explicit certificates; no signing or RFC 9980 PQC
   - [TPM-sealed passphrase](docs/TPM.en.md) — optional TPM 2.0-sealed passphrase on Windows/Linux; not hardware-backed Sable keys
 - [GUI prototype](docs/GUI_PROTOTYPE.en.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Credits](CREDITS.en.md)
 
