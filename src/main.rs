@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -70,6 +70,10 @@ enum Command {
     Decrypt(DecryptArgs),
     /// Çözer ve içeriği yeni alıcılar için taze anahtarla yeniden şifreler
     Rekey(RekeyArgs),
+    /// Klasik age v1 X25519 alıcıları için age biçiminde şifreler
+    AgeEncrypt(AgeEncryptArgs),
+    /// Klasik age v1 X25519 kimliğiyle age dosyasını çözer
+    AgeDecrypt(AgeDecryptArgs),
     /// Bir v2 konteynerin gönderen imzasını parola/anahtar olmadan doğrular
     Verify(VerifyArgs),
     /// Bir konteynerin parola gerektirmeyen başlık özetini gösterir
@@ -224,6 +228,43 @@ struct RekeyArgs {
 }
 
 #[derive(Args)]
+struct AgeEncryptArgs {
+    /// age biçiminde şifrelenecek dosya
+    #[arg(value_name = "DOSYA")]
+    input: PathBuf,
+    /// Klasik age X25519 alıcısı (age1…); birden fazla için tekrarlayın
+    #[arg(
+        short = 'r',
+        long = "age-recipient",
+        value_name = "AGE_RECIPIENT",
+        required = true
+    )]
+    recipients: Vec<String>,
+    /// Çıktı dosyası (varsayılan: <girdi>.age)
+    #[arg(long, short = 'o', value_name = "DOSYA")]
+    output: Option<PathBuf>,
+    /// Var olan çıktının üzerine yaz
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Args)]
+struct AgeDecryptArgs {
+    /// Çözülecek age v1 dosyası
+    #[arg(value_name = "DOSYA")]
+    input: PathBuf,
+    /// Klasik AGE-SECRET-KEY-1… kimlik dosyası (age-keygen -pq=false)
+    #[arg(long = "age-identity", value_name = "AGE_KEY_FILE", required = true)]
+    identity: PathBuf,
+    /// Çıktı dosyası (varsayılan: .age uzantısı kaldırılmış ad)
+    #[arg(long, short = 'o', value_name = "DOSYA")]
+    output: Option<PathBuf>,
+    /// Var olan çıktının üzerine yaz
+    #[arg(long)]
+    force: bool,
+}
+
+#[derive(Args)]
 struct VerifyArgs {
     /// Doğrulanacak Sable konteyneri (.sdr)
     #[arg(value_name = "DOSYA")]
@@ -337,6 +378,8 @@ fn run(command: Command) -> CliResult<()> {
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
         Command::Rekey(args) => cmd_rekey(args),
+        Command::AgeEncrypt(args) => cmd_age_encrypt(args),
+        Command::AgeDecrypt(args) => cmd_age_decrypt(args),
         Command::Verify(args) => cmd_verify(args),
         Command::Inspect { input, json } => cmd_inspect(&input, json),
         Command::Identity { key, json } => cmd_identity(&key, json),
@@ -1186,6 +1229,153 @@ fn cmd_rekey(args: RekeyArgs) -> CliResult<()> {
     if args.sign.is_none() {
         println!("Çıktı imzasız (v1); eski gönderen imzası yeni konteynerde yoktur.");
     }
+    Ok(())
+}
+
+fn persist_age_output(tmp: tempfile::NamedTempFile, output: &Path, force: bool) -> CliResult<()> {
+    if output.exists() {
+        if !force {
+            return Err(CliError::msg(format!(
+                "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+                output.display()
+            )));
+        }
+        fs::remove_file(output).map_err(|e| {
+            CliError::msg(format!(
+                "eski çıktı kaldırılamadı ({}): {e}",
+                output.display()
+            ))
+        })?;
+    }
+    tmp.persist(output).map_err(|e| {
+        CliError::msg(format!(
+            "çıktı yazılamadı ({}): {}",
+            output.display(),
+            e.error
+        ))
+    })?;
+    Ok(())
+}
+
+fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
+    let output = args
+        .output
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(format!("{}.age", args.input.display())));
+    ensure_distinct(&args.input, &output, "girdi ve çıktı aynı dosya olamaz")?;
+    ensure_output_replaceable(&output)?;
+    if output.exists() && !args.force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            output.display()
+        )));
+    }
+    if !args.input.is_file() {
+        return Err(CliError::msg(format!(
+            "girdi dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.input.display()
+        )));
+    }
+    let recipients: Vec<[u8; 32]> = args
+        .recipients
+        .iter()
+        .map(|value| sable::age::parse_age_recipient(value))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let tmp = tempfile::Builder::new()
+        .prefix(".sable-age-")
+        .tempfile_in(parent)
+        .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+    {
+        let file =
+            File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
+        let mut reader = BufReader::new(file);
+        let mut writer = BufWriter::new(tmp.as_file());
+        sable::age::encrypt_age(&mut reader, &mut writer, &recipients)?;
+        writer.flush()?;
+    }
+    persist_age_output(tmp, &output, args.force)?;
+    println!("age dosyası yazıldı: {}", output.display());
+    println!(
+        "UYARI: bu age uyumlu yoldur; Sable hibrit PQ şifrelemesi veya gönderen imzası içermez."
+    );
+    Ok(())
+}
+
+fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
+    let output = match args.output.clone() {
+        Some(path) => path,
+        None => {
+            let name = args.input.to_string_lossy();
+            match name.strip_suffix(".age") {
+                Some(base) if !base.is_empty() => PathBuf::from(base),
+                _ => {
+                    return Err(CliError::msg(
+                        "girdi adı .age ile bitmiyor; lütfen --output belirtin",
+                    ));
+                }
+            }
+        }
+    };
+    ensure_distinct(&args.input, &output, "girdi ve çıktı aynı dosya olamaz")?;
+    ensure_distinct(
+        &args.identity,
+        &output,
+        "çıktı dosyası age kimlik dosyasının üzerine yazamaz",
+    )?;
+    ensure_output_replaceable(&output)?;
+    if output.exists() && !args.force {
+        return Err(CliError::msg(format!(
+            "çıktı dosyası zaten var: {} (üzerine yazmak için --force)",
+            output.display()
+        )));
+    }
+    if !args.input.is_file() {
+        return Err(CliError::msg(format!(
+            "girdi dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.input.display()
+        )));
+    }
+    let text = fs::read_to_string(&args.identity).map_err(|e| {
+        CliError::msg(format!(
+            "age kimlik dosyası okunamadı ({}): {e}",
+            args.identity.display()
+        ))
+    })?;
+    let identities = sable::age::parse_age_identity_file(&text).map_err(|e| {
+        CliError::msg(format!(
+            "age kimlik dosyası kullanılamadı ({}): {e}",
+            args.identity.display()
+        ))
+    })?;
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let tmp = tempfile::Builder::new()
+        .prefix(".sable-age-")
+        .tempfile_in(parent)
+        .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: geçici düz metin dosyası ACL'si sıkılaştırılamadı: {e}");
+    }
+    {
+        let file =
+            File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
+        let mut reader = BufReader::new(file);
+        let mut writer = BufWriter::new(tmp.as_file());
+        sable::age::decrypt_age(&mut reader, &mut writer, &identities)?;
+        writer.flush()?;
+    }
+    persist_age_output(tmp, &output, args.force)?;
+    println!("age dosyası çözüldü: {}", output.display());
+    println!(
+        "UYARI: age v1 klasik X25519 yolu; Sable gönderen imzası doğrulanmadı (age imza taşımaz)."
+    );
     Ok(())
 }
 

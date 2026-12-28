@@ -4,6 +4,12 @@
 
 **Durum:** v1.5'te yazıldı, v2.0'de geçerli. 27 Aralık 2026.
 
+> **Güncelleme (28 Aralık 2026, v2.1.1 sonrası):** güncel geliştirme derlemesi
+> **yalnız klasik X25519 age alıcıları** için yerel age v1 birlikte çalışabilirliği
+> ekler (`sable age-encrypt` / `sable age-decrypt`). `age1pq1` kuantum sonrası
+> alıcılar, scrypt/parola, SSH alıcıları, plugin'ler ve ASCII armor desteklenmez;
+> OpenPGP/RFC 9980 için hâlâ köprü yoktur. Bkz. [AGE_INTEROP](AGE_INTEROP.md).
+
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi
 köprülerin yapılmadığını anlatır. Bir uyumluluk taahhüdü değildir.
 

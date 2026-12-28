@@ -36,6 +36,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod age;
 pub mod armor;
 pub mod container;
 pub mod error;

@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:7332c978-1a6c-5084-b97c-1484081e7dfb",
+  "serialNumber": "urn:uuid:1a0af9da-a3a6-5e95-85ec-046ffd4640ce",
   "version": 1,
   "metadata": {
     "tools": {
@@ -309,6 +309,24 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/bech32@0.12.0",
+      "name": "bech32",
+      "version": "0.12.0",
+      "purl": "pkg:cargo/bech32@0.12.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "efbd3e1070bbdf4cd88a75264e18e8a26f7cb5c6949eadf0ceb85fb159cf08f8"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/bitflags@1.3.2",
       "name": "bitflags",
       "version": "1.3.2",
@@ -484,6 +502,24 @@
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/chacha20poly1305@0.11.0",
+      "name": "chacha20poly1305",
+      "version": "0.11.0",
+      "purl": "pkg:cargo/chacha20poly1305@0.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b89e1c441e926b9c82a8d023f6e1b7ae0adcfaa7d621814e4d60789bac751cb"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
         }
       ]
     },
@@ -2812,6 +2848,10 @@
       ]
     },
     {
+      "ref": "pkg:cargo/bech32@0.12.0",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:cargo/bitflags@1.3.2",
       "dependsOn": []
     },
@@ -2865,6 +2905,15 @@
         "pkg:cargo/cpufeatures@0.3.2",
         "pkg:cargo/rand_core@0.10.1",
         "pkg:cargo/zeroize@1.9.2"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/chacha20poly1305@0.11.0",
+      "dependsOn": [
+        "pkg:cargo/aead@0.6.1",
+        "pkg:cargo/chacha20@0.10.2",
+        "pkg:cargo/cipher@0.5.3",
+        "pkg:cargo/poly1305@0.9.1"
       ]
     },
     {
@@ -3411,6 +3460,8 @@
         "pkg:cargo/aes@0.9.4",
         "pkg:cargo/argon2@0.6.0",
         "pkg:cargo/base64@0.22.1",
+        "pkg:cargo/bech32@0.12.0",
+        "pkg:cargo/chacha20poly1305@0.11.0",
         "pkg:cargo/clap@4.6.10",
         "pkg:cargo/dudect-bencher@0.7.0",
         "pkg:cargo/ed25519-dalek@3.0.0",

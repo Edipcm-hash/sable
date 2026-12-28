@@ -20,6 +20,12 @@ compatibility is guaranteed for formats and APIs before 1.0.0.
   SLSA v1 build-provenance attestations for release files; run `52189017031` attested
   all 16 v2.1.1 assets and `gh attestation verify` passed. This is not code signing,
   notarization or a build-time attestation of the binaries (see docs/PROVENANCE.en.md).
+- **Native age v1 classical X25519 bridge:** `sable age-encrypt` and `sable age-decrypt`
+  read/write ordinary age v1 files for `age1…` / `AGE-SECRET-KEY-1…` recipients
+  (X25519 + ChaCha20-Poly1305 STREAM). Cross-checked both directions against age 1.4.0
+  for 0/1/65535/65536/65537/131077-byte inputs and multiple recipients. `age1pq1` PQ
+  recipients, scrypt, SSH recipients, plugins, armor and OpenPGP are explicitly not
+  supported; age files carry no Sable sender signature. See docs/AGE_INTEROP.en.md.
 
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 & dependency refresh) — patch — 2026-12-28
 

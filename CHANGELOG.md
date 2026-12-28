@@ -21,6 +21,12 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hed
   v2.1.1'in 16 varlığını onayladı ve `gh attestation verify` geçti. Bu kod imzalama,
   notarization veya binary'lerin build-time attestation'ı değildir (bkz.
   docs/PROVENANCE.md).
+- **Yerel age v1 klasik X25519 köprüsü:** `sable age-encrypt` ve `sable age-decrypt`,
+  `age1…` / `AGE-SECRET-KEY-1…` alıcıları için sıradan age v1 dosyalarını okuyup yazar
+  (X25519 + ChaCha20-Poly1305 STREAM). age 1.4.0 ile iki yönde 0/1/65535/65536/65537/
+  131077 bayt ve çoklu alıcı için karşılaştırıldı. `age1pq1` PQ alıcıları, scrypt, SSH
+  alıcıları, plugin'ler, armor ve OpenPGP açıkça desteklenmez; age dosyalarında Sable
+  gönderen imzası yoktur. Bkz. docs/AGE_INTEROP.md.
 
 ## [v2.1.1] Beta / Experimental (Bumblebee — Windows ARM64 ve bağımlılık tazeleme) — yama — 2026-12-28
 
