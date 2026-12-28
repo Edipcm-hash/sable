@@ -159,6 +159,26 @@ guarantee. Hosted and local hashes are not claimed equal. See
   release files are release-file attested only. The six CI-built packages carry
   build-time provenance bound to `refs/tags/v2.6.0`.
 
+## Independent audit status (applications only)
+
+**No independent audit, external testing, certification or audit report exists for
+Sable.** The project remains Beta / Experimental and makes no such claim. On 28 December
+2026 the following applications for independent review were submitted. They are
+applications only: none had been accepted, scoped, funded or completed at the time of
+writing.
+
+| Application | Submitted | Status at the time of writing |
+|---|---|---|
+| OTF Security Lab (in-kind security audit) | 28 Dec 2026 | Submission `#24991`; OTF confirmation e-mail received; under review. Not accepted; no engagement, scope or report. |
+| OSTIF (Open Source Technology Improvement Fund) intake | 28 Dec 2026 | "Reach out to OSTIF!" intake form sent and acknowledged ("Your submission has been received"); awaiting a reply. Not an engagement. OSTIF prioritises widely used or infrastructure-critical projects with evidence of adoption; Sable is early-stage and the request says so. |
+| Anthropic OSS Scanner enrolment | 28 Dec 2026 | PR [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) open; CLA signature and maintainer review pending (the automated triage notes the project is young, with no forks, watchers or dependents yet). OSS Scanner reports are unreviewed AI-generated automated findings, not an independent human audit or external test. |
+
+Nothing in this table is an endorsement by OTF, OSTIF or Anthropic. If an engagement is
+accepted and completed, the audit firm, scope, date and public report link will be
+recorded here; until then the only correct statement is that no independent audit or
+external testing has been completed. The OTF application record is in
+[OTF_SECURITY_LAB_APPLICATION.en.md](OTF_SECURITY_LAB_APPLICATION.en.md).
+
 ## What is in and what is not
 
 **In v2.6.0:** hybrid post-quantum recipient encryption for Sable recipients (X25519 + ML-KEM-768),

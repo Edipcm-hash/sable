@@ -13,6 +13,14 @@ Sable **v2.6.0 Beta / Experimental (Zatanna — Threshold Recovery Release)** is
 production use. Security fixes are made only for the latest release; this is not a
 production SLA.
 
+**Independent audit status:** on 28 December 2026 applications were submitted for
+independent review: OTF Security Lab (submission `#24991`, under review), OSTIF intake
+(awaiting a reply) and Anthropic OSS Scanner enrolment
+([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935), open). No audit or
+external testing has been accepted or completed, no audit report exists, and no
+independent audit or external testing claim is made. See
+[STATUS](docs/STATUS.en.md#independent-audit-status-applications-only).
+
 ## Reporting a vulnerability
 
 This repository uses **GitHub private vulnerability reporting**. If you have found a

@@ -159,6 +159,26 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   taşır. Altı CI-derlenen paket `refs/tags/v2.6.0` etiketine bağlı build-time
   provenance taşır.
 
+## Bağımsız denetim durumu (yalnızca başvuru)
+
+**Sable için bağımsız denetim, dış test, sertifikasyon veya denetim raporu yoktur.**
+Proje Beta / Experimental olarak kalır ve böyle bir iddia taşımaz. 28 Aralık 2026'da
+bağımsız inceleme için aşağıdaki başvurular gönderildi. Bunlar yalnızca başvurudur:
+yazım sırasında hiçbiri kabul edilmedi, kapsamlandırılmadı, fonlanmadı veya
+tamamlanmadı.
+
+| Başvuru | Gönderim | Yazım sırasındaki durum |
+|---|---|---|
+| OTF Security Lab (in-kind güvenlik denetimi) | 28 Ara 2026 | Başvuru `#24991`; OTF onay e-postası alındı; inceleme altında. Kabul edilmedi; angajman, kapsam veya rapor yok. |
+| OSTIF (Open Source Technology Improvement Fund) intake | 28 Ara 2026 | "Reach out to OSTIF!" intake formu gönderildi ve onaylandı ("Your submission has been received"); yanıt bekleniyor. Angajman değildir. OSTIF yaygın kullanılan veya kritik altyapı projelerini önceliklendirir; Sable erken aşamadadır ve talep bunu açıkça belirtir. |
+| Anthropic OSS Scanner kaydı | 28 Ara 2026 | [anthropics/oss-scanner#1935](https://github.com/anthropics/oss-scanner/pull/1935) PR'ı açık; CLA imzası ve maintainer incelemesi bekliyor (otomatik triage projenin yeni olduğunu, henüz çatal/izleyici/bağımlı proje bulunmadığını not ediyor). OSS Scanner raporları insan incelemesinden geçmemiş, AI tarafından üretilen otomatik bulgulardır; bağımsız insan denetimi veya dış test değildir. |
+
+Bu tablodaki hiçbir şey OTF, OSTIF veya Anthropic'in onayı değildir. Bir angajman kabul
+edilip tamamlanırsa denetim firması, kapsam, tarih ve kamuya açık rapor bağlantısı burada
+kaydedilir; o zamana kadar doğru ifade yalnızca bağımsız denetim veya dış testin
+tamamlanmadığıdır. OTF başvuru kaydı
+[OTF_SECURITY_LAB_APPLICATION.en.md](OTF_SECURITY_LAB_APPLICATION.en.md) dosyasındadır.
+
 ## Neyin içinde, neyin dışında
 
 **v2.6.0 içinde:** Sable alıcıları için hibrit kuantum sonrası şifreleme (X25519 +

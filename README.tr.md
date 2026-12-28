@@ -227,6 +227,12 @@ birlikte gerekir, bozuk paylaşımlar yalnız `.sdrk` kontrolüyle tespit edilir
 - **Beta / Experimental.** Bağımsız güvenlik denetimi, dış sızma testi, FIPS/ACVP
   sertifikasyonu yok. Testler, KAT'ler, fuzz koşuları ve CI mühendislik kontrolleridir;
   kanıt değildir. Üretim verisi veya gerçek sırlar için kullanmayın.
+- **Bağımsız denetim durumu:** 28 Aralık 2026'da bağımsız inceleme için başvurular
+  gönderildi (OTF Security Lab başvurusu `#24991`, OSTIF intake, Anthropic OSS Scanner
+  [PR #1935](https://github.com/anthropics/oss-scanner/pull/1935)). Bunlar yalnızca
+  başvurudur: **henüz hiçbiri kabul edilmedi veya tamamlanmadı; bağımsız denetim, dış
+  test veya rapor yok.** Bkz.
+  [STATUS](docs/STATUS.md#bağımsız-denetim-durumu-yalnızca-başvuru).
 - **v2.6.0'da yeni:** kimlik parolası için çevrimdışı N-of-K eşikli kurtarma paylaşımları
   (`sable recovery-split` / `sable recovery-combine`); yeni bağımlılık yok ve Sable
   v1/v2 biçimleri değişmedi. Bkz.

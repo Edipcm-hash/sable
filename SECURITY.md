@@ -13,6 +13,14 @@ Sable **v2.6.0 Beta / Experimental (Zatanna — Eşikli Kurtarma Sürümü)** g�
 yoktur. Yalnızca en son sürüm için güvenlik düzeltmeleri yapılır; bu bir üretim
 SLA'sı değildir.
 
+**Bağımsız denetim durumu:** 28 Aralık 2026'da bağımsız inceleme için başvurular
+gönderildi: OTF Security Lab (başvuru `#24991`, inceleme altında), OSTIF intake (yanıt
+bekleniyor) ve Anthropic OSS Scanner kaydı
+([PR #1935](https://github.com/anthropics/oss-scanner/pull/1935), açık). Henüz hiçbir
+denetim veya dış test kabul edilmedi/tamamlanmadı, denetim raporu yoktur ve bağımsız
+denetim ya da dış test iddiası yoktur. Bkz.
+[STATUS](docs/STATUS.md#bağımsız-denetim-durumu-yalnızca-başvuru).
+
 ## Güvenlik açığı bildirimi
 
 Bu depo **GitHub özel güvenlik açığı bildirimi** kullanır. Bir güvenlik açığı

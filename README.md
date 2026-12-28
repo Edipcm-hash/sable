@@ -231,6 +231,12 @@ required, corrupted shares are detected only through the `.sdrk` check, and
 - **Beta / Experimental.** No independent security audit, no external penetration test,
   no FIPS/ACVP certification. Tests, KATs, fuzz runs and CI are engineering checks, not
   proof. Do not use for production data or real secrets yet.
+- **Independent audit status:** on 28 December 2026 applications were submitted for
+  independent review (OTF Security Lab submission `#24991`, OSTIF intake, Anthropic OSS
+  Scanner [PR #1935](https://github.com/anthropics/oss-scanner/pull/1935)). These are
+  applications only: **nothing has been accepted or completed, and no independent
+  audit, external testing or report exists yet.** See
+  [STATUS](docs/STATUS.en.md#independent-audit-status-applications-only).
 - **New in v2.6.0:** offline N-of-K threshold recovery shares for the identity
   passphrase (`sable recovery-split` / `sable recovery-combine`); no new dependencies
   and no change to Sable v1/v2 formats. See the
