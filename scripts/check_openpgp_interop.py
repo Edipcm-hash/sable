@@ -522,10 +522,17 @@ Expire-Date: 1y
         gresult = gpg_verify(sable_clearsigned)
         clear_out = temp / "gpg-clearsigned.out"
         gdecrypt = gpg_decrypt(sable_clearsigned, clear_out)
+        clear_bytes = (
+            clear_out.read_bytes().replace(b"\r\n", b"\n") if clear_out.exists() else b""
+        )
+        expected_bytes = sign_text.read_bytes().replace(b"\r\n", b"\n")
+        # GnuPG may append a trailing newline when extracting clearsigned text
+        # (GnuPG T7106/T1419); compare content without trailing newlines and
+        # check the dash-escaped line separately.
         clear_matches = (
             clear_out.exists()
-            and clear_out.read_bytes().replace(b"\r\n", b"\n")
-            == sign_text.read_bytes().replace(b"\r\n", b"\n")
+            and clear_bytes.rstrip(b"\n") == expected_bytes.rstrip(b"\n")
+            and b"\n- dash-prefixed line\n" in clear_bytes
         )
         check(
             "gpg verifies sable clearsigned message",

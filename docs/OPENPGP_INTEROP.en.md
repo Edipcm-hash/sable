@@ -133,7 +133,7 @@ committed). Both directions were exercised:
 | GPG detached signature over data → `sable openpgp-verify` | correct certificate verified; wrong certificate and tampered data rejected |
 | GPG signed-only and clearsigned messages → `sable openpgp-verify` | verified with correct certificate; wrong certificate rejected; signed-only plaintext written, clearsigned `--output` rejected |
 | Sable detached signature (binary and armored) → GnuPG | `GOODSIG` with the matching certificate; tampered data rejected |
-| Sable clearsigned message → GnuPG | verified; extracted text matched and dash escaping was restored |
+| Sable clearsigned message → GnuPG | verified; extracted text matched (trailing newline normalized) and dash escaping was restored |
 | Sable signed-only message (binary and armored) → GnuPG | verified; extracted plaintext matched |
 | Sable signature from a passphrase-protected key → GnuPG | verified; missing/wrong passphrase rejected with no output |
 | Sable RSA detached signature → GnuPG | verified |

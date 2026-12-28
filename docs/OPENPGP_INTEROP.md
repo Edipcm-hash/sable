@@ -132,7 +132,7 @@ yok) GnuPG 2.4.9 kullandı. İki yön de çalıştırıldı:
 | Veri üzerinde GPG ayrık imzası → `sable openpgp-verify` | doğru sertifika doğrulandı; yanlış sertifika ve kurcalanmış veri reddedildi |
 | GPG yalnız imzalı ve clearsigned mesajlar → `sable openpgp-verify` | doğru sertifikayla doğrulandı; yanlış sertifika reddedildi; yalnız imzalı düz metin yazıldı, clearsigned `--output` reddedildi |
 | Sable ayrık imzası (ikili ve zırhlı) → GnuPG | eşleşen sertifikayla `GOODSIG`; kurcalanmış veri reddedildi |
-| Sable clearsigned mesajı → GnuPG | doğrulandı; çıkarılan metin eşleşti ve tire kaçışı geri alındı |
+| Sable clearsigned mesajı → GnuPG | doğrulandı; çıkarılan metin eşleşti (sondaki satır sonu normalize edildi) ve tire kaçışı geri alındı |
 | Sable yalnız imzalı mesajı (ikili ve zırhlı) → GnuPG | doğrulandı; çıkarılan düz metin eşleşti |
 | Parola korumalı anahtardan Sable imzası → GnuPG | doğrulandı; eksik/yanlış parola çıktısız reddedildi |
 | Sable RSA ayrık imzası → GnuPG | doğrulandı |
