@@ -10,8 +10,8 @@
 > X25519 v2.2.0'da yayınlandı; scrypt, `ssh-ed25519` ve sıkı ASCII armor daha yeni ve
 > yayınlanmadı. `age1pq1` kuantum sonrası alıcılar, `ssh-rsa` ve plugin'ler
 > desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü artık rpgp ile açık anahtarlı
-> şifreleme/çözme sunar; OpenPGP imzalarını doğrulamaz ve RFC 9980 kuantum sonrası
-> OpenPGP'yi uygulamaz. Bkz. [AGE_INTEROP](AGE_INTEROP.md) ve
+> şifreleme/çözme sunar; gömülü OpenPGP imzaları `--verify-key` ile doğrulanabilir ve
+> RFC 9980 kuantum sonrası OpenPGP'yi uygulamaz. Bkz. [AGE_INTEROP](AGE_INTEROP.md) ve
 > [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 
 Bu not age 1.4, RFC 9980/OpenPGP ve SAFE ile Sable arasındaki farkları ve hangi

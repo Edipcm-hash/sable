@@ -10,7 +10,9 @@ Sable can encrypt and decrypt ordinary **OpenPGP** messages for explicitly suppl
 OpenPGP certificates and secret keys. This is a bridge built on rpgp; the output is an
 OpenPGP message, not a Sable container, and it carries no Sable sender signature. It
 uses **classical OpenPGP** public-key algorithms (RSA, ECDH Curve25519, EdDSA). It
-does **not** implement the post-quantum OpenPGP extension of RFC 9980.
+does **not** implement the post-quantum OpenPGP extension of RFC 9980. Embedded
+signatures can optionally be verified against explicitly supplied certificates with
+`--verify-key`.
 
 ```sh
 # Encrypt to one or more OpenPGP certificates (binary or ASCII-armored key files)
@@ -32,9 +34,13 @@ sable openpgp-decrypt report.txt.gpg --key alice-secret.asc \
 # Several keys are tried in order; the first matching one opens the message
 sable openpgp-decrypt report.txt.gpg --key bob-secret.asc --key alice-secret.asc \
   -o report.txt
+
+# Require and verify an embedded OpenPGP signature against a supplied certificate
+sable openpgp-decrypt report.txt.gpg --key alice-secret.asc \
+  --verify-key alice.asc -o report.txt
 ```
 
-`--recipient` and `--key` may be repeated. Key files may be ASCII-armored or binary and
+`--recipient`, `--key` and `--verify-key` may be repeated. Key files may be ASCII-armored or binary and
 are limited to 8 MiB each. Default output is `<input>.gpg` (or `<input>.gpg.asc` with
 `--armor`) for encryption, and the input name without `.gpg`/`.asc` for decryption;
 use `-o` to choose explicitly. Existing output files are never overwritten without
@@ -55,9 +61,16 @@ use `-o` to choose explicitly. Existing output files are never overwritten witho
   of trust.
 - **Decryption:** one or more secret keys with an optional passphrase for
   passphrase-protected secret keys. rpgp decrypts and authenticates the message;
-  ZIP/ZLIB/BZIP2 and uncompressed messages are handled. Signed-and-encrypted messages
-  can be decrypted, but OpenPGP signatures are **not** verified and the CLI prints an
-  explicit warning. Wrong keys, wrong passphrases and tampered ciphertext fail.
+  ZIP/ZLIB/BZIP2 and uncompressed messages are handled. Wrong keys, wrong passphrases
+  and tampered ciphertext fail.
+- **Embedded signature verification:** `--verify-key <CERT>` (repeatable) requires the
+  decrypted message to carry an OpenPGP signature that verifies against the primary
+  key or a signing subkey of at least one supplied certificate. An unsigned message or
+  a signature that no supplied certificate validates makes the command fail; the
+  plaintext temp file is removed and no output file is left. Without `--verify-key`,
+  signatures are not verified and the CLI prints an explicit warning. This is
+  explicit-certificate verification only: there is no web of trust, keyserver lookup,
+  revocation/expiry policy or RFC 9980 PQ signature support.
 - **Output safety:** output is written to a temporary file in the output directory and
   renamed on success; decrypted plaintext temp files are ACL-hardened on Windows where
   possible and removed on failure. A failed decrypt leaves no output file.
@@ -76,7 +89,7 @@ committed). Both directions were exercised:
 | Passphrase-protected secret key, both directions; wrong or missing passphrase | decryption correct; wrong/missing rejected with no output |
 | GPG compression ZIP, ZLIB, BZIP2 and none → Sable | matched |
 | ASCII-armored messages, both directions | matched |
-| GPG signed+encrypted message → Sable | plaintext decrypted; CLI warns signature is **not** verified |
+| GPG signed+encrypted message → Sable | plaintext decrypted; without `--verify-key` warns; with the correct `--verify-key` reports verified fingerprint; wrong certificate or unsigned message rejected with no output |
 | Tampered ciphertext and wrong OpenPGP key | rejected with no output |
 
 The script [`scripts/check_openpgp_interop.py`](../scripts/check_openpgp_interop.py)
@@ -88,10 +101,13 @@ GnuPG.
 
 ## Not supported (explicitly)
 
-- **OpenPGP signing, signature verification, web of trust, keyservers, WKD and key
-  discovery.** `openpgp-encrypt` does not sign. `openpgp-decrypt` does not verify
-  signatures even when the message carries one; it warns. Do not treat decrypted
-  OpenPGP plaintext as signature-authenticated.
+- **OpenPGP signing, standalone verification, detached signatures, clearsigned
+  messages, web of trust, keyservers, WKD and key discovery.** `openpgp-encrypt` does
+  not sign. Signature verification is limited to embedded signatures during
+  `openpgp-decrypt --verify-key <CERT>`; without that option, signatures are not
+  verified and the CLI warns. There is no `openpgp-verify` command for signed-only,
+  detached or clearsigned messages. Do not treat decrypted OpenPGP plaintext as
+  signature-authenticated unless `--verify-key` succeeded.
 - **Symmetric/password-only OpenPGP messages** (SKESK, `gpg --symmetric`). Only
   public-key encrypted messages using supplied secret keys are supported.
 - **RFC 9980 post-quantum OpenPGP algorithms** (ML-KEM/ML-DSA/SLH-DSA combinations),

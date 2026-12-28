@@ -4,8 +4,9 @@
 Sable's OpenPGP bridge (`sable openpgp-encrypt` / `openpgp-decrypt`) is tested
 against real GnuPG in both directions: boundary sizes, multiple recipients,
 passphrase-protected secret keys, armored messages, ZIP/ZLIB/BZIP2/none
-compression, signed+encrypted messages (signature NOT verified by Sable), and
-tamper/wrong-key rejection.
+compression, signed+encrypted messages (optional embedded verification via
+`--verify-key`, correct/wrong certificate, unsigned message), and tamper/wrong-key
+rejection.
 
 The test creates throwaway keys in an isolated GnuPG home under `--work-dir`
 and removes them afterwards. It needs `gpg` (and `gpgconf`, normally shipped
@@ -294,7 +295,8 @@ Expire-Date: 1y
         gresult = gpg_decrypt(sable_armored, gdec)
         check("sable armored -> gpg", result.returncode == 0 and gresult.returncode == 0 and sable_armored.read_bytes().startswith(b"-----BEGIN PGP MESSAGE-----") and gdec.exists() and gdec.read_bytes() == data, gresult.stderr)
 
-        # 5. Signed+encrypted: Sable decrypts but must warn that it did not verify.
+        # 5. Signed+encrypted: without --verify-key Sable decrypts but warns; with
+        # --verify-key it must verify against the supplied certificate only.
         signed = temp / "signed.gpg"
         gresult = run(
             [
@@ -307,7 +309,48 @@ Expire-Date: 1y
         sdec = temp / "signed.out"
         result = run([sable, "openpgp-decrypt", str(signed), "--key", alice_sec, "-o", str(sdec)])
         check("gpg signed+encrypted -> sable decrypts", gresult.returncode == 0 and result.returncode == 0 and sdec.exists() and sdec.read_bytes() == data, gresult.stderr + result.stderr)
-        check("sable warns signatures are not verified", "DOĞRULAMAZ" in result.stdout, result.stdout[:300])
+        check("sable warns when --verify-key is absent", "DOĞRULANMADI" in result.stdout, result.stdout[:300])
+        verified = temp / "signed-verified.out"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(signed), "--key", alice_sec,
+                "--verify-key", alice_pub, "-o", str(verified),
+            ]
+        )
+        check(
+            "sable verifies embedded signature with supplied certificate",
+            result.returncode == 0
+            and verified.exists()
+            and verified.read_bytes() == data
+            and "imzası doğrulandı" in result.stdout,
+            result.stdout + result.stderr,
+        )
+        wrong_verified = temp / "signed-wrong-verify.out"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(signed), "--key", alice_sec,
+                "--verify-key", bob_pub, "-o", str(wrong_verified),
+            ]
+        )
+        check(
+            "wrong verification certificate rejected with no output",
+            result.returncode != 0 and not wrong_verified.exists(),
+            result.stdout + result.stderr,
+        )
+        unsigned = temp / "unsigned.gpg"
+        gresult = gpg_encrypt(plain, unsigned)
+        unsigned_out = temp / "unsigned-verified.out"
+        result = run(
+            [
+                sable, "openpgp-decrypt", str(unsigned), "--key", alice_sec,
+                "--verify-key", alice_pub, "-o", str(unsigned_out),
+            ]
+        )
+        check(
+            "unsigned message rejected when --verify-key is required",
+            gresult.returncode == 0 and result.returncode != 0 and not unsigned_out.exists(),
+            result.stdout + result.stderr,
+        )
 
         # 6. Tamper and wrong-key rejection.
         enc = temp / "tamper-base.gpg"

@@ -124,7 +124,8 @@ identity/passphrase, case-sensitive stanza names, and mixed recipients.
   has no `--sign` in this path.
 - **OpenPGP / RFC 9980** — this path is age v1 only. A separate classical OpenPGP
   bridge exists (`openpgp-encrypt` / `openpgp-decrypt`), but it does not implement
-  RFC 9980 post-quantum OpenPGP and does not verify OpenPGP signatures; see
+  RFC 9980 post-quantum OpenPGP; embedded OpenPGP signatures can be verified with
+  `--verify-key`; see
   [OPENPGP_INTEROP](OPENPGP_INTEROP.en.md).
 - `ssh-ed25519` is **not anonymous**: its header includes a 32-bit fingerprint of the
   SSH public key. scrypt is password-based and offers no recipient anonymity at the

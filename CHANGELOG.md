@@ -46,6 +46,13 @@
   genellikle TPM yok). Donanım destekli Sable anahtarları değil; KMS/HSM/ssh-agent yok.
   `hardwareseal` eski bir RustCrypto nesli getirir (belgelenmiş `cargo deny` yinelenen
   sürüm istisnaları) ve ilan edilen MSRV'yi **Rust 1.91**'e yükseltir.
+- **OpenPGP gömülü imza doğrulaması:** `sable openpgp-decrypt --verify-key <CERT>`
+  (tekrarlanabilir) artık gömülü imzanın verilen sertifikalardan en az birinin birincil
+  anahtarı veya imzalama alt anahtarıyla doğrulanmasını zorunlu kılar; imzasız veya
+  yanlış anahtarlı mesajlar çıktısız başarısız olur, seçenek verilmezse önceki
+  uyararak-çözme davranışı korunur. GnuPG 2.4.9 imzalı+şifreli mesajlarla doğrulandı
+  (doğru, yanlış ve imzasız). Bağımsız/ayrık/clearsigned doğrulama, OpenPGP imzalama,
+  güven ağı/iptal politikası ve RFC 9980 PQ hâlâ desteklenmez.
 
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.

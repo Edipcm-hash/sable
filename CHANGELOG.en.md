@@ -36,6 +36,13 @@
   Declared MSRV raised to **Rust 1.89** (matching already-required dependencies);
   `cargo deny` allow list adds permissive `Zlib` and `bzip2-1.0.6` for the new
   dependency tree.
+- **OpenPGP embedded signature verification:** `sable openpgp-decrypt --verify-key
+  <CERT>` (repeatable) now requires an embedded signature verified by the primary key
+  or a signing subkey of at least one supplied certificate; unsigned or wrong-key
+  messages fail with no output, while omitting the option keeps the decrypt-with-warning
+  behavior. Verified with GnuPG 2.4.9 signed+encrypted messages (correct, wrong and
+  unsigned). Standalone/detached/clearsigned verification, OpenPGP signing, WoT/revocation
+  policy and RFC 9980 PQ remain unsupported.
 - **TPM 2.0-sealed passphrase (optional, Windows/Linux):** `sable tpm-seal` seals an
   identity passphrase to the local TPM via `hardwareseal` 0.1.1 and writes a versioned
   private text file usable anywhere `--passphrase-file` is accepted (hardware possession

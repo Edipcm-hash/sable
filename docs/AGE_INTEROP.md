@@ -122,7 +122,7 @@ kapsar.
   `--sign` yoktur.
 - **OpenPGP / RFC 9980** — bu yol yalnız age v1'dir. Ayrı bir klasik OpenPGP köprüsü
   vardır (`openpgp-encrypt` / `openpgp-decrypt`); ancak RFC 9980 kuantum sonrası
-  OpenPGP'yi uygulamaz ve OpenPGP imzalarını doğrulamaz; bkz.
+  OpenPGP'yi uygulamaz; gömülü OpenPGP imzaları `--verify-key` ile doğrulanabilir; bkz.
   [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 - `ssh-ed25519` **anonim değildir**: başlık SSH açık anahtarının 32-bit parmak izini
   taşır. scrypt parola tabanlıdır ve kriptografik katmanda alıcı anonimliği sunmaz;

@@ -194,7 +194,7 @@ Kişisel teknik hikâye: [Sable'ın altı yılı](docs/STORY.md).
   - [Sürüm süreci](docs/RELEASE_PROCESS.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Tüm sürüm notları](release-notes/README.md) · [Yol haritası kapanışı](docs/ROADMAP_NEXT.md)
   - [Sürüm provenance'ı](docs/PROVENANCE.md) — GitHub/Sigstore attestation; kod imzalama değil
   - [age v1 köprüsü](docs/AGE_INTEROP.md) — yerel X25519, scrypt, ssh-ed25519 ve ASCII armor; age1pq1/ssh-rsa/OpenPGP yok
-  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; imza doğrulama veya RFC 9980 PQC yok
+  - [OpenPGP köprüsü](docs/OPENPGP_INTEROP.md) — rpgp ile klasik açık anahtarlı şifreleme/çözme; `--verify-key` ile gömülü imza doğrulama; imzalama veya RFC 9980 PQC yok
   - [TPM mühürlü parola](docs/TPM.md) — Windows/Linux'ta isteğe bağlı TPM 2.0 mühürlü parola; donanım destekli Sable anahtarları değil
 - [GUI prototipi](docs/GUI_PROTOTYPE.md) · [Katkıda bulunma](CONTRIBUTING.tr.md) · [Destek](SUPPORT.tr.md) · [Teşekkürler](CREDITS.md)
 

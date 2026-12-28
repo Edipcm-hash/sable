@@ -111,8 +111,9 @@ The age bridge does not support `age1pq1`, `ssh-rsa` or plugins. The
 unreleased development build after v2.2.0 adds `sable passwd`, scrypt and `ssh-ed25519`
 age recipients, strict ASCII armor for age files, a key-escrow/recovery runbook (not a
 recovery service), and a classical OpenPGP public-key encrypt/decrypt bridge built on
-rpgp 0.23.1 (no OpenPGP
-signing verification, no RFC 9980 post-quantum OpenPGP, no smartcard/gpg-agent
+rpgp 0.23.1 (no OpenPGP signing or standalone/detached verification; embedded
+verification is available with `--verify-key`, no RFC 9980 post-quantum OpenPGP, no
+smartcard/gpg-agent
 integration), plus an optional TPM 2.0-sealed passphrase (`tpm-seal`, Windows/Linux;
 hardware possession only, no biometric/user-presence policy; not hardware-backed Sable
 keys). SSH recipients exist only as classical-only suite 2 (no ML-KEM); see

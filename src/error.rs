@@ -32,6 +32,8 @@ pub enum Error {
     Signature(&'static str),
     /// Donanım destekli işlem (TPM) bu ortamda kullanılamıyor veya başarısız.
     Hardware(&'static str),
+    /// OpenPGP köprüsü hatası (imza doğrulama veya mesaj biçimi).
+    OpenPgp(&'static str),
 }
 
 impl fmt::Display for Error {
@@ -50,6 +52,7 @@ impl fmt::Display for Error {
             Error::Crypto(msg) => write!(f, "kriptografik işlem başarısız: {msg}"),
             Error::Signature(msg) => write!(f, "gönderen imzası doğrulanamadı: {msg}"),
             Error::Hardware(msg) => write!(f, "donanım hatası: {msg}"),
+            Error::OpenPgp(msg) => write!(f, "OpenPGP hatası: {msg}"),
         }
     }
 }
