@@ -141,7 +141,13 @@ coverage and limits.
    provenance for their packages.
 4. Create the normal (not prerelease) v2.6.0 release from
    `release-notes/RELEASE_NOTES_v2.6.0.en.md`; the title includes
-   `Beta / Experimental (Zatanna — Threshold Recovery Release)`.
+   `Beta / Experimental (Zatanna — Threshold Recovery Release)`. Generate the release
+   body with `python scripts/fix_release_body.py --notes-file
+   release-notes/RELEASE_NOTES_v2.6.0.en.md --tag v2.6.0 --output
+   target/release-body-v2.6.0.md` and pass that file to `gh release create/edit
+   --notes-file`. A release body is rendered as if it sat at the repository root, so
+   the relative links that work in the repository (`Türkçe`, `../docs/...`) 404 on the
+   release page unless they are rewritten to absolute tag URLs.
 5. Attach the seven ZIPs, six per-platform manifests, `RELEASE_MANIFEST.json`,
    `sbom.cdx.json` and combined `SHA256SUMS`.
 6. Verify:

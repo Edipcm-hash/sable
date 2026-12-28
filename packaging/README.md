@@ -101,7 +101,9 @@ publishes with the `CARGO_REGISTRY_TOKEN` repository secret. Earlier runs:
 3. Verify `install.sh` and `install.ps1` against the published release; update the tap
    `Formula/sable.rb` checksums and winget manifest hashes; publish the crate with the
    `Publish sable-cli to crates.io` workflow (`dry_run=true`, then `false`).
-4. Dispatch the release-file attestation at the release tag and the installer smoke
+4. Generate the release body with `scripts/fix_release_body.py` (relative links in the
+   notes file 404 on a release page), create or update the release with that body,
+   dispatch the release-file attestation at the release tag and the installer smoke
    workflow; record the run IDs in [STATUS](../docs/STATUS.en.md) and
    [PROVENANCE](../docs/PROVENANCE.en.md).
 5. Never describe Beta / Experimental as audited or production-ready. SSH `-R`

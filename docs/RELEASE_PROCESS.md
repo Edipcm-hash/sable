@@ -145,7 +145,12 @@ için [PROVENANCE](PROVENANCE.md) belgesine bakın.
 4. Normal (prerelease değil) v2.6.0 sürümünü
    `release-notes/RELEASE_NOTES_v2.6.0.en.md`den oluşturun; başlık
    `Beta / Experimental (Zatanna — Threshold Recovery Release)`
-   içerir.
+   içerir. Sürüm gövdesini `python scripts/fix_release_body.py --notes-file
+   release-notes/RELEASE_NOTES_v2.6.0.en.md --tag v2.6.0 --output
+   target/release-body-v2.6.0.md` ile üretin ve `gh release create/edit --notes-file`
+   komutuna bu dosyayı verin. Sürüm gövdesi depo kökünde duruyormuş gibi işlendiği için
+   depoda çalışan göreli bağlantılar (`Türkçe`, `../docs/...`) mutlak tag URL'lerine
+   çevrilmezse sürüm sayfasında 404 olur.
 5. Yedi ZIP, altı platform manifesti, `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve
    birleşik `SHA256SUMS` ekleyin.
 6. Doğrulayın:

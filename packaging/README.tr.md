@@ -102,7 +102,9 @@ Elle tetiklenen, opt-in workflow `.github/workflows/publish-crates.yml` paketler
 3. `install.sh` ve `install.ps1` betiklerini yayınlanan sürüme karşı doğrulayın; tap
    `Formula/sable.rb` checksum'larını ve winget manifest hash'lerini güncelleyin; crate'i
    `Publish sable-cli to crates.io` iş akışıyla (`dry_run=true`, sonra `false`) yayınlayın.
-4. Sürüm dosyası attestation'ını sürüm etiketinde ve installer smoke iş akışını tetikleyin;
+4. Sürüm gövdesini `scripts/fix_release_body.py` ile üretin (sürüm notlarındaki göreli
+   bağlantılar sürüm sayfasında 404 olur), sürümü bu gövdeyle oluşturun veya güncelleyin;
+   sürüm dosyası attestation'ını sürüm etiketinde ve installer smoke iş akışını tetikleyin;
    koşu kimliklerini [STATUS](../docs/STATUS.md) ve [PROVENANCE](../docs/PROVENANCE.md)
    belgelerine kaydedin.
 5. Beta / Experimental sürümünü asla denetlenmiş veya üretime hazır diye tanımlamayın.
