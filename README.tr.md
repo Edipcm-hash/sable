@@ -82,7 +82,7 @@ Tap canlı: [Edipcm-hash/homebrew-sable](https://github.com/Edipcm-hash/homebrew
 Linux ve macOS 15 CI'ında `brew audit --strict --online` ve kurulum duman testiyle
 doğrulanır. Windows winget manifesti 2.2.0 için
 [microsoft/winget-pkgs#519258](https://github.com/microsoft/winget-pkgs/pull/519258)
-olarak açık ve katkıcı CLA'sını bekliyor. Bkz. [packaging](packaging/README.md).
+olarak açık; doğrulama tamamlandı, CLA kabul edildi, henüz birleştirilmedi. Bkz. [packaging](packaging/README.md).
 
 **Cargo (crates.io — v2.2.0 yayında):**
 

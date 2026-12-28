@@ -84,8 +84,8 @@ değildir. Hosted ve yerel hash'lerin eşitliği iddia edilmez. Bkz.
   smoke. Üçüncü taraf tap'leri için `brew trust` gerekir.
 - `Edipcm.Sable` 2.1.1 winget manifestleri `packaging/winget/` altında, yerel
   `winget validate` geçiyor ve **microsoft/winget-pkgs#519258** olarak açık. CLA kabul
-  edildi; doğrulama kontrolleri 01–07 geçti ve kurulum doğrulaması çalışıyordu —
-  **henüz birleştirilmedi**. 2.2.0 manifesti onu takip eder.
+  edildi ve doğrulama tamamlandı (`10. Validation Completed` success) — **henüz
+  birleştirilmedi**. 2.2.0 manifesti onu takip eder.
 - Yedi paket de yayında: Linux x86_64/ARM64, macOS Apple Silicon/Intel, Windows x64
   MSVC/GNU ve Windows ARM64 MSVC. v2.2.0 derlemeleri: platform `52192708944`; Linux
   ARM64 `52192744504`; Windows ARM64 `52193078207`; macOS arm64 + Intel `52192774805`.
