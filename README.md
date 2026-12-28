@@ -187,12 +187,12 @@ Full history, release table and how to reproduce these numbers:
 
 ## The story behind Sable
 
-Six years ago this started as a way to learn how modern cryptography is composed
+This started as a way to learn how modern cryptography is composed
 instead of merely called. The project grew through a hybrid KEM, a second signature
 layer, locked key buffers, reproducible builds, a local trust store, interop studies
 and — after user feedback — a decision to stop freezing the format too early. v2.0 is
 the release where we open the distribution and listen more. Read the personal
-technical story: [Six years of building Sable](docs/STORY.en.md).
+technical story: [How Sable was built](docs/STORY.en.md).
 
 ## Documentation
 

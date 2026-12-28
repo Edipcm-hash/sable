@@ -2,7 +2,7 @@
 
 > **Türkçe** | [English](ROADMAP_NEXT.en.md)
 
-Bu belge, v1.2 sonrasında planlanan 24 haftalık çalışmanın kapanış kaydıdır.
+Bu belge, v1.2 sonrasında planlanan çalışmanın kapanış kaydıdır.
 Plan 27 Aralık 2026'da v1.6 ile tamamlandı; v1.7 ilk bakım, v1.8 bağımlılık geçişi, v1.9 doğrulama/prototip, v2.0 ise Beta / Experimental dağıtım ve ASCII armor sürümüdür.
 Bağımsız güvenlik denetimi, dış test ve sertifikasyon bu planın kapsamında değildi;
 sürümlerin etiketi ve güvenlik uyarıları değişmedi.

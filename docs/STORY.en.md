@@ -1,4 +1,4 @@
-# Six years of building Sable
+# How Sable was built
 
 > [Türkçe](STORY.md) | **English**
 
@@ -8,10 +8,10 @@ v2.0 release; later capabilities and limits are recorded in the README and STATU
 
 ## Where it started
 
-Six years ago I wanted to understand what “post-quantum file encryption” actually
-meant when the primitives are composed, not just called. It started with a simple
-question: can a small, readable Rust tool encrypt a file to a recipient whose key is
-both classical and post-quantum, and still let the recipient know who sent it?
+I wanted to understand what “post-quantum file encryption” actually meant when the
+primitives are composed, not just called. It started with a simple question: can a
+small, readable Rust tool encrypt a file to a recipient whose key is both classical
+and post-quantum, and still let the recipient know who sent it?
 
 The first versions were deliberately small — a hybrid KEM, a framed AES-GCM payload, a
 key file protected by a passphrase. I gave the releases Cartoon Network character

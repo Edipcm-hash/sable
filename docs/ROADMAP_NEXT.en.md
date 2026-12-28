@@ -2,7 +2,7 @@
 
 > [Türkçe](ROADMAP_NEXT.md) | **English**
 
-This is the closing record of the 24-week plan that followed v1.2. The plan finished
+This is the closing record of the plan that followed v1.2. It finished
 with v1.6 on 27 December 2026; v1.7 was the first maintenance release, v1.8 the
 dependency-migration release, v1.9 the verification/prototype release and v2.0 the
 Beta / Experimental distribution and ASCII armor release.

@@ -180,7 +180,7 @@ uploading, and verify downloaded assets again.
 
 ## 6. Relation to earlier releases
 
-v1.6 closed the 24-week plan: v1/v2 formats stay compatible, v3 is deferred and the
+v1.6 closed the post-v1.2 plan: v1/v2 formats stay compatible, v3 is deferred and the
 project moved to maintenance mode. v1.7 was the first maintenance release; v1.8
 migrated the crypto and RNG dependencies; v1.9 added verification/bounded-memory
 checks; v2.0 opened distribution (Beta label, ASCII armor, installers); v2.1 added

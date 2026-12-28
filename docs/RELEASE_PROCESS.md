@@ -187,7 +187,7 @@ Linux'ta: `cd <artifacts> && sha256sum -c SHA256SUMS`. Yüklemeden önce
 
 ## 6. Önceki sürümlerle ilişki
 
-v1.6 24 haftalık planı kapattı: v1/v2 biçimleri uyumlu kalır, v3 ertelenir ve proje
+v1.6 v1.2 sonrası planı kapattı: v1/v2 biçimleri uyumlu kalır, v3 ertelenir ve proje
 bakım moduna geçer. v1.7 ilk bakım sürümü; v1.8 kripto/RNG bağımlılık geçişi; v1.9
 doğrulama/sınırlı bellek kontrolleri; v2.0 dağıtımı açtı (Beta etiketi, ASCII armor,
 kurucular); v2.1 classical-only SSH Ed25519 alıcılarını; v2.1.1 Windows ARM64 ve

@@ -14,4 +14,4 @@ capabilities and limits are in [STATUS](../STATUS.en.md).
 - [v1.0 performance and memory notes](v1.0-performance-notes.en.md)
 - [Project health audit before vB-0.6](project-audit-pre-vB-0.6.en.md)
 - `independent-verification-v*`: per-release verification records (vB-0.1–v1.1)
-- `round*-*.txt`: raw v1.0 benchmark inputs
+- `data/v1.0-perf/round*-*.txt`: raw v1.0 benchmark inputs

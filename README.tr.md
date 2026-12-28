@@ -183,12 +183,12 @@ Tüm geçmiş, sürüm tablosu ve bu sayıları nasıl yeniden üreteceğiniz:
 
 ## Sable'ın arkasındaki hikâye
 
-Altı yıl önce bu, modern kriptografinin yalnızca çağrılmasını değil, nasıl
-birleştirildiğini öğrenmek için başladı. Proje hibrit KEM, ikinci bir imza katmanı,
+Bu, modern kriptografinin yalnızca çağrılmasını değil, nasıl birleştirildiğini öğrenmek
+için başladı. Proje hibrit KEM, ikinci bir imza katmanı,
 kilitli anahtar tamponları, tekrarlanabilir derlemeler, yerel güven deposu, birlikte
 çalışabilirlik çalışmaları ve kullanıcı geri bildirimiyle biçimi erken dondurmaktan
 vazgeçme kararıyla büyüdü. v2.0, dağıtımı açtığımız ve daha çok dinlediğimiz sürüm.
-Kişisel teknik hikâye: [Sable'ın altı yılı](docs/STORY.md).
+Kişisel teknik hikâye: [Sable nasıl kuruldu](docs/STORY.md).
 
 ## Belgeler
 

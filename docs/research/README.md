@@ -14,4 +14,4 @@ ve sınırlar [STATUS](../STATUS.md) belgesindedir.
 - [v1.0 performans ve bellek notları](v1.0-performance-notes.md)
 - [vB-0.6 öncesi proje sağlık denetimi](project-audit-pre-vB-0.6.md)
 - `independent-verification-v*`: sürüm başına doğrulama kayıtları (vB-0.1–v1.1)
-- `round*-*.txt`: ham v1.0 benchmark girdileri
+- `data/v1.0-perf/round*-*.txt`: ham v1.0 benchmark girdileri

@@ -1,4 +1,4 @@
-# Sable'ın altı yılı
+# Sable nasıl kuruldu
 
 > **Türkçe** | [English](STORY.en.md)
 
@@ -8,10 +8,10 @@ yetenekler ve sınırlar README ve STATUS belgelerinde kayıtlıdır.
 
 ## Nasıl başladı?
 
-Altı yıl önce "kuantum sonrası dosya şifreleme"nin, primitifler yalnızca çağrılmakla
-kalmayıp birleştirildiğinde gerçekten ne anlama geldiğini anlamak istedim. Basit bir
-soruyla başladı: küçük, okunabilir bir Rust aracı, bir dosyayı anahtarı hem klasik hem
-de kuantum sonrası olan bir alıcıya şifreleyebilir ve alıcı yine de gönderenin kim
+"Kuantum sonrası dosya şifreleme"nin, primitifler yalnızca çağrılmakla kalmayıp
+birleştirildiğinde gerçekten ne anlama geldiğini anlamak istedim. Basit bir soruyla
+başladı: küçük, okunabilir bir Rust aracı, bir dosyayı anahtarı hem klasik hem de
+kuantum sonrası olan bir alıcıya şifreleyebilir ve alıcı yine de gönderenin kim
 olduğunu bilebilir mi?
 
 İlk sürümler bilinçli olarak küçüktü: hibrit KEM, parçalı AES-GCM yükü, parolayla
