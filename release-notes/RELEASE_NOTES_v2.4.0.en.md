@@ -54,8 +54,8 @@ external testing exists.
 | GnuPG 2.4.9 OpenPGP interop | `failures=0`; encryption/decryption, signing (detached, clearsigned, signed-only), signed+encrypted messages, RSA and protected keys |
 | age 1.4.0 interop / C2SP-CCTV testkit | both directions as in v2.3.0; testkit 128 passed, 19 hybrid-PQ vectors skipped |
 | TPM 2.0 hardware check (Windows, local) | 12/12 checks passed with the v2.4.0 release binary; not run in hosted CI |
-| Build-time provenance | 7 CI-built ZIPs / 6 platform labels verified on commit `0f4a82a`; local Windows GNU and combined release files remain release-file attested |
-| CI / builds | v2.4.0 tag CI, platform builds, installer smoke, crates.io, Homebrew and attestation runs are recorded in [STATUS](../docs/STATUS.en.md) |
+| Build-time provenance | At the `v2.4.0` tag (`53cc788`): 7 CI-built ZIPs / 6 platform labels verified with `--source-ref refs/tags/v2.4.0`; local Windows GNU and combined release files remain release-file attested. Release-file attestation `52242109579` verified all 16 assets |
+| CI / builds | v2.4.0 tag CI `52236092574` success; tag builds `52239654997` (platform), `52239658121` (Linux ARM64), `52239661735` (Windows ARM64), `52239665115` (macOS native + Intel); crates.io publish `52242359100`; details in [STATUS](../docs/STATUS.en.md) |
 
 No independent security audit or external testing. No new v2.4.0 fuzz campaign was run;
 the OpenPGP signing and signed+encryption paths are covered by unit/CLI/GnuPG tests, not
@@ -69,9 +69,12 @@ Release assets target seven platform ZIPs (`linux-x86_64-gnu`, `linux-aarch64-gn
 `sbom.cdx.json` and `SHA256SUMS`. The six CI-built platform labels carry build-time
 provenance; the Windows GNU package is built locally and carries the controlled local
 reproducibility evidence plus the release-file attestation, as do the combined release
-files. crates.io `sable-cli` 2.4.0, the Homebrew tap and the installer smoke tests are
-updated for this release. The 2.3.0 winget PR may still be open at release time; a 2.4.0
-manifest follows it.
+files. crates.io `sable-cli` 2.4.0 and the Homebrew tap are updated for this release.
+Installer smoke run `52242113420` passed `install.sh` on Linux x86_64/ARM64 and
+`install.ps1` on Windows x64/ARM64; the two macOS jobs were still queued at the time of
+writing. The winget 2.4.0 manifest is open as
+[microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
+with validation in progress; the 2.3.0 (#519378) and 2.1.1 (#519258) PRs remain open.
 
 ## 4. Limits / not delivered
 

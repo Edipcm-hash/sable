@@ -54,8 +54,8 @@ test yoktur.
 | GnuPG 2.4.9 OpenPGP interop | `failures=0`; şifreleme/çözme, imzalama (ayrık, clearsigned, yalnız imzalı), imzalı+şifreli mesajlar, RSA ve korumalı anahtarlar |
 | age 1.4.0 interop / C2SP-CCTV testkit | v2.3.0'daki gibi iki yön; testkit 128 geçti, 19 hibrit-PQ vektörü atlandı |
 | TPM 2.0 donanım kontrolü (Windows, yerel) | v2.4.0 release binary'siyle 12/12 kontrol geçti; barındırılan CI'da koşulmuyor |
-| Build-time provenance | `0f4a82a` commit'inde 7 CI-derlenen ZIP / 6 platform etiketi doğrulandı; yerel Windows GNU ve birleşik sürüm dosyaları sürüm dosyası attestation'ı olarak kalıyor |
-| CI / derlemeler | v2.4.0 tag CI, platform derlemeleri, installer smoke, crates.io, Homebrew ve attestation koşuları [STATUS](../docs/STATUS.md) belgesinde kayıtlıdır |
+| Build-time provenance | `v2.4.0` etiketinde (`53cc788`): 7 CI-derlenen ZIP / 6 platform etiketi `--source-ref refs/tags/v2.4.0` ile doğrulandı; yerel Windows GNU ve birleşik sürüm dosyaları sürüm dosyası attestation'ı olarak kalıyor. Sürüm dosyası attestation'ı `52242109579` 16 varlığın tümünü doğruladı |
+| CI / derlemeler | v2.4.0 tag CI `52236092574` success; tag derlemeleri `52239654997` (platform), `52239658121` (Linux ARM64), `52239661735` (Windows ARM64), `52239665115` (macOS native + Intel); crates.io yayını `52242359100`; ayrıntılar [STATUS](../docs/STATUS.md) belgesinde |
 
 Bağımsız güvenlik denetimi veya dış test yoktur. Yeni bir v2.4.0 fuzz kampanyası
 koşulmadı; OpenPGP imzalama ve imzalı+şifreleme yolları birim/CLI/GnuPG testleriyle
@@ -69,9 +69,12 @@ Sürüm varlıkları yedi platform ZIP'ini hedefler (`linux-x86_64-gnu`,
 `RELEASE_MANIFEST.json`, `sbom.cdx.json` ve `SHA256SUMS`. CI'da derlenen altı platform
 etiketi build-time provenance taşır; Windows GNU paketi yerelde derlenir ve kontrollü
 yerel tekrarlanabilirlik kanıtı ile sürüm dosyası attestation'ını taşır; birleşik sürüm
-dosyaları da sürüm dosyası attestation'ı taşır. crates.io `sable-cli` 2.4.0, Homebrew tap
-ve installer smoke testleri bu sürüm için güncellenir. 2.3.0 winget PR'ı sürüm sırasında
-hâlâ açık olabilir; ardından bir 2.4.0 manifesti gelir.
+dosyaları da sürüm dosyası attestation'ı taşır. crates.io `sable-cli` 2.4.0 ve Homebrew
+tap bu sürüm için güncellendi. Installer smoke koşusu `52242113420`, `install.sh`
+betiğini Linux x86_64/ARM64 ve `install.ps1` betiğini Windows x64/ARM64 üzerinde geçti;
+iki macOS işi yazım sırasında hâlâ kuyruktaydı. winget 2.4.0 manifesti
+[microsoft/winget-pkgs#519512](https://github.com/microsoft/winget-pkgs/pull/519512)
+olarak açık ve doğrulaması sürüyor; 2.3.0 (#519378) ve 2.1.1 (#519258) PR'ları açık.
 
 ## 4. Sınırlar / teslim edilmeyenler
 

@@ -40,6 +40,12 @@ x86_64 ZIP'lerinde çalıştırıldı; 0 döndü. v2.1.1/v2.2.0 sonucu `buildSig
 `a74f362be7a00d0ca8b8060a2047c2184eeaab37` (tag commit'i) ve beklenen SHA-256'yı
 attestation konu listesinde gösterdi.
 
+v2.4.0 sürüm dosyaları aynı workflow ile **`52242109579`** koşusunda onaylandı — success
+(16 dosya). Workflow `v2.4.0` etiketinde tetiklendi; `gh attestation verify`, 16 v2.4.0
+sürüm dosyasının tümü için `attest-release.yml` imzalayanı ile geçti ve sonuç
+`...@refs/tags/v2.4.0` ile `buildSignerDigest` =
+`53cc788d0d235cbb62c02c25e4b09b11a02999c9` (tag commit'i) gösterdi.
+
 v2.4.0'da altı CI-derlenen platform paketi build-time provenance taşır (sonraki bölüm);
 yerelde derlenen Windows GNU paketi ve birleşik sürüm dosyaları sürüm dosyası
 attestation'ı taşır. Sürüm koşu kimlikleri [STATUS](STATUS.md) belgesinde kayıtlıdır.
@@ -53,7 +59,8 @@ paketlemeden hemen sonra ve artifact yüklemesinden önce:
   x86_64 MSVC.
 - `.github/workflows/linux-arm64.yml` — Linux ARM64.
 - `.github/workflows/windows-arm64.yml` — Windows ARM64.
-- `.github/workflows/macos-v230.yml` — macOS native ve Intel.
+- `.github/workflows/macos-v240.yml` — macOS native ve Intel (v2.4.0 için eklendi;
+  aşağıdaki yayın öncesi tatbikat `macos-v230.yml` kullandı).
 
 Her biri paketlenen dosyaları subject olarak `actions/attest-build-provenance` v3.2.0
 (pinli SHA) çağırır. Bu, `attest-release.yml` ile aynı action'dır; ancak burada dosyaları
@@ -79,8 +86,22 @@ da derlendi). JSON sonucu `buildSignerURI` olarak `refs/heads/main` üzerindeki 
 build run'ını gösterdi (örneğin `platform-build` için
 `.../actions/runs/52231390878`). macOS native hem `platform-build.yml` hem
 `macos-v230.yml` üzerinden, Intel paketi ise `macos-v230.yml` üzerinden doğrulandı. Bu
-workflow'lar `v2.4.0` etiketinde tetiklendiğinde attestation tag ref'ini ve commit'ini
-kaydeder; sürüm koşu kimlikleri [STATUS](STATUS.md) belgesinde kayıtlıdır.
+bir yayın öncesi tatbikattı; sürümün kendisi etikette derlendi:
+
+| Workflow / run | Paketler | Sonuç |
+|---|---|---|
+| `platform-build.yml` `52239654997` | Linux x86_64 GNU, macOS native, Windows x86_64 MSVC | success; üç ZIP'in tümü doğrulandı |
+| `linux-arm64.yml` `52239658121` | Linux ARM64 | success; ZIP doğrulandı |
+| `windows-arm64.yml` `52239661735` | Windows ARM64 | success; ZIP doğrulandı |
+| `macos-v240.yml` `52239665115` | macOS native + Intel | success; iki ZIP de doğrulandı |
+
+Altı CI-derlenen v2.4.0 sürüm paketi (yedi ZIP; macOS native hem `platform-build.yml`
+hem `macos-v240.yml` tarafından derlendi) için `gh attestation verify`,
+`--signer-workflow`, `--source-ref refs/tags/v2.4.0` ve
+`--source-digest 53cc788d0d235cbb62c02c25e4b09b11a02999c9` ile koşuldu ve geçti. JSON
+sonucu `buildSignerURI` olarak `@refs/tags/v2.4.0`, `buildSignerDigest` olarak
+`53cc788d...` ve `sourceRepositoryRef` olarak `refs/tags/v2.4.0` gösterdi. Sürüm koşu
+kimlikleri [STATUS](STATUS.md) belgesinde kayıtlıdır.
 
 Build workflow'unu zorunlu signer olarak doğrulayın, örnek:
 
@@ -118,7 +139,9 @@ onlar da sürüm dosyası attestation'ı olarak kalır.
 - v2.1.1 ve v2.2.0 için attestation'ın kaydettiği kaynak repo commit'i `main` üzerindeki
   workflow commit'idir (v2.1.1 için `2a47421`), tag commit'i değildir; o tag'ler
   değişmedi. v2.3.0 workflow'u etikette koştuğu için kaydedilen kaynak commit v2.3.0 tag
-  commit'idir (`a74f362`). Bu yine de attestation'ı build-time provenance kaydı yapmaz.
+  commit'idir (`a74f362`); v2.4.0 sürüm dosyası attestation'ı etikette koştu ve
+  `53cc788` kaydetti. Bu yine de sürüm dosyası attestation'ını build-time provenance
+  kaydı yapmaz.
 - Attestation, v2.1.1 varlıkları yayınlandıktan sonra eklendi; dosya hash'leri
   release'e eklenen `SHA256SUMS` ile aynıdır.
 - Bağımsız denetim veya dış test yoktur; bkz. [SECURITY](../SECURITY.md). Provenance
