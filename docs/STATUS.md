@@ -107,11 +107,12 @@ platform paketleri.
 **v2.2.0'de dışında:** bağımsız denetim/dış test, OpenPGP/RFC 9980, üst veri
 gizliliği/ileri gizlilik/anti-replay içeren v3 biçimi, KMS/HSM/TPM entegrasyonu veya
 donanım destekli anahtarlar, parola kurtarma ve yönetilen escrow servisi, üretim
-seviyesinde GUI. age köprüsü `age1pq1`, `ssh-rsa`, plugin ve ASCII armor desteklemez.
+seviyesinde GUI. age köprüsü `age1pq1`, `ssh-rsa` veya plugin desteklemez.
 v2.2.0 sonrası yayınlanmamış geliştirme derlemesi `sable passwd`, scrypt ve
-`ssh-ed25519` age alıcılarını, anahtar escrow/kurtarma runbook'unu (kurtarma servisi
-değil) ve rpgp 0.23.1 üzerine kurulu klasik OpenPGP açık anahtarlı şifreleme/çözme
-köprüsünü ekler (OpenPGP imza doğrulaması, RFC 9980 kuantum sonrası OpenPGP,
+`ssh-ed25519` age alıcılarını, age dosyaları için sıkı ASCII armor'u, anahtar
+escrow/kurtarma runbook'unu (kurtarma servisi değil) ve rpgp 0.23.1 üzerine kurulu
+klasik OpenPGP açık anahtarlı şifreleme/çözme köprüsünü ekler (OpenPGP imza
+doğrulaması, RFC 9980 kuantum sonrası OpenPGP,
 akıllı kart/gpg-agent entegrasyonu yok). SSH alıcıları yalnız classical-only suite
 2'dir (ML-KEM yok); bkz. [SSH_KEYS](SSH_KEYS.md), [V3_DECISION](V3_DECISION.md),
 [AGE_INTEROP](AGE_INTEROP.md), [OPENPGP_INTEROP](OPENPGP_INTEROP.md) ve

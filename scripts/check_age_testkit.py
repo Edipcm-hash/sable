@@ -2,12 +2,12 @@
 """Optional age testkit conformance check for Sable's age v1 bridge.
 
 Runs the C2SP/CCTV age test vectors that Sable claims to support: X25519,
-scrypt passphrases, and general header/stream vectors. Vectors that require
-features Sable's bridge intentionally does not implement are skipped:
-ASCII-armored files, hybrid PQ (`age1pq1`) identities, SSH-vector files, and
-zlib-compressed bodies. Not part of the blocking test suite; it needs network
-access the first time to download vectors from GitHub. The C2SP/CCTV commit is
-pinned so the check does not silently change when upstream adds vectors.
+scrypt passphrases, ASCII-armored files, and general header/stream vectors.
+Vectors that require features Sable's bridge intentionally does not implement are
+skipped: hybrid PQ (`age1pq1`) identities, SSH-vector files, and zlib-compressed
+bodies. It runs in CI's main test job and needs network access the first time to
+download vectors from GitHub. The C2SP/CCTV commit is pinned so the check does
+not silently change when upstream adds vectors.
 
 Usage:
     python scripts/check_age_testkit.py --binary target/debug/sable.exe
@@ -54,10 +54,8 @@ def run_vector(
             key, value = line.split(": ", 1)
             fields.setdefault(key, []).append(value)
     expect = fields.get("expect", ["?"])[0]
-    if fields.get("armored", ["no"])[0] == "yes":
-        return "skip", "armored"
-    if name.startswith(("armor", "hybrid", "ssh")):
-        return "skip", "unsupported recipient type or armor"
+    if name.startswith(("hybrid", "ssh")):
+        return "skip", "unsupported recipient type"
     if fields.get("compressed", ["no"])[0] == "zlib":
         try:
             body = zlib.decompress(body)

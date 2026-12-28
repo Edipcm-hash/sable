@@ -12,15 +12,16 @@
 - **age v1 köprüsü genişletildi:** yerel **scrypt parola** (`--passphrase`,
   `--passphrase-file`, `--work-factor` varsayılan 18 / kabul 10–22) ve **OpenSSH
   `ssh-ed25519`** (`--ssh-key`) alıcıları, karışık alıcılı dosyalar için tekrarlanabilir
-  `--age-identity` (parolasız OpenSSH Ed25519 gizli anahtarları dahil). Başlık
+  `--age-identity` (parolasız OpenSSH Ed25519 gizli anahtarları dahil) ve **sıkı ASCII
+  armor** (`age-encrypt --armor`; `age-decrypt` armorlu girdiyi otomatik algılar). Başlık
   ayrıştırıcısı artık genel ve sıkı: büyük/küçük harf duyarlı stanza türleri, kanonik
   padsiz Base64 argümanları, tam 64 sütunluk gövde satırları, çok satırlı gövdeler,
   scrypt yalnız tek stanza olmalı, work factor >22 reddedilir, düşük mertebeli X25519
   iptal eder. age 1.4.0 ile iki yönde 0/1/65535/65536/65537/131077 bayt ve karışık
-  alıcılarla doğrulandı; C2SP/CCTV age testkit desteklenen kapsamı **92 geçti,
-  0 başarısız** (kapsam dışı 55 vektör atlandı); isteğe bağlı
-  `scripts/check_age_testkit.py`. Hâlâ `age1pq1`, `ssh-rsa`, plugin, ASCII armor veya
-  OpenPGP/RFC 9980 yok. Yeni bağımlılık: `scrypt` 0.12.0.
+  alıcılar ve armorlu dosyalarla doğrulandı; C2SP/CCTV age testkit desteklenen
+  kapsamı **128 geçti, 0 başarısız** (19 hibrit PQ vektörü atlandı); isteğe bağlı
+  `scripts/check_age_testkit.py`. Hâlâ `age1pq1`, `ssh-rsa`, plugin veya RFC 9980
+  kuantum sonrası OpenPGP yok. Yeni bağımlılık: `scrypt` 0.12.0.
 - **Yerel OpenPGP köprüsü (klasik açık anahtarlı şifreleme):** rpgp (`pgp` 0.23.1)
   kullanan `sable openpgp-encrypt` ve `sable openpgp-decrypt`: AES-256 ile SEIPD v1,
   anahtar bayraklarıyla seçilen bir veya daha fazla sertifika, ikili veya `--armor`

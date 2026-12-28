@@ -4,10 +4,11 @@
 //! This module implements the C2SP age v1 **classical X25519** recipient type
 //! (`age1…` / `AGE-SECRET-KEY-1…`), the **scrypt** passphrase recipient, and
 //! the legacy **`ssh-ed25519`** recipient type (an OpenSSH Ed25519 key reused
-//! for encryption). It is an interoperability path, not a new Sable wire format.
+//! for encryption). It also provides strict ASCII armor for age files. It is an
+//! interoperability path, not a new Sable wire format.
 //! It does **not** implement age's post-quantum `mlkem768x25519` recipients
-//! (`age1pq1…`), `ssh-rsa`, ECDSA SSH keys, plugins, or ASCII armor. Files written
-//! here are ordinary age v1 files and contain no Sable sender signature.
+//! (`age1pq1…`), `ssh-rsa`, ECDSA SSH keys, or plugins. Files written here are
+//! ordinary age v1 files and contain no Sable sender signature.
 //!
 //! None of these age recipient types is post-quantum: X25519, scrypt and
 //! `ssh-ed25519` are classical. `ssh-ed25519` also embeds a 32-bit fingerprint of
@@ -20,7 +21,7 @@
 use std::collections::HashSet;
 use std::io::{self, BufRead, BufReader, Read, Write};
 
-use base64::engine::general_purpose::STANDARD_NO_PAD as B64;
+use base64::engine::general_purpose::{STANDARD as B64_STANDARD, STANDARD_NO_PAD as B64};
 use base64::Engine as _;
 use bech32::{Bech32, Hrp};
 use chacha20poly1305::aead::{Aead, KeyInit};
@@ -48,6 +49,12 @@ const MAX_STANZA_BODY: usize = 64 * 1024;
 const X25519_LABEL: &[u8] = b"age-encryption.org/v1/X25519";
 const SSH_ED25519_LABEL: &[u8] = b"age-encryption.org/v1/ssh-ed25519";
 const SCRYPT_LABEL: &[u8] = b"age-encryption.org/v1/scrypt";
+/// Opening marker of an ASCII-armored age v1 file.
+pub const AGE_ARMOR_BEGIN: &str = "-----BEGIN AGE ENCRYPTED FILE-----";
+/// Closing marker of an ASCII-armored age v1 file.
+pub const AGE_ARMOR_END: &str = "-----END AGE ENCRYPTED FILE-----";
+const ARMOR_LINE_LEN: usize = 64;
+const ARMOR_BYTES_PER_LINE: usize = 48;
 
 /// age's default scrypt work factor (log2 N), matching the reference CLI.
 pub const DEFAULT_SCRYPT_WORK_FACTOR: u8 = 18;
@@ -973,6 +980,155 @@ pub fn decrypt_age_with<R: Read, W: Write>(
     Ok(())
 }
 
+/// Returns true when the next non-whitespace bytes in the reader's buffered
+/// window begin with the age armor marker. It only peeks; the reader is not
+/// consumed. Use a sufficiently large `BufReader` (or reopen the file) when
+/// the input can have more leading whitespace than the buffer holds.
+pub fn is_age_armored<R: BufRead>(input: &mut R) -> Result<bool> {
+    let buffer = input.fill_buf()?;
+    let start = buffer
+        .iter()
+        .position(|byte| !byte.is_ascii_whitespace())
+        .unwrap_or(buffer.len());
+    Ok(buffer[start..].starts_with(AGE_ARMOR_BEGIN.as_bytes()))
+}
+
+/// Wraps binary age v1 data in strict ASCII armor (`AGE ENCRYPTED FILE`).
+///
+/// The base64 body uses padding and 64-column lines, matching age's strict PEM
+/// armor. The output ends with LF. Callers that need canonical armored input
+/// can feed the result to [`dearmor_age`].
+pub fn armor_age<R: Read, W: Write>(mut input: R, mut output: W) -> Result<()> {
+    output.write_all(AGE_ARMOR_BEGIN.as_bytes())?;
+    output.write_all(b"\n")?;
+    let mut raw = [0u8; ARMOR_BYTES_PER_LINE];
+    loop {
+        let mut filled = 0usize;
+        while filled < raw.len() {
+            let read = input.read(&mut raw[filled..])?;
+            if read == 0 {
+                break;
+            }
+            filled += read;
+        }
+        if filled == 0 {
+            break;
+        }
+        let encoded = B64_STANDARD.encode(&raw[..filled]);
+        output.write_all(encoded.as_bytes())?;
+        output.write_all(b"\n")?;
+        if filled < raw.len() {
+            break;
+        }
+    }
+    output.write_all(AGE_ARMOR_END.as_bytes())?;
+    output.write_all(b"\n")?;
+    output.flush()?;
+    Ok(())
+}
+
+fn armor_failure(message: &'static str) -> Error {
+    Error::Format(message)
+}
+
+/// Decodes strict ASCII-armored age v1 data back into binary age bytes.
+///
+/// Leading and trailing whitespace outside the armor block is accepted; LF and
+/// CRLF line endings are accepted. Inside the block, every line must be exact
+/// canonical padded base64 with 64-column lines except the final line (which
+/// may be shorter, including exactly 64 columns). Blank lines inside the block,
+/// headers, a PGP checksum line, raw CR characters, non-canonical base64 and
+/// data before/after the block are rejected. The final END line may omit its
+/// trailing newline at EOF.
+pub fn dearmor_age<R: BufRead, W: Write>(mut input: R, mut output: W) -> Result<()> {
+    let mut raw = Vec::new();
+    let mut state = 0u8; // 0 = before BEGIN, 1 = body, 2 = after END
+    let mut previous_short = false;
+    loop {
+        raw.clear();
+        let read = input.read_until(b'\n', &mut raw)?;
+        if read == 0 {
+            break;
+        }
+        let had_newline = raw.ends_with(b"\n");
+        if had_newline {
+            raw.pop();
+            if raw.ends_with(b"\r") {
+                raw.pop();
+            }
+        }
+        let has_cr = raw.contains(&b'\r');
+        let whitespace_only = raw.iter().all(|byte| matches!(byte, b' ' | b'\t' | b'\r'));
+        match state {
+            0 => {
+                if whitespace_only {
+                    continue;
+                }
+                if raw.as_slice() == AGE_ARMOR_BEGIN.as_bytes() && had_newline {
+                    state = 1;
+                } else if raw.as_slice() == AGE_ARMOR_BEGIN.as_bytes() {
+                    return Err(armor_failure("age armor başlığı kesilmiş"));
+                } else {
+                    return Err(armor_failure(
+                        "age armor başlığı bulunamadı veya öncesinde geçersiz veri var",
+                    ));
+                }
+            }
+            1 => {
+                if has_cr {
+                    return Err(armor_failure("age armor gövdesinde çıplak CR var"));
+                }
+                if raw.as_slice() == AGE_ARMOR_END.as_bytes() {
+                    state = 2;
+                    continue;
+                }
+                if whitespace_only {
+                    return Err(armor_failure(
+                        "age armor gövdesinde boş veya yalnız boşluk içeren satır olamaz",
+                    ));
+                }
+                if previous_short {
+                    return Err(armor_failure("age armor kısa satırından sonra satır geldi"));
+                }
+                if raw.len() > ARMOR_LINE_LEN {
+                    return Err(armor_failure("age armor gövde satırı 64 sütundan uzun"));
+                }
+                if raw.is_empty() {
+                    return Err(armor_failure("age armor gövde satırı boş olamaz"));
+                }
+                let decoded = B64_STANDARD
+                    .decode(&raw)
+                    .map_err(|_| armor_failure("age armor gövdesi geçerli base64 değil"))?;
+                if B64_STANDARD.encode(&decoded).as_bytes() != raw.as_slice() {
+                    return Err(armor_failure("age armor gövdesi kanonik base64 değil"));
+                }
+                output.write_all(&decoded)?;
+                if raw.len() < ARMOR_LINE_LEN {
+                    previous_short = true;
+                }
+                if !had_newline {
+                    return Err(armor_failure("age armor bitiş satırı eksik"));
+                }
+            }
+            _ => {
+                if whitespace_only {
+                    continue;
+                }
+                return Err(armor_failure(
+                    "age armor bitişinden sonra beklenmeyen veri var",
+                ));
+            }
+        }
+    }
+    if state != 2 {
+        return Err(armor_failure(
+            "age armor bitiş satırı '-----END AGE ENCRYPTED FILE-----' eksik",
+        ));
+    }
+    output.flush()?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1122,5 +1278,76 @@ mod tests {
         assert_ne!(text, lowered);
         let mut out = Vec::new();
         assert!(decrypt_age(&mut lowered.as_bytes(), &mut out, &[secret]).is_err());
+    }
+
+    #[test]
+    fn age_armor_roundtrip_and_strictness() {
+        let (secret, public) = keypair(31);
+        let plain: Vec<u8> = (0..100_000usize).map(|i| (i % 251) as u8).collect();
+        let mut ct = Vec::new();
+        encrypt_age(&mut &plain[..], &mut ct, &[public]).unwrap();
+        let mut armored = Vec::new();
+        armor_age(&ct[..], &mut armored).unwrap();
+        let text = String::from_utf8(armored.clone()).unwrap();
+        assert!(text.starts_with(AGE_ARMOR_BEGIN));
+        assert!(text.trim_end().ends_with(AGE_ARMOR_END));
+        assert!(text
+            .lines()
+            .filter(|line| !line.starts_with("-----"))
+            .all(|line| line.len() <= ARMOR_LINE_LEN));
+
+        // Leading/trailing whitespace is allowed; detection peeks without consuming.
+        let mut padded = b"\n  \t\n".to_vec();
+        padded.extend_from_slice(&armored);
+        padded.extend_from_slice(b"\n \t\n");
+        let mut reader = BufReader::new(padded.as_slice());
+        assert!(is_age_armored(&mut reader).unwrap());
+        let mut decoded = Vec::new();
+        dearmor_age(&mut reader, &mut decoded).unwrap();
+        assert_eq!(decoded, ct);
+        assert!(!is_age_armored(&mut BufReader::new(ct.as_slice())).unwrap());
+
+        // CRLF is accepted.
+        let crlf = text.replace('\n', "\r\n");
+        let mut crlf_out = Vec::new();
+        dearmor_age(BufReader::new(crlf.as_bytes()), &mut crlf_out).unwrap();
+        assert_eq!(crlf_out, ct);
+
+        let mut recovered = Vec::new();
+        decrypt_age(&mut &decoded[..], &mut recovered, &[secret]).unwrap();
+        assert_eq!(recovered, plain);
+
+        // A final full 64-column line is valid.
+        let mut full_last = Vec::new();
+        armor_age(&[0u8; ARMOR_BYTES_PER_LINE * 2][..], &mut full_last).unwrap();
+        let mut full_out = Vec::new();
+        dearmor_age(BufReader::new(full_last.as_slice()), &mut full_out).unwrap();
+        assert_eq!(full_out, vec![0u8; ARMOR_BYTES_PER_LINE * 2]);
+
+        // Rejection cases: garbage before/after, blank line inside, long line, bare CR,
+        // missing padding.
+        let body_start = text.find('\n').unwrap() + 1;
+        let mut garbage_before = b"garbage\n".to_vec();
+        garbage_before.extend_from_slice(&armored);
+        assert!(dearmor_age(BufReader::new(garbage_before.as_slice()), &mut Vec::new()).is_err());
+        let mut garbage_after = armored.clone();
+        garbage_after.extend_from_slice(b"garbage\n");
+        assert!(dearmor_age(BufReader::new(garbage_after.as_slice()), &mut Vec::new()).is_err());
+        let first_body_end = body_start + text[body_start..].find('\n').unwrap() + 1;
+        let mut blank_inside = text.clone();
+        blank_inside.insert(first_body_end, '\n');
+        assert!(dearmor_age(BufReader::new(blank_inside.as_bytes()), &mut Vec::new()).is_err());
+        let mut long_line = text.clone();
+        long_line.insert_str(body_start, &format!("{}\n", "A".repeat(65)));
+        assert!(dearmor_age(BufReader::new(long_line.as_bytes()), &mut Vec::new()).is_err());
+        let mut bare_cr = text.clone();
+        bare_cr.insert(body_start, '\r');
+        assert!(dearmor_age(BufReader::new(bare_cr.as_bytes()), &mut Vec::new()).is_err());
+        let mut small = Vec::new();
+        armor_age(&[1u8, 2, 3, 4, 5][..], &mut small).unwrap();
+        let small = String::from_utf8(small).unwrap();
+        let no_padding = small.replacen("=\n", "\n", 1);
+        assert_ne!(small, no_padding);
+        assert!(dearmor_age(BufReader::new(no_padding.as_bytes()), &mut Vec::new()).is_err());
     }
 }

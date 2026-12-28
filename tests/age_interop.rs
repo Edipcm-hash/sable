@@ -378,3 +378,154 @@ fn age_mixed_x25519_and_ssh_recipients_open_with_either_identity() {
     );
     assert_eq!(fs::read(&both).unwrap(), data);
 }
+
+#[test]
+fn age_armor_roundtrip_crlf_and_rejection() {
+    let recipient = "age1zvkyg2lqzraa2lnjvqej32nkuu0ues2s82hzrye869xeexvn73equnujwj";
+    let identity = "AGE-SECRET-KEY-1GFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPQ4EGAEX";
+    let dir = tempfile::tempdir().unwrap();
+    let key = dir.path().join("age-key.txt");
+    write_file(&key, format!("# armor test\n{identity}\n").as_bytes());
+    let plain = dir.path().join("plain.bin");
+    let data: Vec<u8> = (0..70_000usize).map(|i| (i % 251) as u8).collect();
+    write_file(&plain, &data);
+
+    let armored = dir.path().join("plain.bin.age");
+    assert_ok(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("-r")
+            .arg(recipient)
+            .arg("--armor")
+            .arg("-o")
+            .arg(&armored)
+            .output()
+            .unwrap(),
+    );
+    let bytes = fs::read(&armored).unwrap();
+    assert!(bytes.starts_with(b"-----BEGIN AGE ENCRYPTED FILE-----\n"));
+    let text = String::from_utf8(bytes.clone()).unwrap();
+    assert!(text
+        .trim_end()
+        .ends_with("-----END AGE ENCRYPTED FILE-----"));
+
+    let decoded = dir.path().join("decoded.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&armored)
+            .arg("--age-identity")
+            .arg(&key)
+            .arg("-o")
+            .arg(&decoded)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&decoded).unwrap(), data);
+
+    // CRLF line endings and whitespace outside the armor block are accepted.
+    let crlf = dir.path().join("crlf.age");
+    write_file(&crlf, text.replace('\n', "\r\n").as_bytes());
+    let crlf_out = dir.path().join("crlf.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&crlf)
+            .arg("--age-identity")
+            .arg(&key)
+            .arg("-o")
+            .arg(&crlf_out)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&crlf_out).unwrap(), data);
+    let padded = dir.path().join("padded.age");
+    let mut padded_bytes = b"\n  \t\n".to_vec();
+    padded_bytes.extend_from_slice(&bytes);
+    padded_bytes.extend_from_slice(b"\n \t\n");
+    write_file(&padded, &padded_bytes);
+    let padded_out = dir.path().join("padded.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&padded)
+            .arg("--age-identity")
+            .arg(&key)
+            .arg("-o")
+            .arg(&padded_out)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&padded_out).unwrap(), data);
+
+    // Trailing garbage and a blank line inside the armor block are rejected.
+    let mut trailing = bytes.clone();
+    trailing.extend_from_slice(b"garbage\n");
+    let trailing_path = dir.path().join("trailing.age");
+    write_file(&trailing_path, &trailing);
+    let bad_out = dir.path().join("trailing.bin");
+    assert_failed(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&trailing_path)
+            .arg("--age-identity")
+            .arg(&key)
+            .arg("-o")
+            .arg(&bad_out)
+            .output()
+            .unwrap(),
+    );
+    assert!(!bad_out.exists());
+    let body_start = text.find('\n').unwrap() + 1;
+    let first_body_end = body_start + text[body_start..].find('\n').unwrap() + 1;
+    let mut blank_inside = text.clone();
+    blank_inside.insert(first_body_end, '\n');
+    let blank_path = dir.path().join("blank.age");
+    write_file(&blank_path, blank_inside.as_bytes());
+    let blank_out = dir.path().join("blank.bin");
+    assert_failed(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&blank_path)
+            .arg("--age-identity")
+            .arg(&key)
+            .arg("-o")
+            .arg(&blank_out)
+            .output()
+            .unwrap(),
+    );
+    assert!(!blank_out.exists());
+
+    // Armored scrypt output also round-trips.
+    let pass = dir.path().join("pass.txt");
+    write_secret_file(&pass, b"armor-passphrase-123\n");
+    let scrypt_armored = dir.path().join("scrypt.age");
+    assert_ok(
+        &sable()
+            .args(["age-encrypt"])
+            .arg(&plain)
+            .arg("--passphrase-file")
+            .arg(&pass)
+            .arg("--work-factor")
+            .arg("10")
+            .arg("--armor")
+            .arg("-o")
+            .arg(&scrypt_armored)
+            .output()
+            .unwrap(),
+    );
+    let scrypt_out = dir.path().join("scrypt.bin");
+    assert_ok(
+        &sable()
+            .args(["age-decrypt"])
+            .arg(&scrypt_armored)
+            .arg("--passphrase-file")
+            .arg(&pass)
+            .arg("-o")
+            .arg(&scrypt_out)
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(fs::read(&scrypt_out).unwrap(), data);
+}

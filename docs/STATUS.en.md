@@ -107,10 +107,11 @@ doctor/quickstart, deterministic KATs, fuzz targets, SBOM and multi-platform pac
 **Not in v2.2.0:** independent audit/external testing, OpenPGP/RFC 9980, v3 format with
 metadata privacy/forward secrecy/anti-replay, KMS/HSM/TPM integration or hardware-backed
 keys, passphrase recovery and a managed escrow service, production-hardened GUI.
-The age bridge does not support `age1pq1`, `ssh-rsa`, plugins or ASCII armor. The
+The age bridge does not support `age1pq1`, `ssh-rsa` or plugins. The
 unreleased development build after v2.2.0 adds `sable passwd`, scrypt and `ssh-ed25519`
-age recipients, a key-escrow/recovery runbook (not a recovery service), and a
-classical OpenPGP public-key encrypt/decrypt bridge built on rpgp 0.23.1 (no OpenPGP
+age recipients, strict ASCII armor for age files, a key-escrow/recovery runbook (not a
+recovery service), and a classical OpenPGP public-key encrypt/decrypt bridge built on
+rpgp 0.23.1 (no OpenPGP
 signing verification, no RFC 9980 post-quantum OpenPGP, no smartcard/gpg-agent
 integration). SSH recipients exist only as classical-only suite 2 (no ML-KEM); see
 [SSH_KEYS](SSH_KEYS.en.md), [V3_DECISION](V3_DECISION.en.md),

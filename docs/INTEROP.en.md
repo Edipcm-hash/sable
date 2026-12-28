@@ -7,8 +7,8 @@
 > **Update (28 December 2026, after v2.2.0):** the current development build adds
 > native age v1 interoperability for **classical X25519, scrypt passphrase and
 > OpenSSH `ssh-ed25519` recipients** (`sable age-encrypt` / `sable age-decrypt`).
-> X25519 shipped in v2.2.0; scrypt and `ssh-ed25519` are newer and unreleased.
-> `age1pq1` post-quantum recipients, `ssh-rsa`, plugins and ASCII armor are not
+> X25519 shipped in v2.2.0; scrypt, `ssh-ed25519` and strict ASCII armor are newer
+> and unreleased. `age1pq1` post-quantum recipients, `ssh-rsa` and plugins are not
 > supported. A separate **classical OpenPGP** bridge now exists for public-key
 > encryption/decryption via rpgp; it does not verify OpenPGP signatures and does not
 > implement RFC 9980 post-quantum OpenPGP. See [AGE_INTEROP](AGE_INTEROP.en.md) and

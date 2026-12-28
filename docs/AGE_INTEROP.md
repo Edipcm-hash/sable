@@ -1,16 +1,17 @@
-# Native age v1 birlikte çalışabilirliği — X25519, scrypt ve ssh-ed25519
+# Native age v1 birlikte çalışabilirliği — X25519, scrypt, ssh-ed25519 ve ASCII armor
 
 > **Türkçe** | [English](AGE_INTEROP.en.md)
 
 **Durum:** klasik X25519 köprüsü **v2.2.0** (Nightwing) sürümünde yayınlandı. Yerel
-**scrypt** ve **ssh-ed25519** desteği ile sıkılaştırılmış başlık ayrıştırıcısı v2.2.0
-sonrası güncel geliştirme derlemesindedir (yayınlanan v2.2.0 varlıklarında henüz yok).
-Beta / Experimental. Bağımsız denetim yok.
+**scrypt**, **ssh-ed25519** ve sıkı **ASCII armor** desteği ile sıkılaştırılmış başlık
+ayrıştırıcısı v2.2.0 sonrası güncel geliştirme derlemesindedir (yayınlanan v2.2.0
+varlıklarında henüz yok). Beta / Experimental. Bağımsız denetim yok.
 
 Sable, sıradan **age v1** dosyalarını üç alıcı türü için okuyup yazabilir: klasik
 X25519 (`age1…` / `AGE-SECRET-KEY-1…`), scrypt parolaları ve eski OpenSSH
 `ssh-ed25519` alıcısı. Baytlar age'in tel biçimidir, Sable konteyneri değildir. Üçü de
-**klasik** alıcı türüdür; hiçbiri kuantum sonrası değildir.
+**klasik** alıcı türüdür; hiçbiri kuantum sonrası değildir. Dosyalar ikili veya
+ASCII zırhlı (sıkı `AGE ENCRYPTED FILE` PEM) olabilir.
 
 ```sh
 # 1) X25519
@@ -31,6 +32,11 @@ sable age-encrypt rapor.txt --ssh-key ~/.ssh/id_ed25519.pub -o rapor.txt.age
 age -d -i ~/.ssh/id_ed25519 -o rapor.txt rapor.txt.age
 age -R ~/.ssh/id_ed25519.pub -o rapor.txt.age rapor.txt
 sable age-decrypt rapor.txt.age --age-identity ~/.ssh/id_ed25519 -o rapor.txt
+
+# 4) ASCII zırhlı çıktı; çözme armorlu veya ikili girdiyi otomatik algılar
+sable age-encrypt rapor.txt -r age1... --armor -o rapor.txt.age
+age -a -r age1... -o rapor.txt.age rapor.txt
+sable age-decrypt rapor.txt.age --age-identity age-key.txt -o rapor.txt
 ```
 
 X25519 ve `ssh-ed25519` alıcıları aynı dosyada karıştırılabilir; `--age-identity`
@@ -68,6 +74,13 @@ alıcısı `age-keygen -y age-key.txt` ile yazdırılır.
   yazılmadan önce doğrulanır. Yük STREAM'i: ChaCha20-Poly1305, 64 KiB parçalar,
   11 bayt big-endian sayaç + son bayrak; sondaki fazladan veri ve ilk olmayan boş son
   parça reddedilir.
+- **ASCII armor:** tam `AGE ENCRYPTED FILE` işaretleriyle sıkı PEM, kanonik dolgulu
+  standart Base64, 64 sütunluk satırlar (son satır daha kısa veya tam 64 sütun
+  olabilir), LF veya CRLF satır sonları ve yalnız blok öncesi/sonrasında boşluk.
+  `sable age-decrypt` armorlu girdiyi otomatik algılar. Başlıklar, PGP sağlama satırı,
+  blok içinde boş satır, çıplak CR, fazla uzun veya erken kısa satırlar, kanonik
+  olmayan/eksik dolgulu Base64 ve blok öncesi/sonrası çöp reddedilir. `age-encrypt`
+  üzerindeki `--armor` armorlu çıktı yazar.
 - Sable CLI çıktıyı çıktı dizininde geçici dosyayla yazar ve hatada kaldırır; başarısız
   şifre çözme çıktı dosyası bırakmaz.
 
@@ -83,8 +96,9 @@ alıcısı `age-keygen -y age-key.txt` ile yazdırılır.
 | Sable `age-encrypt --ssh-key` → `age -d -i` | aynı altı boyut | hepsi eşleşti |
 | `age -R` → Sable `age-decrypt --age-identity` | aynı altı boyut | hepsi eşleşti |
 | Karışık X25519 + ssh-ed25519, iki yön | 3.000 bayt; her iki kimlik | hepsi eşleşti |
+| ASCII zırhlı age dosyaları, iki yön (`age -a` ↔ `sable ... --armor`) | 16 bayt | eşleşti |
 | scrypt: testkit `scrypt` vektörü (age üretimi, work factor 10, parola `password`) | yük SHA-256 | `013f5440…2fd2ab` eşleşti |
-| C2SP/CCTV age testkit, desteklenen kapsam | X25519 + scrypt + başlık/akış vektörleri | **92 geçti, 0 başarısız** (55 atlandı: armor, hibrit PQ, SSH vektörleri, zlib) |
+| C2SP/CCTV age testkit, desteklenen kapsam | X25519 + scrypt + ASCII armor + başlık/akış vektörleri | **128 geçti, 0 başarısız** (19 atlandı: hibrit PQ) |
 
 [`scripts/check_age_testkit.py`](../scripts/check_age_testkit.py) betiği testkit
 koşusunu yeniden üretir. İlk kullanımda C2SP/CCTV vektörlerini pinli bir commit'ten
@@ -102,12 +116,14 @@ kapsar.
 - age köprüsünde **`ssh-rsa` alıcıları, ECDSA SSH anahtarları ve parola korumalı
   OpenSSH gizli anahtarları**. (Sable'ın kendi SSH alıcı kipi parola korumalı SSH
   anahtarlarını destekler; bu farklı, Sable konteyneri yoludur.)
-- **Plugin'ler, ASCII armor** (`age -a`) ve etiketli donanım alıcı türleri (`p256tag`,
-  `mlkem768p256tag`).
+- **Plugin'ler** ve etiketli donanım alıcı türleri (`p256tag`, `mlkem768p256tag`).
 - **Sable hibrit PQ şifrelemesi veya Sable gönderen imzaları.** age dosyalarında Sable
   imzası yoktur; `age-encrypt` kuantum sonrası alıcı gizliliği vermez ve bu yolda
   `--sign` yoktur.
-- **OpenPGP / RFC 9980** — hâlâ köprü veya uyumluluk yok. Bu yalnız age v1'dir.
+- **OpenPGP / RFC 9980** — bu yol yalnız age v1'dir. Ayrı bir klasik OpenPGP köprüsü
+  vardır (`openpgp-encrypt` / `openpgp-decrypt`); ancak RFC 9980 kuantum sonrası
+  OpenPGP'yi uygulamaz ve OpenPGP imzalarını doğrulamaz; bkz.
+  [OPENPGP_INTEROP](OPENPGP_INTEROP.md).
 - `ssh-ed25519` **anonim değildir**: başlık SSH açık anahtarının 32-bit parmak izini
   taşır. scrypt parola tabanlıdır ve kriptografik katmanda alıcı anonimliği sunmaz;
   güçlü ve benzersiz bir parola kullanın. Bu yolların hiçbiri age v1'in kendi
@@ -115,7 +131,6 @@ kapsar.
   Bağımsız denetim veya üretim iddiası yoktur.
 
 Mevcut Python yardımcısı [`scripts/interop_age.py`](../scripts/interop_age.py) age1pq1
-alıcıları ve armorlu dosyalar için age CLI üzerinden kullanılmaya devam eder; yerel
-biçim uyumluluğu değildir ve yerel X25519, scrypt veya `ssh-ed25519` yolları için
-gerekmez. Bkz. [INTEROP](INTEROP.md), [THREAT_MODEL](THREAT_MODEL.md) ve
-[STATUS](STATUS.md).
+alıcıları için age CLI üzerinden kullanılmaya devam eder; yerel biçim uyumluluğu
+değildir ve yerel X25519, scrypt, `ssh-ed25519` veya armor yolları için gerekmez.
+Bkz. [INTEROP](INTEROP.md), [THREAT_MODEL](THREAT_MODEL.md) ve [STATUS](STATUS.md).

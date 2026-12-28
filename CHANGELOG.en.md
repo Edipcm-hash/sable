@@ -12,14 +12,16 @@
 - **age v1 bridge expanded:** native **scrypt passphrase** (`--passphrase`,
   `--passphrase-file`, `--work-factor` default 18 / accepted 10–22) and **OpenSSH
   `ssh-ed25519`** (`--ssh-key`) recipients, repeatable `--age-identity` (including
-  unencrypted OpenSSH Ed25519 private keys) for mixed-recipient files. The header
+  unencrypted OpenSSH Ed25519 private keys) for mixed-recipient files, and **strict
+  ASCII armor** (`age-encrypt --armor`; `age-decrypt` auto-detects armored input). The header
   parser is now generic and strict: case-sensitive stanza types, canonical unpadded
   Base64 arguments, exact 64-column body lines, multi-line bodies, scrypt must be the
   only stanza, work factor >22 rejected, low-order X25519 aborts. Verified against
   age 1.4.0 in both directions at 0/1/65535/65536/65537/131077 bytes and with mixed
-  recipients; C2SP/CCTV age testkit supported scope **92 passed, 0 failed** (55
-  out-of-scope vectors skipped); optional `scripts/check_age_testkit.py`. Still no
-  `age1pq1`, `ssh-rsa`, plugins, ASCII armor or OpenPGP/RFC 9980. New dependency:
+  recipients and armored files; C2SP/CCTV age testkit supported scope **128 passed,
+  0 failed** (19 hybrid-PQ vectors skipped); optional
+  `scripts/check_age_testkit.py`. Still no `age1pq1`, `ssh-rsa`, plugins or RFC 9980
+  post-quantum OpenPGP. New dependency:
   `scrypt` 0.12.0.
 - **Native OpenPGP bridge (classical public-key encryption):** `sable openpgp-encrypt`
   and `sable openpgp-decrypt` using rpgp (`pgp` 0.23.1): SEIPD v1 with AES-256, one or

@@ -7,8 +7,8 @@
 > **Güncelleme (28 Aralık 2026, v2.2.0 sonrası):** güncel geliştirme derlemesi
 > **klasik X25519, scrypt parola ve OpenSSH `ssh-ed25519` alıcıları** için yerel age
 > v1 birlikte çalışabilirliği ekler (`sable age-encrypt` / `sable age-decrypt`).
-> X25519 v2.2.0'da yayınlandı; scrypt ve `ssh-ed25519` daha yeni ve yayınlanmadı.
-> `age1pq1` kuantum sonrası alıcılar, `ssh-rsa`, plugin'ler ve ASCII armor
+> X25519 v2.2.0'da yayınlandı; scrypt, `ssh-ed25519` ve sıkı ASCII armor daha yeni ve
+> yayınlanmadı. `age1pq1` kuantum sonrası alıcılar, `ssh-rsa` ve plugin'ler
 > desteklenmez. Ayrı bir **klasik OpenPGP** köprüsü artık rpgp ile açık anahtarlı
 > şifreleme/çözme sunar; OpenPGP imzalarını doğrulamaz ve RFC 9980 kuantum sonrası
 > OpenPGP'yi uygulamaz. Bkz. [AGE_INTEROP](AGE_INTEROP.md) ve

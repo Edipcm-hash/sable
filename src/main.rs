@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-encrypt belge.txt -r age1... --armor -o belge.txt.age\n  sable age-encrypt belge.txt --ssh-key id_ed25519.pub -o belge.txt.age\n  sable age-encrypt belge.txt --passphrase-file parola.txt -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable age-decrypt belge.txt.age --passphrase-file parola.txt -o belge.txt\n  sable openpgp-encrypt belge.txt --recipient alice.asc -o belge.txt.gpg\n  sable openpgp-decrypt belge.txt.gpg --key alice.sec.asc -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -282,6 +282,9 @@ struct AgeEncryptArgs {
     /// scrypt work factor (log2 N); yalnız parola kipinde, varsayılan 18
     #[arg(long = "work-factor", default_value_t = sable::age::DEFAULT_SCRYPT_WORK_FACTOR, value_name = "N")]
     work_factor: u8,
+    /// İkili age yerine ASCII zırhlı age çıktısı üret
+    #[arg(long)]
+    armor: bool,
     /// Çıktı dosyası (varsayılan: <girdi>.age)
     #[arg(long, short = 'o', value_name = "DOSYA")]
     output: Option<PathBuf>,
@@ -1405,7 +1408,7 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
-    let tmp = tempfile::Builder::new()
+    let bin_tmp = tempfile::Builder::new()
         .prefix(".sable-age-")
         .tempfile_in(parent)
         .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
@@ -1413,7 +1416,7 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
         let file =
             File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
         let mut reader = BufReader::new(file);
-        let mut writer = BufWriter::new(tmp.as_file());
+        let mut writer = BufWriter::new(bin_tmp.as_file());
         match &passphrase {
             Some(passphrase) => sable::age::encrypt_age_with_passphrase(
                 &mut reader,
@@ -1425,8 +1428,26 @@ fn cmd_age_encrypt(args: AgeEncryptArgs) -> CliResult<()> {
         }
         writer.flush()?;
     }
-    persist_age_output(tmp, &output, args.force)?;
-    println!("age dosyası yazıldı: {}", output.display());
+    if args.armor {
+        let armor_tmp = tempfile::Builder::new()
+            .prefix(".sable-age-armor-")
+            .tempfile_in(parent)
+            .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+        {
+            let file = bin_tmp
+                .reopen()
+                .map_err(|e| CliError::msg(format!("geçici age dosyası yeniden açılamadı: {e}")))?;
+            let mut reader = BufReader::new(file);
+            let mut writer = BufWriter::new(armor_tmp.as_file());
+            sable::age::armor_age(&mut reader, &mut writer)?;
+            writer.flush()?;
+        }
+        persist_age_output(armor_tmp, &output, args.force)?;
+        println!("age dosyası (ASCII zırhlı) yazıldı: {}", output.display());
+    } else {
+        persist_age_output(bin_tmp, &output, args.force)?;
+        println!("age dosyası yazıldı: {}", output.display());
+    }
     println!(
         "UYARI: bu age uyumlu yoldur; Sable hibrit PQ şifrelemesi veya gönderen imzası içermez."
     );
@@ -1507,6 +1528,25 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
+    let armored_binary = {
+        let file =
+            File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
+        let mut probe = BufReader::with_capacity(64 * 1024, file);
+        if sable::age::is_age_armored(&mut probe)? {
+            let decoded = tempfile::Builder::new()
+                .prefix(".sable-age-bin-")
+                .tempfile_in(parent)
+                .map_err(|e| CliError::msg(format!("geçici dosya oluşturulamadı: {e}")))?;
+            {
+                let mut writer = BufWriter::new(decoded.as_file());
+                sable::age::dearmor_age(&mut probe, &mut writer)?;
+                writer.flush()?;
+            }
+            Some(decoded)
+        } else {
+            None
+        }
+    };
     let tmp = tempfile::Builder::new()
         .prefix(".sable-age-")
         .tempfile_in(parent)
@@ -1516,8 +1556,13 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
         eprintln!("UYARI: geçici düz metin dosyası ACL'si sıkılaştırılamadı: {e}");
     }
     {
-        let file =
-            File::open(&args.input).map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?;
+        let file = match &armored_binary {
+            Some(decoded) => decoded
+                .reopen()
+                .map_err(|e| CliError::msg(format!("geçici age dosyası yeniden açılamadı: {e}")))?,
+            None => File::open(&args.input)
+                .map_err(|e| CliError::msg(format!("girdi açılamadı: {e}")))?,
+        };
         let mut reader = BufReader::new(file);
         let mut writer = BufWriter::new(tmp.as_file());
         sable::age::decrypt_age_with(
