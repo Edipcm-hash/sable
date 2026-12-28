@@ -127,6 +127,20 @@ There is no automated rotation protocol, key transition signature or expiry fiel
    Removing the old public key from a trust store does **not** revoke access; anyone
    holding the old `.sdrk` can still open old ciphertext.
 
+**Changing an identity passphrase (`sable passwd`):**
+
+```sh
+sable passwd --key alice.sdrk --old-passphrase-file old.txt --new-passphrase-file new.txt
+```
+
+This reads the identity with the old passphrase and re-seals the **same keys** with a
+fresh salt and Argon2id parameters; `.sdrpub`, `.sigpub` and fingerprints are
+unchanged. The new file is written to a private temporary file and atomically
+replaces the old one; a wrong old passphrase leaves the file untouched. It does not
+help if the `.sdrk` itself was copied: change the passphrase only protects a
+not-yet-copied file. Keep a tested backup before changing it; there is no passphrase
+recovery.
+
 ## 5. Revocation and compromise
 
 - Sable has no certificate revocation list, OCSP, gossip or key transparency log.
@@ -139,8 +153,9 @@ There is no automated rotation protocol, key transition signature or expiry fiel
   publish a new fingerprint through a separate channel, and re-sign material that
   depended on the old signature.
 - If a passphrase is exposed but the `.sdrk` was not, rotate to a new identity and
-  remove the old one; changing the passphrase in place is not supported. If the
-  `.sdrk` itself was copied, changing a passphrase would not help.
+  remove the old one; `sable passwd` can also change the passphrase on the existing
+  file when only the passphrase was exposed. If the `.sdrk` itself was copied,
+  changing a passphrase would not help.
 - Sable cannot detect that a key was copied or that the local store was modified.
 
 ## 6. Loss and recovery
@@ -152,6 +167,20 @@ There is no automated rotation protocol, key transition signature or expiry fiel
 - `sable quickstart` creates disposable test material only; do not reuse its output.
 - Test a restore of the `.sdrk` and passphrase on a different directory or machine
   before relying on a backup, and keep the corresponding public keys available.
+
+**Escrow with existing tools:** there is no built-in escrow service, but a
+passphrase-protected `.sdrk` can be backed up to one or more recovery recipients
+using Sable itself:
+
+```sh
+sable encrypt alice.sdrk --to recovery.sdrpub --sign alice.sdrk --armor -o alice.sdrk.escrow
+sable decrypt alice.sdrk.escrow --key recovery.sdrk --from alice.sigpub -o alice.sdrk
+```
+
+Keep the escrow container, the recovery identity and the original passphrase in
+separate trusted places. Escrow does **not** recover a lost passphrase: the `.sdrk`
+payload is still passphrase-encrypted. It recovers the key file if the file is lost
+or corrupted. `rekey` can then rotate ciphertext after a recovery.
 
 ## 7. What is not provided
 

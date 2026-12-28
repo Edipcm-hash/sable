@@ -2,6 +2,14 @@
 
 > **Türkçe** | [English](CHANGELOG.en.md)
 
+## [Unreleased] Beta / Experimental — v2.2.0 sonrası
+
+- **`sable passwd`:** kimliğin parolasını aynı anahtarlar ve açık parmak izleri
+  korunarak yerinde değiştirir; yeni salt/Argon2id parametreleriyle yeniden mühürler,
+  özel geçici dosyayla atomik yazar, yanlış eski parolada dosyayı değiştirmez;
+  entegrasyon testleri eklendi. Mevcut `encrypt`/`decrypt` araçlarıyla escrow/kurtarma
+  runbook'u eklendi; parola kurtarma veya KMS/HSM yok.
+
 Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izlemeyi hedefler;
 1.0.0 öncesi biçim ve API'lerde geriye uyumluluk garantisi verilmez.
 

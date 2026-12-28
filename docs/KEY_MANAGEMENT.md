@@ -124,6 +124,19 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
    anahtarı güven deposundan kaldırmak erişimi **iptal etmez**; eski `.sdrk` dosyasına
    sahip olan kişi eski şifreli metni açmaya devam eder.
 
+**Kimlik parolasını değiştirme (`sable passwd`):**
+
+```sh
+sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt
+```
+
+Bu, kimliği eski parolayla okur ve **aynı anahtarları** yeni salt ve Argon2id
+parametreleriyle yeniden mühürler; `.sdrpub`, `.sigpub` ve parmak izleri değişmez.
+Yeni dosya özel bir geçici dosyaya yazılır ve eskisinin yerine atomik geçer; yanlış
+eski parola dosyayı değiştirmez. `.sdrk` dosyası kopyalandıysa yardımcı olmaz; parola
+değiştirme yalnız henüz kopyalanmamış dosyayı korur. Değiştirmeden önce test edilmiş
+bir yedek tutun; parola kurtarma yoktur.
+
 ## 5. İptal ve güven ihlali
 
 - Sable'da sertifika iptal listesi, OCSP, gossip veya anahtar şeffaflık günlüğü yoktur.
@@ -136,8 +149,9 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
   `trust remove`), yeni parmak izini ayrı kanaldan yayınlayın ve eski imzaya bağlı
   malzemeyi yeniden imzalayın.
 - Yalnızca parola açığa çıktıysa ve `.sdrk` kopyalanmadıysa yeni kimliğe geçin ve
-  eskisini kaldırın; yerinde parola değiştirme desteklenmez. `.sdrk` kopyalandıysa
-  parolayı değiştirmek yardımcı olmaz.
+  eskisini kaldırın; yalnızca parola açığa çıktıysa `sable passwd` mevcut dosyanın
+  parolasını da değiştirebilir. `.sdrk` kopyalandıysa parolayı değiştirmek yardımcı
+  olmaz.
 - Sable anahtarın kopyalandığını veya yerel deponun değiştirildiğini algılayamaz.
 
 ## 6. Kayıp ve kurtarma
@@ -149,6 +163,19 @@ Otomatik rotasyon protokolü, anahtar geçiş imzası veya son kullanma alanı y
   kullanmayın.
 - Bir yedeğe güvenmeden önce `.sdrk` ve parolayla başka bir dizin veya makinede geri
   yükleme provası yapın; ilgili açık anahtarları da erişilebilir tutun.
+
+**Mevcut araçlarla escrow:** yerleşik bir escrow servisi yoktur; parola korumalı bir
+`.sdrk` Sable'ın kendisiyle bir veya daha fazla kurtarma alıcısına yedeklenebilir:
+
+```sh
+sable encrypt alice.sdrk --to recovery.sdrpub --sign alice.sdrk --armor -o alice.sdrk.escrow
+sable decrypt alice.sdrk.escrow --key recovery.sdrk --from alice.sigpub -o alice.sdrk
+```
+
+Escrow konteynerini, kurtarma kimliğini ve asıl parolayı ayrı güvenilir yerlerde tutun.
+Escrow kayıp parolayı **kurtarmaz**: `.sdrk` yükü yine parola korumalıdır. Kayıp veya
+bozuk anahtar dosyasını kurtarır. Kurtarma sonrasında `rekey` ile şifreli metinler
+döndürülebilir.
 
 ## 7. Sağlanmayanlar
 

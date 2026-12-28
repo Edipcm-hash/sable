@@ -15,8 +15,8 @@ use sable::container::{
     SUITE_HYBRID_X25519_MLKEM768_AES256GCM, SUITE_X25519_SSH_ED25519_AES256GCM,
 };
 use sable::identity::{
-    read_identity_file, read_public_key_file, write_identity_file, write_public_key_file, Identity,
-    IdentityFileParams, RecipientPublic, RECIPIENT_PUBLIC_LEN,
+    read_identity_file, read_public_key_file, seal_identity, write_identity_file,
+    write_public_key_file, Identity, IdentityFileParams, RecipientPublic, RECIPIENT_PUBLIC_LEN,
 };
 use sable::signing::{
     read_signer_public_file, write_signer_public_file, SignerPublic, SIGNER_PUBLIC_LEN,
@@ -47,7 +47,7 @@ const STATUS: &str = "Beta / Experimental";
     )
 )]
 #[command(
-    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
+    after_help = "Örnekler:\n  sable doctor\n  sable quickstart\n  sable keygen --out alice.sdrk\n  sable passwd --key alice.sdrk --old-passphrase-file eski.txt --new-passphrase-file yeni.txt\n  sable encrypt belge.txt --to alice.sdrpub\n  sable encrypt belge.txt --to alice.sdrpub --sign alice.sdrk\n  sable decrypt belge.txt.sdr --key alice.sdrk --from alice.sigpub\n  sable rekey belge.txt.sdr --key alice.sdrk --to bob.sdrpub --sign alice.sdrk -o yeni.sdr\n  sable age-encrypt belge.txt -r age1... -o belge.txt.age\n  sable age-decrypt belge.txt.age --age-identity age-key.txt -o belge.txt\n  sable verify belge.txt.sdr --from alice.sigpub\n  sable inspect belge.txt.sdr --json"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -64,6 +64,8 @@ enum Command {
     Trust(TrustArgs),
     /// Yeni bir kimlik üretir (gizli .sdrk, açık .sdrpub, imza açık .sigpub)
     Keygen(KeygenArgs),
+    /// Gizli anahtar dosyasının parolasını yerinde değiştirir
+    Passwd(PasswdArgs),
     /// Bir dosyayı bir veya daha fazla alıcı için şifreler
     Encrypt(EncryptArgs),
     /// Bir Sable konteynerini kimliğinizle çözer
@@ -115,6 +117,28 @@ struct KeygenArgs {
     #[arg(long, default_value_t = 2, value_name = "N")]
     argon_t: u32,
     /// Argon2id paralellik derecesi
+    #[arg(long, default_value_t = 1, value_name = "N")]
+    argon_p: u32,
+}
+
+#[derive(Args)]
+struct PasswdArgs {
+    /// Gizli anahtar dosyası (.sdrk)
+    #[arg(long, short = 'k', value_name = "ANAHTAR")]
+    key: PathBuf,
+    /// Mevcut parolayı dosyadan oku (otomasyon/test)
+    #[arg(long, value_name = "DOSYA")]
+    old_passphrase_file: Option<PathBuf>,
+    /// Yeni parolayı dosyadan oku (otomasyon/test)
+    #[arg(long, value_name = "DOSYA")]
+    new_passphrase_file: Option<PathBuf>,
+    /// Yeni Argon2id bellek maliyeti (KiB)
+    #[arg(long, default_value_t = 19_456, value_name = "KIB")]
+    argon_mem_kib: u32,
+    /// Yeni Argon2id yineleme sayısı
+    #[arg(long, default_value_t = 2, value_name = "N")]
+    argon_t: u32,
+    /// Yeni Argon2id paralellik derecesi
     #[arg(long, default_value_t = 1, value_name = "N")]
     argon_p: u32,
 }
@@ -375,6 +399,7 @@ fn run(command: Command) -> CliResult<()> {
         Command::Quickstart => cmd_quickstart(),
         Command::Trust(args) => cmd_trust(args),
         Command::Keygen(args) => cmd_keygen(args),
+        Command::Passwd(args) => cmd_passwd(args),
         Command::Encrypt(args) => cmd_encrypt(args),
         Command::Decrypt(args) => cmd_decrypt(args),
         Command::Rekey(args) => cmd_rekey(args),
@@ -1376,6 +1401,65 @@ fn cmd_age_decrypt(args: AgeDecryptArgs) -> CliResult<()> {
     println!(
         "UYARI: age v1 klasik X25519 yolu; Sable gönderen imzası doğrulanmadı (age imza taşımaz)."
     );
+    Ok(())
+}
+
+fn cmd_passwd(args: PasswdArgs) -> CliResult<()> {
+    if !args.key.is_file() {
+        return Err(CliError::msg(format!(
+            "gizli anahtar dosyası bulunamadı veya normal bir dosya değil: {}",
+            args.key.display()
+        )));
+    }
+    if args.argon_mem_kib < 19_456 || args.argon_t < 2 {
+        eprintln!(
+            "UYARI: Argon2id parametreleri OWASP asgarisinin (19 MiB, t=2, p=1) altında; çevrimdışı parola tahminine direnç düşer."
+        );
+    }
+    let old_passphrase = obtain_passphrase(args.old_passphrase_file.as_deref(), false)?;
+    let identity = read_identity_file(&args.key, &old_passphrase)
+        .map_err(|e| CliError::msg(format!("mevcut parola ile kimlik açılamadı: {e}")))?;
+    let new_passphrase = obtain_passphrase(
+        args.new_passphrase_file.as_deref(),
+        args.new_passphrase_file.is_none(),
+    )?;
+    if new_passphrase.chars().count() < 8 {
+        return Err(CliError::msg("yeni parola en az 8 karakter olmalı"));
+    }
+    let params = IdentityFileParams {
+        m_cost_kib: args.argon_mem_kib,
+        t_cost: args.argon_t,
+        p_cost: args.argon_p,
+    };
+    let sealed = seal_identity(&identity, &new_passphrase, params)?;
+    let parent = args
+        .key
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut tmp = tempfile::Builder::new()
+        .prefix(".sable-passwd-")
+        .tempfile_in(parent)
+        .map_err(|e| CliError::msg(format!("geçici anahtar dosyası oluşturulamadı: {e}")))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        tmp.as_file()
+            .set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
+    tmp.write_all(&sealed)?;
+    tmp.as_file().sync_all()?;
+    #[cfg(windows)]
+    if let Err(e) = sable::winacl::restrict_to_owner(tmp.path()) {
+        eprintln!("UYARI: yeni anahtar dosyası ACL'si sıkılaştırılamadı: {e}");
+    }
+    tmp.persist(&args.key)
+        .map_err(|e| CliError::msg(format!("anahtar dosyası güncellenemedi: {}", e.error)))?;
+    let public = identity.recipient_public();
+    println!("Parola değiştirildi: {}", args.key.display());
+    println!("  Alıcı kimliği : {}", public.recipient_id_hex());
+    println!("  Parmak izi    : {}", public.fingerprint_hex());
+    println!("Eski parola artık çalışmaz; açık anahtar dosyaları değişmedi.");
     Ok(())
 }
 

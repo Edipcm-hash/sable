@@ -2,6 +2,14 @@
 
 > [Türkçe](CHANGELOG.md) | **English**
 
+## [Unreleased] Beta / Experimental — after v2.2.0
+
+- **`sable passwd`:** changes an identity's passphrase in place while keeping the same
+  keys and public fingerprints; re-seals with a fresh salt/Argon2id parameters, writes
+  atomically via a private temp file, leaves the file untouched on a wrong old
+  passphrase, and has integration tests. Escrow/recovery runbook added using existing
+  `encrypt`/`decrypt` tools; no passphrase recovery or KMS/HSM.
+
 This project aims to follow [Semantic Versioning](https://semver.org/); no backward
 compatibility is guaranteed for formats and APIs before 1.0.0.
 
